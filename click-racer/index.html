@@ -238,6 +238,47 @@ h3.t{margin:0;font:400 22px var(--display)}
 .mbtn.pets{background:linear-gradient(#ffb44d,#ff8a1f)}.mbtn.trails{background:linear-gradient(#b97bff,#8a3df0)}.mbtn.worlds{background:linear-gradient(#3fe0f0,#12a9bd)}.mbtn.rebirth{background:linear-gradient(#ff78b8,#f02b86)}.mbtn.shop{background:linear-gradient(#ffdc6b,#ffb81f)}
 .meter{height:26px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #result,#sheet{background:linear-gradient(#1c2f6a,#121f4a)}
+.stat.wld,.stat.aut{min-height:44px}
+.center .sub{max-width:min(92%,440px);text-wrap:balance}
+.stat.aut b{color:#ff9f9f}.stat.aut.on b{color:#7dffa0}
+.tinfo b{white-space:normal;line-height:1.1}
+.tabs.t3{grid-template-columns:repeat(3,1fr)}
+.tab.on.sh{background:var(--shop);box-shadow:0 4px 0 var(--shop-d);color:#3a2700;text-shadow:none}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.skin{border-radius:18px;background:var(--ink);border:3px solid rgba(255,255,255,.18);padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.skin.on{border-color:var(--go)}
+.skin>svg{width:64px;height:72px}
+.skin b{font:400 17px var(--display)}
+.skin .btn{width:100%}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.setrow b{font:400 18px var(--display)}
+.setrow .btn{min-width:108px}
+#app.t #hud{display:none}
+#title{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(13,21,48,.1),rgba(13,21,48,.8));padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+#title h1{margin:0;font:400 clamp(56px,16vw,128px)/.88 var(--display);letter-spacing:.02em;color:#fff;transform:rotate(-4deg);text-shadow:-4px -4px 0 #0b1230,4px -4px 0 #0b1230,-4px 4px 0 #0b1230,4px 4px 0 #0b1230,0 -4px 0 #0b1230,-4px 0 0 #0b1230,4px 0 0 #0b1230,0 10px 0 #0b1230}
+#title h1 span{display:block;color:var(--win)}
+#title p{margin:0;font-size:22px}
+#playBtn{min-width:230px;min-height:78px;font-size:40px;border-radius:26px;border-width:4px;box-shadow:0 8px 0 var(--go-d);animation:breathe 1.2s ease-in-out infinite}
+#title small{font:700 12px var(--body);letter-spacing:.06em;color:#fff;opacity:.85}
+.daily{font:400 44px var(--display);color:var(--win)}
+@media (max-height:480px){
+  .hud-top,.hud-bottom{max-width:520px}
+  .hud-mid{align-items:flex-start;padding-block:6px}
+  .menu{display:grid;grid-template-columns:repeat(2,58px);gap:6px}
+  .mbtn{width:58px;height:44px;font-size:10px}
+  .mbtn svg{width:18px;height:18px}
+  .stats{display:grid;grid-template-columns:repeat(2,96px);width:auto;gap:6px}
+  .stat{min-height:44px}
+  .center{top:calc(env(safe-area-inset-top,0px) + 60px)}
+  .center .phase{font-size:18px}.center .big{font-size:34px}.center .sub{font-size:14px}
+  .tap{height:56px;font-size:26px}.tap small{display:none}
+  .jump{width:72px;height:56px;font-size:16px}
+  #result{top:calc(env(safe-area-inset-top,0px) + 62px);width:min(360px,calc(100% - 440px));padding:10px 12px}
+  #result h3{font-size:22px}#result .rr{margin:8px 0}
+  #sheet{max-height:94%}
+  #banner .t{font-size:30px}
+  #title{gap:10px}#title h1{font-size:64px}#playBtn{min-height:60px;font-size:30px}
+}
 @media (prefers-reduced-motion:reduce){
   .egg .art,.tap.ready,#hatch .shake svg{animation:none}
   .fl{animation-duration:.5s}
@@ -275,6 +316,7 @@ h3.t{margin:0;font:400 22px var(--display)}
         <div class="stat plc"><small>Place</small><b id="placeTxt">- / 5</b></div>
         <div class="stat spd"><small>Speed / tap</small><b id="tapTxt">+1</b></div>
         <div class="stat acc"><small>Accel</small><b id="accTxt">3</b></div>
+        <button class="stat aut" id="autoBtn" aria-pressed="false"><small>Auto race</small><b id="autoTxt">OFF</b></button>
         <button class="stat wld" id="worldBtn"><small id="worldNum">World 1</small><b id="worldName">Grass Fields</b></button>
       </div>
     </div>
@@ -301,6 +343,12 @@ h3.t{margin:0;font:400 22px var(--display)}
     </section>
   </div>
   <div id="hatch" hidden></div>
+  <div id="title" hidden>
+    <h1>CLICK<span>RACER</span></h1>
+    <p class="d">Tap fast. Race far. Rebirth.</p>
+    <button class="btn" id="playBtn">PLAY</button>
+    <small>10 worlds · 40 pets · 20 trails · v1.0</small>
+  </div>
   <div id="flash"></div>
   <div id="tut" hidden></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -412,11 +460,14 @@ const E = {
   AUTO: [{ c: 120, r: 3 }, { c: 2500, r: 6 }, { c: 60000, r: 10 }],
   SLOTS: [4000, 300000],
 };
+// skins: [name, shirt, cap, pants, price in wins]
+const SKINS = [['Classic', '#2f7dff', '#ff3b3b', '#1d2b4f', 0], ['Forest', '#2fa84f', '#f2c94c', '#3b2f1d', 500], ['Sunset', '#ff7a2e', '#ffd23f', '#3a2440', 5000], ['Ice', '#7fd8ff', '#ffffff', '#2a4a7a', 50000],
+  ['Royal', '#8a3df0', '#ffd23f', '#1d1238', 5e5], ['Shadow', '#2a2d38', '#3df2ff', '#111318', 5e6], ['Candy', '#ff78b8', '#7ad7ff', '#f4f4f4', 5e7], ['Gold', '#ffcf4a', '#fff3b0', '#b98100', 1e9]];
 const GATE_COLORS = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#a55eea', '#ff6b81', '#eccc68', '#00d2d3'];
 
 /* ---------------- save / load ---------------- */
 const KEY = 'pedro-click-racer-v1';
-const DEF = { v: 1, wins: 0, reb: 0, world: 0, seenWorld: 0, pets: [], eq: [], uid: 1, trails: [], trail: -1, auto: 0, autoOn: true, slots: 3, fin: [], best: 0, tut: false, muted: false, races: 0, earned: 0, firsts: 0 };
+const DEF = { v: 1, wins: 0, reb: 0, world: 0, seenWorld: 0, pets: [], eq: [], uid: 1, trails: [], trail: -1, auto: 0, autoOn: true, slots: 3, fin: [], best: 0, tut: false, muted: false, races: 0, earned: 0, firsts: 0, music: true, gfx: 'high', autoRace: false, skin: 0, skins: [0], daily: { day: '', streak: 0 }, stars: 0 };
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -496,6 +547,27 @@ const SFX = {
   finish() { [784, 784, 784, 1047, 988, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.05, 0, i * 0.12)); },
   shake() { tone(140 + Math.random() * 40, 0.06, 'triangle', 0.05); },
 };
+
+SFX.star = () => { tone(1047, 0.07, 'triangle', 0.07); tone(1568, 0.14, 'triangle', 0.07, 0, 0.06); };
+/* background music: a light looping arpeggio, scheduled a little ahead of time */
+const MUSIC = { step: 0, next: 0, roots: [220, 174.61, 196, 261.63], arp: [1, 1.5, 2, 1.5, 1.2, 1.5, 2, 3] };
+function mnote(f, t, dur, type, vol) {
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+setInterval(() => {
+  if (!actx || actx.state !== 'running' || S.muted || !S.music || document.hidden || ui.title) { MUSIC.next = 0; return; }
+  const now = actx.currentTime; if (MUSIC.next < now) MUSIC.next = now + 0.05;
+  const len = phase === 'race' ? 0.13 : 0.17;
+  while (MUSIC.next < now + 0.3) {
+    const st = MUSIC.step++, root = MUSIC.roots[(st >> 4) % 4];
+    mnote(root * MUSIC.arp[st % 8], MUSIC.next, len * 1.6, 'triangle', 0.02);
+    if (st % 4 === 0) mnote(root / 2, MUSIC.next, len * 3.5, 'sine', 0.045);
+    if (st % 8 === 4) mnote(root * 2 * MUSIC.arp[(st >> 3) % 8], MUSIC.next, len * 3, 'sine', 0.014);
+    MUSIC.next += len;
+  }
+}, 100);
 
 /* ---------------- SVG art for UI ---------------- */
 function lum(hex) { const c = parseInt(hex.slice(1), 16); return (0.299 * (c >> 16) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255; }
@@ -902,7 +974,30 @@ function buildRunner(SH = '#2f7dff', CAP = '#ff3b3b', PA = '#1d2b4f', SK = '#f2c
   r.userData = { body, armL, armR, legL, legR, head, shadow, phase: 0, kick: 0 };
   return r;
 }
-const runner = buildRunner(); scene.add(runner);
+if (!SKINS[S.skin] || !S.skins.includes(S.skin)) S.skin = 0;
+let runner = buildRunner(SKINS[S.skin][1], SKINS[S.skin][2], SKINS[S.skin][3]); scene.add(runner);
+function applySkin() {
+  const old = runner, k = SKINS[S.skin] || SKINS[0];
+  runner = buildRunner(k[1], k[2], k[3]); runner.position.copy(old.position); runner.rotation.y = old.rotation.y;
+  runner.userData.shadow.visible = old.userData.shadow.visible;
+  scene.remove(old); scene.add(runner);
+}
+function skinSVG(i) {
+  const k = SKINS[i];
+  return `<svg viewBox="0 0 64 72" aria-hidden="true"><rect x="10" y="30" width="9" height="20" rx="3" fill="${k[1]}"/><rect x="45" y="30" width="9" height="20" rx="3" fill="${k[1]}"/><rect x="20" y="50" width="11" height="18" rx="3" fill="${k[3]}"/><rect x="33" y="50" width="11" height="18" rx="3" fill="${k[3]}"/><rect x="18" y="28" width="28" height="24" rx="5" fill="${k[1]}" stroke="#0003" stroke-width="1.5"/><rect x="21" y="8" width="22" height="20" rx="5" fill="#f2c79a"/><rect x="19" y="4" width="26" height="9" rx="4" fill="${k[2]}"/><rect x="19" y="10" width="32" height="4" rx="2" fill="${k[2]}"/><circle cx="28" cy="19" r="2" fill="#1a1a1a"/><circle cx="37" cy="19" r="2" fill="#1a1a1a"/></svg>`;
+}
+/* ---- gold stars to grab during the race ---- */
+const starMat = new THREE.MeshLambertMaterial({ color: 0xffd23f, emissive: 0xffa200, emissiveIntensity: 0.75 });
+const STARS = Array.from({ length: 7 }, () => { const m = new THREE.Mesh(GEO.oct, starMat); m.scale.set(0.95, 1.25, 0.95); m.visible = false; m.castShadow = true; scene.add(m); return m; });
+let starT = 0;
+function collectStar(m) {
+  m.visible = false;
+  const w = Math.max(1, Math.round(gateWins(S.world, Math.min(19, race.next)) * 0.25));
+  S.wins += w; S.earned += w; race.starWins += w; race.stars++; S.stars = (S.stars || 0) + 1;
+  floatText(innerWidth / 2 + rnd(-30, 30), innerHeight * 0.5, '+' + fmt(w), true); bump('winsPill'); SFX.star();
+  const col = new THREE.Color('#ffd23f');
+  for (let i = 0; i < 14; i++) burstFx.spawn(m.position.x, m.position.y, 0, rnd(-3, 3), rnd(1, 5), rnd(-2, 2), rnd(0.5, 0.9), rnd(0.25, 0.4), col, 6);
+}
 function animRunner(R, run, sf, dt) {
   R.kick = Math.max(0, (R.kick || 0) - dt * 5);
   if (run) {
@@ -1021,7 +1116,7 @@ function buildArch() {
   const c = mkCanvas(512, 160); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 2.06), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
   banner.position.set(0, 4.15, 0.37); g.add(banner);
-  g.userData = { pm, c, tex, gate: -1, z: 0, passing: false, flash: 0 };
+  g.userData = { pm, c, tex, banner, gate: -1, z: 0, passing: false, flash: 0 };
   g.visible = false; scene.add(g);
   return g;
 }
@@ -1086,15 +1181,16 @@ const pl = { x: 0, y: 0, z: 9, vy: 0, face: 0, inside: null };
 const camOff = { x: 0, z: 9, l: 1 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let phase = 'lobby', phaseT = 0, built = 0, tapCombo = 0, autoAcc = 0, lastTap = 0;
-const race = { t: 0, v: 0, dist: 0, next: 0, won: 0, top: 0, a: 1, finished: false, newBest: false, place: 1, bonus: 0 };
+const race = { t: 0, v: 0, dist: 0, next: 0, won: 0, top: 0, a: 1, finished: false, newBest: false, place: 1, bonus: 0, stars: 0, starWins: 0 };
+let lobbyT = 0, gfxLow = false;
 let V = 0; // visual scroll speed (units/s)
-const ui = { sheet: null, hatch: false, tut: false, fading: false, petTab: 'hatch' };
-const blocked = () => !!(ui.sheet || ui.hatch || ui.tut || ui.fading);
+const ui = { sheet: null, hatch: false, tut: false, fading: false, title: false, petTab: 'hatch', shopTab: 'up' };
+const blocked = () => !!(ui.sheet || ui.hatch || ui.tut || ui.fading || ui.title);
 let lastTick = 99;
 
 function enterLobby() {
   startTap();
-  phase = 'lobby'; pl.x = 0; pl.z = 9; pl.y = 0; pl.vy = 0; pl.face = 0; pl.inside = null;
+  phase = 'lobby'; lobbyT = 0; pl.x = 0; pl.z = 9; pl.y = 0; pl.vy = 0; pl.face = 0; pl.inside = null;
   setTapBtn('RACE!', 'or walk to the green pad', false);
 }
 function jump() {
@@ -1104,7 +1200,8 @@ function jump() {
 function startTap() {
   pl.x = 0; pl.z = 0; pl.y = 0; pl.vy = 0; lobby.position.z = 0; lobby.visible = true;
   phase = 'tap'; phaseT = 0; built = 0; tapCombo = 0; autoAcc = 0; lastTick = 99;
-  race.t = 0; race.v = 0; race.dist = 0; race.next = 0; race.won = 0; race.top = 0; race.finished = false;
+  race.t = 0; race.v = 0; race.dist = 0; race.next = 0; race.won = 0; race.top = 0; race.finished = false; race.stars = 0; race.starWins = 0; starT = 0.6;
+  for (const m of STARS) m.visible = false;
   for (const bt of BOTS) { bt.dist = 0; bt.v = 0; }
   freeArches();
   startArch.visible = true; startArch.userData.z = -5;
@@ -1130,7 +1227,7 @@ function endRace() {
   if (race.dist > S.best) { S.best = race.dist; race.newBest = S.races > 1; }
   markDirty();
   showResult();
-  setTapBtn('RACE AGAIN', 'or wait for the lobby', false);
+  setTapBtn('RACE AGAIN', S.autoRace ? 'auto race is on' : 'or wait for the lobby', false);
 }
 function stepRace(dt) {
   race.t = Math.min(E.RACE_TIME, race.t + dt);
@@ -1169,7 +1266,7 @@ function tapAt(x, y) {
   ensureAudio();
   if (blocked()) return;
   if (phase === 'lobby') { startTap(); return; }
-  if (phase === 'result') { if (phaseT > 0.6) startTap(); return; }
+  if (phase === 'result') { if (phaseT > 1.5) startTap(); return; }
   if (phase !== 'tap') return;
   const n = performance.now(); if (n - lastTap < 33) return; lastTap = n;
   built += D.tapPower; tapCombo++;
@@ -1229,7 +1326,17 @@ function floatText(x, y, text, win = false) {
   $('fx').appendChild(d); fxCount++;
   setTimeout(() => { d.remove(); fxCount--; }, 820);
 }
+function nextGoal() {
+  const egg = E.eggCost(S.world), rc = E.rebCost(S.reb);
+  if (S.races === 0) return 'GOAL: WALK TO THE START LINE';
+  if (S.wins >= rc) return 'GOAL: REBIRTH NOW!';
+  if (maxWorld() > S.world) return 'GOAL: OPEN WORLDS, GO TO ' + WORLDS[maxWorld()].name.toUpperCase();
+  if (!S.pets.length) return S.wins >= egg ? 'GOAL: OPEN PETS AND HATCH AN EGG' : 'GOAL: EARN ' + fmt(egg) + ' WINS FOR A PET';
+  if (S.trail < 0) return S.wins >= E.trailCost(0) ? 'GOAL: OPEN TRAILS AND BUY ONE' : 'GOAL: EARN ' + fmt(E.trailCost(0)) + ' WINS FOR A TRAIL';
+  return 'GOAL: ' + fmt(rc - S.wins) + ' MORE WINS TO REBIRTH';
+}
 function updateHUD() {
+  setText('autoTxt', S.autoRace ? 'ON' : 'OFF'); $('autoBtn').classList.toggle('on', !!S.autoRace);
   setText('winsTxt', fmt(S.wins));
   setText('rebTxt', fmt(S.reb));
   setText('tapTxt', '+' + fmt(D.tapPower));
@@ -1239,8 +1346,8 @@ function updateHUD() {
   setText('placeTxt', phase === 'race' ? ORD[placeNow() - 1] + ' / 5' : phase === 'result' ? ORD[race.place - 1] + ' / 5' : '- / 5');
   const fill = $('meterFill');
   if (phase === 'lobby') {
-    setText('phaseTxt', 'LOBBY'); setText('bigTxt', ''); setText('subTxt', 'WALK TO THE START LINE');
-    $('nextTxt').hidden = true; fill.style.width = '0%'; setText('meterTxt', 'FREE ROAM');
+    setText('phaseTxt', 'LOBBY'); setText('bigTxt', ''); setText('subTxt', nextGoal());
+    $('nextTxt').hidden = true; fill.style.width = (S.autoRace ? Math.min(100, lobbyT / 3 * 100) : 0) + '%'; setText('meterTxt', S.autoRace ? 'AUTO RACE STARTING' : 'FREE ROAM');
   } else if (phase === 'tap') {
     const left = Math.max(0, E.TAP_TIME - phaseT);
     setText('phaseTxt', S.races === 0 && phaseT < 3 ? 'TAP TO GET FAST!' : 'TAP FAST!');
@@ -1273,7 +1380,8 @@ function showResult() {
   else if (!reached) tip = 'You never hit max speed. Get a <b>trail</b> for more acceleration!';
   else tip = 'You hit max speed. Hatch <b>pets</b> for more speed per tap!';
   r.innerHTML = `<h3 class="d">${race.finished ? 'WORLD COMPLETE!' : ORD[race.place - 1].toUpperCase() + ' PLACE!'}</h3>
-    <div class="rr"><div><small>Distance</small><b>${fmt(race.dist)} m</b></div><div><small>Gates</small><b>${race.next}/20</b></div><div><small>Wins</small><b style="color:var(--win)">+${fmt(race.won + race.bonus)}</b></div></div>
+    <div class="rr"><div><small>Distance</small><b>${fmt(race.dist)} m</b></div><div><small>Gates</small><b>${race.next}/20</b></div><div><small>Wins</small><b style="color:var(--win)">+${fmt(race.won + race.bonus + race.starWins)}</b></div></div>
+    ${race.stars ? `<div class="bonus">Stars grabbed: ${race.stars} (+${fmt(race.starWins)} wins)</div>` : ''}
     ${race.bonus ? `<div class="bonus">${ORD[race.place - 1]} place bonus +${fmt(race.bonus)} wins${race.newBest ? ' · New best!' : ''}</div>` : ''}
     <div class="tip">${tip}</div>`;
   r.hidden = false;
@@ -1382,16 +1490,49 @@ let resetArm = false;
 function renderShop() {
   const a = S.auto, ac = a < 3 ? E.AUTO[a] : null;
   const sc = S.slots < 5 ? E.SLOTS[S.slots - 3] : null;
-  $('sheetBody').innerHTML = `
+  const T = ui.shopTab;
+  const tabs = `<div class="tabs t3">${[['up', 'Upgrades'], ['skins', 'Skins'], ['set', 'Settings']].map(([k, n]) => `<button class="tab${T === k ? ' on sh' : ''}" data-act="stab" data-t="${k}">${n}</button>`).join('')}</div>`;
+  let h;
+  if (T === 'up') h = `
     <div class="card shopitem"><div class="ico" style="background:var(--go)">${ICON('i-hand')}</div>
       <div><h3 class="t">Auto Tap ${a ? 'Lv ' + a : ''}</h3><p class="muted">${a ? `Taps ${E.AUTO[a - 1].r} times a second for you.` : 'Taps for you during the countdown.'}${ac ? ` Next level: ${ac.r} taps a second.` : ' Max level!'}</p></div>
       <div class="btns">${ac ? `<button class="btn${S.wins >= ac.c ? '' : ' no'}" data-act="auto">${a ? 'Upgrade' : 'Buy'} ${winsTag(ac.c)}</button>` : ''}${a ? `<button class="btn alt" data-act="autoT">Auto Tap: ${S.autoOn ? 'ON' : 'OFF'}</button>` : ''}</div></div>
     <div class="card shopitem"><div class="ico" style="background:var(--pets)">${ICON('i-paw')}</div>
       <div><h3 class="t">Pet Slots: ${S.slots}</h3><p class="muted">Equip more pets at once for more speed.${sc ? '' : ' Max slots!'}</p></div>
       ${sc ? `<div class="btns"><button class="btn${S.wins >= sc ? '' : ' no'}" data-act="slot">+1 slot ${winsTag(sc)}</button></div>` : ''}</div>
-    <div class="card"><div class="lbl">Your records</div><p class="muted" style="margin-top:6px">Best run: <b>${fmt(S.best)} m</b> · Races: <b>${fmt(S.races)}</b> · 1st places: <b>${fmt(S.firsts || 0)}</b> · Total wins earned: <b>${fmt(S.earned)}</b></p></div>
-    <button class="danger${resetArm ? ' arm' : ''}" data-act="reset">${resetArm ? 'Tap again to erase everything and start over' : 'Start over (erase progress)'}</button>`;
+    <div class="card shopitem"><div class="ico" style="background:var(--world)">${ICON('i-bolt')}</div>
+      <div><h3 class="t">Auto Race</h3><p class="muted">Free. Starts the next race for you, so you keep earning with Auto Tap.</p></div>
+      <div class="btns"><button class="btn alt" data-act="setAuto">Auto Race: ${S.autoRace ? 'ON' : 'OFF'}</button></div></div>`;
+  else if (T === 'skins') h = `<p class="muted">Skins change how your racer looks. You keep them forever.</p><div class="skins">${SKINS.map((k, i) => {
+    const own = S.skins.includes(i), on = S.skin === i;
+    return `<div class="skin${on ? ' on' : ''}">${skinSVG(i)}<b>${k[0]}</b>${on ? `<button class="btn sm done" disabled>Wearing</button>` : own ? `<button class="btn sm alt" data-act="skin" data-i="${i}">Wear</button>` : `<button class="btn sm${S.wins >= k[4] ? '' : ' no'}" data-act="skin" data-i="${i}">${winsTag(k[4])}</button>`}</div>`;
+  }).join('')}</div>`;
+  else h = `
+    <div class="card">
+      <div class="setrow"><b>Sound effects</b><button class="btn sm alt" data-act="setSound">${S.muted ? 'OFF' : 'ON'}</button></div>
+      <div class="setrow"><b>Music</b><button class="btn sm alt" data-act="setMusic">${S.music ? 'ON' : 'OFF'}</button></div>
+      <div class="setrow"><b>Graphics</b><button class="btn sm alt" data-act="setGfx">${gfxLow ? 'FAST' : 'BEST'}</button></div>
+      <p class="muted">FAST graphics turns off real shadows. Pick it if the game feels slow.</p>
+    </div>
+    <div class="card"><div class="lbl">Your records</div><p class="muted" style="margin-top:6px">Best run: <b>${fmt(S.best)} m</b> · Races: <b>${fmt(S.races)}</b> · 1st places: <b>${fmt(S.firsts || 0)}</b> · Stars: <b>${fmt(S.stars || 0)}</b> · Total wins earned: <b>${fmt(S.earned)}</b></p></div>
+    <button class="danger${resetArm ? ' arm' : ''}" data-act="reset">${resetArm ? 'Tap again to erase everything and start over' : 'Start over (erase progress)'}</button>
+    <p class="muted" style="text-align:center">Click Racer v1.0</p>`;
+  $('sheetBody').innerHTML = tabs + h;
 }
+function shopAct(act, b) {
+  if (act === 'stab') { ui.shopTab = b.dataset.t; rerender(); $('sheetBody').scrollTop = 0; }
+  else if (act === 'setAuto') { toggleAutoRace(); rerender(); }
+  else if (act === 'setSound') { S.muted = !S.muted; syncMute(); markDirty(); rerender(); }
+  else if (act === 'setMusic') { S.music = !S.music; markDirty(); rerender(); }
+  else if (act === 'setGfx') { setQuality(!gfxLow); S.gfx = gfxLow ? 'low' : 'high'; perf.done = true; markDirty(); rerender(); }
+  else if (act === 'skin') {
+    const i = +b.dataset.i, k = SKINS[i]; if (!k) return true;
+    if (!S.skins.includes(i)) { if (S.wins < k[4]) { needMore(k[4]); return true; } S.wins -= k[4]; S.skins.push(i); toast(k[0] + ' skin unlocked!'); }
+    S.skin = i; applySkin(); SFX.buy(); markDirty(); save(); rerender();
+  } else return false;
+  return true;
+}
+function toggleAutoRace() { S.autoRace = !S.autoRace; lobbyT = 0; markDirty(); toast(S.autoRace ? 'Auto Race ON. Races start by themselves.' : 'Auto Race OFF.'); }
 
 /* menu actions */
 $('sheetBody').addEventListener('click', e => {
@@ -1400,6 +1541,7 @@ $('sheetBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   if (act !== 'reset') resetArm = false;
+  if (shopAct(act, b)) return;
   if (act === 'tab') { ui.petTab = b.dataset.t; rerender(); $('sheetBody').scrollTop = 0; }
   else if (act === 'h1') hatch(1);
   else if (act === 'h3') hatch(3);
@@ -1414,7 +1556,7 @@ $('sheetBody').addEventListener('click', e => {
   else if (act === 'auto') buyAuto();
   else if (act === 'autoT') { S.autoOn = !S.autoOn; markDirty(); rerender(); }
   else if (act === 'slot') buySlot();
-  else if (act === 'reset') { if (resetArm) { try { localStorage.removeItem(KEY); } catch (er) { } S = JSON.parse(JSON.stringify(DEF)); S.tut = true; resetArm = false; recalc(); syncPets(); closeSheet(); buildWorld(0); enterLobby(); save(); toast('Fresh start! Good luck.'); } else { resetArm = true; rerender(); } }
+  else if (act === 'reset') { if (resetArm) { try { localStorage.removeItem(KEY); } catch (er) { } S = JSON.parse(JSON.stringify(DEF)); S.tut = true; resetArm = false; recalc(); syncPets(); applySkin(); syncMute(); closeSheet(); buildWorld(0); enterLobby(); save(); toast('Fresh start! Good luck.'); } else { resetArm = true; rerender(); } }
 });
 function togglePet(u) {
   const i = S.eq.indexOf(u);
@@ -1514,7 +1656,7 @@ function teleport(w, sub) {
 const TUT = [
   { t: 'Walk around!', p: 'Drag on the screen or use the WASD keys to move. Press JUMP to jump. Walk onto a pad to open Pets, Trails and more. Walk to the START line to race.', ic: ['i-globe'] },
   { t: 'Tap to get fast!', p: 'Before each race you get 10 seconds. Tap the green button (or anywhere) as fast as you can. Every tap adds speed.', ic: ['i-hand'] },
-  { t: 'Race and win!', p: 'Then you run on your own. Pass gates to earn wins. Beat the other racers for bonus wins!', ic: ['i-trophy'] },
+  { t: 'Race and win!', p: 'Then you run on your own. Pass gates to earn wins. Steer to grab gold stars (jump for the high ones). Beat the other racers for bonus wins!', ic: ['i-trophy'] },
   { t: 'Get stronger', p: 'Pets give more speed. Trails give more acceleration. Rebirth to unlock 10 worlds!', ic: ['i-paw', 'i-trail', 'i-reb'] },
 ];
 function showTut(i = 0) {
@@ -1522,8 +1664,26 @@ function showTut(i = 0) {
   el.innerHTML = `<div class="card"><div class="ill">${s.ic.map(c => `<svg viewBox="0 0 24 24" style="color:${c === 'i-trophy' ? 'var(--win)' : c === 'i-paw' ? 'var(--pets)' : c === 'i-trail' ? '#d4a8ff' : c === 'i-reb' ? 'var(--reb)' : '#7dffa0'}"><use href="#${c}"/></svg>`).join('')}</div>
     <h2>${s.t}</h2><p>${s.p}</p><div class="steps">${TUT.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
     <button class="btn" id="tutNext">${i < TUT.length - 1 ? 'Next' : "Let's race!"}</button></div>`;
-  $('tutNext').onclick = () => { ensureAudio(); if (i < TUT.length - 1) showTut(i + 1); else { el.hidden = true; ui.tut = false; S.tut = true; markDirty(); save(); enterLobby(); } };
+  $('tutNext').onclick = () => { ensureAudio(); if (i < TUT.length - 1) showTut(i + 1); else { el.hidden = true; ui.tut = false; S.tut = true; S.daily = { day: dayKey(), streak: 0 }; markDirty(); save(); enterLobby(); } };
   $('tutNext').focus({ preventScroll: true });
+}
+
+/* ---------------- daily reward ---------------- */
+function dayKey(d = new Date()) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dailyCheck() {
+  const today = dayKey(), dl = S.daily || { day: '', streak: 0 };
+  if (dl.day === today) return false;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const streak = dl.day === dayKey(y) ? Math.min(7, (dl.streak || 0) + 1) : 1;
+  const reward = Math.max(25, Math.round(E.rebCost(S.reb) * 0.04 * streak));
+  ui.tut = true; const el = $('tut'); el.hidden = false;
+  el.innerHTML = `<div class="card"><div class="ill"><svg viewBox="0 0 24 24" style="color:var(--win)"><use href="#i-trophy"/></svg></div>
+    <h2>Daily reward</h2><div class="daily">+${fmt(reward)} wins</div><p>Day ${streak} of 7. Come back tomorrow for a bigger reward.</p>
+    <div class="steps">${[1, 2, 3, 4, 5, 6, 7].map(k => `<i class="${k <= streak ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn" id="claimBtn">Claim</button></div>`;
+  $('claimBtn').onclick = () => { S.daily = { day: today, streak }; S.wins += reward; S.earned += reward; save(); el.hidden = true; ui.tut = false; SFX.hatch(); toast('+' + fmt(reward) + ' wins!'); };
+  $('claimBtn').focus({ preventScroll: true });
+  return true;
 }
 
 /* ---------------- input ---------------- */
@@ -1562,6 +1722,7 @@ document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click'
 $('winsPill').addEventListener('click', () => openSheet('shop'));
 $('rebPill').addEventListener('click', () => openSheet('rebirth'));
 $('worldBtn').addEventListener('click', () => openSheet('worlds'));
+$('autoBtn').addEventListener('click', () => { ensureAudio(); toggleAutoRace(); });
 $('sheetClose').addEventListener('click', closeSheet);
 $('scrim').addEventListener('click', closeSheet);
 $('muteBtn').addEventListener('click', () => { ensureAudio(); S.muted = !S.muted; markDirty(); syncMute(); });
@@ -1609,11 +1770,12 @@ function placeCamera(sf, t, dt) {
 let running = true, last = performance.now(), dotT = 0;
 /* slow device? drop real shadows and resolution so the game stays smooth */
 const perf = { t: 0, n: 0, done: false };
-function lowQuality() {
-  sun.castShadow = false;
-  for (const r of [runner, ...BOTS.map(b => b.m)]) r.userData.shadow.visible = true;
-  renderer.setPixelRatio(1); resize();
+function setQuality(low) {
+  gfxLow = low; sun.castShadow = !low;
+  for (const r of [runner, ...BOTS.map(b => b.m)]) r.userData.shadow.visible = low;
+  renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio || 1, 2)); resize();
 }
+function lowQuality() { setQuality(true); }
 function frame(now) {
   if (!running) return;
   requestAnimationFrame(frame);
@@ -1628,7 +1790,7 @@ function update(dt) {
   if (!frozen) {
     if (phase === 'tap') { phaseT += dt; autoTap(dt); if (phaseT >= E.TAP_TIME) startRace(); }
     else if (phase === 'race') { phaseT += dt; stepRace(dt); }
-    else if (phase === 'result') { phaseT += dt; if (phaseT >= E.RESULT_TIME) enterLobby(); }
+    else if (phase === 'result') { phaseT += dt; if (phaseT >= E.RESULT_TIME) { if (S.autoRace) startTap(); else enterLobby(); } }
   }
   // free movement
   const mv = moveVec(); let moving = false;
@@ -1638,7 +1800,8 @@ function update(dt) {
       let ins = null;
       for (const st of STATIONS) if (Math.hypot(pl.x - st.x, pl.z - st.z) < 2.5) ins = st.k;
       if (ins && ins !== pl.inside) { pl.inside = ins; joyEnd(); openSheet(ins); } else if (!ins) pl.inside = null;
-      if (pl.z < 1.3 && Math.abs(pl.x) < 5.6 && !ui.sheet) startTap();
+      if (moving || ui.sheet) lobbyT = 0; else if (S.autoRace) { lobbyT += dt; if (lobbyT > 3) startTap(); }
+      if (phase === 'lobby' && pl.z < 1.3 && Math.abs(pl.x) < 5.6 && !ui.sheet) startTap();
     } else if (phase === 'race') pl.x = clamp(pl.x + mv.x * 7 * dt, -4.7, 4.7);
     if (pl.y > 0 || pl.vy > 0) { pl.vy -= 30 * dt; pl.y += pl.vy * dt; if (pl.y <= 0) { pl.y = 0; pl.vy = 0; } }
   }
@@ -1650,6 +1813,16 @@ function update(dt) {
   runner.userData.shadow.position.y = 0.04 - pl.y;
   if (moving && phase === 'lobby') { trailFx._acc2 = (trailFx._acc2 || 0) + dt * 30; const n2 = Math.floor(trailFx._acc2); trailFx._acc2 -= n2; if (n2) spawnTrail(n2, 0.4); }
   if (phase === 'race' || phase === 'result') { lobby.position.z += V * dt; if (lobby.position.z > 70) lobby.visible = false; }
+  // gold stars
+  if (phase === 'race' && !frozen) {
+    starT -= dt;
+    if (starT <= 0 && race.v > 0 && race.t < E.RACE_TIME - 2.6) { starT = rnd(0.8, 1.4); const m = STARS.find(q => !q.visible); if (m) { m.visible = true; m.userData.high = Math.random() < 0.3; m.position.set(pick([-3.6, -1.8, 0, 0, 1.8, 3.6]), m.userData.high ? 3.7 : 1.3, -72); } }
+  }
+  for (const m of STARS) if (m.visible) {
+    m.position.z += Math.max(V, 30) * dt; m.rotation.y += dt * 4;
+    if (phase === 'race' && m.position.z > -1.4 && m.position.z < 1.8 && Math.abs(m.position.x - pl.x) < 1.35 && (m.userData.high ? pl.y > 0.8 : pl.y < 2.3)) collectStar(m);
+    else if (m.position.z > 14) m.visible = false;
+  }
   for (const st of STATIONS) { st.icon.rotation.y += dt * 1.2; st.icon.position.y = 2.3 + Math.sin(clock * 2 + st.x) * 0.2; }
   // visual speed
   const targetV = phase === 'race' && !frozen ? 8 + 7 * Math.log10(1 + race.v) : 0;
@@ -1679,6 +1852,7 @@ function update(dt) {
     }
   }
   for (const a of arches) {
+    a.userData.banner.visible = a.position.z < 1.5;
     if (a.userData.passing) {
       a.userData.z += Math.max(V, 6) * dt; a.position.z = a.userData.z;
       a.userData.flash = Math.max(0, a.userData.flash - dt * 2);
@@ -1737,6 +1911,8 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', save);
 
+/* test hook: only exists under browser automation */
+if (navigator.webdriver) window.__cr = { get S() { return S; }, STARS, applySkin, dailyCheck, get gfxLow() { return gfxLow; }, pl, race, E, D, WORLDS, BOTS, teleport, recalc, syncPets, startTap, enterLobby, save, get phase() { return phase; }, setBuilt(v) { built = v; }, setPhaseT(v) { phaseT = v; } };
 /* ---------------- boot ---------------- */
 resize();
 syncMute();
@@ -1744,8 +1920,13 @@ syncPets();
 buildWorld(S.world);
 enterLobby();
 updateHUD(); updateDots();
-if (!S.tut) showTut(0);
-else showBanner('WORLD ' + (S.world + 1), WORLDS[S.world].name, 'Welcome back!');
+if (S.gfx === 'low') { setQuality(true); perf.done = true; }
+ui.title = true; $('title').hidden = false; $('app').classList.add('t');
+$('playBtn').onclick = () => {
+  ensureAudio(); ui.title = false; $('title').hidden = true; $('app').classList.remove('t'); perf.t = 0; perf.n = 0;
+  if (!S.tut) showTut(0);
+  else if (!dailyCheck()) showBanner('WORLD ' + (S.world + 1), WORLDS[S.world].name, 'Welcome back!');
+};
 if (document.fonts && document.fonts.load) document.fonts.load('400 40px "Lilita One"').then(() => { drawBanner(startArch, 'START', '', WORLDS[S.world].edge); freeArches(); }).catch(() => { });
 requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 </script>
