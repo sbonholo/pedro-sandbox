@@ -298,11 +298,11 @@ function updateTear(dt) {
 function steer(dt) {
   pollHold();
   const dir = clamp((input.right ? 1 : 0) - (input.left ? 1 : 0) + input.hold, -1, 1);
-  if (dir) G.thetaT += dir * 4.0 * dt;
+  if (dir) G.thetaT += dir * 3.3 * dt;
   if (input.drag) { G.thetaT += input.drag; input.drag = 0; }
   G.thetaT = clamp(G.thetaT, -THETA_MAX, THETA_MAX);
   const prev = G.theta;
-  G.theta = damp(G.theta, G.thetaT, 21, dt);
+  G.theta = damp(G.theta, G.thetaT, 16, dt);
   G.thetaV = dt > 0 ? (G.theta - prev) / dt : 0;
 }
 // Steering, jumping and landing. Shared by runs and races.

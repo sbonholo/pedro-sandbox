@@ -417,24 +417,18 @@ on('btnReset', () => {
 
 /* ---------- controls ---------- */
 const input = { left: false, right: false, hold: 0, side: 0, drag: 0, pid: -1, lastX: 0, startX: 0, startY: 0, startT: 0, startTh: 0, moved: false, jumped: false };
-let kl = false, kr = false, klT = 0, krT = 0;                 // raw key state: a tap hops one lane, holding keeps sliding
+let kl = false, kr = false;                                   // raw key state: holding a key slides the runner sideways
 const dragSens = () => (THETA_MAX * 2) / (Math.min(window.innerWidth, 720) * 0.5);
 function pollHold() {
   const now = performance.now();
-  input.left = kl && now - klT > 190; input.right = kr && now - krT > 190;
+  input.left = kl; input.right = kr;
   if (input.pid !== -1 && !input.moved && now - input.startT > 140) { input.hold = input.side; markSteered(); }
-}
-function laneHop(dir, from = G.thetaT) {
-  let t = -1;
-  if (dir > 0) { for (let i = 0; i < 3; i++) if (LANES[i] > from + 0.06) { t = i; break; } }
-  else for (let i = 2; i >= 0; i--) if (LANES[i] < from - 0.06) { t = i; break; }
-  if (t >= 0) G.thetaT = LANES[t];
 }
 window.addEventListener('keydown', (e) => {
   const tag = e.target && e.target.tagName, run = G.state === 'running';
   switch (e.code) {
-    case 'ArrowLeft': case 'KeyA': if (!e.repeat) { kl = true; klT = performance.now(); if (run) { laneHop(-1); markSteered(); } } if (run) e.preventDefault(); break;
-    case 'ArrowRight': case 'KeyD': if (!e.repeat) { kr = true; krT = performance.now(); if (run) { laneHop(1); markSteered(); } } if (run) e.preventDefault(); break;
+    case 'ArrowLeft': case 'KeyA': kl = true; if (run) markSteered(); if (run) e.preventDefault(); break;
+    case 'ArrowRight': case 'KeyD': kr = true; if (run) markSteered(); if (run) e.preventDefault(); break;
     case 'ArrowUp': case 'KeyW': if (run) { if (!e.repeat) requestJump(); e.preventDefault(); } break;
     case 'ShiftLeft': case 'ShiftRight': case 'KeyE': case 'KeyF': if (run && !e.repeat) requestBlitz(); break;
     case 'Escape': case 'KeyP':
@@ -473,13 +467,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (!input.moved && Math.abs(tx) > 8) { input.moved = true; input.hold = 0; }
   if (input.moved && !input.jumped) { input.drag += dx * dragSens(); markSteered(); }
 });
-const endPointer = (e) => {
-  if (e.pointerId !== input.pid) return;
-  const tx = e.clientX - input.startX, quick = performance.now() - input.startT < 240;
-  // a quick sideways flick hops exactly one lane from where the finger went down
-  if (e.type === 'pointerup' && quick && !input.jumped && Math.abs(tx) > 26 && Math.abs(tx) > Math.abs(e.clientY - input.startY)) { input.drag = 0; laneHop(tx > 0 ? 1 : -1, input.startTh); }
-  input.pid = -1; input.hold = 0;
-};
+const endPointer = (e) => { if (e.pointerId === input.pid) { input.pid = -1; input.hold = 0; } };
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());

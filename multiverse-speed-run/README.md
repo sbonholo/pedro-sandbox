@@ -8,7 +8,7 @@ Play: https://claude.ai/artifact/QCFmruxdozSaHUztZ2c8P8
 
 | | Phone or tablet | Computer |
 |---|---|---|
-| Steer | Drag left or right, hold one side, or flick to hop a lane | A / D or the arrow keys (tap = one lane, hold = slide) |
+| Steer | Drag left or right, or hold one side of the screen | A / D or the arrow keys |
 | Jump | Swipe up, or the green arrow button | Space, W or the up arrow |
 | Blitz | The lightning button when it is full | Shift, E or F |
 | Pause | Pause button | Esc or P |
@@ -81,7 +81,7 @@ tools/build-postfx.mjs rebuilds vendor/three.postfx.min.js (the Three.js bloom a
 Headless Chrome, no console errors:
 
 - Every screen, tab and button by real clicks and taps at 1366 x 768, 1024 x 768 (touch), 844 x 390 (touch), 667 x 375 (touch), 390 x 844 (touch) and 360 x 640 (touch). No button under 44 px, nothing cut off, no page overflow.
-- Jump, lane hop, drag steering and Blitz by key, button and swipe.
+- Jump, key and drag steering, and Blitz by key, button and swipe.
 - Each obstacle both ways: hit when you should be, safe when you dodge or jump.
 - A robot player ran all eleven universes in order into lap 2 and beat the four guardians by collecting orbs. A guardian can also end the run cleanly.
 - Portals, the three secret dimensions and their prizes. Skills, rebirth, awards, daily challenges, suit evolutions.
