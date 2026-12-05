@@ -25,3 +25,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Game | Folder | Play |
 |---|---|---|
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
+| Multiverse Speed Run | `multiverse-speed-run/` | https://claude.ai/artifact/QCFmruxdozSaHUztZ2c8P8 |
