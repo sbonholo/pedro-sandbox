@@ -2,8 +2,8 @@
 // A position on the track is (s, d): s = metres along the lap, d = metres to the right of the centre line.
 import { Vector3, CatmullRomCurve3 } from '../three.js';
 import { clamp, smooth, TAU, rng } from '../core/util.js';
-import { TRACKS } from './tracks.js';
-export { TRACKS };
+import { TRACKS, findTrack } from './tracks.js';
+export { TRACKS, findTrack };
 
 const BASE_HW = 15; // half width of the road in metres
 
@@ -23,8 +23,9 @@ function blur(src, w, passes) {
   return a;
 }
 
+// id: a track id, or a whole track definition (the builder tries out designs before they have one).
 export function buildTrackData(id) {
-  const def = TRACKS.find((t) => t.id === id) || TRACKS[0];
+  const def = (typeof id === 'object' && id) || findTrack(id) || TRACKS[0];
   const FEAT = def.feat;
   const curve = new CatmullRomCurve3(def.ctrl.map((p) => new Vector3(p[0], p[1], p[2])), true, 'centripetal');
   curve.arcLengthDivisions = 8000;
@@ -179,11 +180,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
     const side = i % 2 ? 1 : -1, h = hwAt(f);
     return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
   });
-  const rocks = pick(def.rocks || 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
+  const rocks = pick(def.rocks ?? 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
     const r = 2.6 + rnd() * 0.8, side = i % 2 ? 1 : -1;
     return { f, d: side * (5.5 + rnd() * 3), r };
   });
-  const movers = pick(def.movers || 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: 0.55 + rnd() * 0.2, ph: i * 2.1, r: 2.3 }));
-  const barriers = pick(def.barriers || 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
+  const movers = pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: 0.55 + rnd() * 0.2, ph: i * 2.1, r: 2.3 }));
+  const barriers = pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
   return { pads, recharge, rocks, movers, barriers };
 }

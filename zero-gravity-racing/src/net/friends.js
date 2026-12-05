@@ -7,7 +7,7 @@
 //                   x: distance raced (m), d: across the road (m), a: nose angle, sl: slide, st: steer,
 //                   sp: speed (m/s), f: flags (1 boost, 2 drift, 4 pad, 8 hit), dd: barrel roll -1/0/1,
 //                   lap, fin: finish time (s) or null }
-//   the host also: { h: 1, cfg: { track, laps }, go: { n, track, laps, order: [peer, ...] } }
+//   the host also: { h: 1, cfg: { track, laps, name }, go: { n, track, laps, order: [peer, ...], d: built track or null } }
 // A new `go.n` from the host starts a race for every player listed in `order` (the grid, front to back).
 // Nothing here is trusted: every field is checked before the game uses it.
 
@@ -100,22 +100,23 @@ export class Friends {
   }
   config() {
     const h = this.hostPeer(), c = h && h.presence && h.presence.cfg;
-    return c && typeof c === 'object' ? { track: String(c.track || ''), laps: num(c.laps, 1, 10, 3) } : null;
+    return c && typeof c === 'object' ? { track: String(c.track || '').slice(0, 24), laps: num(c.laps, 1, 10, 3), name: typeof c.name === 'string' ? c.name.slice(0, 20) : '' } : null;
   }
   // The host's current race order, if any: { n, track, laps, order }.
   goOrder() {
     const h = this.hostPeer(), g = h && h.presence && h.presence.go;
     if (!g || typeof g !== 'object' || !Array.isArray(g.order)) return null;
-    return { n: num(g.n, 0, 1e9), track: String(g.track || ''), laps: num(g.laps, 1, 10, 3), order: g.order.filter((x) => typeof x === 'string').slice(0, MAX_PLAYERS) };
+    return { n: num(g.n, 0, 1e9), track: String(g.track || '').slice(0, 24), laps: num(g.laps, 1, 10, 3), order: g.order.filter((x) => typeof x === 'string').slice(0, MAX_PLAYERS), d: g.d && typeof g.d === 'object' ? g.d : null };
   }
 
   // Host: start a race for the players here now (first 10, host first).
-  start(track, laps) {
+  // d: the packed design of a track the host built (friends do not have it), or null.
+  start(track, laps, d) {
     if (!this.host || !this.room) return null;
     const me = this.me();
     if (!me) return null;
     const order = [me.peer, ...this.others().map((p) => p.peer)].slice(0, MAX_PLAYERS);
-    const go = { n: Date.now() % 1e9, track, laps, order };
+    const go = { n: Date.now() % 1e9, track, laps, order, d: d || null };
     this.send({ go });
     return go;
   }

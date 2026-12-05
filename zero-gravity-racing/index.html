@@ -72,6 +72,21 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .brand h1 span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--blue); letter-spacing: .3em; font-size: .62em; margin-top: .14em; }
 .menu-col { display: grid; gap: 9px; width: min(100%, 400px); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.track-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+.track-row .btn { padding: 0 16px; }
+.card.build { width: min(100%, 900px); }
+.build-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .build-grid { grid-template-columns: minmax(0, 1fr); } }
+.pad-wrap { position: relative; width: 100%; max-width: min(100%, 62vh); aspect-ratio: 1; justify-self: center; }
+#bPad { width: 100%; height: 100%; display: block; touch-action: none; border: 1px solid var(--line); cursor: crosshair; }
+.pad-hint { position: absolute; inset: auto 0 12px; text-align: center; font: 600 13px var(--body); color: var(--amber); pointer-events: none; margin: 0; }
+.build-side { display: grid; gap: 10px; min-width: 0; }
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt-grid .stepper .sv b { font-size: 12.5px; letter-spacing: .06em; }
+.name-in { width: 100%; min-height: 46px; min-width: 0; padding: 0 12px; font: 700 16px var(--display); letter-spacing: .08em; color: var(--text); background: rgba(4, 8, 18, .9); border: 1px solid var(--line); border-radius: 0; }
+.name-in:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+#bShapes { grid-auto-columns: 1fr; }
+#bInfo.bad { color: var(--red); }
 .race-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; }
 .btn.friends { min-height: 58px; color: #fff; }
 .btn.friends::before { background: linear-gradient(100deg, rgba(255, 66, 87, .55), rgba(160, 40, 120, .6)); border-color: #ff8a98; border-left-color: #fff; }
@@ -269,7 +284,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   </div>
   <div class="menu-col">
     <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
-    <div class="stepper" id="sTrack" data-label="TRACK"></div>
+    <div class="track-row"><div class="stepper" id="sTrack" data-label="TRACK"></div><button class="btn" id="mBuild">Build</button></div>
     <div class="row2">
       <div class="stepper" id="sLevel" data-label="OPPONENTS"></div>
       <div class="stepper" id="sLaps" data-label="LENGTH"></div>
@@ -324,6 +339,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
         <li>In a drift, sparks fly under the ship. When they turn blue, let go of DRIFT for a free boost.</li>
         <li>Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.</li>
         <li>Where the road splits, the left lane has boost pads and the right lane refills boost.</li>
+        <li>Build your own track: press Build next to the track name and draw a loop. Bridges are added where your road crosses itself, and turns that are too sharp are rounded off.</li>
         <li>Race friends: press Race friends, make a race and send the code. Up to 10 players. In friend races the ships pass through each other.</li>
       </ul>
     </div>
@@ -355,6 +371,25 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
       </div>
     </div>
     <p class="note" id="fNote" role="status"></p>
+    <div class="actions"><button class="btn" data-close>Back</button></div>
+  </div>
+  <div class="card build" id="pBuild" hidden>
+    <h2>BUILD A TRACK</h2>
+    <div class="build-grid">
+      <div class="pad-wrap"><canvas id="bPad" aria-label="Drawing pad: draw your track as a loop"></canvas><p class="pad-hint" id="bHint">Draw a loop with your finger or mouse</p></div>
+      <div class="build-side">
+        <div><h3>START FROM A SHAPE</h3><div class="seg" id="bShapes"><button data-s="oval">Oval</button><button data-s="bean">Bean</button><button data-s="eight">Figure 8</button><button data-s="random">Random</button></div></div>
+        <div><h3>NAME</h3><input class="name-in" id="bName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Track name"></div>
+        <div class="opt-grid">
+          <div class="stepper" id="b_size" data-label="LENGTH"></div><div class="stepper" id="b_hills" data-label="HILLS"></div>
+          <div class="stepper" id="b_cork" data-label="CORKSCREW"></div><div class="stepper" id="b_obstacles" data-label="OBSTACLES"></div>
+          <div class="stepper" id="b_sky" data-label="SPACE" style="grid-column: 1 / -1"></div>
+        </div>
+        <p class="note" id="bInfo" role="status"></p>
+        <div class="actions"><button class="btn primary" id="bRace">Race it</button><button class="btn" id="bTest">Test drive</button></div>
+        <div class="actions"><button class="btn" id="bSave">Save</button><button class="btn" id="bDelete" hidden>Delete track</button></div>
+      </div>
+    </div>
     <div class="actions"><button class="btn" data-close>Back</button></div>
   </div>
   <div class="card" id="pBoard" hidden>

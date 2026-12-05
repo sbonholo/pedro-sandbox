@@ -1,7 +1,7 @@
 // Everything drawn with HTML on top of the 3D view: race HUD, menu, and the sheet with every panel.
 import { fmtTime, ordinal } from '../core/util.js';
 import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
-import { TRACKS } from '../track/tracks.js';
+import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 import { boardKey } from '../core/board.js';
 
@@ -10,7 +10,7 @@ const lapsLabel = (n) => n + (n === 1 ? ' LAP' : ' LAPS');
 const levelClass = (d) => (d === 'impossible' ? 'hot' : d === 'extreme' ? 'warm' : '');
 
 const $ = (id) => document.getElementById(id);
-const PANELS = { ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard', friends: 'pFriends' };
+const PANELS = { build: 'pBuild', ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard', friends: 'pFriends' };
 
 export class Hud {
   constructor(h, input, td, board, save) {
@@ -35,6 +35,7 @@ export class Hud {
     click('rAgain', () => h.restart());
     click('rMenu', () => h.quit());
     click('mBoard', () => this.openBoard());
+    click('mBuild', () => h.buildOpen());
     click('mFriends', () => this.open('friends'));
     click('fCreate', () => h.friendsCreate());
     click('fJoin', () => h.friendsJoin($('fCode').value));
@@ -56,17 +57,19 @@ export class Hud {
       const el = $(id), label = el.dataset.label;
       el.innerHTML = `<button class="sb" aria-label="Previous ${label.toLowerCase()}">&lsaquo;</button><span class="sv"><small>${label}</small><b></b></span><button class="sb" aria-label="Next ${label.toLowerCase()}">&rsaquo;</button>`;
       const [prev, , next] = el.children;
-      const go = (dir) => { h.click(); const i = list.indexOf(get()); set(list[(i + dir + list.length) % list.length]); };
+      const go = (dir) => { h.click(); const L = typeof list === 'function' ? list() : list, i = L.indexOf(get()); set(L[(i + dir + L.length) % L.length]); };
       prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
       el.refresh = () => { const b = el.querySelector('b'); const v = get(); b.textContent = show(v); b.className = id.endsWith('Level') ? levelClass(v) : ''; };
       return el;
     };
-    const trackIds = TRACKS.map((t) => t.id), trackName = (id) => (TRACKS.find((t) => t.id === id) || TRACKS[0]).name;
+    // Built-in tracks, then the ones this player built. The leaderboard lists built-in tracks only.
+    const trackIds = () => [...TRACKS.map((t) => t.id), ...customTracks().map((d) => d.id)], trackName = (id) => (findTrack(id) || TRACKS[0]).name;
+    const officialIds = TRACKS.map((t) => t.id);
     this.steppers = [
       stepper('sTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
       stepper('sLevel', DIFF_ORDER, () => this.save.settings.difficulty, (v) => h.setSetting('difficulty', v), (v) => DIFFICULTY[v].label),
       stepper('sLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
-      stepper('bTrack', trackIds, () => this.bsel.track, (v) => { this.bsel.track = v; this.drawBoard(); }, trackName),
+      stepper('bTrack', officialIds, () => this.bsel.track, (v) => { this.bsel.track = v; this.drawBoard(); }, trackName),
       stepper('bLevel', DIFF_ORDER, () => this.bsel.level, (v) => { this.bsel.level = v; this.drawBoard(); }, (v) => DIFFICULTY[v].label),
       stepper('fTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
       stepper('fLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
@@ -126,7 +129,7 @@ export class Hud {
   // ----- menu -----
   showMenu(save) {
     $('menu').hidden = false; $('hud').hidden = true;
-    const s = save.settings, r = save.records, t = TRACKS.find((x) => x.id === s.track) || TRACKS[0];
+    const s = save.settings, r = save.records, t = findTrack(s.track) || TRACKS[0];
     const race = r.boards[boardKey(s.track, 'race', s.difficulty, s.laps)], lap = r.lap[s.track];
     const parts = [];
     if (lap) parts.push(`Best lap <b>${fmtTime(lap)}</b>`);
@@ -295,7 +298,7 @@ export class Hud {
     if (!o.inRoom) return;
     $('fCodeShow').textContent = o.code;
     $('fHostSet').hidden = !o.host;
-    const t = TRACKS.find((x) => x.id === (o.config && o.config.track)), laps = o.config ? o.config.laps : 3;
+    const t = (o.config && (findTrack(o.config.track) || (o.config.name ? { name: o.config.name } : null))) || null, laps = o.config ? o.config.laps : 3;
     $('fWhat').textContent = o.host
       ? `${o.players.length} of 10 players. Pick the track and length, then start when everyone is here.`
       : o.waiting ? 'A race is on. You will join the next one.'

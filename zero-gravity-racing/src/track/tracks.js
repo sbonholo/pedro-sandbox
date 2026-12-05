@@ -140,3 +140,11 @@ export const TRACKS = [
     },
   },
 ];
+
+// Tracks players made in the builder (see builder.js). They are added here while the game runs,
+// so every part of the game finds them the same way as the built-in ones.
+const CUSTOM = new Map();
+export function registerTrack(def) { CUSTOM.set(def.id, def); return def; }
+export function unregisterTrack(id) { CUSTOM.delete(id); }
+export function findTrack(id) { return TRACKS.find((t) => t.id === id) || CUSTOM.get(id) || null; }
+export function customTracks() { return [...CUSTOM.values()].filter((d) => d.saved); }

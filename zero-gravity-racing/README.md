@@ -11,6 +11,10 @@ Play: https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo
 - **Length:** 1, 3, 5 or 10 laps.
 - **Leaderboard:** best race, time trial and lap times for every track. Everyone who opens the game from its Claude link shares one board.
 
+## Build your own track
+
+Press **Build** next to the track name. Draw a loop on the pad (or start from Oval, Bean, Figure 8 or Random), give it a name, and pick the length, hills, corkscrew, obstacles and the space around it. Then **Race it**, **Test drive** or **Save**. Saved tracks appear in the track picker on the menu (up to 12, kept on this device). The game rounds off turns that are too sharp and lifts the road into a bridge where it crosses itself, so every drawing can be raced. In a friends race, a built track is sent to everyone automatically.
+
 ## Race friends
 
 Press **Race friends**, then **Make a race**. You get a 5-letter code: send it to your friends. They press Race friends, type the code and press Join. Up to 10 players. The player who made the race picks the track and length and presses **Start race**. In friend races the ships pass through each other, so nobody can be knocked out by lag. Everyone must be able to open the game's Claude link (the owner shares it with them).
@@ -39,6 +43,6 @@ Press **Race friends**, then **Make a race**. You get a 5-letter code: send it t
 
 - Read `ARCHITECTURE.md` first. It lists every module and what is and is not built.
 - Tune the driving in `src/game/sim.js` (`TUNE` and `DIFFICULTY`). Tracks, their looks and hand-placed obstacles are in `src/track/tracks.js`.
-- After changing the track or the physics, run `node tools/sim-test.mjs`. It runs whole races without graphics and must end with `OK`.
+- After changing the track or the physics, run `node tools/sim-test.mjs` and `node tools/builder-test.mjs`. They run whole races without graphics and must end with `OK`.
 - To publish, run `node tools/make-artifact.mjs` and publish `dist/zero-gravity-racing.html` with the files listed in `dist/files.json`. Keep the page's `db` and `user` capabilities (see ARCHITECTURE.md, Leaderboard).
 - This is a browser game on Three.js 0.170. No build step: any static file server runs it.

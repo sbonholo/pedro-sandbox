@@ -9,6 +9,8 @@ export function defaults() {
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
     stats: { races: 0, wins: 0, podiums: 0 },
+    // Tracks this player built: [{ id, name, loop, opts }] (see track/builder.js). At most 12.
+    custom: [],
   };
 }
 
@@ -29,6 +31,8 @@ export function load() {
       for (const lv in r.race) if (typeof r.race[lv] === 'number') r.boards[`highway_race_${lv}_3`] = [{ t: r.race[lv], at: '' }];
       delete r.race;
     }
+    if (!Array.isArray(d.custom)) d.custom = [];
+    d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
     if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }
   } catch (e) { /* private window or blocked storage: play without saving */ }
   return d;

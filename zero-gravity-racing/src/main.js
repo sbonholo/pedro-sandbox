@@ -6,6 +6,9 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
 import { buildTrackData, TRACKS } from './track/data.js';
+import { findTrack, registerTrack, unregisterTrack } from './track/tracks.js';
+import { makeTrackDef, packDesign, unpackDesign } from './track/builder.js';
+import { Builder } from './ui/builder.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
@@ -19,7 +22,7 @@ import { Board, boardKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -41,6 +44,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less sha
 const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
 // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
 const perf = { t: 0, frames: 0, scale: touchDevice ? 0.85 : 1, min: 0.55, lock: false, lastFps: 0, good: 0 };
+let builder;
 let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, quality, Q, sun, hemi;
 const board = new Board();
 const friends = new Friends();
@@ -70,7 +74,14 @@ async function boot() {
   if (!QUALITY[save.settings.quality]) save.settings.quality = touch ? 'medium' : 'high';
   if (save.settings.autoGas == null) save.settings.autoGas = touch;
   if (QUALITY[params.get('q')]) save.settings.quality = params.get('q');
-  if (!TRACKS.some((t) => t.id === save.settings.track)) save.settings.track = 'highway';
+  // Tracks this player built: rebuild each from its design (the same design always gives the same track).
+  save.custom = save.custom.filter((c) => {
+    const res = makeTrackDef(c);
+    if (res.error) return false;
+    res.def.saved = true; registerTrack(res.def); c.id = res.def.id;
+    return true;
+  });
+  if (!findTrack(save.settings.track)) save.settings.track = 'highway';
   if (!DIFFICULTY[save.settings.difficulty]) save.settings.difficulty = 'normal';
   if (!LAP_CHOICES.includes(save.settings.laps)) save.settings.laps = 3;
   quality = save.settings.quality; Q = QUALITY[quality];
@@ -108,9 +119,10 @@ async function boot() {
   hud = new Hud({
     click: () => { audio.unlock(); audio.sfx('click'); },
     startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
-    friendsCreate, friendsJoin, friendsLeave, friendsStart,
+    friendsCreate, friendsJoin, friendsLeave, friendsStart, buildOpen,
     setSetting, setLook, sheetChanged,
   }, input, td, board, save);
+  builder = new Builder({ click: () => { audio.unlock(); audio.sfx('click'); }, save: saveDesign, race: raceDesign, remove: removeDesign });
   input.onMenuKey = (k) => {
     if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
     if (k === 'confirm' && G.state === 'menu' && !hud.sheet) { audio.unlock(); startRace('race'); }
@@ -140,7 +152,7 @@ async function boot() {
   hud.loaded();
   last = performance.now();
   requestAnimationFrame(frame);
-  window.__zg = { G, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
+  window.__zg = { G, get builder() { return builder; }, buildOpen, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
     stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
 }
 
@@ -159,7 +171,7 @@ function setSetting(key, val) {
   }
   applySettings(); store(save);
   if (key === 'track') switchTrack(val);
-  if ((key === 'track' || key === 'laps') && friends.host) { friends.send({ cfg: { track: save.settings.track, laps: save.settings.laps } }); drawFriends(); }
+  if ((key === 'track' || key === 'laps') && friends.host) { friends.send({ cfg: cfg() }); drawFriends(); }
   if (G.state === 'menu') {
     if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps }); freshShips(); }
     hud.showMenu(save);
@@ -205,7 +217,7 @@ let switchT = 0;
 function switchTrack(id, force) {
   clearTimeout(switchT);
   if (!force && td && td.id === id) return;
-  const name = (TRACKS.find((t) => t.id === id) || TRACKS[0]).name;
+  const name = (findTrack(id) || TRACKS[0]).name;
   hud.loading('Building ' + name);
   switchT = setTimeout(() => {
     try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
@@ -623,12 +635,51 @@ function update(dt) {
   }
 }
 
+// ---------- track builder ----------
+function buildOpen() {
+  const t = findTrack(save.settings.track);
+  const saved = t && t.custom ? save.custom.find((c) => c.id === t.id) : null;
+  hud.open('build');
+  builder.open(saved || null);
+}
+// Saves a design (replacing `editing`, the saved one it was changed from) and picks it on the menu.
+function saveDesign(design, editing) {
+  const res = makeTrackDef(design);
+  if (res.error) return editing;
+  res.def.saved = true; registerTrack(res.def);
+  const entry = { id: res.def.id, ...design };
+  const i = editing ? save.custom.indexOf(editing) : -1;
+  if (i >= 0) {
+    if (editing.id !== entry.id && !save.custom.some((c, j) => j !== i && c.id === editing.id)) unregisterTrack(editing.id);
+    save.custom[i] = entry;
+  } else {
+    const same = save.custom.findIndex((c) => c.id === entry.id);
+    if (same >= 0) save.custom[same] = entry; else save.custom.unshift(entry);
+    if (save.custom.length > 12) { const old = save.custom.pop(); unregisterTrack(old.id); hud.toast('You can keep 12 tracks. The oldest one was removed.'); }
+  }
+  store(save);
+  setSetting('track', entry.id);
+  return entry;
+}
+function raceDesign(design, mode) {
+  builder.editing = saveDesign(design, builder.editing);
+  startRace(mode);
+}
+function removeDesign(entry) {
+  save.custom = save.custom.filter((c) => c !== entry);
+  if (!save.custom.some((c) => c.id === entry.id)) unregisterTrack(entry.id);
+  store(save);
+  if (!findTrack(save.settings.track) || save.settings.track === entry.id) setSetting('track', 'highway');
+  hud.sync(save);
+}
+
 // ---------- race friends ----------
 function notHere() {
   return 'Racing friends works when the game is opened from its Claude link. Your friends need to be able to open it too: ask the owner to share it with them.';
 }
 function lookArr() { return [save.look.design, save.look.paint, save.look.engine]; }
-function base() { return { look: lookArr(), cfg: { track: save.settings.track, laps: save.settings.laps } }; }
+function cfg() { return { track: save.settings.track, laps: save.settings.laps, name: (findTrack(save.settings.track) || TRACKS[0]).name }; }
+function base() { return { look: lookArr(), cfg: cfg() }; }
 const FAIL = {
   short: 'A race code has 5 letters and numbers.',
   nohost: 'There is no race with that code right now. Check the code and try again.',
@@ -663,7 +714,8 @@ async function friendsLeave() {
 }
 function friendsStart() {
   if (!friends.host) return;
-  const go = friends.start(save.settings.track, save.settings.laps);
+  const t = findTrack(save.settings.track);
+  const go = friends.start(save.settings.track, save.settings.laps, t && t.custom ? packDesign(t.design) : null);
   if (go) { G.lastGo = go.n; startOnline(go); }
 }
 function startOnline(go) {
@@ -682,6 +734,12 @@ function onFriends() {
     const g = friends.goOrder(), me = friends.me();
     if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
       G.lastGo = g.n;
+      // A track the host built: make it here from the design the host sent.
+      if (!findTrack(g.track)) {
+        const design = unpackDesign(g.d), res = design && makeTrackDef(design);
+        if (!res || res.error || res.def.id !== g.track) { hud.toast('Could not load the host\'s track.'); return; }
+        registerTrack(res.def);
+      }
       hud.toast('The race is starting!', 1500);
       startOnline(g);
     }

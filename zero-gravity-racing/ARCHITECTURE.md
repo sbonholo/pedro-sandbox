@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.4.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.5.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -44,6 +44,13 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.5.0: build your own track
+
+- `src/track/builder.js` (no graphics, tested in Node by `tools/builder-test.mjs`) turns a design `{ name, loop: 24 points, opts }` into a track definition. It smooths the drawing, starts the race on the straightest part, scales it to the chosen length, adds hills, then repeats until the track is safe: it rounds off any turn tighter than 125 m (and only grows the track, up to 1.6 times, if that is not enough), flattens hills steeper than 30%, and lifts the later part of the road 75 m wherever it crosses itself. A corkscrew goes on the straightest 270 m. Obstacles use the same automatic placer as the other tracks.
+- The same design always gives the same track and the same id (`c` + a hash), so a friends race sends only the design (about 300 bytes in the host's start order) and every screen builds the identical road; leaderboard times for a built track are kept under its id.
+- `src/ui/builder.js` is the screen: a drawing pad with a live top-down preview (colour shows height, amber dashes show the corkscrew, red dots show rocks), shape presets, name, option pickers, Race it, Test drive, Save and Delete. Built tracks are saved on the device (`save.custom`, up to 12) and listed after the built-in tracks in the menu's track picker.
+- Tested: 8 shapes (presets, a wobbly square, a spiky star) on short and long settings all come out the right length with no turn under 125 m, and 10 AI ships finish each one; drawing with the mouse, saving, reloading, racing, phone layouts; a three-player friends race on a built figure eight, where all three screens built the same track.
 
 ## Version 0.4.0: race friends with a code
 
