@@ -1,6 +1,6 @@
 // The race itself: ship physics, AI drivers, collisions, laps and positions.
 // Pure maths on track coordinates (s along, d across), so it runs in Node for testing.
-import { clamp, damp, lerp, rng } from '../core/util.js';
+import { clamp, damp, lerp, rng, smooth } from '../core/util.js';
 
 export const TUNE = {
   vmax: 140, // top speed, metres per second (x 3.6 = km/h)
@@ -8,6 +8,10 @@ export const TUNE = {
   boostV: 1.36, boostA: 1.9, boostDrain: 27, boostRegen: 2.2,
   rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
   shipHalf: 1.7,
+  // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
+  vLat: 26, vLatDrift: 60,
+  // Barrel roll: a quick hop sideways.
+  dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
 const H = 1 / 120; // physics step
 
@@ -25,6 +29,7 @@ function makeRacer(id, isPlayer) {
     s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
     energy: 55, boosting: false, drifting: false, inRecharge: false,
     padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
+    pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
     auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
@@ -48,6 +53,7 @@ export class Sim {
     const td = this.td;
     this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
     this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
+    this.pendReset = false; this.pendDash = 0;
     this.events.length = 0;
     const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     this.band = D.band;
@@ -84,6 +90,9 @@ export class Sim {
 
   // Advance the race by dt seconds. input = the player's controls.
   step(dt, input) {
+    // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
+    if (input.reset) this.pendReset = true;
+    if (input.dash) this.pendDash = input.dash;
     this.acc += dt;
     let nsub = 0;
     while (this.acc >= H && nsub < 14) { this.sub(H, input); this.acc -= H; nsub++; }
@@ -100,7 +109,12 @@ export class Sim {
       if (r.isPlayer && !r.auto) {
         c = r.ctl;
         c.steer = input.steer; c.gas = input.gas; c.brake = input.brake; c.boost = input.boost; c.drift = input.drift;
-        if (input.reset && this.running) this.resetRacer(r);
+        if (this.pendReset && this.running) this.resetRacer(r);
+        if (this.pendDash && this.running && r.dashCool <= 0 && r.v > 25) {
+          r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
+          this.emit('dash', r, r.dashDir);
+        }
+        this.pendReset = false; this.pendDash = 0;
       } else {
         // Opponents speed up a little when far behind the player and ease off when far ahead.
         const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
@@ -141,30 +155,59 @@ export class Sim {
     r.v = Math.max(0, r.v + a * h);
 
     // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
-    r.steer = damp(r.steer, clamp(c.steer, -1, 1), 10, h);
+    const human = r.isPlayer && !r.auto;
+    const stick = clamp(c.steer, -1, 1);
+    // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
+    const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
+    r.steer = damp(r.steer, stick, human ? (building ? 7.5 : 14) : 10, h);
     r.drifting = !!c.drift && r.v > 35;
-    let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
-    if (r.drifting) wmax *= 1.5;
     const low = Math.min(1, r.v / 14);
     const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
-    let yaw = r.steer * wmax * low;
-    const human = r.isPlayer && !r.auto;
-    if (human && Math.abs(c.steer) < 0.05) yaw -= r.phi * 2.5 * low; // the nose straightens up when you let go
-    r.phi += (yaw - k * sdot) * h;
+    // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
+    // around gentle bends by itself (a little track magnetism); real turns get no help.
+    const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
     if (human) {
-      // Steering help: the nose can only point a little away from the road, so the ship never spins
-      // and a missed turn means sliding wide into the wall, not a crash. Drifting allows a bigger angle.
-      const pm = Math.asin(Math.min(0.6, (r.drifting ? 42 : 17) / Math.max(r.v, 20)));
-      r.phi = clamp(r.phi, -pm, pm);
+      // The stick says how far the nose points away from the road, and that sets how fast the ship slides
+      // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
+      // only push the ship wide slowly. Sharp turns still need the stick, the brake or a drift.
+      const drift = r.drifting;
+      r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
+      const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
+      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 6 : 8.5), -wmax, wmax) * low;
+      r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
+    } else {
+      let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
+      if (r.drifting) wmax *= 1.5;
+      r.phi += (r.steer * wmax * low - bend) * h;
     }
     // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
     const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
-    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : 9), -cap, cap);
-    r.vphi += (turn - k * sdot) * h;
+    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : human ? 12 : 9), -cap, cap);
+    r.vphi += (turn - bend) * h;
     r.slip = r.phi - r.vphi;
-    if (r.drifting && Math.abs(r.slip) > 0.12 && r.v > 60) r.energy = Math.min(100, r.energy + T.driftCharge * h);
+    const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
+    if (sliding) r.energy = Math.min(100, r.energy + T.driftCharge * h);
+    if (human) {
+      // Drift boost: hold a real slide for a moment, then let go for a free kick of speed.
+      if (sliding && Math.abs(r.steer) > 0.5) r.driftT += h;
+      else if (!r.drifting) {
+        if (r.driftT >= 0.6) {
+          const lv = Math.min(r.driftT, 2);
+          r.padT = Math.max(r.padT, 0.4 + 0.35 * lv); r.v += 4 + 5 * lv;
+          this.emit('driftboost', r, lv >= 1.4 ? 2 : 1);
+        }
+        r.driftT = 0;
+      }
+    }
 
     // Move
+    r.dashCool = Math.max(0, r.dashCool - h);
+    if (r.dashT > 0) {
+      // Barrel roll: a smooth hop of dashDist metres to one side.
+      const u = 1 - r.dashT / T.dashTime;
+      r.d += r.dashDir * T.dashDist * (Math.PI / (2 * T.dashTime)) * Math.sin(Math.PI * u) * h;
+      r.dashT = Math.max(0, r.dashT - h);
+    }
     r.d += r.v * Math.sin(r.vphi) * h;
     const adv = sdot * h;
     r.s = td.wrap(r.s + adv); r.dist += adv;
@@ -414,7 +457,7 @@ export class Sim {
   }
 }
 
-const IDLE = { steer: 0, gas: false, brake: true, boost: false, drift: false };
+const IDLE = { steer: 0, gas: false, brake: true, boost: false, drift: false, dash: 0 };
 
 function dodge(d, lo, hi, lim) {
   if (d <= lo || d >= hi) return d;

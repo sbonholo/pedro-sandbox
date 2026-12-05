@@ -162,7 +162,7 @@ export class Ship {
     this.engine.setRGB(e[0], e[1], e[2]);
     this.glowMat.color.setRGB(e[0] * 1.5, e[1] * 1.5, e[2] * 1.5);
     this.flameMat.uniforms.uColor.value.copy(this.engine);
-    this.nx = D.nx;
+    this.nx = D.nx; this.span = D.span;
     this.flames.forEach((f, i) => f.position.set(D.nx * (i ? -1 : 1), 0.04, 2.15));
     this.sprites.forEach((s, i) => s.position.set(D.nx * (i ? -1 : 1), 0.04, 2.3));
   }

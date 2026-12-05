@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.1.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages.
+Version 0.2.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -35,7 +35,7 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 
 - **Track:** Asteroid Highway, 5.3 km. Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
 - **Ships:** three designs (Falcon, Manta, Dart), eight paints, five engine colours. Flames and trails grow with throttle and boost.
-- **Driving:** momentum, braking, drift, wall scrapes, slopes. Steering help keeps the nose near the road direction, so a missed turn is a slide into the wall and not a spin.
+- **Driving:** momentum, braking, drift, wall scrapes, slopes, and a barrel roll that hops the ship 7 metres sideways.
 - **Boost:** an energy bar. It drains while boosting, refills slowly, quickly on blue strips, and a little while drifting. Orange pads give a free kick.
 - **Race:** 10 ships, countdown, 3 laps, 3 checkpoints with split times, positions, minimap, finish fireworks, results table.
 - **AI:** each driver has its own top speed, skill and lane. They brake for turns, follow a racing line, dodge rocks, debris, barriers and slower ships, pick a lane at the split, and boost on straights. They make mistakes sometimes.
@@ -45,9 +45,23 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
+## Steering (version 0.2.0)
+
+Pedro asked for the left and right movement to feel better. What changed, all in `move()` in `src/game/sim.js`:
+
+- **The stick sets a sideways speed.** Holding left or right points the nose a set angle away from the road, up to 26 metres a second sideways (it was 17). The stick builds up over a quarter of a second, so a tap is a small nudge and a hold is a full move. Letting go straightens the ship quickly.
+- **The track carries the ship round gentle bends.** On wide sweeps the ship mostly follows the road by itself. Real turns get no help and still need steering, braking or a drift.
+- **Drift is worth using.** It allows a much bigger nose angle and more grip, the tail slides out, and holding a slide for 0.6 seconds charges a free boost that fires when DRIFT is let go. Sparks under the ship show the charge: white, then blue (boost ready), then orange (bigger boost).
+- **Barrel roll.** Q and E, or the ROLL buttons on a phone. One full spin and a 7 metre hop sideways, with a one second wait before the next.
+- **You can see it.** The ship banks harder, the nose is drawn turned a little further than the physics says, the camera trails behind the ship and leans into the turn, and vapour streams off the wingtips in a hard turn.
+
+The AI drivers still use their own steering code and did not change.
+
+In the tests the simulated beginner's laps went from 44.7 and 40.8 seconds to 41.0 and 38.4, and wall hits over two laps from 9 to 2.
+
 ## How it was tested
 
-- `node tools/sim-test.mjs`: full 10-ship races on all three difficulties (everyone finishes, no ship stuck), a player who never steers, and two simulated keyboard players who only press left and right. Laps: AI 36 to 42 s, simulated beginner 41 to 45 s.
+- `node tools/sim-test.mjs`: full 10-ship races on all three difficulties (everyone finishes, no ship stuck), a player who never steers, two simulated keyboard players who only press left and right, a barrel roll, and a drift boost. Laps: AI 36 to 42 s, simulated beginner 38 to 41 s.
 - Headless Chrome at 1366x768, 844x390 (touch) and 390x844 (touch): menu, ship picker, settings, help, a full race to the results screen, time trial, pause, pause when the tab is hidden, every key, the touch buttons, saving and reloading. No console errors, no tap target under 44 px, no page overflow.
 - Screenshots were looked at on all three graphics levels.
 
@@ -68,13 +82,13 @@ The menu only has buttons that work. These parts of the blueprint are for later 
 - Career, Tournament, Free Roam.
 - Online multiplayer and leaderboards. They need a server; this is a single page.
 - Currency, XP, levels, unlocks, achievements, daily missions.
-- Tilt steering (the Artifact viewer blocks motion sensors unless the page is given that capability), gamepad.
+- Tilt steering (the Artifact viewer blocks motion sensors unless the page is given that capability), gamepad, a slide-to-steer pad on phones.
 - Vertical loops, jumps, real-time shadows (ships have soft blob shadows).
 
 ## Next steps
 
 1. Pedro plays it on his phone and on a computer and says what feels wrong.
-2. Tune from that: steering help, AI speed, obstacle places, glow.
+2. Tune from that: steering numbers (`vLat`, `vLatDrift`, `dash*` in `TUNE`), AI speed, obstacle places, glow.
 3. Stage 2 polish: real shadows on Best, ship detail, more sound.
 4. Stage 3: a second map is mostly a new `FEAT` list and control points in `src/track/data.js` plus a new sky colour set.
 5. If it grows past a test, move it to its own repo `pedro-zero-gravity-racing`.

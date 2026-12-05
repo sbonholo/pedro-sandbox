@@ -108,6 +108,8 @@ export class GameAudio {
       case 'bump': this.tone(130, 0.14, 'sine', 0.3 * a, 70); this.burst(0.1, 'lowpass', 900, 0.2 * a); break;
       case 'zap': this.tone(1700, 0.34, 'sawtooth', 0.14, 160); this.burst(0.3, 'highpass', 3000, 0.16); break;
       case 'reset': this.tone(300, 0.3, 'sine', 0.14, 900); break;
+      case 'roll': this.burst(0.32, 'bandpass', 950, 0.34, 0, null, 1.2); this.tone(480, 0.26, 'sine', 0.1, 1150); break;
+      case 'driftboost': this.tone(440, 0.18, 'sawtooth', 0.11, 990); this.tone(880, 0.32, 'triangle', 0.13, 1320, t + 0.08); this.burst(0.3, 'highpass', 2500, 0.1); break;
       case 'finish': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.34, 'triangle', 0.17, 0, t + i * 0.11)); break;
       case 'record': [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.14, 0, t + i * 0.08)); break;
     }

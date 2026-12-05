@@ -114,10 +114,10 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .boost-lbl { font-size: 10px; letter-spacing: .3em; color: var(--muted); }
 #msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .14em; white-space: nowrap; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
 #msg.show { opacity: 1; }
-#msg small { display: block; font-size: .5em; letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; }
+#msg small { display: block; font-size: .5em; letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; white-space: normal; width: max-content; max-width: 90vw; margin-inline: auto; }
 #msg.warn { color: var(--amber); text-shadow: 0 0 22px rgba(255, 182, 39, .7), 0 2px 8px #000; }
 #msg.bad { color: var(--red); text-shadow: 0 0 22px rgba(255, 66, 87, .7), 0 2px 8px #000; }
-#count { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: clamp(90px, 24vw, 220px); font-weight: 800; line-height: 1; text-shadow: 0 0 60px rgba(62, 195, 255, .9); }
+#count { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: clamp(72px, 22vh, 200px); font-weight: 800; line-height: 1; text-shadow: 0 0 60px rgba(62, 195, 255, .9); }
 #count.go { color: var(--good); text-shadow: 0 0 60px rgba(88, 230, 160, .9); }
 #count.pop { animation: pop .9s ease-out both; }
 @keyframes pop { 0% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
@@ -129,15 +129,16 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 /* ---------- touch controls ---------- */
 #touch .pad { position: absolute; bottom: 14px; display: flex; gap: 12px; align-items: flex-end; }
 #touch .pad.l { left: var(--gl); }
+#touch .pad .col { display: grid; gap: 10px; justify-items: center; }
 #touch .pad.r { right: var(--gr); display: grid; grid-template-columns: auto auto; gap: 10px; align-items: end; justify-items: end; }
 .tb { touch-action: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: rgba(8, 16, 32, .5); border: 2px solid rgba(140, 200, 255, .5); font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text); }
 .tb.on { background: rgba(62, 195, 255, .5); border-color: #fff; }
 .tb.big { width: 92px; height: 92px; border-color: var(--blue); color: var(--blue); font-size: 13px; }
 .tb.big.on { color: #fff; }
-.tb.sm { width: 64px; height: 64px; }
+.tb.sm { width: 64px; height: 64px; font-size: 10.5px; }
 .tb svg { width: 34px; height: 34px; fill: currentColor; }
-@media (max-height: 420px) { .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
-@media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .hud-bc { bottom: 124px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
+@media (max-height: 420px) { .hud-bc { width: min(38vw, 260px); } .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
+@media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .hud-bc { bottom: 190px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
 
 /* ---------- sheet (ship, settings, help, pause, results) ---------- */
 #sheet { position: absolute; inset: 0; display: grid; place-items: center; padding-block: 14px; padding-left: var(--gl); padding-right: var(--gr); background: rgba(2, 4, 10, .55); }
@@ -209,8 +210,14 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   <div id="flash"></div>
   <div id="touch" hidden>
     <div class="pad l">
-      <button class="tb big" id="tL" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15.5 4 6 12l9.5 8z"/></svg></button>
-      <button class="tb big" id="tR" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8.5 4 18 12l-9.5 8z"/></svg></button>
+      <div class="col">
+        <button class="tb sm" id="tDashL" aria-label="Barrel roll left">&lsaquo; ROLL</button>
+        <button class="tb big" id="tL" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15.5 4 6 12l9.5 8z"/></svg></button>
+      </div>
+      <div class="col">
+        <button class="tb sm" id="tDashR" aria-label="Barrel roll right">ROLL &rsaquo;</button>
+        <button class="tb big" id="tR" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8.5 4 18 12l-9.5 8z"/></svg></button>
+      </div>
     </div>
     <div class="pad r">
       <button class="tb sm" id="tDrift">DRIFT</button>
@@ -267,16 +274,18 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
         <kbd>A</kbd><span>Steer left</span><kbd>D</kbd><span>Steer right</span>
         <kbd>S</kbd><span>Brake</span>
         <kbd>SPACE</kbd><span>Turbo boost</span>
-        <kbd>SHIFT</kbd><span>Drift: slide through tight turns</span>
+        <kbd>SHIFT</kbd><span>Drift: hold it through a tight turn, then let go for a burst of speed</span>
+        <kbd>Q</kbd><span>Barrel roll left: a quick hop sideways</span><kbd>E</kbd><span>Barrel roll right</span>
         <kbd>R</kbd><span>Put the ship back in the middle of the road</span>
         <kbd>ESC</kbd><span>Pause</span>
       </div>
     </div>
-    <div><h3>PHONE AND TABLET</h3><p>Arrows on the left steer. BOOST, DRIFT and BRAKE are on the right. The ship accelerates by itself; you can turn that off in Settings.</p></div>
+    <div><h3>PHONE AND TABLET</h3><p>Arrows on the left steer: tap for a small move, hold for a big one. The ROLL buttons above them hop the ship sideways. BOOST, DRIFT and BRAKE are on the right. The ship accelerates by itself; you can turn that off in Settings.</p></div>
     <div><h3>ON THE TRACK</h3>
       <ul>
         <li>Orange arrows on the road are boost pads. Drive over them.</li>
         <li>Blue strips refill your boost bar. Drifting refills it a little too.</li>
+        <li>In a drift, sparks fly under the ship. When they turn blue, let go of DRIFT for a free boost.</li>
         <li>Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.</li>
         <li>Where the road splits, the left lane has boost pads and the right lane refills boost.</li>
       </ul>

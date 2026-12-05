@@ -48,6 +48,7 @@ export class Hud {
     swatches('engineSw', ENGINES, 'engine', (p) => `radial-gradient(circle, #fff 0%, rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')}) 45%, #05070c 100%)`);
 
     for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
+    input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
     $('touch').hidden = !this.touch;
 
     // Minimap: the track is drawn once, the dots every frame.

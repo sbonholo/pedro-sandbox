@@ -5,7 +5,7 @@ import { Sim } from '../src/game/sim.js';
 
 const td = buildTrackData();
 console.log(`${td.name}: ${td.L.toFixed(0)} m, ${td.n} samples`);
-const input = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false };
+const input = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0 };
 let fail = 0;
 
 for (const difficulty of ['easy', 'normal', 'hard']) {
@@ -33,7 +33,7 @@ for (const difficulty of ['easy', 'normal', 'hard']) {
   const sim = new Sim(td);
   sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 });
   sim.running = true;
-  const noSteer = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false };
+  const noSteer = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 };
   let t = 0;
   while (t < 300 && !sim.player.finished) { sim.step(1 / 30, noSteer); t += 1 / 30; }
   console.log(`\nno steering, 1 lap: finished = ${sim.player.finished} in ${t.toFixed(1)} s`);
@@ -44,7 +44,7 @@ for (const style of ['beginner', 'careful']) {
   const sim = new Sim(td);
   sim.reset({ mode: 'trial', difficulty: 'normal', laps: 2 });
   sim.running = true;
-  const key = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false };
+  const key = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 };
   const p = sim.player, counts = {};
   let t = 0, think = 0;
   while (t < 300 && !p.finished) {
@@ -68,6 +68,45 @@ for (const style of ['beginner', 'careful']) {
   }
   console.log(`\n${style} keyboard player, 2 laps: finished = ${p.finished}, laps ${p.lapTimes.map((x) => x.toFixed(1)).join(' / ')}`, JSON.stringify(counts));
   if (!p.finished) fail++;
+}
+
+// Barrel roll: one press hops the ship about 7 metres sideways, and a second press straight after is ignored.
+{
+  const sim = new Sim(td);
+  sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 });
+  sim.running = true;
+  const key = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 };
+  const p = sim.player;
+  for (let i = 0; i < 180; i++) sim.step(1 / 60, key);
+  const d0 = p.d;
+  key.dash = 1; sim.step(1 / 60, key); key.dash = 0;
+  for (let i = 0; i < 12; i++) sim.step(1 / 60, key);
+  key.dash = 1; sim.step(1 / 60, key); key.dash = 0; // too soon: must not start a second roll
+  for (let i = 0; i < 30; i++) sim.step(1 / 60, key);
+  const moved = p.d - d0, rolls = sim.events.filter((e) => e.type === 'dash').length;
+  console.log(`\nbarrel roll: moved ${moved.toFixed(1)} m to the right, ${rolls} roll(s) started`);
+  if (moved < 5 || moved > 9 || rolls !== 1) fail++;
+}
+// Drift boost: hold a slide through the tight S section, let go, and get a kick.
+{
+  const sim = new Sim(td);
+  sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 });
+  sim.running = true;
+  const key = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 };
+  const p = sim.player;
+  p.dist = p.s = 0.395 * td.L; p.d = 0; p.v = 120; p.lapDone = 0;
+  let boosts = 0, t = 0, maxSlip = 0;
+  while (t < 6) {
+    const k = td.kappaAt(p.s + 15);
+    key.steer = Math.abs(k) > 1 / 400 ? Math.sign(k) : 0;
+    key.drift = Math.abs(k) > 1 / 260;
+    sim.step(1 / 60, key); t += 1 / 60;
+    maxSlip = Math.max(maxSlip, Math.abs(p.slip));
+    for (const e of sim.events) if (e.type === 'driftboost') boosts++;
+    sim.events.length = 0;
+  }
+  console.log(`drift: biggest slide angle ${(maxSlip * 57.3).toFixed(0)} degrees, ${boosts} drift boost(s)`);
+  if (boosts < 1) fail++;
 }
 
 console.log(fail ? `\nFAILED (${fail})` : '\nOK');

@@ -17,7 +17,7 @@ import { load, store } from './core/save.js';
 import { Hud } from './ui/hud.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const LAPS = 3;
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
@@ -47,7 +47,7 @@ const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3(),
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), back = new THREE.Vector3(), pos = new THREE.Vector3();
 const nozL = new THREE.Vector3(), nozR = new THREE.Vector3(), tmp = new THREE.Vector3(), look = new THREE.Vector3();
 const shipPos = new THREE.Vector3(), shipN = new THREE.Vector3(0, 1, 0), shipFwd = new THREE.Vector3(1, 0, 0), shipRight = new THREE.Vector3(0, 0, 1);
-const cam = { mode: 'orbit', blend: 1, from: new THREE.Vector3(), fromQ: new THREE.Quaternion(), toQ: new THREE.Quaternion(), d: 0, ang: 0, bv: 0, orbit: 2.55, shake: 0, prev: new THREE.Vector3(), vel: new THREE.Vector3(), drag: null };
+const cam = { mode: 'orbit', blend: 1, from: new THREE.Vector3(), fromQ: new THREE.Quaternion(), toQ: new THREE.Quaternion(), d: 0, ang: 0, bv: 0, roll: 0, orbit: 2.55, shake: 0, prev: new THREE.Vector3(), vel: new THREE.Vector3(), drag: null };
 
 function fail(text) {
   const t = document.getElementById('loadTxt'), bar = document.querySelector('#loading .bar');
@@ -215,7 +215,7 @@ function startRace(mode) {
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
-  const tip = save.stats.races > 0 ? '' : hud.touch ? '<small>ARROWS STEER. BOOST IS ON THE RIGHT.</small>' : '<small>W A S D TO DRIVE. SPACE = BOOST. SHIFT = DRIFT.</small>';
+  const tip = save.stats.races > 0 ? '' : hud.touch ? '<small>ARROWS STEER. ROLL HOPS SIDEWAYS. BOOST IS ON THE RIGHT.</small>' : '<small>A D STEER. SPACE = BOOST. SHIFT = DRIFT. Q E = ROLL.</small>';
   hud.message(mode === 'trial' ? 'TIME TRIAL<small>3 LAPS, NO OTHER SHIPS</small>' : 'GET READY' + tip, '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
@@ -285,6 +285,8 @@ function handleEvents() {
       case 'zap': audio.sfx('zap'); cam.shake = 0.6; hud.flash(); hud.message('ENERGY BARRIER', 'bad', 900); break;
       case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
       case 'reset': audio.sfx('reset'); break;
+      case 'dash': audio.sfx('roll'); break;
+      case 'driftboost': audio.sfx('driftboost'); cam.shake = Math.max(cam.shake, 0.2); hud.message(e.v > 1 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '', 800); break;
       case 'checkpoint': {
         audio.sfx('checkpoint');
         const best = save.records.splits, d = best && best[e.v.idx] != null ? e.v.time - best[e.v.idx] : null;
@@ -305,6 +307,28 @@ function handleEvents() {
   }
   ev.length = 0;
 }
+// Vapour off the wingtips in a hard turn, and sparks under the ship in a drift.
+// The sparks go white, then blue, then orange as the drift boost charges up.
+function steerFx(p) {
+  const ship = ships[0];
+  tmp.copy(shipFwd).multiplyScalar(p.v * 0.86);
+  if (p.drifting && p.v > 50) {
+    const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
+    for (const side of [-1, 1]) {
+      pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
+      particles.spawn(pos, tmp, 7, 2, col, 0.17, 0.32);
+    }
+  } else if (Math.abs(p.steer) > 0.6 && p.v > 70) {
+    for (const side of [-1, 1]) {
+      pos.copy(shipPos).addScaledVector(shipRight, side * ship.span).addScaledVector(shipFwd, -1.5);
+      particles.spawn(pos, tmp, 0.8, 1, [0.5, 0.75, 1.1], 0.13, 0.24);
+    }
+  }
+  if (p.dashT > 0) {
+    pos.copy(shipPos).addScaledVector(shipFwd, -1);
+    particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
+  }
+}
 const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
 function sparkAt(r, type) {
   td.frame(r.s, P, T, R, N);
@@ -320,7 +344,9 @@ function placeShip(i, r, dt, gasOn) {
   td.frame(r.s, P, T, R, N);
   const hover = 0.95 + 0.06 * Math.sin(G.time * 3.1 + i * 1.7);
   pos.copy(P).addScaledVector(R, r.d).addScaledVector(N, hover);
-  const c = Math.cos(r.phi), s = Math.sin(r.phi);
+  // The nose is drawn turned a bit further than the physics says, so a turn reads clearly on screen.
+  const yawShown = r.phi * 1.6 + (r.drifting ? r.slip * 0.7 : 0);
+  const c = Math.cos(yawShown), s = Math.sin(yawShown);
   fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
   right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
   back.copy(fwd).negate();
@@ -329,8 +355,12 @@ function placeShip(i, r, dt, gasOn) {
   const boosting = r.boosting || r.padT > 0;
   ship.pw = damp(ship.pw, gasOn || boosting ? 1 : 0.12, 7, dt);
   ship.bs = damp(ship.bs, boosting ? 1 : 0, 7, dt);
-  ship.lean = damp(ship.lean, clamp(r.steer * 0.36 + r.slip * 1.1, -0.75, 0.75), 8, dt);
-  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0), 0, -ship.lean);
+  ship.lean = damp(ship.lean, clamp(r.steer * (r.isPlayer ? 0.56 : 0.42) + r.slip * 1.5, -1, 1), 9, dt);
+  // Barrel roll: one full spin and a small hop while the ship slides sideways.
+  let spin = 0, hop = 0;
+  if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
+  ship.body.position.y = hop;
+  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0), 0, -ship.lean - spin);
   ship.setFx(ship.pw, ship.bs, G.time + i, hover);
   nozL.copy(pos).addScaledVector(right, -ship.nx).addScaledVector(back, 2.2);
   nozR.copy(pos).addScaledVector(right, ship.nx).addScaledVector(back, 2.2);
@@ -345,7 +375,8 @@ function updateCamera(dt) {
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45), portrait = camera.aspect < 1;
   let fov;
   if (cam.mode === 'chase') {
-    cam.d = damp(cam.d, p.d, 9, dt);
+    cam.d = damp(cam.d, p.d, 5.5, dt);
+    cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
     cam.ang = damp(cam.ang, p.phi * 0.45 + p.vphi * 0.35, 4.5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
     const dist = 9.6 + 1.4 * sf + 2.8 * cam.bv + (portrait ? 3 : 0), height = 3.3 + 0.4 * sf + (portrait ? 0.8 : 0);
@@ -360,8 +391,9 @@ function updateCamera(dt) {
     pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
     look.copy(shipPos).addScaledVector(N, 0.5);
     fov = portrait ? 62 : 46;
+    cam.roll = damp(cam.roll, 0, 5, dt);
   }
-  camera.up.copy(N);
+  camera.up.copy(N).multiplyScalar(Math.cos(cam.roll)).addScaledVector(R, Math.sin(cam.roll));
   camera.position.copy(pos);
   camera.lookAt(look);
   if (cam.mode === 'orbit' && !portrait && G.state !== 'finished') {
@@ -434,6 +466,7 @@ function update(dt) {
     placeShip(r.id, r, dt, gasOn);
   }
   trails.commit();
+  if (G.state === 'race' && dt > 0) steerFx(p);
   updateCamera(dt);
   // The player's engines light up the road.
   const e = ships[0].engine, pw = ships[0].pw, bs = ships[0].bs;
@@ -452,7 +485,7 @@ function update(dt) {
   }
 
   if (live) {
-    audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : 0);
+    audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
     hud.race({
       place: p.place, total: R_.length, lap: clamp(p.lapDone + 1, 1, LAPS), laps: LAPS,
       time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.bestLap,

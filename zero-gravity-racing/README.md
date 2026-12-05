@@ -13,11 +13,14 @@ Play: https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo
 | Brake | BRAKE | S |
 | Turbo boost | BOOST | Space |
 | Drift | DRIFT | Shift |
+| Barrel roll (a quick hop sideways) | ROLL buttons above the arrows | Q and E |
 | Back to the middle of the road | | R |
 | Pause | Pause button | Esc |
 
 - Orange arrows on the road are boost pads.
 - Blue strips refill the boost bar. Drifting refills it a little too.
+- Steering: tap for a small move, hold for a big one. Let go and the ship straightens up.
+- Drift boost: hold DRIFT through a turn until the sparks under the ship turn blue, then let go for a free burst of speed.
 - Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.
 - Where the road splits, the left lane has boost pads and the right lane refills boost.
 
