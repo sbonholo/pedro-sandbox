@@ -46,18 +46,19 @@ function partsUpdate(dt, adv) {
 
 /* ---------- gems ---------- */
 const GEM_MAX = 110;
-const gems = { d: new Float64Array(GEM_MAX), th: new Float32Array(GEM_MAX), type: new Uint8Array(GEM_MAX), spin: new Float32Array(GEM_MAX), next: 0, live: 0 };
+// type: 1 gem, 2 big gem, 3 charge orb (hurts a boss), 4 star shard. h = extra height: high ones need a jump.
+const gems = { d: new Float64Array(GEM_MAX), th: new Float32Array(GEM_MAX), h: new Float32Array(GEM_MAX), type: new Uint8Array(GEM_MAX), spin: new Float32Array(GEM_MAX), next: 0, live: 0 };
 const gemMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.46, 0).scale(1, 1.3, 1), makeCrystalMat({ gain: 1.2, alpha: 0.95 }), GEM_MAX);
 gemMesh.frustumCulled = false; gemMesh.renderOrder = 0; gemMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 for (let i = 0; i < GEM_MAX; i++) { gemMesh.setMatrixAt(i, ZERO_M4); gemMesh.setColorAt(i, _col.set(0xffffff)); }
 scene.add(gemMesh);
-const gemColor = new THREE.Color(0x3dffc8), gemBigColor = new THREE.Color(0x6ab8ff);
-function spawnGem(d, th, type = 1) {
+const gemColor = new THREE.Color(0x3dffc8), gemBigColor = new THREE.Color(0x6ab8ff), orbColor = new THREE.Color(3.4, 2.5, 0.6), shardColor = new THREE.Color(2.4, 2.2, 3.2);
+function spawnGem(d, th, type = 1, h = 0) {
   for (let k = 0; k < GEM_MAX; k++) {
     const i = (gems.next + k) % GEM_MAX;
     if (gems.type[i] === 0) {
-      gems.d[i] = d; gems.th[i] = clamp(th, -THETA_MAX, THETA_MAX); gems.type[i] = type; gems.spin[i] = Math.random() * TAU; gems.next = (i + 1) % GEM_MAX;
-      gemMesh.setColorAt(i, type === 2 ? gemBigColor : gemColor); gemMesh.instanceColor.needsUpdate = true;
+      gems.d[i] = d; gems.th[i] = clamp(th, -THETA_MAX, THETA_MAX); gems.h[i] = h; gems.type[i] = type; gems.spin[i] = Math.random() * TAU; gems.next = (i + 1) % GEM_MAX;
+      gemMesh.setColorAt(i, type === 4 ? shardColor : type === 3 ? orbColor : type === 2 ? gemBigColor : gemColor); gemMesh.instanceColor.needsUpdate = true;
       return i;
     }
   }
@@ -69,10 +70,10 @@ const _gp = new THREE.Vector3(), _gs = new THREE.Vector3(), _ge = new THREE.Eule
 function gemsRender(dt) {
   for (let i = 0; i < GEM_MAX; i++) {
     const t = gems.type[i]; if (!t) continue;
-    gems.spin[i] += dt * 3.2;
-    surf(gems.d[i], gems.th[i], 1.15 + Math.sin(G.time * 3 + i) * 0.14, _gp);
+    gems.spin[i] += dt * (t >= 3 ? 6 : 3.2);
+    surf(gems.d[i], gems.th[i], 1.15 + gems.h[i] + Math.sin(G.time * 3 + i) * 0.14, _gp);
     _q.setFromEuler(_ge.set(gems.spin[i] * 0.35, gems.spin[i], 0));
-    const s = t === 2 ? 2.5 : 1.5; _gs.set(s, s, s);
+    const s = t === 2 ? 2.5 : t === 3 ? 2.1 + Math.sin(G.time * 9 + i) * 0.25 : t === 4 ? 1.9 : 1.5; _gs.set(s, t === 4 ? s * 0.55 : s, s);
     gemMesh.setMatrixAt(i, _m4.compose(_gp, _q, _gs));
   }
   gemMesh.instanceMatrix.needsUpdate = true;
@@ -125,12 +126,27 @@ const HZ_TYPES = {
   asteroid: { r: 1.9, trail: [0.55, 0.6, 0.75], burst: '#c8c0d8', make() {
     return new THREE.Mesh(rockGeo(1.9, 1, 0.42).scale(1.3, 1.3, 1.3), new THREE.MeshStandardMaterial({ color: 0x8a8490, roughness: 1, flatShading: true, emissive: 0x50100a, emissiveIntensity: 0.9 })); } },
   meteor: { r: 1.85, trail: [1.0, 0.42, 0.08], burst: '#ff7a1a', make() {
-    return new THREE.Mesh(rockGeo(5.3, 1, 0.4).scale(1.25, 1.25, 1.25), new THREE.MeshStandardMaterial({ color: 0x2a1206, roughness: 1, flatShading: true, emissive: 0xff5a12, emissiveIntensity: 2.0 })); } },
+    return new THREE.Mesh(rockGeo(5.3, 1, 0.4).scale(1.25, 1.25, 1.25), new THREE.MeshStandardMaterial({ color: 0x24100a, roughness: 1, flatShading: true, emissive: 0xff3a0a, emissiveIntensity: 0.42 })); } },
   shard: { r: 1.6, trail: [1.0, 0.2, 0.5], burst: '#ff4f9a', align: true, make() {
     return new THREE.Mesh(crystalGeo.clone().scale(1.15, 1.75, 1.15), makeCrystalMat({ gain: 1.6, alpha: 0.92, tint: 0xff2a6a })); } },
   cube: { r: 1.8, trail: [1.0, 0.3, 0.9], burst: '#ff4fc3', make() { return new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.9, 1.9), hazGlitchMat); } },
   plasma: { r: 1.75, trail: [0.8, 0.7, 1.0], burst: '#d0b0ff', make() {
     const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 2), hazPlasmaMat), mkHalo(0xb07aff, 6)); return g; } },
+  icicle: { r: 1.6, trail: [0.6, 0.9, 1.0], burst: '#bff6ff', align: true, make() {
+    return new THREE.Mesh(crystalGeo.clone().scale(1.0, 2.0, 1.0), makeCrystalMat({ gain: 1.5, alpha: 0.9, tint: 0xbfeaff })); } },
+  fireball: { r: 1.75, trail: [1.0, 0.45, 0.05], burst: '#ff8a1a', make() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.1, 0.15) })), mkHalo(0xff6a1a, 6.5)); return g; } },
+  block: { r: 1.85, trail: [1.0, 0.85, 0.5], burst: '#e0c890', make() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xb89a6a, roughness: 0.95, flatShading: true })));
+    const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.6, 2.9) });
+    for (const [x, y, z, ry, rx] of [[0, 0, 1.02, 0, 0], [0, 0, -1.02, 0, 0], [1.02, 0, 0, Math.PI / 2, 0], [-1.02, 0, 0, Math.PI / 2, 0], [0, 1.02, 0, 0, Math.PI / 2]]) {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 4, 4), gm); t.position.set(x, y, z); t.rotation.set(rx, ry, Math.PI / 4); g.add(t); }
+    return g; } },
+  voidorb: { r: 1.75, trail: [0.7, 0.3, 1.0], burst: '#b07aff', make() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(1.05, 18, 12), new THREE.MeshBasicMaterial({ color: 0x050008 })), mkHalo(0x8a3cff, 7));
+    const t = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.06, 6, 30), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 0.9, 3.0) })); t.rotation.x = 1.2; g.add(t); return g; } },
+  spear: { r: 1.5, trail: [1.0, 0.95, 0.6], burst: '#fff0a0', align: true, make() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0).scale(1, 4.2, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.6, 1.2) })), mkHalo(0xffe98a, 6)); return g; } },
 };
 const trailGeo = new THREE.ConeGeometry(1.25, 11, 10, 1, true).translate(0, 5.5, 0);
 const trailMats = {};
@@ -159,16 +175,16 @@ for (let i = 0; i < HZ_MAX; i++) {
   hazards.push({ active: false, type: 'drone', d: 0, th: 0, t: 0, fallT: 1.3, landed: false, age: 0, r: 1.2, offUp: 70, offF: 40, offL: 0,
     spin: new THREE.Vector3(), hitDone: false, passDone: false, group, trail, beam, models: {}, model: null });
 }
-function spawnHazard(type, d, th, fallT) {
+function spawnHazard(type, d, th, fallT, big = false) {
   const h = hazards.find((x) => !x.active);
   if (!h) return null;
   const T = HZ_TYPES[type];
-  h.active = true; h.type = type; h.d = d; h.th = th; h.t = 0; h.fallT = fallT; h.landed = false; h.age = 0; h.r = T.r; h.hitDone = false; h.passDone = false;
+  h.active = true; h.type = type; h.d = d; h.th = th; h.t = 0; h.fallT = fallT; h.landed = false; h.age = 0; h.r = T.r * (big ? 1.95 : 1); h.big = big; h.hitDone = false; h.passDone = false;
   h.offUp = 64 + Math.random() * 26; h.offF = 26 + Math.random() * 34; h.offL = (Math.random() - 0.5) * 44;
   h.spin.set(rnd(-3, 3), rnd(-3, 3), rnd(-3, 3));
   if (!h.models[type]) { h.models[type] = T.make(); h.group.add(h.models[type]); }
   for (const k in h.models) h.models[k].visible = k === type;
-  h.model = h.models[type]; h.model.rotation.set(0, 0, 0); h.model.scale.setScalar(1.45);
+  h.model = h.models[type]; h.model.rotation.set(0, 0, 0); h.model.scale.setScalar(big ? 3.0 : 1.45); h.trail.scale.x = h.trail.scale.z = big ? 2.1 : 1;
   h.trail.material = trailMats[type]; h.trail.visible = true;
   h.group.visible = true;
   return h;
@@ -196,7 +212,7 @@ function hazardsRender(dt) {
       h.beam.position.copy(_hzf.pos).addScaledVector(_hzf.up, -h.r * 0.45);
       h.beam.quaternion.copy(h.trail.quaternion);
       h.beam.scale.set(h.r * 0.5, len, h.r * 0.5);
-      h.trail.scale.set(1, 0.6 + u * 1.2, 1);
+      h.trail.scale.y = 0.6 + u * 1.2;
     } else {
       h.trail.visible = false; h.beam.visible = false;
       if (T.align) { h.model.quaternion.setFromRotationMatrix(_m4.makeBasis(_hzf.right, _hzf.up, _v3a.copy(_hzf.fwd).negate())); if (h.type === 'drone') h.model.rotateY(G.time * 2); }
@@ -205,5 +221,5 @@ function hazardsRender(dt) {
     const dd = h.d - G.d;
     if (n < MARKS && dd > -4 && dd < 420) { marks[n++].set(dd, h.th, h.r * 1.12, h.landed ? 1 + Math.min(h.age, 1) : u); }
   }
-  for (; n < MARKS; n++) marks[n].set(0, 0, 0, 0);
+  return n;
 }

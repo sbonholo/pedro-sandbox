@@ -51,6 +51,19 @@ void main(){
     col += wc*win*step(0.68, r)*0.5*aa + vCol*0.04*(1.0 - aa);
     float by = -(18.0 + vId*60.0);
     col += vCol*(1.0 - smoothstep(0.7, 1.0, abs(vL.y - by)))*1.1;
+    // a tall neon strip and a big animated sign on the wider towers
+    float far = 1.0 - smoothstep(260.0, 520.0, vFogD);
+    float sx = abs(uv.x - (vId - 0.5)*hs.x*1.2);
+    col += vCol.gbr*(1.0 - smoothstep(0.25, 0.6, sx))*step(vL.y, -6.0)*step(-150.0, vL.y)*0.55*far*step(0.35, vId);
+    vec2 sg = vec2(uv.x + (vId - 0.5)*4.0, vL.y + 34.0 + vId*40.0)/vec2(min(hs.x, hs.z)*0.62, 11.0);
+    if(abs(sg.x) < 1.0 && abs(sg.y) < 1.0 && hs.x > 8.0){
+      float bars = step(0.45, fract(sg.y*3.0 - uTime*(0.6 + vId) + step(0.0, sg.x)*0.5));
+      float frame = step(0.86, max(abs(sg.x), abs(sg.y)));
+      col = mix(col, mix(vCol.brg, vec3(1.0), 0.25)*(0.25 + 0.75*bars)*1.25, (1.0 - frame)*0.85*far) + vCol*frame*1.4*far;
+    }
+  } else {
+    float bd = length(vL.xz);
+    col += vec3(2.2, 0.12, 0.1)*(1.0 - smoothstep(0.5, 1.2, bd))*step(0.5, fract(uTime*0.7 + vId*5.0));
   }
   col += vCol*edge*1.5;
   float ff = smoothstep(uFogNear, uFogFar, vFogD);
@@ -160,12 +173,48 @@ class InstPool {
     if (this.cdirty) { this.mesh.instanceColor.needsUpdate = true; this.cdirty = false; }
   }
 }
-const P_BUILD = new InstPool(new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), buildingMat, 140);
+const P_BUILD = new InstPool(new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), buildingMat, 210);
 const P_ROCK = new InstPool(rockGeo(3.7, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, flatShading: true }), 150);
-const P_CRYS = new InstPool(crystalGeo, makeCrystalMat({ gain: 0.62, alpha: 0.8 }), 190);
+const P_CRYS = new InstPool(crystalGeo, makeCrystalMat({ gain: 0.62, alpha: 0.8 }), 260);
 const P_WIRE = new InstPool(new THREE.BoxGeometry(1, 1, 1), wireMat, 150);
-const P_GATE = new InstPool(new THREE.TorusGeometry(17, 0.7, 6, 44), new THREE.MeshBasicMaterial({ color: 0xffffff }), 10);
-const ALL_POOLS = [P_BUILD, P_ROCK, P_CRYS, P_WIRE, P_GATE];
+const P_GATE = new InstPool(new THREE.TorusGeometry(17, 0.7, 6, 44), new THREE.MeshBasicMaterial({ color: 0xffffff }), 14);
+// glowing orbs: a dark or bright ball with a rim of light in the instance colour (dark matter, fire, light)
+const orbMat = new THREE.ShaderMaterial({
+  uniforms: { ...fogU },
+  vertexShader: `varying vec3 vWN; varying vec3 vW; varying vec3 vCol; varying float vFogD;
+    void main(){
+      #ifdef USE_INSTANCING
+        mat4 im = instanceMatrix;
+      #else
+        mat4 im = mat4(1.0);
+      #endif
+      #ifdef USE_INSTANCING_COLOR
+        vCol = instanceColor;
+      #else
+        vCol = vec3(1.0);
+      #endif
+      vec4 wp = modelMatrix*im*vec4(position, 1.0); vW = wp.xyz; vWN = normalize(mat3(modelMatrix*im)*normal);
+      vec4 mv = viewMatrix*wp; vFogD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `${GLSL_FOG_PARS} varying vec3 vWN; varying vec3 vW; varying vec3 vCol; varying float vFogD;
+    void main(){ float f = clamp(1.0 - abs(dot(normalize(vWN), normalize(cameraPosition - vW))), 0.0, 1.0);
+      vec3 col = clamp(vCol, 0.0, 12.0)*(f*f*1.5 + 0.035);
+      col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, vFogD)*0.85);
+      gl_FragColor = vec4(col, 1.0); ${GLSL_OUT} }`,
+});
+const stoneMat = () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.05, flatShading: true });
+const P_ROCK2 = new InstPool(rockGeo(9.1, 0, 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true }), 110);
+const P_ORB = new InstPool(new THREE.SphereGeometry(1, 20, 12), orbMat, 70);
+// a fluted column with a square cap; its top sits at the placed point and it reaches far down
+const pillarGeo = (() => {
+  const shaft = new THREE.CylinderGeometry(0.42, 0.46, 1, 10, 1).translate(0, -0.5, 0).toNonIndexed();
+  const cap = new THREE.BoxGeometry(1.15, 0.02, 1.15).translate(0, -0.01, 0).toNonIndexed();
+  const g = new THREE.BufferGeometry(), a = shaft.attributes, c = cap.attributes;
+  for (const k of ['position', 'normal']) { const arr = new Float32Array(a[k].count * 3 + c[k].count * 3); arr.set(a[k].array, 0); arr.set(c[k].array, a[k].count * 3); g.setAttribute(k, new THREE.BufferAttribute(arr, 3)); }
+  return g;
+})();
+const P_PILLAR = new InstPool(pillarGeo, stoneMat(), 90);
+const P_PYR = new InstPool(new THREE.ConeGeometry(1, 1, 4, 1).rotateY(Math.PI / 4), stoneMat(), 60);
+const ALL_POOLS = [P_BUILD, P_ROCK, P_ROCK2, P_CRYS, P_WIRE, P_GATE, P_ORB, P_PILLAR, P_PYR];
 P_CRYS.mesh.renderOrder = 0;
 
 const CELL = 26;
@@ -184,29 +233,58 @@ const PAL = {
   crystal: ['#2dffb0', '#35b8ff', '#8a6cff', '#5affe0', '#3dff8a'],
   glitch: ['#ff4fc3', '#35e8ff', '#ffe45a', '#8a5cff'],
   core: ['#fff3d0', '#ffd27a', '#ffffff'],
+  ice: ['#9fd8f0', '#6ab8e8', '#c8ecff', '#7a98e0'], snow: ['#9fb4cc', '#8298b4', '#b8c8dc'],
+  lavaRock: ['#2a1410', '#3a1a12', '#1a0c0a'], fire: ['#ff5a12', '#ffb02a', '#ff2a0a'],
+  sand: ['#d8b880', '#c8a064', '#e8cc98', '#b08a58'], glyph: ['#5af0ff', '#ffe08a'],
+  voidRock: ['#1a1030', '#120a24', '#221440'], voidGlow: ['#b03cff', '#35e8ff', '#ff4fc3'],
+  marble: ['#b8a888', '#a89474', '#c8bc9c'], gold: ['#ffc23a', '#ffd870', '#e8a82a'],
+  starlight: ['#c8e6ff', '#ff9ae8', '#ffffff'], blood: ['#ff2a5a', '#b03cff'],
 };
 function spawnCell(c) {
-  const stage = G.stage, u = uniOf(stage), hue = lapOf(stage) * 0.11, dens = Q().props;
-  const rng = mulberry((c * 2654435761 + stage * 97 + 13) >>> 0);
+  const u = G.theme, hue = G.themeHue, dens = Q().props;
+  const rng = mulberry((c * 2654435761 + Math.floor(G.themeSeed * 977) + 13) >>> 0);
   const list = [], d0 = c * CELL;
   const pickCol = (arr, gain = 1) => { _col.set(arr[(rng() * arr.length) | 0]); if (hue) _col.offsetHSL(hue, 0, 0); if (gain !== 1) _col.multiplyScalar(gain); return _col; };
-  const rock = (side, pal, minDist, maxDist, maxSize) => {
+  const sideOf = () => (rng() < 0.5 ? -1 : 1);
+  const rock = (side, pal, minDist, maxDist, maxSize, pool = P_ROCK) => {
     const d = d0 + rng() * CELL, s = 1.8 + rng() * rng() * maxSize, dist = minDist + s + rng() * rng() * (maxDist - minDist);
-    placeProp(list, P_ROCK, d, pathX(d) + side * dist, pathY(d) + (rng() - 0.5) * (40 + dist * 0.8), s * (0.7 + rng() * 0.6), s * (0.6 + rng() * 0.5), s * (0.7 + rng() * 0.6), rng() * TAU, rng() * TAU, rng() * TAU, pickCol(pal));
+    const x = pathX(d) + side * dist, y = pathY(d) + (rng() - 0.5) * (40 + dist * 0.8);
+    placeProp(list, pool, d, x, y, s * (0.7 + rng() * 0.6), s * (0.6 + rng() * 0.5), s * (0.7 + rng() * 0.6), rng() * TAU, rng() * TAU, rng() * TAU, pickCol(pal));
+    // big rocks drag a few small ones along
+    if (s > 7 && dens > 0.7) for (let k = 0; k < 3; k++) { const q = 0.7 + rng() * 1.4; placeProp(list, P_ROCK2, d + (rng() - 0.5) * s * 2.6, x + (rng() - 0.5) * s * 3, y + (rng() - 0.5) * s * 3, q, q * 0.8, q, rng() * TAU, rng() * TAU, 0, pickCol(pal)); }
   };
   const crys = (side, pal, minDist, maxDist, maxSize, gain = 1) => {
     const d = d0 + rng() * CELL, s = 1.6 + rng() * rng() * maxSize, dist = minDist + s * 0.6 + rng() * (maxDist - minDist);
-    placeProp(list, P_CRYS, d, pathX(d) + side * dist, pathY(d) + (rng() - 0.55) * (30 + dist * 0.6), s * (0.6 + rng() * 0.5), s * (1.3 + rng() * 1.3), s * (0.6 + rng() * 0.5), (rng() - 0.5) * 1.1, rng() * TAU, (rng() - 0.5) * 1.1, pickCol(pal, gain));
+    const x = pathX(d) + side * dist, y = pathY(d) + (rng() - 0.55) * (30 + dist * 0.6), rx = (rng() - 0.5) * 1.1, rz = (rng() - 0.5) * 1.1;
+    placeProp(list, P_CRYS, d, x, y, s * (0.6 + rng() * 0.5), s * (1.3 + rng() * 1.3), s * (0.6 + rng() * 0.5), rx, rng() * TAU, rz, pickCol(pal, gain));
+    // crystals grow in clusters
+    if (s > 3 && dens > 0.7) for (let k = 0; k < 2; k++) { const q = s * (0.3 + rng() * 0.3); placeProp(list, P_CRYS, d + (rng() - 0.5) * s, x + (rng() - 0.5) * s * 1.2, y - s * 0.4, q * 0.7, q * 1.6, q * 0.7, rx + (rng() - 0.5) * 1.2, rng() * TAU, rz + (rng() - 0.5) * 1.2, pickCol(pal, gain)); }
   };
-  const sideOf = () => (rng() < 0.5 ? -1 : 1);
+  const orb = (side, pal, minDist, maxDist, maxSize, gain) => {
+    const d = d0 + rng() * CELL, s = 1.2 + rng() * rng() * maxSize, dist = minDist + s + rng() * (maxDist - minDist);
+    placeProp(list, P_ORB, d, pathX(d) + side * dist, pathY(d) + (rng() - 0.5) * (50 + dist * 0.6), s, s, s, 0, 0, 0, pickCol(pal, gain));
+  };
+  const pillar = (side, pal, minDist, maxDist, wide) => {
+    const d = d0 + rng() * CELL, w = (3 + rng() * 5) * wide, dist = minDist + w + rng() * (maxDist - minDist);
+    placeProp(list, P_PILLAR, d, pathX(d) + side * dist, pathY(d) + (-10 + rng() * 60), w, 300, w, 0, rng() * TAU, 0, pickCol(pal));
+  };
+  const gate = (pal, gain, every) => {
+    if (c % every !== 0) return;
+    const f = frameAt(d0, _sf);
+    _pp.set(f.p.x, f.p.y, -(d0 - G.dBase)); _pq.setFromUnitVectors(Z_AXIS, f.t); _ps.set(1, 1, 1);
+    const i = P_GATE.add(_pp, _pq, _ps, pickCol(pal, gain));
+    if (i >= 0) list.push([P_GATE, i]);
+  };
   switch (u.id) {
     case 'city': {
       const rows = [[36, 20], [74, 36], [128, 70]];
       for (let r = 0; r < 3; r++) {
         if (rng() > 0.55 + 0.4 * dens) continue;
         const d = d0 + rng() * CELL, k = 1 + r * 0.3, w = (13 + rng() * 14) * k, dp = (13 + rng() * 14) * k, dist = rows[r][0] + rng() * rows[r][1];
-        const top = pathY(d) + (-14 + rng() * 46) + r * rng() * 46;
-        placeProp(list, P_BUILD, d, pathX(d) - dist - w * 0.5, top, w, 340, dp, 0, (rng() - 0.5) * 0.5, 0, pickCol(PAL.city));
+        const top = pathY(d) + (-14 + rng() * 46) + r * rng() * 46, x = pathX(d) - dist - w * 0.5, ry = (rng() - 0.5) * 0.5;
+        placeProp(list, P_BUILD, d, x, top, w, 340, dp, 0, ry, 0, pickCol(PAL.city));
+        if (rng() < 0.4 * dens) { const sh = 14 + rng() * 34; placeProp(list, P_BUILD, d, x + (rng() - 0.5) * w * 0.4, top + sh, 1.1, sh, 1.1, 0, ry, 0, _col); }   // antenna
+        else if (rng() < 0.3 * dens) { const sw = w * 0.45; placeProp(list, P_BUILD, d, x, top + 9 + rng() * 10, sw, 22, sw, 0, ry, 0, _col); }                          // stepped crown
       }
       if (rng() < 0.36 * dens) rock(1, PAL.cityRock, 26, 150, 9);
       if (rng() < 0.3 * dens) crys(1, PAL.cityCrys, 26, 130, 8);
@@ -214,15 +292,28 @@ function spawnCell(c) {
     }
     case 'space':
       for (let k = 0; k < 3; k++) if (rng() < dens) rock(sideOf(), PAL.space, 22, 190, 17);
+      if (rng() < 0.5 * dens) rock(sideOf(), PAL.space, 18, 90, 2.5, P_ROCK2);
       if (rng() < 0.45 * dens) crys(sideOf(), PAL.spaceCrys, 26, 140, 7);
       break;
     case 'meteor':
       for (let k = 0; k < 2; k++) if (rng() < dens) rock(sideOf(), PAL.meteor, 22, 170, 20);
       for (let k = 0; k < 2; k++) if (rng() < 0.6 * dens) crys(sideOf(), PAL.meteorCrys, 24, 150, 5, 1.6);
+      if (rng() < 0.3 * dens) orb(sideOf(), PAL.fire, 30, 160, 3, 5);
+      break;
+    case 'frozen':
+      for (let k = 0; k < 3; k++) if (rng() < dens) crys(sideOf(), PAL.ice, 22, 170, 22, 0.9);
+      if (rng() < 0.7 * dens) rock(sideOf(), PAL.snow, 24, 170, 12);
+      if (rng() < 0.4 * dens) rock(sideOf(), PAL.snow, 18, 80, 2, P_ROCK2);
+      gate(PAL.ice, 0.45, 9);
       break;
     case 'crystal':
       for (let k = 0; k < 3; k++) if (rng() < dens) crys(sideOf(), PAL.crystal, 24, 170, 26);
       if (rng() < 0.25 * dens) rock(sideOf(), PAL.space, 30, 160, 8);
+      break;
+    case 'inferno':
+      for (let k = 0; k < 2; k++) if (rng() < dens) rock(sideOf(), PAL.lavaRock, 22, 170, 18);
+      for (let k = 0; k < 2; k++) if (rng() < 0.8 * dens) crys(sideOf(), PAL.fire, 22, 150, 9, 1.4);
+      for (let k = 0; k < 2; k++) if (rng() < 0.6 * dens) orb(sideOf(), PAL.fire, 24, 170, 4.5, 3.5);
       break;
     case 'glitch':
       for (let k = 0; k < 3; k++) {
@@ -231,16 +322,50 @@ function spawnCell(c) {
         placeProp(list, P_WIRE, d, pathX(d) + side * dist, pathY(d) + (rng() - 0.5) * 90, s, s * (0.5 + rng() * 1.6), s, rng() * 0.8, rng() * TAU, rng() * 0.8, pickCol(PAL.glitch));
       }
       break;
-    case 'core': {
-      if (c % 4 === 0) {
-        const f = frameAt(d0, _sf);
-        _pp.set(f.p.x, f.p.y, -(d0 - G.dBase)); _pq.setFromUnitVectors(Z_AXIS, f.t); _ps.set(1, 1, 1);
-        const i = P_GATE.add(_pp, _pq, _ps, pickCol(PAL.core, 2.2));
-        if (i >= 0) list.push([P_GATE, i]);
+    case 'ancient': {
+      for (let k = 0; k < 2; k++) if (rng() < 0.8 * dens) pillar(sideOf(), PAL.sand, 26, 150, 1);
+      if (rng() < 0.45 * dens) {                                          // a floating monument: two pyramids tip to tip, with a glowing heart
+        const d = d0 + rng() * CELL, s = 9 + rng() * 22, side = sideOf(), x = pathX(d) + side * (40 + s + rng() * 130), y = pathY(d) + (rng() - 0.4) * 80, ry = rng() * TAU;
+        placeProp(list, P_PYR, d, x, y + s * 0.62, s, s * 1.2, s, 0, ry, 0, pickCol(PAL.sand));
+        placeProp(list, P_PYR, d, x, y - s * 0.62, s, s * 1.2, s, Math.PI, ry, 0, pickCol(PAL.sand));
+        placeProp(list, P_ORB, d, x, y, s * 0.16, s * 0.16, s * 0.16, 0, 0, 0, pickCol(PAL.glyph, 7));
       }
-      for (let k = 0; k < 2; k++) if (rng() < 0.8 * dens) crys(sideOf(), PAL.core, 24, 150, 6, 1.5);
+      if (rng() < 0.5 * dens) rock(sideOf(), PAL.sand, 24, 160, 7, P_ROCK2);
+      gate(PAL.sand, 0.9, 11);
       break;
     }
+    case 'dark':
+      for (let k = 0; k < 2; k++) if (rng() < 0.9 * dens) orb(sideOf(), PAL.voidGlow, 24, 180, 13, 2.6);
+      for (let k = 0; k < 2; k++) if (rng() < 0.7 * dens) rock(sideOf(), PAL.voidRock, 22, 170, 12);
+      if (rng() < 0.5 * dens) { const d = d0 + rng() * CELL, s = 3 + rng() * 10, side = sideOf(); placeProp(list, P_WIRE, d, pathX(d) + side * (30 + s + rng() * 140), pathY(d) + (rng() - 0.5) * 90, s, s, s, rng(), rng() * TAU, rng(), pickCol(PAL.voidGlow, 0.6)); }
+      gate(PAL.voidGlow, 0.9, 13);
+      break;
+    case 'divine':
+      for (let k = 0; k < 2; k++) if (rng() < 0.9 * dens) pillar(sideOf(), PAL.marble, 28, 150, 1.5);
+      for (let k = 0; k < 2; k++) if (rng() < 0.6 * dens) orb(sideOf(), PAL.gold, 24, 170, 3.5, 3);
+      if (rng() < 0.4 * dens) crys(sideOf(), PAL.gold, 26, 150, 8, 1.1);
+      gate(PAL.gold, 0.8, 6);
+      break;
+    case 'core':
+      gate(PAL.core, 0.5, 4);
+      for (let k = 0; k < 2; k++) if (rng() < 0.8 * dens) crys(sideOf(), PAL.core, 24, 150, 6, 1.5);
+      if (rng() < 0.4 * dens) orb(sideOf(), PAL.core, 26, 160, 4, 3);
+      break;
+    case 'vault':
+      gate(PAL.gold, 0.8, 5);
+      for (let k = 0; k < 3; k++) if (rng() < dens) crys(sideOf(), PAL.gold, 22, 140, 9, 1.2);
+      if (rng() < 0.6) orb(sideOf(), PAL.gold, 24, 150, 3, 3);
+      break;
+    case 'starlight':
+      for (let k = 0; k < 3; k++) if (rng() < dens) orb(sideOf(), PAL.starlight, 22, 190, 2.5, 3.5);
+      if (rng() < 0.6 * dens) crys(sideOf(), PAL.starlight, 24, 150, 10, 1.0);
+      gate(PAL.starlight, 0.7, 7);
+      break;
+    case 'gauntlet':
+      for (let k = 0; k < 2; k++) if (rng() < dens) rock(sideOf(), PAL.voidRock, 20, 150, 14);
+      for (let k = 0; k < 2; k++) if (rng() < 0.8 * dens) crys(sideOf(), PAL.blood, 22, 150, 12, 1.5);
+      gate(PAL.blood, 0.9, 5);
+      break;
   }
   props.cells.set(c, list);
 }

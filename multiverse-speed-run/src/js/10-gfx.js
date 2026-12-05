@@ -51,22 +51,34 @@ function pickQuality() {
 }
 const Q = () => QUALITY[qLevel];
 
-/* ---------- post-processing: bloom, then a speed blur with a little colour split ---------- */
+/* ---------- post-processing: bloom, then speed blur, shockwave ripple, heat shimmer and a little colour split ---------- */
+const U_TIME_REF = { value: 0 };
 const FinalShader = {
-  uniforms: { tDiffuse: { value: null }, uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uBlur: { value: 0 }, uCA: { value: 0 }, uWarp: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uBlur: { value: 0 }, uCA: { value: 0 }, uWarp: { value: 0 },
+    uShockR: { value: 9 }, uShockS: { value: 0 }, uHaze: { value: 0 }, uTime: U_TIME_REF, uAspect: { value: 1.7 }, uTint: { value: new THREE.Color(0, 0, 0) }, uHero: { value: new THREE.Vector2(0.5, 0.35) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uBlur; uniform float uCA; uniform float uWarp; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uBlur; uniform float uCA; uniform float uWarp;
+    uniform float uShockR; uniform float uShockS; uniform float uHaze; uniform float uTime; uniform float uAspect; uniform vec3 uTint; uniform vec2 uHero; varying vec2 vUv;
     void main(){
       vec2 dir = vUv - uCenter; float dist = length(dir);
       vec2 uv = vUv - dir*uWarp*(0.35 - dist*dist);
-      float amt = uBlur*smoothstep(0.06, 0.8, dist);
+      // a shockwave ring that ripples outward across the screen
+      float dl = length(vec2(dir.x*uAspect, dir.y)); float sh = dl - uShockR;
+      float ring = exp(-min(sh*sh*120.0, 30.0))*uShockS;
+      uv -= (dir/max(dist, 1e-4))*ring*0.035;
+      // the air shimmers at the edges at extreme speed
+      float edge = smoothstep(0.22, 0.7, dist);
+      uv += vec2(sin(vUv.y*64.0 + uTime*21.0), cos(vUv.x*52.0 - uTime*17.0))*uHaze*0.0024*edge;
+      // blur grows toward the edges, and the runner's own patch of screen stays sharp
+      float amt = uBlur*smoothstep(0.05, 0.75, dist)*(0.2 + 0.8*smoothstep(0.06, 0.3, length((vUv - uHero)*vec2(uAspect, 1.0))));
       vec3 acc = vec3(0.0); float tw = 0.0;
-      for(int i = 0; i < 6; i++){ float t = float(i)/5.0; float w = 1.0 - t*0.55; acc += texture2D(tDiffuse, uv - dir*amt*t*0.26).rgb*w; tw += w; }
+      for(int i = 0; i < 8; i++){ float t = float(i)/7.0; float w = 1.0 - t*0.55; acc += texture2D(tDiffuse, uv - dir*amt*t*0.34).rgb*w; tw += w; }
       vec3 col = acc/tw;
-      float ca = (uCA + uBlur*0.35)*dist*0.022;
+      float ca = (uCA + uBlur*0.4)*dist*0.022;
       col.r = mix(col.r, texture2D(tDiffuse, uv - dir*ca).r, 0.65);
       col.b = mix(col.b, texture2D(tDiffuse, uv + dir*ca).b, 0.65);
+      col += vec3(1.0, 0.95, 0.82)*ring*0.3 + uTint*edge;
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -142,14 +154,43 @@ void main(){
     vec3 sunc = mix(vec3(1.0, 0.25, 0.65), vec3(1.0, 0.9, 0.3), smoothstep(-0.8, 0.9, sy));
     col = mix(col, sunc*1.0, disc*stripes);
     col += vec3(1.0, 0.3, 0.7)*exp(-ang*ang*7.0)*0.16;
-  } else if(uMode > 4.5){
+  } else if(uMode > 4.5 && uMode < 5.5){
     float r = acos(clamp(-dir.z, -1.0, 1.0));
     float a = atan(dir.y, dir.x + 1e-5);
     float sp = sin(a*3.0 + log(r + 0.06)*5.5 + fbm(dir*3.0)*4.0);
     float sp2 = sin(a*5.0 - log(r + 0.06)*8.0 + 1.3);
     float fall = exp(-r*r*0.55);
-    col += mix(uNebA, uNebB, 0.5 + 0.5*sp2)*(0.5 + 0.5*sp)*fall*0.5;
-    col += vec3(1.0, 0.95, 0.85)*exp(-r*r*14.0)*1.3;
+    col += mix(uNebA, uNebB, 0.5 + 0.5*sp2)*(0.5 + 0.5*sp)*fall*0.4;
+    col += vec3(1.0, 0.9, 0.75)*exp(-r*r*22.0)*0.7;
+  } else if(uMode > 5.5 && uMode < 6.5){
+    // divine: a sun high ahead with rays fanning out, and a bright band of cloud on the horizon
+    vec3 sd = normalize(vec3(0.0, 0.62, -0.78));
+    float ang = acos(clamp(dot(dir, sd), -1.0, 1.0));
+    float az = atan(dir.x, dir.y*0.78 + dir.z*0.62 + 1e-5);
+    float rr = 0.5 + 0.5*sin(az*14.0 + fbm(vec3(az*2.0, 1.0, uSeed))*5.0);
+    col += vec3(1.0, 0.88, 0.6)*rr*rr*rr*exp(-ang*1.6)*0.2;
+    col += vec3(1.0, 0.9, 0.7)*exp(-ang*ang*12.0)*0.6;
+    float cy = (y + 0.05)/0.2;
+    float cb = smoothstep(0.42, 0.75, fbm(vec3(lon*1.6, y*7.0, uSeed)))*exp(-cy*cy);
+    col = mix(col, vec3(0.85, 0.72, 0.52), cb*0.45);
+  } else if(uMode > 6.5 && uMode < 7.5){
+    // dark matter: a black hole that swallows the stars, with a thin burning ring and a tilted disc of light
+    vec3 bd = normalize(vec3(0.42, 0.34, -0.84));
+    float ang = acos(clamp(dot(dir, bd), -1.0, 1.0));
+    float dx = dot(dir, normalize(vec3(bd.z, 0.0, -bd.x))); float dy = dir.y - bd.y;
+    float el = length(vec2(dx, dy*4.5));
+    float de = (el - 0.36)/0.1; float disc = exp(-de*de)*(0.6 + 0.4*sin(dx*30.0 + uSeed));
+    float rg = (ang - 0.2)/0.022; float ringB = exp(-rg*rg);
+    float ha = (ang - 0.3)/0.13;
+    col += uNebA*exp(-ha*ha)*0.3;
+    col *= smoothstep(0.172, 0.2, ang);
+    col += mix(uNebB, vec3(1.0, 0.9, 0.8), 0.65)*ringB*1.2 + mix(uNebA, vec3(1.0, 0.8, 0.9), 0.4)*disc*0.8;
+  } else if(uMode > 8.5){
+    // inferno: the glow of a sea of fire below, with dark smoke climbing out of it
+    float gy = (y + 0.38)/0.34;
+    col += vec3(1.0, 0.3, 0.04)*exp(-gy*gy)*0.42*(0.55 + 0.45*fbm(vec3(lon*3.0, y*4.0, uSeed)));
+    float smoke = smoothstep(0.45, 0.8, fbm(vec3(lon*2.0, y*3.0 - 1.0, uSeed + 4.0)));
+    col *= 1.0 - smoke*0.5*smoothstep(-0.1, 0.5, y);
   }
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }`;
@@ -171,11 +212,11 @@ function makeSkyRT(w) {
 }
 let skyRT = null, envRT = makeSkyRT(256), envMap = null;
 const pmrem = new THREE.PMREMGenerator(renderer);
-function bakeSky(rt, stage) {
-  const u = uniOf(stage), sk = u.sky, hue = lapOf(stage) * 0.11, U = skyBakeMat.uniforms;
+function bakeSky(rt, u, hue, seed) {
+  const sk = u.sky, U = skyBakeMat.uniforms;
   const set = (uni, hex) => { uni.value.set(hex); if (hue) uni.value.offsetHSL(hue, 0, 0); };
   set(U.uTop, sk.top); set(U.uMid, sk.mid); set(U.uHor, sk.hor); set(U.uBot, sk.bot); set(U.uNebA, sk.nebA); set(U.uNebB, sk.nebB);
-  U.uNeb.value = sk.neb; U.uSide.value = sk.side; U.uSeed.value = (stage % 6) * 1.37 + lapOf(stage) * 0.61; U.uMode.value = u.mode;
+  U.uNeb.value = sk.neb; U.uSide.value = sk.side; U.uSeed.value = seed; U.uMode.value = u.mode;
   const prev = renderer.getRenderTarget();
   renderer.setRenderTarget(rt); renderer.render(skyBakeScene, skyBakeCam); renderer.setRenderTarget(prev);
 }
@@ -233,3 +274,6 @@ const planetMat = new THREE.ShaderMaterial({
 const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), planetMat); skyGroup.add(planet);
 const planetRing = new THREE.Mesh(new THREE.RingGeometry(1.35, 2.25, 72), new THREE.MeshBasicMaterial({ color: 0xa8875f, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, fog: false }));
 planetRing.rotation.set(1.25, 0.3, 0); planet.add(planetRing);
+const moonMat = planetMat.clone();
+moonMat.uniforms.uC1.value.set(0x6a6a7a); moonMat.uniforms.uC2.value.set(0xb8b8c8); moonMat.uniforms.uRim.value.set(0xd8d8f0);
+const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), moonMat); skyGroup.add(moon);

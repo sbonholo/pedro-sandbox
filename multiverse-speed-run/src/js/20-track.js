@@ -1,7 +1,7 @@
 /* ---------- the energy tube ---------- */
 // Shared uniforms. uD is the runner's distance wrapped to the path period.
-const U_D = { value: 0 }, U_TIME = { value: 0 }, U_SPEEDN = { value: 0 }, U_FAR = { value: 480 }, U_PX = { value: 600 };
-const MARKS = 10;
+const U_D = { value: 0 }, U_TIME = U_TIME_REF, U_SPEEDN = { value: 0 }, U_FAR = { value: 480 }, U_PX = { value: 600 };
+const MARKS = 10, HOLES = 3;
 
 // A strip of rings along the path. position.x = distance ahead of the runner, position.y = angle around the tube.
 function makePathStrip(dMin, dMax, step, radial) {
@@ -37,13 +37,15 @@ const tubeU = {
   uAura: { value: new THREE.Color(0x49e6ff) }, uAuraPow: { value: 1 }, uHot: { value: 0 },
   uGlass: { value: new THREE.Color(0x0a2f7a) }, uGrid: { value: new THREE.Color(0x38e9ff) }, uGrid2: { value: new THREE.Color(0x2e6dff) }, uRing: { value: new THREE.Color(0xffa52a) },
   uMarks: { value: Array.from({ length: MARKS }, () => new THREE.Vector4(0, 0, 0, 0)) },
-  uFogColor: fogU.uFogColor,
+  uFogColor: fogU.uFogColor, tSky: { value: null }, uBoost: { value: 0 },
+  uHoles: { value: Array.from({ length: HOLES }, () => new THREE.Vector4(0, 0, 0, 0)) },
 };
 const TUBE_FRAG = `
 #define MARKS ${MARKS}
-uniform float uD; uniform float uTime; uniform float uR; uniform float uTheta; uniform float uAuraPow; uniform float uSpeedN; uniform float uFar; uniform float uHot;
+#define HOLES ${HOLES}
+uniform float uD; uniform float uTime; uniform float uR; uniform float uTheta; uniform float uAuraPow; uniform float uSpeedN; uniform float uFar; uniform float uHot; uniform float uBoost;
 uniform vec3 uGlass; uniform vec3 uGrid; uniform vec3 uGrid2; uniform vec3 uRing; uniform vec3 uAura; uniform vec3 uFogColor;
-uniform vec4 uMarks[MARKS];
+uniform vec4 uMarks[MARKS]; uniform vec4 uHoles[HOLES]; uniform sampler2D tSky;
 varying float vAD; varying float vPhi; varying vec3 vN; varying vec3 vW;
 float aaLine(float x, float w){ float f = abs(fract(x - 0.5) - 0.5); float a = max(fwidth(x), 1e-5); float l = 1.0 - smoothstep(w, w + a*1.5, f); return l*(1.0 - smoothstep(0.22, 0.6, a)); }
 void main(){
@@ -51,11 +53,17 @@ void main(){
   float aD = clamp(vAD, -130.0, 520.0); float aPh = clamp(vPhi, -3.2, 3.2);
   vec3 V = normalize(cameraPosition - vW);
   vec3 N = normalize(vN);
-  float fres = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 2.2);
+  float nv = clamp(abs(dot(N, V)), 0.0, 1.0);
+  float fres = (1.0 - nv)*(1.0 - nv);
   float dAbs = uD + aD;
   float gu = aaLine(dAbs/10.0, 0.012 + uSpeedN*0.018);
   float gv = aaLine(aPh/0.2617993878, 0.024);
+  // packets of energy race along the long grid lines, faster as the runner speeds up
+  float lineId = floor(aPh/0.2617993878 + 0.5);
+  float pk = 0.5 + 0.5*sin(dAbs*0.21 - uTime*(8.0 + uSpeedN*12.0) + lineId*2.4);
+  pk = pk*pk; pk = pk*pk;
   float grid = max(gu*(1.0 - uSpeedN*0.4), gv);
+  float gridE = max(gu*(1.0 - uSpeedN*0.4), gv*(0.75 + pk*(1.5 - 0.9*min(uSpeedN, 1.0))));
   // gold energy rings every 40 units; the ones the runner has just crossed flare up
   float rc = (fract(dAbs/40.0 - 0.5) - 0.5)*40.0;
   float ringRel = aD - rc;
@@ -82,23 +90,53 @@ void main(){
       float rr = m.z*(1.0 + (1.0 - fall)*1.5);
       float w = fwidth(r)*1.5 + 0.03;
       float rg = 1.0 - smoothstep(0.24, 0.24 + w, abs(r - rr));
-      float inner = (1.0 - smoothstep(m.z*0.7, m.z, r))*(0.5 + 0.4*fall);
+      float inner = (1.0 - smoothstep(m.z*0.7, m.z, r))*(0.62 + 0.36*fall);
       float blink = mix(0.72 + 0.28*sin(uTime*16.0 + float(i)*1.7), 1.0, step(1.0, m.w));
       mk = max(mk, max(rg, inner)*blink); mkR = max(mkR, rg*blink);
     }
   }
+  // collapsing floor: a cracked, flickering panel first (w < 1), then a real hole (w = 1)
+  float holeA = 0.0; float holeE = 0.0; float holeW = 0.0;
+  for(int i = 0; i < HOLES; i++){
+    vec4 h = uHoles[i];
+    if(h.z > 0.0){
+      float wide = step(1.5, h.w); float hw = h.w - 2.0*wide;
+      float sd = max(abs(aD - h.x) - h.z, abs(aPh - h.y)*uR - 1.85 - wide*1.98);
+      float inside = 1.0 - smoothstep(-0.08, 0.08, sd);
+      float open = step(0.999, hw);
+      holeA = max(holeA, inside*open);
+      holeE = max(holeE, (1.0 - smoothstep(0.0, 0.45, abs(sd)))*mix(0.55 + 0.45*sin(uTime*22.0 + float(i)), 1.0, open));
+      float crack = step(0.82, fract(aD*0.9 + aPh*uR*0.7)) + step(0.86, fract(aD*0.6 - aPh*uR*1.1));
+      holeW = max(holeW, inside*(1.0 - open)*(0.25 + 0.75*clamp(crack, 0.0, 1.0))*(0.3 + 0.7*hw));
+    }
+  }
   float front = float(OUTER);
-  vec3 col = uGlass*(0.35 + 0.9*fres);
-  col += uGrid2*fres*0.6;
-  col += uGrid*grid*(0.85 + 0.6*uHot);
-  col = mix(col, uRing*(0.95 + pulse*1.3 + ahead*0.6), ringA);
+  // glass: a dark tinted body, the sky mirrored in it at glancing angles, and a hard highlight from the key light
+  vec3 Rv = reflect(-V, N);
+  vec2 ruv = vec2(atan(Rv.z, Rv.x + 1e-6)*0.15915494309 + 0.5, asin(clamp(Rv.y, -1.0, 1.0))*0.31830988618 + 0.5);
+  vec3 env = texture2D(tSky, ruv).rgb;
+  float spec = max(dot(reflect(-normalize(vec3(-0.5, 0.75, 0.3)), N), V), 0.0);
+  spec = spec*spec; spec = spec*spec; spec = spec*spec; spec = spec*spec; spec = spec*spec;
+  vec3 col = uGlass*(0.3 + 0.75*fres);
+  col += env*(0.12 + fres*1.1)*(0.55 + 0.45*front);
+  col += uGrid2*fres*0.5;
+  col += vec3(1.0)*spec*0.6*front;
+  col += uGrid*gridE*(0.85 + 0.6*uHot + 0.6*uBoost);
+  col = mix(col, uRing*(0.95 + pulse*(1.3 - 0.9*min(uSpeedN, 1.0)) + ahead*0.6 + uBoost*0.4), ringA);
   col += uAura*refl*0.42*front;
   col *= 1.0 - 0.55*shadow*front;
-  col = mix(col, mix(vec3(1.25, 0.05, 0.03), vec3(2.6, 0.14, 0.07), mkR), mk*front);
-  float alpha = 0.16 + fres*0.42 + grid*0.6 + ringCore*0.9 + ringGlow*0.25 + refl*0.18*front + mk*front;
+  // the glass darkens in a pool around and ahead of the runner, more so at speed, so the runner never melts into the glow
+  float pool = exp(-(lat*lat*0.09 + aD*aD*(aD > 0.0 ? 0.0035 : 0.05)));
+  float poolK = (0.22 + 0.5*min(uSpeedN, 1.0))*pool;
+  col *= 1.0 - poolK;
+  col = mix(col, mix(vec3(1.5, 0.05, 0.03), vec3(2.6, 0.14, 0.07), mkR), mk*front);
+  col = mix(col, vec3(1.9, 0.3, 0.04), clamp(holeW, 0.0, 1.0)*0.8);
+  col = mix(col, vec3(2.6, 0.5, 0.06), clamp(holeE, 0.0, 1.0));
+  float alpha = 0.2 + fres*0.5 + grid*0.6 + ringCore*0.9 + ringGlow*0.25 + refl*0.18*front + mk*front + spec*0.5*front + holeW*0.4 + poolK*0.7;
   #if OUTER == 0
-    col *= 0.5; alpha *= 0.55;
+    col = col*0.5 + uGrid*0.05*(0.6 + 0.4*sin(dAbs*0.09 - uTime*6.0)); alpha *= 0.55;
   #endif
+  alpha = mix(alpha, 0.0, holeA); alpha = max(alpha, holeE*0.9);
   float fade = (1.0 - smoothstep(uFar*0.70, uFar, aD))*smoothstep(-120.0, -96.0, aD);
   col = mix(col, uFogColor, smoothstep(uFar*0.35, uFar, aD)*0.5);
   gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(40.0)), clamp(alpha, 0.0, 0.96)*fade);
@@ -118,19 +156,20 @@ tube.frustumCulled = false; tube.renderOrder = 2; scene.add(tube);
 
 // a stream of energy running through the middle of the tube
 const coreMat = new THREE.ShaderMaterial({
-  uniforms: { uD: U_D, uTime: U_TIME, uFar: U_FAR, uR: { value: 1.25 }, uGrid: tubeU.uGrid },
+  uniforms: { uD: U_D, uTime: U_TIME, uFar: U_FAR, uR: { value: 1.25 }, uGrid: tubeU.uGrid, uBoost: tubeU.uBoost, uSpeedN: U_SPEEDN },
   vertexShader: PATH_VERT,
   fragmentShader: `
-uniform float uD; uniform float uTime; uniform float uFar; uniform vec3 uGrid;
+uniform float uD; uniform float uTime; uniform float uFar; uniform float uBoost; uniform float uSpeedN; uniform vec3 uGrid;
 varying float vAD; varying float vPhi;
 void main(){
   float aD = clamp(vAD, -130.0, 520.0);
   float dAbs = uD + aD;
-  float f = sin(dAbs*${gf(TAU * 80 / L)} - uTime*16.0 + sin(vPhi*2.0 + dAbs*${gf(TAU * 17 / L)})*2.2);
-  float b = pow(0.5 + 0.5*f, 5.0);
-  float b2 = 0.4 + 0.6*pow(0.5 + 0.5*sin(dAbs*${gf(TAU * 21 / L)} - uTime*5.0), 2.0);
+  float f = sin(dAbs*${gf(TAU * 80 / L)} - uTime*(16.0 + uSpeedN*14.0) + sin(vPhi*2.0 + dAbs*${gf(TAU * 17 / L)})*2.2);
+  float b = 0.5 + 0.5*f; b = b*b*b*b*b;
+  float w = 0.5 + 0.5*sin(dAbs*${gf(TAU * 21 / L)} - uTime*5.0);
+  float b2 = 0.4 + 0.6*w*w;
   float fade = (1.0 - smoothstep(uFar*0.6, uFar, aD))*smoothstep(-120.0, -96.0, aD);
-  vec3 col = mix(uGrid, vec3(1.0), b*0.6)*(0.3 + b*1.5)*b2;
+  vec3 col = mix(uGrid, vec3(1.0), b*0.6)*(0.3 + b*1.5 + uBoost*0.5)*b2;
   gl_FragColor = vec4(col, fade*(0.22 + 0.6*b));
   ${GLSL_OUT}
 }`,
@@ -138,6 +177,30 @@ void main(){
 });
 const tubeCore = new THREE.Mesh(makePathStrip(-120, 500, 6, 10), coreMat);
 tubeCore.frustumCulled = false; tubeCore.renderOrder = 0; scene.add(tubeCore);
+// three strands of light that spiral forward inside the glass
+const flowMat = new THREE.ShaderMaterial({
+  uniforms: { uD: U_D, uTime: U_TIME, uFar: U_FAR, uR: { value: 3.4 }, uGrid: tubeU.uGrid, uGrid2: tubeU.uGrid2, uBoost: tubeU.uBoost, uSpeedN: U_SPEEDN },
+  vertexShader: PATH_VERT,
+  fragmentShader: `
+uniform float uD; uniform float uTime; uniform float uFar; uniform float uBoost; uniform float uSpeedN; uniform vec3 uGrid; uniform vec3 uGrid2;
+varying float vAD; varying float vPhi;
+void main(){
+  float aD = clamp(vAD, -130.0, 520.0); float aPh = clamp(vPhi, -3.2, 3.2);
+  float dAbs = uD + aD;
+  float band = fract(aPh*0.4774648 + dAbs*${gf(40 / L)} - uTime*(0.5 + uSpeedN*0.9));
+  float x = abs(band - 0.5);
+  float line = 1.0 - smoothstep(0.012, 0.05, x);
+  float glow = (1.0 - smoothstep(0.0, 0.2, x))*0.22;
+  float run = 0.5 + 0.5*sin(dAbs*0.12 - uTime*(11.0 + uSpeedN*16.0) + aPh*3.0); run = run*run*run;
+  float fade = (1.0 - smoothstep(uFar*0.5, uFar*0.9, aD))*smoothstep(-110.0, -90.0, aD);
+  float a = (line*(0.3 + 0.7*run) + glow)*fade*(0.42 + 0.4*uBoost + 0.2*uSpeedN);
+  gl_FragColor = vec4(mix(uGrid2, uGrid, run)*a*1.3 + vec3(1.0)*line*run*a*0.6, a);
+  ${GLSL_OUT}
+}`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+});
+const tubeFlow = new THREE.Mesh(makePathStrip(-110, 420, 6, 18), flowMat);
+tubeFlow.frustumCulled = false; tubeFlow.renderOrder = 0; scene.add(tubeFlow);
 
 /* ---------- speed streaks that rush past ---------- */
 const MAX_STREAKS = 240;
@@ -180,7 +243,7 @@ void main(){
   vA = (1.0 - aCorner.x)*smoothstep(-50.0, -12.0, rel)*(1.0 - smoothstep(300.0, 385.0, rel))*(0.15 + 0.85*uSpeedN);
   gl_Position = projectionMatrix*vec4(vp, 1.0);
 }`,
-    fragmentShader: `uniform vec3 uColor; varying float vA; void main(){ float a = clamp(vA, 0.0, 1.0); gl_FragColor = vec4(uColor*a*1.5, a); ${GLSL_OUT} }`,
+    fragmentShader: `uniform vec3 uColor; varying float vA; void main(){ float a = clamp(vA, 0.0, 1.0); gl_FragColor = vec4(uColor*a*1.1, a); ${GLSL_OUT} }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; scene.add(mesh); return mesh;

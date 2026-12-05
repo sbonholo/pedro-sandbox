@@ -34,11 +34,13 @@ function watchFps(real) {
   toast('Switched to faster graphics for a smoother run.');
 }
 
+const DEBUG = QS.has('debug');
 let lastT = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const real = (now - lastT) / 1000; lastT = now;
   if (G.state === 'paused') { fpsSkip = true; if (needRender) { visuals(0, 0); render(); } return; }
+  if (DEBUG && window.__freeze) { visuals(0, 0); render(); return; }                  // tests hold a frame still for a picture
   const dt = real > 0 ? Math.min(real, 0.05) : 0.016;        // a long gap (hidden tab, slow frame) never jumps the game ahead
   G.time += dt;
   let adv;
@@ -66,7 +68,7 @@ let booted = false;
 function boot() {
   if (booted) return; booted = true;
   applyQuality(true);
-  applySkin(S.skin);
+  applySkin(S.skin); applyLocker(); ensureDaily();
   applyTheme(0);
   buildHotbar();
   G.maxShields = 3 + S.up.shield; G.shields = G.maxShields;
@@ -74,6 +76,7 @@ function boot() {
   updateCamera(0, true);
   const b = $('bootmsg'); if (b) b.remove();
   window.__msrBooted = true;
+  netInit();
   requestAnimationFrame((t) => { lastT = t; frame(t); });
 }
 
@@ -81,11 +84,14 @@ function boot() {
 if (QS.has('debug')) {
   if (QS.has('nofx')) { aura.visible = false; for (const r of ribbons) r.off = true; }
   window.__msr = {
-    aura, ribbons, hemi, keyLight, rimLight, CAMS, CAM, tubeU, U_D, MARKS, killHazard, clearHazards, gemMesh,
-    G, hazards, gems, pickup, input, hero, ui, UNIVERSES, SKINS, UPG, LANES, R, THREE, renderer, scene, camera,
+    bolts, sonicCone, ghostMesh, tubeFlow, tubeCore, tube, tubeInner, coreMat, haloRing,
+    aura, ribbons, hemi, keyLight, rimLight, CAMS, CAM, tubeU, U_D, MARKS, killHazard, clearHazards, clearObstacles, clearAll, gemMesh,
+    G, hazards, obs, gems, pickup, portal, input, hero, ui, UNIVERSES, SECRETS, BOSSES, SKINS, UPG, SKILLS, ACHS, MILES, LANES, R, THREE, renderer, scene, camera,
     get S() { return S; }, get qLevel() { return qLevel; },
-    startRun, endRun, update, idleUpdate, visuals, render, applyTheme, applyQuality, pauseGame, resumeGame, toMenu, saveNow,
-    thrOf, capNow, capEff, worldSpeed, difficulty, nearestLane, gemValueOf, levelFromXp, spawnHazard, spawnGem, frameAt, surf,
+    startRun, endRun, update, idleUpdate, visuals, render, applyTheme, applyThemeObj, applyQuality, pauseGame, resumeGame, toMenu, saveNow,
+    thrOf, capNow, capEff, worldSpeed, difficulty, nearestLane, gemValueOf, levelFromXp, spawnHazard, spawnGem, spawnObstacle, spawnWave, frameAt, surf,
+    requestJump, requestBlitz, startBoss, bossHit, enterSecret, exitSecret, spawnPortal, checkGoals, grant, doRebirth, buySkill, skillPoints, canRebirth, rebirthReq,
+    claimMilestones, ensureDaily, liveStat, celebrate, shockwave, applySkin, applyLocker, evoTier, obstacleBlocks, trapOn, spinArmAt, raceBegin, bossAt, race, NET, netInit, lbPost, RACE_LEN,
   };
 }
 

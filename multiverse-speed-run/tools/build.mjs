@@ -21,6 +21,7 @@ const js = readdirSync(join(root, 'src/js'))
 
 const head = `<meta name="claude:viewport-fit-sides" content="cover">
 <title>Pedro · Multiverse Speed Run</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <style>
 ${css}</style>`;
 const content = `${body}
@@ -46,6 +47,6 @@ ${content}
 // The Artifact viewer adds its own <!doctype>, <html>, <head> and <body>, so that page has no outer tags.
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist/multiverse-speed-run.html'), `${head}\n${content}\n`);
-const files = ['vendor/three.module.min.js', 'vendor/three.postfx.min.js'];
+const files = ['vendor/three.module.min.js', 'vendor/three.postfx.min.js', 'thumb.jpg'];   // thumb.jpg is the gallery picture
 writeFileSync(join(root, 'dist/files.json'), JSON.stringify(Object.fromEntries(files.map((f) => [f, f])), null, 1) + '\n');
 console.log('index.html and dist/multiverse-speed-run.html written,', files.length, 'supporting files');

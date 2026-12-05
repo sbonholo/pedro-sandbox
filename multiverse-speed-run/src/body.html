@@ -3,48 +3,59 @@
 <div id="vignette"></div>
 <div id="hitfx"></div>
 <div id="flash"></div>
+<div id="cinebars" aria-hidden="true"><i></i><i></i></div>
 
 <div id="hud" hidden>
   <div class="hud-tl">
-    <div class="panel">
+    <div class="panel speedo">
       <div class="speed"><span id="mph">0</span><small>MPH</small></div>
+      <div class="gauge" role="img" aria-label="How close you are to your top speed"><i id="capBar"></i></div>
       <div class="multi"><span class="tag">MULTI</span><b id="multi">x1.0</b></div>
     </div>
     <div id="shields" class="shields" role="img" aria-label="Shields left"></div>
   </div>
   <div class="hud-tc">
     <div class="title">MULTIVERSE <span>SPEED RUN</span></div>
-    <div class="next"><div class="next-label" id="nextLabel"></div><div class="bar"><i id="nextBar"></i></div></div>
+    <div class="next" id="nextBox"><div class="next-label" id="nextLabel"></div><div class="bar"><i id="nextBar"></i></div></div>
   </div>
   <div class="hud-tr">
     <div class="panel gems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="gems">0</span></div>
     <div class="panel rank"><div><b id="level">LV 1</b> <span id="rank">ROOKIE</span></div><div class="bar"><i id="xpBar"></i></div></div>
+    <button id="btnPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
   </div>
+  <div id="raceHud" class="racehud" hidden><div class="place" id="racePlace">1st</div><div class="track"><i id="raceMe"></i><i class="r" id="raceR0"></i><i class="r" id="raceR1"></i><i class="r" id="raceR2"></i></div><div class="time" id="raceTime">0.0</div></div>
   <div id="banner" class="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
   <div id="pops"></div>
   <div id="hint" class="hint"></div>
-  <div class="hud-br"><button id="btnPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button></div>
+  <div class="hud-br">
+    <button id="btnBlitz" class="act blitz" aria-label="Blitz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg><span class="key">SHIFT</span></button>
+    <button id="btnJump" class="act jump" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 12h5v9h6v-9h5z" fill="currentColor"/></svg><span class="key">SPACE</span></button>
+  </div>
 </div>
+<div id="cele" class="cele" role="status" aria-live="polite"></div>
 
-<div id="hotwrap"><div id="hotbar" class="hotbar" role="toolbar" aria-label="Skins"></div></div>
+<div id="hotwrap"><div id="hotbar" class="hotbar" role="toolbar" aria-label="Suits"></div></div>
 
 <div id="overlay">
   <section id="menu" class="screen">
     <div class="logo">
       <div class="l1">MULTIVERSE</div>
       <div class="l2">SPEED RUN</div>
-      <div class="tag">Run the energy tube. Dodge what falls. Break into new universes.</div>
+      <div class="tag">Run the energy tube. Dodge, jump and blitz. Break into new universes.</div>
       <div class="chips">
         <div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="mGems">0</span></div>
         <div class="chip" id="mRank">LV 1 ROOKIE</div>
         <div class="chip" id="mBest">BEST 0 MPH</div>
+        <div class="chip ev" id="mEvent"></div>
       </div>
     </div>
     <div class="menu-btns">
-      <button id="btnPlay" class="btn primary">PLAY</button>
+      <div class="play-row"><button id="btnPlay" class="btn primary">PLAY</button><button id="btnRace" class="btn race">RACE</button></div>
       <div class="btn-row">
-        <button id="btnShop" class="btn">UPGRADES</button>
-        <button id="btnSkins" class="btn">SKINS</button>
+        <button id="btnShop" class="btn">UPGRADES<i class="dot" id="dotShop" hidden></i></button>
+        <button id="btnSkins" class="btn">LOCKER</button>
+        <button id="btnGoals" class="btn">GOALS</button>
+        <button id="btnRanks" class="btn">RANKS</button>
         <button id="btnSettings" class="btn">SETTINGS</button>
         <button id="btnHow" class="btn">HOW TO PLAY</button>
       </div>
@@ -53,14 +64,36 @@
 
   <section id="shop" class="screen sheet" role="dialog" aria-label="Upgrades">
     <div class="head"><h2>UPGRADES</h2><div class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="shopGems">0</span></div></div>
+    <div class="tabs" id="shopTabs" role="tablist"><button data-t="up">UPGRADES</button><button data-t="skill">SKILL TREE</button><button data-t="reb">REBIRTH</button></div>
     <div class="scroll" id="shopList"></div>
     <div class="foot"><button class="btn small" data-close>BACK</button><button class="btn small" id="shopPlay">PLAY</button></div>
   </section>
 
-  <section id="skins" class="screen sheet" role="dialog" aria-label="Skins">
-    <div class="head"><h2>SKINS</h2><div class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="skinGems">0</span></div></div>
+  <section id="skins" class="screen sheet" role="dialog" aria-label="Locker">
+    <div class="head"><h2>LOCKER</h2><div class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="skinGems">0</span></div></div>
+    <div class="tabs" id="skinTabs" role="tablist"><button data-t="suit">SUITS</button><button data-t="bolt">LIGHTNING</button><button data-t="trail">TRAIL</button><button data-t="aura">AURA</button><button data-t="move">MOVES</button></div>
     <div class="scroll" id="skinList"></div>
     <div class="foot"><button class="btn small" data-close>BACK</button></div>
+  </section>
+
+  <section id="goals" class="screen sheet" role="dialog" aria-label="Goals">
+    <div class="head"><h2>GOALS</h2><div class="wallet" id="goalStreak"></div></div>
+    <div class="tabs" id="goalTabs" role="tablist"><button data-t="daily">DAILY</button><button data-t="ach">AWARDS</button><button data-t="mile">MILESTONES</button><button data-t="event">EVENTS</button></div>
+    <div class="scroll" id="goalList"></div>
+    <div class="foot"><button class="btn small" data-close>BACK</button></div>
+  </section>
+
+  <section id="ranks" class="screen sheet" role="dialog" aria-label="Leaderboard">
+    <div class="head"><h2>RANKS</h2><div class="wallet" id="rankMe"></div></div>
+    <div class="tabs" id="rankTabs" role="tablist"><button data-t="mph">TOP SPEED</button><button data-t="week">THIS WEEK</button><button data-t="race">RACE TIME</button></div>
+    <div class="scroll" id="rankList"></div>
+    <div class="foot"><button class="btn small" data-close>BACK</button><button class="btn small" id="btnName">CHANGE NAME</button><button class="btn small" id="btnJoin">JOIN</button></div>
+  </section>
+
+  <section id="race" class="screen sheet" role="dialog" aria-label="Race">
+    <div class="head"><h2>RACE</h2><div class="wallet" id="raceBest"></div></div>
+    <div class="scroll" id="raceList"></div>
+    <div class="foot"><button class="btn small" data-close>BACK</button><button class="btn small" id="btnRoom">PRIVATE ROOM</button><button class="btn primary mid" id="btnRaceGo">START</button></div>
   </section>
 
   <section id="settings" class="screen sheet" role="dialog" aria-label="Settings">
@@ -78,11 +111,14 @@
   <section id="how" class="screen sheet" role="dialog" aria-label="How to play">
     <div class="head"><h2>HOW TO PLAY</h2></div>
     <ul class="how scroll">
-      <li><span class="dot" style="background:var(--cyan)"></span><span>Drag left or right to slide across the tube. On a keyboard use A and D or the arrow keys.</span></li>
-      <li><span class="dot" style="background:var(--red)"></span><span>A red ring on the tube shows where something will land. Move out of the ring.</span></li>
-      <li><span class="dot" style="background:var(--green)"></span><span>Grab gems. Spend them on upgrades and skins.</span></li>
-      <li><span class="dot" style="background:var(--pink)"></span><span>Your multiplier grows while you run without getting hit. It makes you faster and richer.</span></li>
-      <li><span class="dot" style="background:var(--gold)"></span><span>Reach the speed shown at the top to tear into the next universe.</span></li>
+      <li><span class="dot" style="background:var(--cyan)"></span><span><b>Steer.</b> Drag left or right, or flick to hop a lane. On a keyboard tap A / D or the arrow keys.</span></li>
+      <li><span class="dot" style="background:var(--green)"></span><span><b>Jump.</b> Swipe up or tap the arrow button. On a keyboard press Space. Jump over energy barriers, rings and holes in the floor.</span></li>
+      <li><span class="dot" style="background:var(--gold)"></span><span><b>Blitz.</b> When the lightning button is full, tap it (or press Shift) to smash through everything for a moment.</span></li>
+      <li><span class="dot" style="background:var(--red)"></span><span><b>Red means danger.</b> A red ring shows where something will land. A laser wall locks red just before you reach it: run through the gap.</span></li>
+      <li><span class="dot" style="background:var(--pink)"></span><span><b>Multiplier.</b> It grows while you run without getting hit. It makes you faster and richer.</span></li>
+      <li><span class="dot" style="background:var(--orange)"></span><span><b>Bosses.</b> A guardian blocks every third barrier. Dodge its attacks and grab the golden orbs to strike back.</span></li>
+      <li><span class="dot" style="background:#b07aff"></span><span><b>Portals.</b> Run into a mystery portal for a bonus challenge in a secret dimension.</span></li>
+      <li><span class="dot" style="background:var(--blue)"></span><span><b>Get stronger.</b> Spend gems on upgrades and the locker, skill points on the skill tree, and rebirth when you are ready.</span></li>
     </ul>
     <div class="foot"><button class="btn small" data-close>GOT IT</button></div>
   </section>
@@ -98,14 +134,14 @@
   <section id="results" class="screen sheet" role="dialog" aria-label="Run results">
     <div class="head"><h2 id="rTitle">RUN OVER</h2><div class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 9 12 22 3 9Z" fill="#3dffc8"/><path d="M12 2 16 9 12 22 8 9Z" fill="#c8fff2"/></svg><span id="rWallet">0</span></div></div>
     <div class="stats">
-      <div class="stat"><div class="k">Top speed<span class="new" id="rTopNew" hidden>NEW BEST</span></div><div class="v" id="rTop">0</div></div>
+      <div class="stat"><div class="k" id="rK1">Top speed<span class="new" id="rTopNew" hidden>NEW BEST</span></div><div class="v" id="rTop">0</div></div>
       <div class="stat"><div class="k">Gems earned</div><div class="v" id="rGems">0</div></div>
-      <div class="stat"><div class="k">Distance<span class="new" id="rDistNew" hidden>NEW BEST</span></div><div class="v" id="rDist">0</div></div>
-      <div class="stat"><div class="k">Reached</div><div class="v" id="rUni">NEON CITY</div></div>
+      <div class="stat"><div class="k" id="rK3">Distance<span class="new" id="rDistNew" hidden>NEW BEST</span></div><div class="v" id="rDist">0</div></div>
+      <div class="stat"><div class="k" id="rK4">Reached</div><div class="v" id="rUni">NEON CITY</div></div>
     </div>
     <div class="tip" id="rTip"></div>
     <div class="foot"><button class="btn primary" id="btnAgain">RUN AGAIN</button></div>
-    <div class="foot"><button class="btn small" id="btnResShop">UPGRADES</button><button class="btn small" id="btnResSkins">SKINS</button><button class="btn small" id="btnResMenu">MENU</button></div>
+    <div class="foot"><button class="btn small" id="btnResShop">UPGRADES</button><button class="btn small" id="btnResSkins">LOCKER</button><button class="btn small" id="btnResMenu">MENU</button></div>
   </section>
 </div>
 
