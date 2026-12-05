@@ -26,3 +26,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 |---|---|---|
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
 | Multiverse Speed Run | `multiverse-speed-run/` | https://claude.ai/artifact/QCFmruxdozSaHUztZ2c8P8 |
+| Zero Gravity Racing (Stage 1) | `zero-gravity-racing/` | https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo |

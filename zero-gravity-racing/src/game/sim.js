@@ -1,0 +1,468 @@
+// The race itself: ship physics, AI drivers, collisions, laps and positions.
+// Pure maths on track coordinates (s along, d across), so it runs in Node for testing.
+import { clamp, damp, lerp, rng, smooth } from '../core/util.js';
+
+export const TUNE = {
+  vmax: 140, // top speed, metres per second (x 3.6 = km/h)
+  accel: 62, brake: 92, latA: 108,
+  boostV: 1.36, boostA: 1.9, boostDrain: 27, boostRegen: 2.2,
+  rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
+  shipHalf: 1.7,
+  // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
+  vLat: 26, vLatDrift: 60,
+  // Barrel roll: a quick hop sideways.
+  dashDist: 7, dashTime: 0.36, dashCool: 1.0,
+};
+const H = 1 / 120; // physics step
+
+export const DIFFICULTY = {
+  easy: { v: [0.84, 0.92], skill: [0.7, 0.82], grid: 5, band: 1, label: 'Easy' },
+  normal: { v: [0.895, 0.972], skill: [0.8, 0.92], grid: 7, band: 0.6, label: 'Normal' },
+  hard: { v: [0.955, 1.012], skill: [0.86, 0.94], grid: 9, band: 0.25, label: 'Hard' },
+};
+const NAMES = ['Vega', 'Orion', 'Nyx', 'Atlas', 'Lyra', 'Draco', 'Juno', 'Rigel', 'Astra'];
+const LOOK = [0, 22, 48, 80, 118, 162, 212, 270];
+
+function makeRacer(id, isPlayer) {
+  return {
+    id, isPlayer, name: isPlayer ? 'You' : NAMES[(id - 1) % NAMES.length], look: id,
+    s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
+    energy: 55, boosting: false, drifting: false, inRecharge: false,
+    padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
+    pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
+    vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
+    lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
+    auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
+    finished: false, finishTime: 0, place: 1,
+    ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
+  };
+}
+
+export class Sim {
+  constructor(td) {
+    this.td = td;
+    this.racers = [];
+    this.events = [];
+    this.blocks = [];
+    this.tick = 0;
+    this.player = null;
+    this.reset({ mode: 'race', difficulty: 'normal', laps: 3 });
+  }
+
+  reset(o) {
+    const td = this.td;
+    this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
+    this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
+    this.pendReset = false; this.pendDash = 0;
+    this.events.length = 0;
+    const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
+    this.band = D.band;
+    const rnd = rng(o.seed || 20261205);
+    const count = o.mode === 'trial' ? 1 : 10;
+    const ais = [];
+    for (let i = 1; i < count; i++) {
+      const r = makeRacer(i, false);
+      const q = (i - 1 + rnd() * 0.8) / 8.8;
+      r.vmax0 = r.vmax = TUNE.vmax * lerp(D.v[1], D.v[0], q);
+      r.skill = lerp(D.skill[1], D.skill[0], clamp(q + (rnd() - 0.5) * 0.3, 0, 1));
+      r.lane = (rnd() * 2 - 1) * 3.5;
+      r.lineGain = 0.55 + rnd() * 0.45;
+      r.boostAt = 45 + rnd() * 40;
+      r.side = rnd() < 0.5 ? -1 : 1;
+      ais.push(r);
+    }
+    ais.sort((a, b) => b.vmax0 - a.vmax0);
+    const p = makeRacer(0, true);
+    p.auto = !!o.autopilot;
+    const slot = o.mode === 'trial' ? 0 : D.grid;
+    const order = ais.slice();
+    order.splice(Math.min(slot, order.length), 0, p);
+    order.forEach((r, k) => {
+      const g = td.grid(k);
+      r.dist = g.dist; r.s = td.wrap(g.dist); r.d = g.d;
+    });
+    this.racers = [p, ...ais];
+    this.player = p;
+    this.standings();
+  }
+
+  emit(type, r, v) { this.events.push({ type, r, v }); }
+
+  // Advance the race by dt seconds. input = the player's controls.
+  step(dt, input) {
+    // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
+    if (input.reset) this.pendReset = true;
+    if (input.dash) this.pendDash = input.dash;
+    this.acc += dt;
+    let nsub = 0;
+    while (this.acc >= H && nsub < 14) { this.sub(H, input); this.acc -= H; nsub++; }
+    if (nsub === 14) this.acc = 0;
+    this.standings();
+  }
+
+  sub(h, input) {
+    this.time += h; this.tick++;
+    if (this.running) this.raceTime += h;
+    const pd = this.player.dist;
+    for (const r of this.racers) {
+      let c;
+      if (r.isPlayer && !r.auto) {
+        c = r.ctl;
+        c.steer = input.steer; c.gas = input.gas; c.brake = input.brake; c.boost = input.boost; c.drift = input.drift;
+        if (this.pendReset && this.running) this.resetRacer(r);
+        if (this.pendDash && this.running && r.dashCool <= 0 && r.v > 25) {
+          r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
+          this.emit('dash', r, r.dashDir);
+        }
+        this.pendReset = false; this.pendDash = 0;
+      } else {
+        // Opponents speed up a little when far behind the player and ease off when far ahead.
+        const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
+        r.vmax = r.vmax0 * (1 + this.band * 0.1 * gap) * (r.finished ? 0.55 : 1);
+        c = (this.tick + r.id) % 4 === 0 ? this.ai(r) : r.ctl; // the AI thinks 30 times a second
+      }
+      if (!this.running) { c = IDLE; }
+      this.move(r, c, h);
+    }
+    this.collide();
+    if (this.running) this.progress();
+  }
+
+  move(r, c, h) {
+    const td = this.td, T = TUNE, F = td.feat;
+    const k = td.kappaAt(r.s), hw = td.hwAt(r.s), slope = td.slopeAt(r.s);
+    const prevS = r.s;
+    r.padT = Math.max(0, r.padT - h); r.hitT = Math.max(0, r.hitT - h);
+    r.wallT = Math.max(0, r.wallT - h); r.resetCool = Math.max(0, r.resetCool - h); r.bumpT = Math.max(0, r.bumpT - h);
+
+    // Boost energy
+    const want = c.boost && r.energy > 0.5 && r.v > 12;
+    r.boosting = want && (r.boosting || r.energy >= 6);
+    if (r.boosting) { r.energy = Math.max(0, r.energy - T.boostDrain * h); if (r.energy <= 0) r.boosting = false; }
+    else r.energy = Math.min(100, r.energy + T.boostRegen * h);
+
+    // Speed
+    const pad = r.padT > 0;
+    const vmax = r.vmax * (r.boosting ? T.boostV : 1) + (pad ? 26 : 0);
+    const A = T.accel * (r.boosting ? T.boostA : 1) + (pad ? 45 : 0);
+    let a = 0;
+    if (c.gas || r.boosting || pad) a += A * (1 - r.v / vmax);
+    else a -= 4 + 16 * (r.v / T.vmax);
+    if (c.brake) a -= T.brake;
+    a -= slope * 22;
+    a -= Math.abs(Math.sin(r.phi - r.vphi)) * 30 * (r.v / T.vmax);
+    if (r.wallT > 0) a -= 22;
+    r.v = Math.max(0, r.v + a * h);
+
+    // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
+    const human = r.isPlayer && !r.auto;
+    const stick = clamp(c.steer, -1, 1);
+    // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
+    const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
+    r.steer = damp(r.steer, stick, human ? (building ? 7.5 : 14) : 10, h);
+    r.drifting = !!c.drift && r.v > 35;
+    const low = Math.min(1, r.v / 14);
+    const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
+    // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
+    // around gentle bends by itself (a little track magnetism); real turns get no help.
+    const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
+    if (human) {
+      // The stick says how far the nose points away from the road, and that sets how fast the ship slides
+      // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
+      // only push the ship wide slowly. Sharp turns still need the stick, the brake or a drift.
+      const drift = r.drifting;
+      r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
+      const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
+      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 6 : 8.5), -wmax, wmax) * low;
+      r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
+    } else {
+      let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
+      if (r.drifting) wmax *= 1.5;
+      r.phi += (r.steer * wmax * low - bend) * h;
+    }
+    // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
+    const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
+    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : human ? 12 : 9), -cap, cap);
+    r.vphi += (turn - bend) * h;
+    r.slip = r.phi - r.vphi;
+    const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
+    if (sliding) r.energy = Math.min(100, r.energy + T.driftCharge * h);
+    if (human) {
+      // Drift boost: hold a real slide for a moment, then let go for a free kick of speed.
+      if (sliding && Math.abs(r.steer) > 0.5) r.driftT += h;
+      else if (!r.drifting) {
+        if (r.driftT >= 0.6) {
+          const lv = Math.min(r.driftT, 2);
+          r.padT = Math.max(r.padT, 0.4 + 0.35 * lv); r.v += 4 + 5 * lv;
+          this.emit('driftboost', r, lv >= 1.4 ? 2 : 1);
+        }
+        r.driftT = 0;
+      }
+    }
+
+    // Move
+    r.dashCool = Math.max(0, r.dashCool - h);
+    if (r.dashT > 0) {
+      // Barrel roll: a smooth hop of dashDist metres to one side.
+      const u = 1 - r.dashT / T.dashTime;
+      r.d += r.dashDir * T.dashDist * (Math.PI / (2 * T.dashTime)) * Math.sin(Math.PI * u) * h;
+      r.dashT = Math.max(0, r.dashT - h);
+    }
+    r.d += r.v * Math.sin(r.vphi) * h;
+    const adv = sdot * h;
+    r.s = td.wrap(r.s + adv); r.dist += adv;
+
+    // Boost pads and recharge strips
+    for (const p of F.pads) {
+      if (r.padT < 0.9 && r.s >= p.s0 && r.s <= p.s1 && r.d > p.d0 && r.d < p.d1) {
+        r.padT = T.padTime; r.v = Math.min(r.v + T.padKick, r.vmax * T.boostV + 30);
+        this.emit('pad', r);
+      }
+    }
+    r.inRecharge = false;
+    for (const z of F.recharge) {
+      if (r.s >= z.s0 && r.s <= z.s1 && r.d > z.d0 && r.d < z.d1) { r.energy = Math.min(100, r.energy + T.rechargeRate * h); r.inRecharge = true; }
+    }
+
+    // Rocks, drifting debris, energy barriers
+    for (const rk of F.rocks) this.hitRock(r, rk.s, rk.d, rk.r, rk, h);
+    for (const mv of F.movers) this.hitRock(r, mv.s, td.moverD(mv, this.time), mv.r, null, h);
+    for (const b of F.barriers) {
+      if (r.hitT <= 0 && td.delta(b.s, prevS) > 0 && td.delta(b.s, r.s) <= 0 && r.d > b.d0 - 0.9 && r.d < b.d1 + 0.9) {
+        r.v *= 0.55; r.energy = Math.max(0, r.energy - 18); r.hitT = 0.4;
+        this.emit('zap', r);
+      }
+    }
+
+    // Side walls and the island in the split section
+    const lim = hw - T.shipHalf - 0.2;
+    if (r.d > lim) this.wall(r, lim, 1); else if (r.d < -lim) this.wall(r, -lim, -1);
+    const iw = td.islandAt(r.s);
+    if (iw > 0) {
+      const il = iw + T.shipHalf;
+      if (Math.abs(r.d) < il) {
+        const side = r.d !== 0 ? Math.sign(r.d) : (r.vphi >= 0 ? 1 : -1);
+        this.wall(r, side * il, -side);
+      }
+    }
+
+    // An AI that gets stuck is put back on the road.
+    if (r.auto && this.running && !r.finished) {
+      r.stuckT = r.v < 6 ? r.stuckT + h : 0;
+      if (r.stuckT > 1.5) { r.stuckT = 0; this.resetRacer(r); }
+    }
+  }
+
+  wall(r, lim, dir) {
+    r.d = lim;
+    const into = Math.sin(r.vphi) * dir;
+    if (into > 0) {
+      const imp = into * r.v;
+      if (imp > 6) r.v *= 1 - Math.min(0.4, into * 0.7);
+      r.vphi = -r.vphi * 0.2;
+      r.phi = r.phi * 0.55 - dir * 0.02;
+      if (imp > 5) this.emit('wall', r, imp);
+    }
+    r.wallT = 0.12;
+  }
+
+  hitRock(r, rs, rd, rr, rk, h) {
+    const td = this.td;
+    const dsr = td.delta(rs, r.s);
+    const sum = rr + TUNE.shipHalf;
+    if (dsr > sum || dsr < -sum) return;
+    const dd = r.d - rd;
+    if (dsr * dsr + dd * dd >= sum * sum) return;
+    let side = dd >= 0 ? 1 : -1;
+    if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
+    if (r.hitT <= 0) {
+      const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
+      r.v *= 1 - (0.25 + 0.4 * head);
+      r.vphi += side * 0.12; r.phi += side * 0.06;
+      r.hitT = 0.6; r.energy = Math.max(0, r.energy - 8);
+      this.emit('crash', r, head);
+    }
+    // Slide sideways around it; hold position until clear.
+    r.d += side * 45 * h;
+    const dd2 = r.d - rd, rem = sum * sum - dd2 * dd2;
+    if (rem > 0 && dsr > 0) {
+      const ns = rs - Math.sqrt(rem);
+      const back = td.delta(r.s, ns);
+      if (back > 0) { r.s = td.wrap(ns); r.dist -= back; }
+    }
+  }
+
+  collide() {
+    const R = this.racers, td = this.td, n = R.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const a = R[i], b = R[j];
+        const dsr = td.delta(b.s, a.s);
+        if (dsr > 5.2 || dsr < -5.2) continue;
+        const dd = b.d - a.d;
+        if (dd > 3.5 || dd < -3.5) continue;
+        const nx = dsr / 5.2, ny = dd / 3.5;
+        if (nx * nx + ny * ny >= 1) continue;
+        if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
+          const wantD = 3.5 * Math.sqrt(1 - nx * nx);
+          const push = (wantD - Math.abs(dd)) * 0.5 + 0.01, sg = dd >= 0 ? 1 : -1;
+          a.d -= sg * push; b.d += sg * push;
+          a.vphi -= sg * 0.012; b.vphi += sg * 0.012;
+          const rel = Math.abs(a.v * Math.sin(a.vphi) - b.v * Math.sin(b.vphi));
+          if (rel > 4 && a.bumpT <= 0 && b.bumpT <= 0) { a.bumpT = b.bumpT = 0.5; this.emit('bump', a.isPlayer ? a : b, rel); }
+        } else {
+          const front = dsr > 0 ? b : a, rear = dsr > 0 ? a : b;
+          const dv = rear.v - front.v;
+          if (dv > 0) {
+            rear.v -= dv * 0.6; front.v += dv * 0.3;
+            if (dv > 6 && rear.bumpT <= 0) { rear.bumpT = front.bumpT = 0.5; this.emit('bump', rear.isPlayer ? rear : front, dv); }
+          }
+          rear.d += (rear.d - front.d >= 0 ? 1 : -1) * 0.02;
+          const pen = (5.2 * Math.sqrt(1 - ny * ny) - Math.abs(dsr)) * 0.5;
+          rear.s = td.wrap(rear.s - pen); rear.dist -= pen;
+          front.s = td.wrap(front.s + pen); front.dist += pen;
+        }
+      }
+    }
+    for (const r of R) {
+      const lim = td.hwAt(r.s) - TUNE.shipHalf - 0.2;
+      if (r.d > lim) r.d = lim; else if (r.d < -lim) r.d = -lim;
+    }
+  }
+
+  progress() {
+    const L = this.td.L, cps = this.td.feat.checkpoints;
+    for (const r of this.racers) {
+      if (r.finished) continue;
+      const lap = Math.floor(r.dist / L);
+      if (lap > r.lapDone) {
+        if (r.lapDone >= 0) {
+          const t = this.raceTime - r.lapStart;
+          r.lapTimes.push(t);
+          const best = t < r.bestLap;
+          if (best) r.bestLap = t;
+          this.emit('lap', r, { time: t, best, splits: r.splits.slice() });
+        }
+        r.lapDone = lap; r.lapStart = this.raceTime; r.cpNext = 0; r.splits = [];
+        if (lap >= this.laps) { r.finished = true; r.finishTime = this.raceTime; r.auto = true; this.emit('finish', r); }
+      }
+      if (r.lapDone >= 0 && r.cpNext < cps.length && r.dist >= r.lapDone * L + cps[r.cpNext]) {
+        const t = this.raceTime - r.lapStart;
+        r.splits.push(t);
+        this.emit('checkpoint', r, { idx: r.cpNext, time: t });
+        r.cpNext++;
+      }
+    }
+  }
+
+  standings() {
+    const list = this.racers.slice().sort((a, b) => {
+      if (a.finished && b.finished) return a.finishTime - b.finishTime;
+      if (a.finished) return -1;
+      if (b.finished) return 1;
+      return b.dist - a.dist;
+    });
+    list.forEach((r, i) => { r.place = i + 1; });
+    return list;
+  }
+
+  // Estimated finish time for someone still racing (used on the results screen).
+  estimate(r) {
+    if (r.finished) return r.finishTime;
+    const left = this.laps * this.td.L - r.dist;
+    const avg = Math.max(60, r.dist > 100 ? r.dist / Math.max(this.raceTime, 1) : 110);
+    return this.raceTime + left / avg;
+  }
+
+  resetRacer(r) {
+    if (r.resetCool > 0) return;
+    const iw = this.td.islandAt(r.s);
+    r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
+    r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
+    this.emit('reset', r);
+  }
+
+  // The AI driver. Returns controls for racer r.
+  ai(r) {
+    const td = this.td, F = td.feat, c = r.ctl;
+    const look = 20 + r.v * 0.3, sA = r.s + look;
+    const hwA = Math.min(td.hwAt(sA), td.hwAt(r.s + look * 0.5)) - 2.8;
+    let dT = td.lineAt(sA) * r.lineGain + r.lane;
+
+    // Things in the way. Only the nearest group matters, so a slalom is taken one gate at a time.
+    const horizon = 30 + r.v * 0.9, B = this.blocks;
+    let nb = 0;
+    const add = (ahead, lo, hi, car) => { const b = B[nb] || (B[nb] = { ahead: 0, lo: 0, hi: 0, car: false }); b.ahead = ahead; b.lo = lo; b.hi = hi; b.car = !!car; nb++; };
+    for (const rk of F.rocks) {
+      const ahead = td.delta(rk.s, r.s);
+      if (ahead > -3 && ahead < horizon) add(ahead, rk.d - rk.r - 3.2, rk.d + rk.r + 3.2);
+    }
+    for (const mv of F.movers) {
+      const ahead = td.delta(mv.s, r.s);
+      if (ahead > -3 && ahead < horizon) {
+        // Debris slides across the road: pass behind it.
+        const tA = this.time + ahead / Math.max(r.v, 30), md = td.moverD(mv, tA);
+        let lo = md - mv.r - 4, hi = md + mv.r + 4;
+        if (Math.cos(mv.w * tA + mv.ph) > 0) { if (lo > -hwA) hi = 999; } else if (hi < hwA) lo = -999;
+        add(ahead, lo, hi);
+      }
+    }
+    for (const b of F.barriers) {
+      const ahead = td.delta(b.s, r.s);
+      if (ahead > -1 && ahead < horizon + 40) add(ahead, b.d0 - 2.8, b.d1 + 2.8);
+    }
+    for (const o of this.racers) {
+      if (o === r) continue;
+      const ahead = td.delta(o.s, r.s);
+      if (ahead > 2 && ahead < 14 + r.v * 0.3 && o.v < r.v - 1.5) add(ahead, o.d - 4.2, o.d + 4.2, true);
+    }
+    let first = 1e9;
+    for (let i = 0; i < nb; i++) if (!B[i].car && B[i].ahead < first) first = B[i].ahead;
+    for (let i = 0; i < nb; i++) if (B[i].car) dT = dodge(dT, B[i].lo, B[i].hi, hwA);
+    for (let i = 0; i < nb; i++) if (!B[i].car && B[i].ahead <= first + 35) dT = dodge(dT, B[i].lo, B[i].hi, hwA);
+    dT = clamp(dT, -hwA, hwA);
+
+    // Split road: pick a lane before the island and stay in it.
+    const iwA = Math.max(td.islandAt(sA), td.islandAt(r.s + look * 0.5), td.islandAt(r.s + 5), td.islandAt(r.s + look * 2));
+    if (iwA > 0) {
+      if (!r.inSplit) { r.inSplit = true; r.side = r.energy < 45 ? 1 : (r.d + r.lane > 0 ? 1 : -1); }
+      const min = iwA + 5.5;
+      if (dT * r.side < min) dT = r.side * Math.min(min + 2, hwA);
+    } else r.inSplit = false;
+
+    const k = td.kappaAt(r.s);
+    const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
+    const wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
+    // Aim for a sideways speed that closes the gap to the target line.
+    const tau = first < 60 ? 0.42 : 0.6;
+    const vLat = clamp((dT - r.d) / tau, -26, 26);
+    const phiDes = Math.asin(clamp(vLat / Math.max(r.v, 25), -0.5, 0.5));
+    c.steer = clamp((k * sdot + (phiDes - r.phi) * 3.5) / wmax, -1, 1);
+
+    let vAllow = 999;
+    for (let i = 0; i < LOOK.length; i++) {
+      const kk = Math.abs(td.kappaAt(r.s + LOOK[i]));
+      const vt2 = (r.latA * r.skill) / Math.max(kk, 1e-4);
+      const va = Math.sqrt(vt2 + 2 * 75 * LOOK[i]);
+      if (va < vAllow) vAllow = va;
+    }
+    c.gas = r.v < vAllow;
+    c.brake = r.v > vAllow + 5;
+    const open = vAllow > r.vmax * 1.3 && Math.abs(r.phi) < 0.15;
+    if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
+    if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
+    c.boost = r.boostOn && !r.finished;
+    c.drift = false;
+    return c;
+  }
+}
+
+const IDLE = { steer: 0, gas: false, brake: true, boost: false, drift: false, dash: 0 };
+
+function dodge(d, lo, hi, lim) {
+  if (d <= lo || d >= hi) return d;
+  let toLo = d - lo < hi - d;
+  if (toLo && lo < -lim) toLo = false;
+  else if (!toLo && hi > lim) toLo = true;
+  return toLo ? lo : hi;
+}
