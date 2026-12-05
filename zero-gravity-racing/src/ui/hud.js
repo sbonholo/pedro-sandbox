@@ -10,7 +10,7 @@ const lapsLabel = (n) => n + (n === 1 ? ' LAP' : ' LAPS');
 const levelClass = (d) => (d === 'impossible' ? 'hot' : d === 'extreme' ? 'warm' : '');
 
 const $ = (id) => document.getElementById(id);
-const PANELS = { ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard' };
+const PANELS = { ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard', friends: 'pFriends' };
 
 export class Hud {
   constructor(h, input, td, board, save) {
@@ -35,6 +35,19 @@ export class Hud {
     click('rAgain', () => h.restart());
     click('rMenu', () => h.quit());
     click('mBoard', () => this.openBoard());
+    click('mFriends', () => this.open('friends'));
+    click('fCreate', () => h.friendsCreate());
+    click('fJoin', () => h.friendsJoin($('fCode').value));
+    click('fLeave', () => h.friendsLeave());
+    click('fGo', () => h.friendsStart());
+    click('fCopy', () => {
+      const code = $('fCodeShow').textContent;
+      const done = () => this.friendNote('Copied. Send the code to your friends.');
+      try { navigator.clipboard.writeText(code).then(done, () => this.selectCode()); } catch (e) { this.selectCode(); }
+    });
+    const codeIn = $('fCode');
+    codeIn.addEventListener('input', () => { const v = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (v !== codeIn.value) codeIn.value = v; });
+    codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); h.friendsJoin(codeIn.value); } });
     click('rBoard', () => { this.returnTo = 'results'; this.openBoard(); });
     for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { h.click(); this.close(); });
 
@@ -55,6 +68,8 @@ export class Hud {
       stepper('sLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
       stepper('bTrack', trackIds, () => this.bsel.track, (v) => { this.bsel.track = v; this.drawBoard(); }, trackName),
       stepper('bLevel', DIFF_ORDER, () => this.bsel.level, (v) => { this.bsel.level = v; this.drawBoard(); }, (v) => DIFFICULTY[v].label),
+      stepper('fTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
+      stepper('fLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
       stepper('bLaps', LAP_CHOICES, () => this.bsel.laps, (v) => { this.bsel.laps = v; this.drawBoard(); }, lapsLabel),
     ];
     for (const b of $('bKind').children) b.addEventListener('click', () => { h.click(); this.bsel.kind = b.dataset.k; this.drawBoard(); });
@@ -200,6 +215,7 @@ export class Hud {
   // ----- race HUD -----
   showHud(mode) {
     $('hud').hidden = false; $('menu').hidden = true;
+    $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
     $('posOf').parentElement.parentElement.hidden = mode === 'trial';
     $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
   }
@@ -241,14 +257,56 @@ export class Hud {
   flash() { const f = $('flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on'))); }
 
   results(o) {
+    this.drawResults(o);
+    this.open('results');
+  }
+  // Also called while friends are still finishing, to update the table in place.
+  drawResults(o) {
+    const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
     $('rPlace').innerHTML = o.mode === 'trial'
       ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
-      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : 'OF ' + o.total + ' SHIPS'} &middot; ${o.levelLabel.toUpperCase()}</small>`;
+      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}</small>`;
     this.lastResults = o;
     this.drawStats();
-    $('rTable').innerHTML = o.mode === 'trial' ? o.lapTimes.map((t, i) => `<div class="tr you"><span>${i + 1}</span><span>Lap ${i + 1}</span><span>${fmtTime(t)}</span></div>`).join('')
-      : o.table.map((r) => `<div class="tr${r.you ? ' you' : ''}"><span>${r.place}</span><span>${r.name}</span><span>${r.place === 1 ? fmtTime(r.time) : '+' + (r.time - o.table[0].time).toFixed(2)}${r.est ? ' est.' : ''}</span></div>`).join('');
-    this.open('results');
+    // Names can come from other players, so the table is built with textContent, never as HTML.
+    const row = (cells, you) => {
+      const el = document.createElement('div'); el.className = 'tr' + (you ? ' you' : '');
+      for (const c of cells) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); }
+      return el;
+    };
+    const first = o.table && o.table[0];
+    $('rTable').replaceChildren(...(o.mode === 'trial'
+      ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
+      : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
+    $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
+  }
+
+  // ----- race friends -----
+  friendNote(text) { $('fNote').textContent = text || ''; }
+  selectCode() {
+    const r = document.createRange(); r.selectNodeContents($('fCodeShow'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    this.friendNote('Copy the selected code and send it to your friends.');
+  }
+  // o: { available, inRoom, code, host, players: [{name, you, host, status}], config, canStart, waiting }
+  drawFriends(o) {
+    $('fStart').hidden = o.inRoom; $('fLobby').hidden = !o.inRoom;
+    $('fCreate').disabled = !o.available; $('fJoin').disabled = !o.available;
+    if (!o.inRoom) return;
+    $('fCodeShow').textContent = o.code;
+    $('fHostSet').hidden = !o.host;
+    const t = TRACKS.find((x) => x.id === (o.config && o.config.track)), laps = o.config ? o.config.laps : 3;
+    $('fWhat').textContent = o.host
+      ? `${o.players.length} of 10 players. Pick the track and length, then start when everyone is here.`
+      : o.waiting ? 'A race is on. You will join the next one.'
+      : `${o.players.length} of 10 players. ${t ? t.name + ', ' + lapsLabel(laps).toLowerCase() + '. ' : ''}Waiting for the host to start.`;
+    $('fPlayers').replaceChildren(...o.players.map((p, i) => {
+      const el = document.createElement('div'); el.className = 'tr' + (p.you ? ' you' : '') + (p.host ? ' host' : '');
+      for (const c of [String(i + 1), p.name, p.status]) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); }
+      return el;
+    }));
+    $('fGo').hidden = !o.host; $('fGo').disabled = !o.canStart;
+    for (const st of this.steppers) st.refresh();
   }
 
   drawStats() {

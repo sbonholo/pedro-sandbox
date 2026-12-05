@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.3.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.4.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -44,6 +44,14 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.4.0: race friends with a code
+
+- `src/net/friends.js` uses the Artifact's live `room`. Making a race picks a 5-letter code (no I, O, 0 or 1) and joins the named room `zg-<code>`. Joining with a wrong code finds no host within 5 seconds and says so; an 11th player is turned away.
+- Everything goes through each player's presence (about 30 updates a second while racing): distance, position across the road, angles, speed, boost and drift flags, roll, lap and finish time. The host's presence also carries the track and length and, to start, a start order (`go`) listing the players in grid order. A new `go` starts the countdown on every listed screen. Presence works for every player the platform lets in, so no event permissions are needed.
+- Each screen runs only its own ship (`Sim` mode `online`). Other players are drawn from their reports, moved on by their speed between reports, with no collisions between them. Places come from finish times, then distance. Results update live as friends finish.
+- A friends race cannot be paused for one player: the pause screen opens and the race goes on. Friend race times go on the best-lap board only.
+- Tested with three pages in one browser and a stand-in for the room: wrong code, lobby list, start, three-way race to the finish with matching results on every screen, and a second race. Not yet tested on the real room service with several people.
 
 ## Version 0.3.0: tracks, levels, race length, leaderboard, phone speed
 

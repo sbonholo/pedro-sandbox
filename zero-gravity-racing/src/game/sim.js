@@ -61,7 +61,7 @@ export class Sim {
     const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     this.band = D.band;
     const rnd = rng(o.seed || 20261205);
-    const count = o.mode === 'trial' ? 1 : 10;
+    const count = o.mode === 'trial' || o.mode === 'online' ? 1 : 10; // friend races: other players are not simulated here
     const ais = [];
     for (let i = 1; i < count; i++) {
       const r = makeRacer(i, false);
@@ -78,7 +78,7 @@ export class Sim {
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
-    const slot = o.mode === 'trial' ? 0 : D.grid;
+    const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();
     order.splice(Math.min(slot, order.length), 0, p);
     order.forEach((r, k) => {

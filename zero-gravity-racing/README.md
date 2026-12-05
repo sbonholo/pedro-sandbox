@@ -11,6 +11,10 @@ Play: https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo
 - **Length:** 1, 3, 5 or 10 laps.
 - **Leaderboard:** best race, time trial and lap times for every track. Everyone who opens the game from its Claude link shares one board.
 
+## Race friends
+
+Press **Race friends**, then **Make a race**. You get a 5-letter code: send it to your friends. They press Race friends, type the code and press Join. Up to 10 players. The player who made the race picks the track and length and presses **Start race**. In friend races the ships pass through each other, so nobody can be knocked out by lag. Everyone must be able to open the game's Claude link (the owner shares it with them).
+
 ## How to play
 
 | | Phone or tablet | Computer |
