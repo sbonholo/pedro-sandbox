@@ -3,30 +3,36 @@
 import { buildTrackData } from '../src/track/data.js';
 import { Sim } from '../src/game/sim.js';
 
-const td = buildTrackData();
-console.log(`${td.name}: ${td.L.toFixed(0)} m, ${td.n} samples`);
+import { TRACKS } from '../src/track/tracks.js';
+import { DIFF_ORDER } from '../src/game/sim.js';
+const only = process.argv[2];
 const input = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0 };
 let fail = 0;
 
-for (const difficulty of ['easy', 'normal', 'hard']) {
-  const sim = new Sim(td);
-  sim.reset({ mode: 'race', difficulty, laps: 3, autopilot: true });
-  sim.running = true;
-  const counts = {};
-  let t = 0, vTop = 0;
-  while (t < 400 && !sim.racers.every((r) => r.finished)) {
-    sim.step(1 / 60, input); t += 1 / 60;
-    for (const e of sim.events) { const k = e.type + (e.r.isPlayer ? ':you' : ''); counts[k] = (counts[k] || 0) + 1; }
-    sim.events.length = 0;
-    vTop = Math.max(vTop, sim.player.v);
-    for (const r of sim.racers) if (!isFinite(r.s + r.d + r.v + r.phi + r.vphi)) { console.log('NaN in racer', r.name); fail++; t = 999; }
+for (const T of TRACKS) {
+  if (only && T.id !== only) continue;
+  const tdx = buildTrackData(T.id);
+  console.log(`\n=== ${tdx.name}: ${tdx.L.toFixed(0)} m`);
+  for (const difficulty of DIFF_ORDER) {
+    const sim = new Sim(tdx);
+    sim.reset({ mode: 'race', difficulty, laps: 2, autopilot: true });
+    sim.running = true;
+    const counts = {};
+    let t = 0;
+    while (t < 600 && !sim.racers.every((r) => r.finished)) {
+      sim.step(1 / 60, input); t += 1 / 60;
+      for (const e of sim.events) if (!e.r.isPlayer) counts[e.type] = (counts[e.type] || 0) + 1;
+      sim.events.length = 0;
+      for (const r of sim.racers) if (!isFinite(r.s + r.d + r.v + r.phi + r.vphi)) { console.log('NaN in racer', r.name); fail++; t = 999; }
+    }
+    const order = sim.standings(), you = sim.player;
+    const ai = order.filter((r) => !r.isPlayer);
+    const ok = order.every((r) => r.finished);
+    console.log(`  ${difficulty.padEnd(10)} finished=${ok} autopilot you ${you.place}th ${you.finishTime.toFixed(1)}s  AI ${ai[0].finishTime.toFixed(1)}..${ai[ai.length - 1].finishTime.toFixed(1)}s  AI hits: crash ${counts.crash || 0} wall ${counts.wall || 0} zap ${counts.zap || 0} reset ${counts.reset || 0}`);
+    if (!ok) fail++;
   }
-  const order = sim.standings();
-  console.log(`\n${difficulty}: all finished = ${order.every((r) => r.finished)} after ${t.toFixed(0)} s, autopilot top speed ${(vTop * 3.6).toFixed(0)} km/h`);
-  for (const r of order) console.log(`  ${String(r.place).padStart(2)}. ${r.name.padEnd(7)} ${r.finished ? r.finishTime.toFixed(2).padStart(7) : '   DNF '}  best lap ${isFinite(r.bestLap) ? r.bestLap.toFixed(2) : '-'}  vmax ${(r.vmax0 * 3.6).toFixed(0)} skill ${r.skill.toFixed(2)}`);
-  console.log('  events', JSON.stringify(counts));
-  if (!order.every((r) => r.finished)) fail++;
 }
+const td = buildTrackData('highway');
 
 // Time trial, and a player who never steers (should scrape the walls but never get stuck or break).
 {

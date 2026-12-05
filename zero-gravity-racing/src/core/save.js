@@ -3,9 +3,11 @@ const KEY = 'pedro.zero-gravity-racing.v1';
 
 export function defaults() {
   return {
-    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal' },
+    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3 },
     look: { design: 0, paint: 0, engine: 0 },
-    records: { bestLap: null, splits: null, race: { easy: null, normal: null, hard: null }, trial: null },
+    // boards: this device's 5 best times per board (keys from boardKey() in board.js).
+    // lap: best lap per track. splits: checkpoint times of that best lap, per track.
+    records: { boards: {}, lap: {}, splits: {} },
     stats: { races: 0, wins: 0, podiums: 0 },
   };
 }
@@ -17,11 +19,31 @@ export function load() {
     if (!raw) return d;
     const s = JSON.parse(raw);
     for (const k of Object.keys(d)) if (s[k] && typeof s[k] === 'object') Object.assign(d[k], s[k]);
-    d.records.race = Object.assign({ easy: null, normal: null, hard: null }, d.records.race);
+    // Version 0.1 kept one track's records in another shape: move them over.
+    const r = d.records;
+    if (!r.boards || typeof r.boards !== 'object') r.boards = {};
+    if (!r.lap || typeof r.lap !== 'object') r.lap = {};
+    if (!r.splits || Array.isArray(r.splits) || typeof r.splits !== 'object') r.splits = Array.isArray(s.records && s.records.splits) ? { highway: s.records.splits } : {};
+    if (typeof r.bestLap === 'number') { r.lap.highway = r.lap.highway || r.bestLap; delete r.bestLap; }
+    if (r.race && typeof r.race === 'object') {
+      for (const lv in r.race) if (typeof r.race[lv] === 'number') r.boards[`highway_race_${lv}_3`] = [{ t: r.race[lv], at: '' }];
+      delete r.race;
+    }
+    if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }
   } catch (e) { /* private window or blocked storage: play without saving */ }
   return d;
 }
 
 export function store(data) {
   try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+}
+
+// Adds a time to this device's list for a board. Returns true when it is the best on that list.
+export function addTime(data, key, t) {
+  const list = (data.records.boards[key] = data.records.boards[key] || []);
+  const best = !list.length || t < list[0].t;
+  list.push({ t, at: new Date().toISOString().slice(0, 10) });
+  list.sort((a, b) => a.t - b.t);
+  list.length = Math.min(list.length, 5);
+  return best;
 }

@@ -1,7 +1,9 @@
 // Turns the track maths into things you can see: metal deck, red and blue edge lights, walls,
 // gantries, boost pads, recharge strips, rocks, drifting debris and energy barriers.
 import * as THREE from '../three.js';
-import { mergeGeometries } from '../../vendor/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries as mergeAll } from '../../vendor/addons/utils/BufferGeometryUtils.js';
+// A track may have none of some kind of object (no energy curtains, say): merging nothing gives an empty shape.
+const mergeGeometries = (list) => (list.length ? mergeAll(list) : new THREE.BufferGeometry());
 import { rockGeometry, rockMaterial } from '../world/rocks.js';
 import { rng } from '../core/util.js';
 
@@ -155,7 +157,8 @@ export function buildTrackMesh(td, opts) {
   });
 
   // ---------- deck, walls, edge lights ----------
-  const br = td.feat.bridge, b0 = idxOf(br.s0), b1 = idxOf(br.s1);
+  // Without a bridge, b0..b1 is an empty stretch just past the end, so the deck runs all the way round.
+  const br = td.feat.bridge, b0 = br ? idxOf(br.s0) : n + 2, b1 = br ? idxOf(br.s1) : n + 1;
   const hw = td.hw;
   const deckLen = td.L / Math.round(td.L / 32);
   add(strip(td, b1, b0 + n, (i, o) => { o[0] = -hw[i]; o[1] = 0; o[2] = hw[i]; o[3] = 0; }, deckLen), deckMat);
@@ -186,9 +189,11 @@ export function buildTrackMesh(td, opts) {
   });
   grateTex.anisotropy = aniso; grateTex.repeat.set(18, 1);
   const grateMat = new THREE.MeshStandardMaterial({ map: grateTex, alphaTest: 0.5, metalness: 0.9, roughness: 0.42, side: THREE.DoubleSide });
-  add(strip(td, b0, b1, (i, o) => { o[0] = -hw[i]; o[1] = 0; o[2] = hw[i]; o[3] = 0; }, 1.6), grateMat);
-  add(strip(td, b0, b1, (i, o) => { o[0] = -hw[i] + 1.3; o[1] = 0.045; o[2] = -hw[i] + 1.8; o[3] = 0.045; }, dashLen / 3), amberMat);
-  add(strip(td, b0, b1, (i, o) => { o[0] = hw[i] - 1.8; o[1] = 0.045; o[2] = hw[i] - 1.3; o[3] = 0.045; }, dashLen / 3), amberMat);
+  if (br) {
+    add(strip(td, b0, b1, (i, o) => { o[0] = -hw[i]; o[1] = 0; o[2] = hw[i]; o[3] = 0; }, 1.6), grateMat);
+    add(strip(td, b0, b1, (i, o) => { o[0] = -hw[i] + 1.3; o[1] = 0.045; o[2] = -hw[i] + 1.8; o[3] = 0.045; }, dashLen / 3), amberMat);
+    add(strip(td, b0, b1, (i, o) => { o[0] = hw[i] - 1.8; o[1] = 0.045; o[2] = hw[i] - 1.3; o[3] = 0.045; }, dashLen / 3), amberMat);
+  }
 
   // ---------- structure: supports, gantries, signs ----------
   const metal = [], glow = [];

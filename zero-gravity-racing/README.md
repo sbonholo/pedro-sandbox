@@ -1,8 +1,15 @@
 # Pedro · Zero Gravity Racing
 
-Stage 1 of Pedro's ZERO GRAVITY RACING blueprint: a 3D space racer on one track, Asteroid Highway. Ten ships, three laps, blue rocket engines.
+Pedro's ZERO GRAVITY RACING: a 3D space racer. Five tracks, ten ships, blue rocket engines, and a leaderboard of everyone's best times.
 
 Play: https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo
+
+## On the menu
+
+- **Track:** Asteroid Highway, Nebula Rush, Black Hole Circuit, Planetary Ring, Galaxy Storm.
+- **Opponents:** Easy, Normal, Hard, Extreme, Impossible. On Extreme and Impossible the other ships are faster than yours, so you need boost, drift boosts and clean lines.
+- **Length:** 1, 3, 5 or 10 laps.
+- **Leaderboard:** best race, time trial and lap times for every track. Everyone who opens the game from its Claude link shares one board.
 
 ## How to play
 
@@ -27,7 +34,7 @@ Play: https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo
 ## For the next session
 
 - Read `ARCHITECTURE.md` first. It lists every module and what is and is not built.
-- Tune the driving in `src/game/sim.js` (`TUNE` and `DIFFICULTY`). Move things on the track in `src/track/data.js` (`FEAT`).
+- Tune the driving in `src/game/sim.js` (`TUNE` and `DIFFICULTY`). Tracks, their looks and hand-placed obstacles are in `src/track/tracks.js`.
 - After changing the track or the physics, run `node tools/sim-test.mjs`. It runs whole races without graphics and must end with `OK`.
-- To publish, run `node tools/make-artifact.mjs` and publish `dist/zero-gravity-racing.html` with the files listed in `dist/files.json`.
+- To publish, run `node tools/make-artifact.mjs` and publish `dist/zero-gravity-racing.html` with the files listed in `dist/files.json`. Keep the page's `db` and `user` capabilities (see ARCHITECTURE.md, Leaderboard).
 - This is a browser game on Three.js 0.170. No build step: any static file server runs it.

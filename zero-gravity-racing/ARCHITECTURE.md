@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.2.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.3.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -33,17 +33,27 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 
 ## What is in Stage 1
 
-- **Track:** Asteroid Highway, 5.3 km. Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
+- **Tracks:** five (see version 0.3.0 above). Asteroid Highway, 5.3 km, Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
 - **Ships:** three designs (Falcon, Manta, Dart), eight paints, five engine colours. Flames and trails grow with throttle and boost.
 - **Driving:** momentum, braking, drift, wall scrapes, slopes, and a barrel roll that hops the ship 7 metres sideways.
 - **Boost:** an energy bar. It drains while boosting, refills slowly, quickly on blue strips, and a little while drifting. Orange pads give a free kick.
 - **Race:** 10 ships, countdown, 3 laps, 3 checkpoints with split times, positions, minimap, finish fireworks, results table.
 - **AI:** each driver has its own top speed, skill and lane. They brake for turns, follow a racing line, dodge rocks, debris, barriers and slower ships, pick a lane at the split, and boost on straights. They make mistakes sometimes.
 - **Hazards:** rocks with red beacons, debris that slides across the road, half-width energy curtains.
-- **Modes:** Race (Easy, Normal, Hard) and Time Trial.
+- **Modes:** Race (five levels, 1 to 10 laps) and Time Trial.
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.3.0: tracks, levels, race length, leaderboard, phone speed
+
+Pedro asked for a leaderboard, a choice of tracks and length, harder opponents, and a smoother game on the phone.
+
+- **Five tracks** in `src/track/tracks.js`: Asteroid Highway (hand-placed obstacles), Nebula Rush (long and fast, pink nebula), Black Hole Circuit (short, twisty, two corkscrews, a black hole with a spinning disk), Planetary Ring (a wavy circle above a ringed planet), Galaxy Storm (a figure eight that crosses itself 150 m apart, lightning flashes). The four new tracks get their pads, recharge strips, rocks, debris and curtains from `autoFeatures()` in `data.js`, seeded so every device gets the same track. Each track has its own sky colours, fog, sun, planets and rock colour (`theme`).
+- **Five levels**: Easy, Normal, Hard, Extreme, Impossible (`DIFFICULTY` in `sim.js`). Extreme and Impossible ships are faster than the player's top speed, grip harder and boost more. In the tests the autopilot finishes 1st on Easy and last on Impossible on every track.
+- **Race length**: 1, 3, 5 or 10 laps.
+- **Leaderboard** (`src/core/board.js`): the Artifact's `db` store holds one document per player, `times/<player id>`, with their best time on every board. Rules: everyone reads `times`, each player writes only their own document, and only the owner can change anyone else's. Names come from the `user` capability and are never stored. A player who can only view the artifact sees the board but cannot add times. Outside the Claude viewer, or if the store does not answer, the board shows this device's times.
+- **Phone speed**: a real bug made the glow effect draw at the screen's pixels times the pixel ratio again (up to 2.25 times too many pixels): fixed in `buildComposer()`. On phones the glow is now worked out at half size. The picture size now adjusts itself every second to stay near 60 frames a second, and the graphics level drops a step if that is not enough. Shaders are prepared at load and after a track change, so the first boost or crash does not stutter. The minimap draws less often on phones. Balanced graphics has fewer, simpler asteroids.
 
 ## Steering (version 0.2.0)
 
@@ -78,9 +88,8 @@ One real bug was found this way: with smooth edges on, the flame shader took a p
 
 The menu only has buttons that work. These parts of the blueprint are for later stages:
 
-- Maps 2 to 5 (Nebula Rush, Black Hole Circuit, Planetary Ring, Galaxy Storm).
 - Career, Tournament, Free Roam.
-- Online multiplayer and leaderboards. They need a server; this is a single page.
+- Online multiplayer (racing other people live). The leaderboard is shared, but each race is still against AI.
 - Currency, XP, levels, unlocks, achievements, daily missions.
 - Tilt steering (the Artifact viewer blocks motion sensors unless the page is given that capability), gamepad, a slide-to-steer pad on phones.
 - Vertical loops, jumps, real-time shadows (ships have soft blob shadows).

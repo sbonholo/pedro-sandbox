@@ -3,12 +3,13 @@ import * as THREE from '../three.js';
 import { rockGeometry, rockMaterial } from './rocks.js';
 import { rng, fbm3, noise3, clamp, lerp, TAU } from '../core/util.js';
 
+// The direction the sunlight comes from. Each track sets it from its theme in buildSpace().
 export const SUN_DIR = new THREE.Vector3(-0.5, 0.42, -0.76).normalize();
 
 const SKY_FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
-uniform vec3 uSun;
+uniform vec3 uSun; uniform vec3 uBase0, uBase1, uNebA, uNebB, uFil, uVio, uBand, uSunCol; uniform float uBandK, uSeed;
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -19,26 +20,27 @@ float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++){ s += a *
 void main(){
   float lon = (vUv.x - 0.5) * 6.28318530718, lat = (vUv.y - 0.5) * 3.14159265359;
   vec3 d = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
-  float big = fbm(d * 1.2 + 3.0);
-  vec3 col = mix(vec3(0.004, 0.009, 0.034), vec3(0.014, 0.042, 0.15), smoothstep(0.3, 0.75, big));
-  vec3 q = d * 2.2 + vec3(fbm(d * 2.0 + 11.0), fbm(d * 2.0 + 27.0), fbm(d * 2.0 + 41.0)) * 1.4;
+  vec3 o = vec3(uSeed, uSeed * 0.37, -uSeed * 0.61);
+  float big = fbm(d * 1.2 + 3.0 + o);
+  vec3 col = mix(uBase0, uBase1, smoothstep(0.3, 0.75, big));
+  vec3 q = d * 2.2 + o + vec3(fbm(d * 2.0 + 11.0 + o), fbm(d * 2.0 + 27.0 + o), fbm(d * 2.0 + 41.0 + o)) * 1.4;
   float n1 = fbm(q);
   float cloud = smoothstep(0.42, 0.85, n1);
   float fil = pow(1.0 - abs(2.0 * fbm(q * 2.3 + 5.0) - 1.0), 6.0);
-  vec3 neb = mix(vec3(0.02, 0.10, 0.45), vec3(0.05, 0.40, 0.80), fbm(q * 1.5 + 8.0));
-  col += neb * cloud * 0.6 + vec3(0.25, 0.55, 1.0) * fil * cloud * 0.2;
+  vec3 neb = mix(uNebA, uNebB, fbm(q * 1.5 + 8.0));
+  col += neb * cloud * 0.6 + uFil * fil * cloud * 0.2;
   float v = smoothstep(0.55, 0.9, fbm(d * 1.6 + 60.0)) * smoothstep(0.4, 0.8, n1 + 0.2);
-  col += vec3(0.32, 0.08, 0.58) * v * 0.38;
+  col += uVio * v * 0.38;
   vec3 bn = normalize(vec3(0.35, 0.86, -0.36));
   float band = exp(-pow(dot(d, bn) * 5.0, 2.0));
-  col += vec3(0.10, 0.16, 0.34) * band * (0.35 + 0.9 * fbm(d * 6.0 + 90.0));
+  col += uBand * band * uBandK * (0.35 + 0.9 * fbm(d * 6.0 + 90.0));
   col *= 1.0 - 0.55 * band * smoothstep(0.5, 0.8, fbm(d * 9.0 + 120.0));
   float sd = max(dot(d, normalize(uSun)), 0.0);
-  col += vec3(1.0, 0.84, 0.64) * (pow(sd, 1800.0) * 12.0 + pow(sd, 140.0) * 0.16 + pow(sd, 12.0) * 0.025);
+  col += uSunCol * (pow(sd, 1800.0) * 12.0 + pow(sd, 140.0) * 0.16 + pow(sd, 12.0) * 0.025);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-function bakeSky(renderer, size) {
+function bakeSky(renderer, size, sky) {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
   const rt = new THREE.WebGLRenderTarget(size, size / 2, {
     type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false,
@@ -48,7 +50,11 @@ function bakeSky(renderer, size) {
   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uSun: { value: SUN_DIR } },
+    uniforms: {
+      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 },
+      ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
+        ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
+    },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: SKY_FRAG, depthTest: false, depthWrite: false,
   });
@@ -98,7 +104,7 @@ function makeStars(count, pixelRatio) {
 }
 
 // Planet surface painted into a canvas (wraps cleanly left to right).
-function planetTex(w, h, kind, seed) {
+function planetTex(w, h, kind, seed, palName) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
@@ -106,7 +112,10 @@ function planetTex(w, h, kind, seed) {
     gas: [[10, 26, 78], [34, 92, 190], [170, 214, 250], [22, 54, 130], [96, 170, 236]],
     rust: [[52, 26, 20], [128, 62, 40], [186, 112, 74], [84, 42, 30], [150, 90, 60]],
     ice: [[120, 160, 190], [200, 228, 240], [240, 248, 252], [90, 130, 170], [170, 205, 225]],
-  }[kind];
+    pink: [[60, 14, 70], [170, 50, 150], [250, 170, 230], [110, 30, 120], [220, 110, 200]],
+    teal: [[10, 70, 80], [40, 160, 170], [200, 250, 245], [20, 110, 120], [120, 220, 215]],
+    gold: [[90, 60, 30], [190, 140, 80], [245, 220, 170], [140, 95, 50], [220, 180, 120]],
+  }[palName || kind];
   for (let y = 0; y < h; y++) {
     const lat = (y / h - 0.5) * Math.PI;
     for (let x = 0; x < w; x++) {
@@ -135,7 +144,7 @@ function makePlanet(o) {
   const group = new THREE.Group();
   group.position.copy(o.pos);
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(o.r, 72, 36),
-    new THREE.MeshStandardMaterial({ map: planetTex(o.tw || 512, (o.tw || 512) / 2, o.kind, o.seed), roughness: 1, metalness: 0, fog: false, envMapIntensity: 0.12 }));
+    new THREE.MeshStandardMaterial({ map: planetTex(o.tw || 512, (o.tw || 512) / 2, o.kind, o.seed, o.pal), roughness: 1, metalness: 0, fog: false, envMapIntensity: 0.12 }));
   mesh.rotation.set(o.tilt || 0, 0, (o.tilt || 0) * 0.6);
   group.add(mesh);
   const halo = new THREE.Mesh(new THREE.SphereGeometry(o.r * 1.16, 48, 24), new THREE.ShaderMaterial({
@@ -168,37 +177,79 @@ function makePlanet(o) {
   return { group, mesh };
 }
 
-export function buildSpace(renderer, td, q) {
+// A black hole: a perfectly dark ball, a glowing disk of hot gas spinning round it, and a thin bright ring.
+function makeBlackHole(o) {
+  const g = new THREE.Group();
+  g.position.set(...o.at);
+  g.lookAt(0, 0, 0);
+  const hole = new THREE.Mesh(new THREE.SphereGeometry(o.r, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+  g.add(hole);
+  const disk = new THREE.Mesh(new THREE.RingGeometry(o.r * 1.25, o.r * 4.2, 160, 1), new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uIn: { value: o.r * 1.25 }, uOut: { value: o.r * 4.2 } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uTime, uIn, uOut; varying vec2 vP;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        float r = length(vP), t = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
+        float a = atan(vP.y, vP.x) + uTime * 0.12 / (0.25 + t);
+        float swirl = n(vec2(a * 6.0 + t * 14.0, t * 9.0)) * 0.6 + n(vec2(a * 15.0 - t * 30.0, t * 20.0)) * 0.4;
+        vec3 hot = mix(vec3(3.2, 2.2, 1.2), vec3(2.4, 0.7, 0.12), smoothstep(0.0, 0.35, t));
+        vec3 col = mix(hot, vec3(0.6, 0.12, 0.7), smoothstep(0.35, 1.0, t));
+        float fade = smoothstep(0.0, 0.04, t) * pow(1.0 - t, 1.6);
+        gl_FragColor = vec4(col * (0.35 + 0.9 * swirl) * fade, 1.0);
+      }`,
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, side: THREE.DoubleSide, fog: false,
+  }));
+  disk.rotation.x = -0.5; // tilted so the disk shows as a wide oval
+  g.add(disk);
+  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.5, 2.4, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  const photon = new THREE.Mesh(new THREE.RingGeometry(o.r * 1.02, o.r * 1.09, 128, 1), ringMat);
+  g.add(photon);
+  // The far side of the disk, bent up over the top by gravity.
+  const arc = new THREE.Mesh(new THREE.RingGeometry(o.r * 1.12, o.r * 1.7, 96, 1, 0, Math.PI), disk.material);
+  g.add(arc);
+  g.userData.disk = disk;
+  return g;
+}
+
+export function buildSpace(renderer, td, q, theme) {
   const group = new THREE.Group();
-  const sky = bakeSky(renderer, q.sky);
+  SUN_DIR.set(...theme.sun).normalize();
+  const sky = bakeSky(renderer, q.sky, theme.sky);
+  // Middle of the track, for things placed around it.
+  const mid = new THREE.Vector3();
+  for (const p of td.pos) mid.add(p);
+  mid.multiplyScalar(1 / td.n);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromEquirectangular(sky.texture).texture;
   pmrem.dispose();
 
-  const stars = makeStars(q.stars, renderer.getPixelRatio());
+  const stars = makeStars(Math.round(q.stars * (theme.stars || 1)), renderer.getPixelRatio());
   group.add(stars);
 
-  const planets = [
-    makePlanet({ r: 4600, pos: new THREE.Vector3(15500, 2600, -7200), kind: 'gas', seed: 3, tw: 1024, atmo: [0.25, 0.6, 1.5], ring: true, tilt: 0.3 }),
-    makePlanet({ r: 950, pos: new THREE.Vector3(-3900, 1300, 3300), kind: 'rust', seed: 8, atmo: [0.9, 0.35, 0.15], tilt: 0.1 }),
-    makePlanet({ r: 1700, pos: new THREE.Vector3(-9500, -2600, -9800), kind: 'ice', seed: 14, atmo: [0.4, 0.9, 1.3], tilt: -0.2 }),
-  ];
+  const planets = theme.planets.map((p) => makePlanet({ ...p, pos: new THREE.Vector3(...p.at) }));
   for (const p of planets) group.add(p.group);
+  if (theme.blackHole) group.add(makeBlackHole(theme.blackHole));
+  const blackHole = group.children[group.children.length - 1].userData.disk ? group.children[group.children.length - 1] : null;
 
   // ----- asteroids -----
   const rnd = rng(4242);
   const mat = rockMaterial();
+  mat.color.set(theme.rockTint || 0xffffff);
   const near = (c, pad) => { // closest distance from a point to the track centre line
     let best = 1e12;
     for (let i = 0; i < td.n; i += 3) { const dq = td.pos[i].distanceToSquared(c); if (dq < best) best = dq; }
     return Math.sqrt(best) - pad;
   };
   const giantGeos = [rockGeometry(q.giantDetail, 21), rockGeometry(q.giantDetail, 34), rockGeometry(q.giantDetail, 55)];
-  const giants = [];
+  const giants = [], tmpV = new THREE.Vector3();
   const c = new THREE.Vector3();
   const place = (i, lat, vert, r) => {
     c.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
     if (near(c, 0) < r * 1.3 + 20) return false;
+    for (const p of theme.planets) if (p.near && c.distanceTo(tmpV.set(...p.at)) < p.r * 1.25 + r) return false;
     for (const g of giants) if (g.position.distanceTo(c) < (g.userData.r + r) * 0.95) return false;
     const mesh = new THREE.Mesh(giantGeos[giants.length % 3], mat);
     mesh.position.copy(c);
@@ -256,7 +307,7 @@ export function buildSpace(renderer, td, q) {
   // A far belt so the horizon is never empty.
   scatter(q.far, 3, 400, (out) => {
     const a = rnd() * TAU, dist = 1700 + rnd() * 3800, r = 25 + Math.pow(rnd(), 2) * 130;
-    out.set(100 + Math.cos(a) * dist, (rnd() * 2 - 1) * 1300, -430 + Math.sin(a) * dist);
+    out.set(mid.x + Math.cos(a) * dist, mid.y + (rnd() * 2 - 1) * 1300, mid.z + Math.sin(a) * dist);
     return r;
   });
 
@@ -265,6 +316,13 @@ export function buildSpace(renderer, td, q) {
     stars.material.uniforms.uTime.value = time;
     for (const g of giants) g.rotation.y += g.userData.spin * dt;
     planets[0].mesh.rotation.y += dt * 0.004;
+    if (blackHole) blackHole.userData.disk.material.uniforms.uTime.value = time;
+    // Galaxy Storm: now and then a flash of blue lightning lights up everything.
+    if (theme.storm) {
+      if (flash <= 0 && Math.random() < dt * 0.25) flash = 1;
+      flash = Math.max(0, flash - dt * 2.4);
+    }
   }
-  return { group, env, background: sky.texture, tick, setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+  let flash = 0;
+  return { group, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
 }

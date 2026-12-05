@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Pedro · Zero Gravity Racing</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
@@ -71,6 +72,19 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .brand h1 span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--blue); letter-spacing: .3em; font-size: .62em; margin-top: .14em; }
 .menu-col { display: grid; gap: 9px; width: min(100%, 400px); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+.row3 .btn { padding: 0 8px; letter-spacing: .1em; }
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: stretch; min-height: 48px; background: var(--panel); border: 1px solid var(--line); }
+.stepper .sb { font-size: 22px; color: var(--blue); min-height: 44px; }
+.stepper .sb:hover { background: rgba(62, 195, 255, .15); }
+.stepper .sv { display: grid; align-content: center; justify-items: center; text-align: center; min-width: 0; padding: 2px 0; }
+.stepper .sv small { font-size: 9.5px; letter-spacing: .26em; color: var(--muted); }
+.stepper .sv b { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.stepper .sv b.hot { color: var(--red); }
+.stepper .sv b.warm { color: var(--amber); }
+.card .stepper { min-height: 44px; }
+.note { font: 500 13px/1.45 var(--body); color: var(--muted); margin: 0; }
+.board-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .records { color: var(--muted); font-size: 12.5px; letter-spacing: .06em; min-height: 18px; font-family: var(--body); font-weight: 500; }
 .records b { color: var(--text); font-family: var(--display); font-weight: 700; }
 #rotateTip { color: var(--amber); font: 500 12.5px var(--body); }
@@ -79,7 +93,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   .brand h1 { font-size: clamp(30px, 6.4vw, 52px); }
   .menu-col { gap: 7px; }
   .btn { min-height: 44px; }
-  .btn.primary { min-height: 50px; }
+  .btn.primary { min-height: 48px; }
+  .stepper { min-height: 44px; }
+  .brand .blurb { display: none; }
 }
 @media (orientation: portrait) {
   #menu { background: linear-gradient(0deg, rgba(3, 6, 14, .9), rgba(3, 6, 14, .4) 55%, rgba(3, 6, 14, 0) 80%); }
@@ -137,6 +153,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .tb.big.on { color: #fff; }
 .tb.sm { width: 64px; height: 64px; font-size: 10.5px; }
 .tb svg { width: 34px; height: 34px; fill: currentColor; }
+@media (max-height: 460px) { .card { padding: 12px 16px; gap: 10px; } .card h2 { font-size: 17px; } }
 @media (max-height: 420px) { .hud-bc { width: min(38vw, 260px); } .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
 @media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .hud-bc { bottom: 190px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
 
@@ -166,7 +183,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .stat span { font-size: 10px; letter-spacing: .22em; color: var(--muted); }
 .stat em { font-style: normal; color: var(--good); font-size: 10px; letter-spacing: .18em; margin-left: 6px; }
 .table { display: grid; gap: 2px; font-size: 13.5px; }
-.table .tr { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 5px 8px; background: rgba(20, 36, 66, .45); }
+.table .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 5px 8px; background: rgba(20, 36, 66, .45); }
+.table .tr span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table .tr.gold span:first-child { color: var(--amber); }
 .table .tr.you { background: rgba(62, 195, 255, .25); outline: 1px solid var(--blue); }
 .table .tr span:last-child { color: var(--muted); }
 .table .tr.you span:last-child { color: var(--text); }
@@ -230,16 +249,19 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
 <div id="menu" hidden>
   <div class="brand">
-    <div class="kicker">ASTEROID HIGHWAY</div>
+    <div class="kicker" id="trackKicker">ASTEROID HIGHWAY</div>
     <h1>ZERO GRAVITY<span>RACING</span></h1>
+    <p class="blurb note" id="trackBlurb"></p>
   </div>
   <div class="menu-col">
     <button class="btn primary" id="mRace">Race</button>
-    <div class="seg" id="diffSeg" role="group" aria-label="Difficulty">
-      <button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button>
+    <div class="stepper" id="sTrack" data-label="TRACK"></div>
+    <div class="row2">
+      <div class="stepper" id="sLevel" data-label="OPPONENTS"></div>
+      <div class="stepper" id="sLaps" data-label="LENGTH"></div>
     </div>
-    <div class="row2"><button class="btn" id="mTrial">Time trial</button><button class="btn" id="mShip">Ship</button></div>
-    <div class="row2"><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">How to play</button></div>
+    <div class="row2"><button class="btn" id="mTrial">Time trial</button><button class="btn" id="mBoard">Leaderboard</button></div>
+    <div class="row3"><button class="btn" id="mShip">Ship</button><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">Help</button></div>
     <div class="records" id="records"></div>
     <div id="rotateTip" hidden>Turn your phone sideways for a wider view.</div>
   </div>
@@ -267,7 +289,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   </div>
   <div class="card" id="pHelp" hidden>
     <h2>HOW TO PLAY</h2>
-    <p>Finish 3 laps before the other 9 ships. Stay off the walls: scraping them slows you down.</p>
+    <p>Finish all your laps before the other 9 ships. Stay off the walls: scraping them slows you down. On the menu, pick the track, how good the other ships are (Easy to Impossible) and how many laps.</p>
     <div><h3>KEYBOARD</h3>
       <div class="keys">
         <kbd>W</kbd><span>Gas (arrow keys also work)</span>
@@ -297,11 +319,20 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     <div class="actions"><button class="btn primary" id="pResume">Resume</button></div>
     <div class="actions"><button class="btn" id="pRestart">Restart</button><button class="btn" id="pSettingsBtn">Settings</button><button class="btn" id="pQuit">Quit to menu</button></div>
   </div>
+  <div class="card" id="pBoard" hidden>
+    <h2>LEADERBOARD</h2>
+    <div class="seg board-tabs" id="bKind"><button data-k="race">Race</button><button data-k="trial">Time trial</button><button data-k="lap">Best lap</button></div>
+    <div class="stepper" id="bTrack" data-label="TRACK"></div>
+    <div class="row2" id="bRow"><div class="stepper" id="bLevel" data-label="OPPONENTS"></div><div class="stepper" id="bLaps" data-label="LENGTH"></div></div>
+    <div class="table num" id="bTable"></div>
+    <p class="note" id="bNote"></p>
+    <div class="actions"><button class="btn" data-close>Done</button></div>
+  </div>
   <div class="card" id="pResults" hidden>
     <div class="big-place num" id="rPlace"></div>
     <div class="stats" id="rStats"></div>
     <div class="table num" id="rTable"></div>
-    <div class="actions"><button class="btn primary" id="rAgain">Race again</button><button class="btn" id="rMenu">Menu</button></div>
+    <div class="actions"><button class="btn primary" id="rAgain">Race again</button><button class="btn" id="rBoard">Leaderboard</button><button class="btn" id="rMenu">Menu</button></div>
   </div>
 </div>
 
