@@ -25,3 +25,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Game | Folder | Play |
 |---|---|---|
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
+| Zero Gravity Racing (Stage 1) | `zero-gravity-racing/` | https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo |
