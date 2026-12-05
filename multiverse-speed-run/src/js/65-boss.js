@@ -1,7 +1,7 @@
 /* ---------- dimensional guardians: a boss blocks the barrier at the end of every third universe ---------- */
 const bossRoot = new THREE.Group(); bossRoot.visible = false; scene.add(bossRoot);
-const bossMetal = new THREE.MeshStandardMaterial({ color: 0x2a2f48, roughness: 0.35, metalness: 0.85, flatShading: true });
-const bossRock = new THREE.MeshStandardMaterial({ color: 0x2a1612, roughness: 1, flatShading: true });
+const bossMetal = surfDetail(new THREE.MeshStandardMaterial({ color: 0x2a2f48, roughness: 0.35, metalness: 0.85, flatShading: true }), 'metal');
+const bossRock = surfDetail(new THREE.MeshStandardMaterial({ color: 0x2a1612, roughness: 1, flatShading: true }), 'rock');
 const rimMat = (hex, gain) => new THREE.ShaderMaterial({
   uniforms: { uC: { value: new THREE.Color(hex).multiplyScalar(gain) } },
   vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,

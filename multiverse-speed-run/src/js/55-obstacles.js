@@ -18,9 +18,9 @@ const OB = {
   gap:   { depth: 4.2, low: 0.28, color: '#ff7a1a' },
 };
 const hdr = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), fog: false });
-const metalMat = new THREE.MeshStandardMaterial({ color: 0x2a3050, roughness: 0.4, metalness: 0.85, flatShading: true });
+const metalMat = surfDetail(new THREE.MeshStandardMaterial({ color: 0x2a3050, roughness: 0.4, metalness: 0.85, flatShading: true }), 'metal');
 const obMats = {
-  rock: new THREE.MeshStandardMaterial({ color: 0x77708a, roughness: 1, flatShading: true, emissive: 0x5a120c, emissiveIntensity: 0.9 }),
+  rock: surfDetail(new THREE.MeshStandardMaterial({ color: 0x77708a, roughness: 1, flatShading: true, emissive: 0x8a1c10, emissiveIntensity: 0.9 }), 'lava'),
   red: hdr(3.0, 0.2, 0.25), amber: hdr(3.0, 1.5, 0.2), cyan: hdr(0.3, 1.9, 2.3), pink: hdr(3.0, 0.5, 2.2), gold: hdr(3.0, 2.2, 0.5), white: hdr(1.3, 1.5, 1.7),
 };
 // a see-through curtain of light with stripes that scroll; used by laser walls, traps and barriers

@@ -119,14 +119,14 @@ const hazPlasmaMat = new THREE.ShaderMaterial({
 const HZ_TYPES = {
   drone: { r: 1.75, trail: [1.0, 0.5, 0.2], burst: '#ff8a3a', align: true, make() {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0).scale(1.15, 0.62, 1.15), new THREE.MeshStandardMaterial({ color: 0x343a55, roughness: 0.35, metalness: 0.85, flatShading: true })));
+    g.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0).scale(1.15, 0.62, 1.15), surfDetail(new THREE.MeshStandardMaterial({ color: 0x343a55, roughness: 0.35, metalness: 0.85, flatShading: true }), 'metal')));
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.33, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 0.22, 0.18) })); eye.position.y = 0.5; g.add(eye);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.085, 6, 22), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 0.55, 0.15) })); ring.rotation.x = Math.PI / 2; g.add(ring);
     return g; } },
   asteroid: { r: 1.9, trail: [0.55, 0.6, 0.75], burst: '#c8c0d8', make() {
-    return new THREE.Mesh(rockGeo(1.9, 1, 0.42).scale(1.3, 1.3, 1.3), new THREE.MeshStandardMaterial({ color: 0x8a8490, roughness: 1, flatShading: true, emissive: 0x50100a, emissiveIntensity: 0.9 })); } },
+    return new THREE.Mesh(rockGeo(1.9, 1, 0.42).scale(1.3, 1.3, 1.3), surfDetail(new THREE.MeshStandardMaterial({ color: 0x8a8490, roughness: 1, flatShading: true, emissive: 0x8a1a0c, emissiveIntensity: 0.9 }), 'lava')); } },
   meteor: { r: 1.85, trail: [1.0, 0.42, 0.08], burst: '#ff7a1a', make() {
-    return new THREE.Mesh(rockGeo(5.3, 1, 0.4).scale(1.25, 1.25, 1.25), new THREE.MeshStandardMaterial({ color: 0x24100a, roughness: 1, flatShading: true, emissive: 0xff3a0a, emissiveIntensity: 0.42 })); } },
+    return new THREE.Mesh(rockGeo(5.3, 1, 0.4).scale(1.25, 1.25, 1.25), surfDetail(new THREE.MeshStandardMaterial({ color: 0x2c140c, roughness: 1, flatShading: true, emissive: 0xff3a0a, emissiveIntensity: 0.5 }), 'lava')); } },
   shard: { r: 1.6, trail: [1.0, 0.2, 0.5], burst: '#ff4f9a', align: true, make() {
     return new THREE.Mesh(crystalGeo.clone().scale(1.15, 1.75, 1.15), makeCrystalMat({ gain: 1.6, alpha: 0.92, tint: 0xff2a6a })); } },
   cube: { r: 1.8, trail: [1.0, 0.3, 0.9], burst: '#ff4fc3', make() { return new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.9, 1.9), hazGlitchMat); } },
@@ -137,7 +137,7 @@ const HZ_TYPES = {
   fireball: { r: 1.75, trail: [1.0, 0.45, 0.05], burst: '#ff8a1a', make() {
     const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.1, 0.15) })), mkHalo(0xff6a1a, 6.5)); return g; } },
   block: { r: 1.85, trail: [1.0, 0.85, 0.5], burst: '#e0c890', make() {
-    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xb89a6a, roughness: 0.95, flatShading: true })));
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), surfDetail(new THREE.MeshStandardMaterial({ color: 0xb89a6a, roughness: 0.95, flatShading: true }), 'stone')));
     const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.6, 2.9) });
     for (const [x, y, z, ry, rx] of [[0, 0, 1.02, 0, 0], [0, 0, -1.02, 0, 0], [1.02, 0, 0, Math.PI / 2, 0], [-1.02, 0, 0, Math.PI / 2, 0], [0, 1.02, 0, 0, Math.PI / 2]]) {
       const t = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 4, 4), gm); t.position.set(x, y, z); t.rotation.set(rx, ry, Math.PI / 4); g.add(t); }

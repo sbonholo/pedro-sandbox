@@ -17,7 +17,7 @@ function applyThemeObj(u, hue, seed) {
   C(u.streak, streakU.uColor.value); C(u.dust[0], dustU.uC1.value); C(u.dust[1], dustU.uC2.value);
   C(u.gem, gemColor); C(u.gemBig, gemBigColor);
   C(u.vortex[0], vortexU.uColA.value); C(u.vortex[1], vortexU.uColB.value);
-  starsU.uAmt.value = u.sky.stars;
+  starsU.uAmt.value = u.sky.stars; starsU.uLow.value = FAR_SCENE[u.id] ? 0.27 : -2;
   if (u.planet) {
     const pl = u.planet;
     planet.visible = true; C(pl.c1, planetMat.uniforms.uC1.value); C(pl.c2, planetMat.uniforms.uC2.value); C(pl.rim, planetMat.uniforms.uRim.value);
@@ -26,7 +26,7 @@ function applyThemeObj(u, hue, seed) {
     moonMat.uniforms.uSun.value.copy(planetMat.uniforms.uSun.value);
     moon.visible = true; moon.position.copy(planet.position).add(_v3a.set(0.16, 0.1, 0.05)).normalize().multiplyScalar(880); moon.scale.setScalar(900 * pl.size * 0.2);
     planet.position.multiplyScalar(900); planet.scale.setScalar(900 * pl.size);
-    planetRing.visible = !!pl.ring;
+    planetRing.visible = !!pl.ring; C(pl.c2, planetRing.material.uniforms.uColor.value);
   } else { planet.visible = false; moon.visible = false; }
   floorGrid.visible = u.id === 'glitch';
   for (let i = 0; i < GEM_MAX; i++) if (gems.type[i] === 1 || gems.type[i] === 2) gemMesh.setColorAt(i, gems.type[i] === 2 ? gemBigColor : gemColor);

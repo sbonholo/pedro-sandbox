@@ -1,6 +1,6 @@
 /* ---------- the runner: an original blocky speedster with a visor helmet, headgear and scarf ---------- */
 const hero = { root: new THREE.Group(), body: new THREE.Group(), mats: {}, cv: {}, tex: [], parts: {}, heads: {}, boxes: [], crests: [], wings: [],
-  skin: SKINS[0], evo: 1, phase: 0, hue: 0, scarf: [], airT: 0 };
+  skin: SKINS[0], evo: 1, phase: 0, hue: 0, scarf: [], airT: 0, rimU: { value: new THREE.Color(0x000000) } };
 scene.add(hero.root); hero.root.add(hero.body); hero.root.scale.setScalar(1.25);
 
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -56,30 +56,46 @@ function drawEmblem(g, cx, cy, s, kind, color) {
   g.restore();
 }
 function drawTorso(g, sk, front, em) {
-  const w = 256, h = 256, suit = sk.rainbow ? '#ffffff' : sk.suit;
+  const w = 320, h = 256, suit = sk.rainbow ? '#ffffff' : sk.suit, cx = w / 2;
   g.clearRect(0, 0, w, h);
   g.fillStyle = em ? '#000' : suit; g.fillRect(0, 0, w, h);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const poly = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
   if (!em) {
     g.fillStyle = sk.suit2;
     if (front) {
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(72, 0); g.lineTo(34, 150); g.lineTo(0, 196); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(w, 0); g.lineTo(w - 72, 0); g.lineTo(w - 34, 150); g.lineTo(w, 196); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(86, 0); g.lineTo(128, 36); g.lineTo(170, 0); g.lineTo(150, 0); g.lineTo(128, 19); g.lineTo(106, 0); g.closePath(); g.fill();
+      poly([[0, 0], [92, 0], [70, 118], [46, 256], [0, 256]]); g.fill();
+      poly([[w, 0], [w - 92, 0], [w - 70, 118], [w - 46, 256], [w, 256]]); g.fill();
+      poly([[112, 0], [cx, 40], [w - 112, 0], [w - 132, 0], [cx, 22], [132, 0]]); g.fill();                 // collar
+      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3;                                                     // plates below the badge
+      for (const y of [172, 204, 236]) { g.beginPath(); g.moveTo(cx - 62 + (y - 172) * 0.16, y); g.lineTo(cx, y + 7); g.lineTo(cx + 62 - (y - 172) * 0.16, y); g.stroke(); }
+      g.beginPath(); g.moveTo(cx, 150); g.lineTo(cx, 256); g.stroke();
+      g.strokeStyle = sk.accent; g.lineWidth = 5;                                                            // piping along the side panels
+      g.beginPath(); g.moveTo(92, 0); g.lineTo(70, 118); g.lineTo(46, 256); g.moveTo(w - 92, 0); g.lineTo(w - 70, 118); g.lineTo(w - 46, 256); g.stroke();
     } else {
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(60, 0); g.lineTo(128, 150); g.lineTo(196, 0); g.lineTo(w, 0); g.lineTo(w, 44); g.lineTo(128, 214); g.lineTo(0, 44); g.closePath(); g.fill();
+      poly([[0, 0], [70, 0], [cx - 26, 132], [cx - 26, 256], [0, 256]]); g.fill();
+      poly([[w, 0], [w - 70, 0], [cx + 26, 132], [cx + 26, 256], [w, 256]]); g.fill();
+      g.fillStyle = '#0b1022'; g.fillRect(cx - 13, 0, 26, h);                                                 // spine channel
+      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3;
+      for (const y of [150, 196, 238]) { g.beginPath(); g.moveTo(0, y); g.lineTo(cx - 26, y - 10); g.moveTo(w, y); g.lineTo(cx + 26, y - 10); g.stroke(); }
+      g.strokeStyle = sk.accent; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(70, 0); g.lineTo(cx - 26, 132); g.lineTo(cx - 26, 256); g.moveTo(w - 70, 0); g.lineTo(cx + 26, 132); g.lineTo(cx + 26, 256); g.stroke();
     }
-    g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(128, front ? 150 : 214); g.lineTo(128, 256); g.moveTo(0, 204); g.lineTo(w, 204); g.stroke();
-    g.fillStyle = '#0b1022'; g.beginPath(); g.arc(128, front ? 100 : 92, front ? 46 : 34, 0, TAU); g.fill();
-    g.strokeStyle = sk.accent; g.lineWidth = 6; g.stroke();
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)');
+    if (front) {                                                                                             // badge
+      g.fillStyle = '#0b1022'; g.beginPath();
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + Math.PI / 6; g.lineTo(cx + Math.cos(a) * 58, 96 + Math.sin(a) * 58); }
+      g.closePath(); g.fill(); g.strokeStyle = sk.accent; g.lineWidth = 7; g.stroke();
+    }
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.28)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,.22)'); sh.addColorStop(0.2, 'rgba(0,0,0,0)'); sh.addColorStop(0.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.22)');
+    g.fillStyle = sh; g.fillRect(0, 0, w, h);
   }
-  drawEmblem(g, 128, front ? 100 : 92, front ? 29 : 21, sk.emblem, sk.visor);
+  if (front) drawEmblem(g, cx, 96, 34, sk.emblem, sk.visor);
   if (em) {
-    g.strokeStyle = sk.visor; g.globalAlpha = 0.75; g.lineWidth = 4; g.lineCap = 'round';
-    if (front) { g.beginPath(); g.moveTo(72, 4); g.lineTo(34, 150); g.moveTo(w - 72, 4); g.lineTo(w - 34, 150); g.stroke(); }
-    else { g.lineWidth = 3; g.beginPath(); g.moveTo(110, 168); g.lineTo(110, 240); g.moveTo(146, 168); g.lineTo(146, 240); g.stroke(); }
+    g.strokeStyle = sk.visor; g.fillStyle = sk.visor; g.globalAlpha = 0.8; g.lineWidth = 3;
+    if (front) { g.beginPath(); g.moveTo(92, 2); g.lineTo(70, 118); g.lineTo(46, 254); g.moveTo(w - 92, 2); g.lineTo(w - 70, 118); g.lineTo(w - 46, 254); g.stroke(); }
+    else { for (let y = 18; y < 250; y += 34) rrect(g, cx - 6, y, 12, 22, 5), g.fill(); }                    // lights down the spine
     g.globalAlpha = 1;
   }
 }
@@ -88,28 +104,107 @@ function drawHeadFront(g, sk, em) {
   g.clearRect(0, 0, w, h);
   g.fillStyle = em ? '#000' : suit; g.fillRect(0, 0, w, h);
   if (!em) {
-    g.fillStyle = '#f1c9a5'; g.beginPath(); g.moveTo(24, 74); g.lineTo(104, 74); g.lineTo(98, 128); g.lineTo(30, 128); g.closePath(); g.fill();
-    g.strokeStyle = '#7a3b2e'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(64, 94, 13, 0.16 * Math.PI, 0.84 * Math.PI); g.stroke();
+    g.fillStyle = '#f1c9a5'; g.beginPath(); g.moveTo(22, 74); g.lineTo(106, 74); g.lineTo(98, 128); g.lineTo(30, 128); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(214,120,96,.35)'; g.beginPath(); g.arc(40, 98, 8, 0, TAU); g.arc(88, 98, 8, 0, TAU); g.fill();                    // cheeks
+    g.strokeStyle = '#7a3b2e'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(64, 92, 14, 0.14 * Math.PI, 0.86 * Math.PI); g.stroke();
     g.fillStyle = sk.suit2; g.fillRect(54, 0, 20, 28);
     g.fillStyle = sk.accent; g.fillRect(8, 70, 112, 5);
-    g.fillStyle = '#0a1226'; rrect(g, 9, 29, 110, 40, 10); g.fill();
+    g.fillStyle = '#0a1226'; rrect(g, 7, 27, 114, 44, 12); g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.3, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 60);
   }
-  const gr = g.createLinearGradient(12, 32, 116, 66); gr.addColorStop(0, sk.visor); gr.addColorStop(0.55, sk.visor); gr.addColorStop(1, sk.suit2);
-  g.globalAlpha = em ? 0.8 : 0.92; g.fillStyle = gr; rrect(g, 14, 34, 100, 30, 8); g.fill(); g.globalAlpha = 1;
-  if (!em) { g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(22, 38); g.lineTo(42, 38); g.lineTo(34, 50); g.lineTo(14, 50); g.closePath(); g.fill(); }
 }
 function drawHeadTop(g, sk) {
   const suit = sk.rainbow ? '#ffffff' : sk.suit;
   g.fillStyle = suit; g.fillRect(0, 0, 64, 64);
-  g.fillStyle = sk.suit2; g.fillRect(27, 0, 10, 64);
-  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62);
+  g.fillStyle = sk.suit2; g.fillRect(26, 0, 12, 64);
+  g.fillStyle = 'rgba(0,0,0,.28)'; for (const x of [8, 48]) for (let y = 40; y < 58; y += 6) g.fillRect(x, y, 9, 3);                      // cooling vents
+  g.strokeStyle = sk.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(26, 0); g.lineTo(26, 64); g.moveTo(38, 0); g.lineTo(38, 64); g.stroke();
 }
 function drawLimb(g, sk) {
   const suit = sk.rainbow ? '#ffffff' : sk.suit;
   g.fillStyle = suit; g.fillRect(0, 0, 64, 128);
-  g.fillStyle = sk.suit2; g.fillRect(24, 0, 16, 128);
-  g.fillStyle = sk.accent; g.fillRect(0, 18, 64, 7);
-  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 64); g.lineTo(64, 64); g.stroke();
+  g.fillStyle = sk.suit2; g.fillRect(23, 0, 18, 128);
+  g.fillStyle = sk.accent; g.fillRect(0, 14, 64, 6); g.fillRect(21, 0, 2, 128); g.fillRect(41, 0, 2, 128);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 108, 64, 20);                                                                              // darker toward the joint
+  const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(0,0,0,.2)'); gr.addColorStop(0.3, 'rgba(255,255,255,.1)'); gr.addColorStop(1, 'rgba(0,0,0,.2)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+}
+// engraved panel seams and rivets, shared by every armour piece as a bump map
+const panelBump = (() => {
+  const c = mkCanvas(128, 128), g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = '#3a3a3a'; g.lineWidth = 3; rrect(g, 9, 9, 110, 110, 12); g.stroke();
+  g.beginPath(); g.moveTo(9, 78); g.lineTo(119, 78); g.stroke();
+  g.fillStyle = '#c8c8c8'; for (const [x, y] of [[20, 20], [108, 20], [20, 108], [108, 108]]) { g.beginPath(); g.arc(x, y, 3.2, 0, TAU); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+})();
+
+/* a box with rounded edges. Faces keep the usual box order (+x, -x, +y, -y, +z, -z) and each still maps one whole texture. */
+function rboxGeo(w, h, d, r, k = 2, top = 1, bot = 1) {
+  const seg = 2 * k + 1, g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), P = g.attributes.position, N = g.attributes.normal, UV = g.attributes.uv;
+  const half = [w / 2, h / 2, d / 2], size = [w, h, d], q = [0, 0, 0];
+  r = Math.min(r, half[0] * 0.98, half[1] * 0.98, half[2] * 0.98);
+  const line = (a, c) => {                       // move the grid lines so the outer k rows sit inside the rounded band
+    const j = Math.round(((c + half[a]) / size[a]) * seg);
+    return j <= k ? -half[a] + (r * j) / k : j >= seg - k ? half[a] - (r * (seg - j)) / k : c;
+  };
+  for (let i = 0; i < P.count; i++) {
+    const n = [N.getX(i), N.getY(i), N.getZ(i)], p = [P.getX(i), P.getY(i), P.getZ(i)];
+    for (let a = 0; a < 3; a++) q[a] = Math.abs(n[a]) > 0.5 ? p[a] : line(a, p[a]);
+    const [x, y, z] = q;
+    if (n[0] > 0.5) UV.setXY(i, (-z + half[2]) / d, (y + half[1]) / h); else if (n[0] < -0.5) UV.setXY(i, (z + half[2]) / d, (y + half[1]) / h);
+    else if (n[1] > 0.5) UV.setXY(i, (x + half[0]) / w, 1 - (z + half[2]) / d); else if (n[1] < -0.5) UV.setXY(i, (x + half[0]) / w, (z + half[2]) / d);
+    else if (n[2] > 0.5) UV.setXY(i, (x + half[0]) / w, (y + half[1]) / h); else UV.setXY(i, (-x + half[0]) / w, (y + half[1]) / h);
+    const cx = clamp(x, -half[0] + r, half[0] - r), cy = clamp(y, -half[1] + r, half[1] - r), cz = clamp(z, -half[2] + r, half[2] - r);
+    let dx = x - cx, dy = y - cy, dz = z - cz; const len = Math.hypot(dx, dy, dz);
+    if (len > 1e-6) { dx /= len; dy /= len; dz /= len; } else { dx = n[0]; dy = n[1]; dz = n[2]; }
+    const t = (cy + dy * r + half[1]) / h, sc = bot + (top - bot) * t;
+    P.setXYZ(i, (cx + dx * r) * sc, cy + dy * r, (cz + dz * r) * sc); N.setXYZ(i, dx, dy, dz);
+  }
+  return g;
+}
+// a box drawn with several materials costs one draw per face; faces that share a material are gathered so it costs one per material
+function regroup(g, mats) {
+  const uniq = [], idx = g.index.array, out = new idx.constructor(idx.length), groups = []; let o = 0;
+  for (const m of mats) if (!uniq.includes(m)) uniq.push(m);
+  uniq.forEach((m, mi) => {
+    const start = o;
+    for (const gr of g.groups) if (mats[gr.materialIndex] === m) { out.set(idx.subarray(gr.start, gr.start + gr.count), o); o += gr.count; }
+    groups.push([start, o - start, mi]);
+  });
+  g.setIndex(new THREE.BufferAttribute(out, 1)); g.clearGroups(); for (const gr of groups) g.addGroup(gr[0], gr[1], gr[2]);
+  return uniq;
+}
+function rbox(w, h, d, r, mat, k = 2, top = 1, bot = 1) {
+  const g = rboxGeo(w, h, d, r, k, top, bot); if (Array.isArray(mat)) mat = regroup(g, mat);
+  const m = new THREE.Mesh(g, mat); m.userData.size = [w, h, d]; return m;
+}
+// small fixed pieces that hang off the same joint and share a material are fused into one mesh, to keep the runner cheap to draw
+function mergeStatic(bone, stop) {
+  const by = new Map(), inv = new THREE.Matrix4(), mm = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  bone.updateWorldMatrix(true, true); inv.copy(bone.matrixWorld).invert();
+  const walk = (o) => { for (const ch of o.children) { if (stop.has(ch)) continue; if (ch.isMesh && !Array.isArray(ch.material) && !ch.userData.keep) { if (!by.has(ch.material)) by.set(ch.material, []); by.get(ch.material).push(ch); } walk(ch); } };
+  walk(bone);
+  for (const [mat, list] of by) {
+    if (list.length < 2) continue;
+    let nv = 0, ni = 0; for (const m of list) { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = new Uint16Array(ni); let vo = 0, io = 0;
+    for (const m of list) {
+      const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+      mm.multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mm);
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(mm); P[(vo + i) * 3] = v.x; P[(vo + i) * 3 + 1] = v.y; P[(vo + i) * 3 + 2] = v.z;
+        v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N[(vo + i) * 3] = v.x; N[(vo + i) * 3 + 1] = v.y; N[(vo + i) * 3 + 2] = v.z;
+        if (u) { U[(vo + i) * 2] = u.getX(i); U[(vo + i) * 2 + 1] = u.getY(i); }
+      }
+      if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) I[io + i] = ix[i] + vo; io += ix.length; } else { for (let i = 0; i < p.count; i++) I[io + i] = vo + i; io += p.count; }
+      vo += p.count;
+    }
+    for (const m of list) { m.removeFromParent(); m.geometry.dispose(); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1));
+    bone.add(new THREE.Mesh(g, mat));
+  }
 }
 
 /* glow sprite texture, shared by auras, halos and wings */
@@ -131,81 +226,129 @@ const wingTex = (() => {
 
 (function buildHero() {
   const cv = hero.cv, M = hero.mats, Pt = hero.parts;
-  cv.tf = mkCanvas(256, 256); cv.tfe = mkCanvas(256, 256); cv.tb = mkCanvas(256, 256); cv.tbe = mkCanvas(256, 256);
+  cv.tf = mkCanvas(320, 256); cv.tfe = mkCanvas(320, 256); cv.tb = mkCanvas(320, 256); cv.tbe = mkCanvas(320, 256);
   cv.hf = mkCanvas(128, 128); cv.hfe = mkCanvas(128, 128); cv.ht = mkCanvas(64, 64); cv.lb = mkCanvas(64, 128);
-  const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.42, metalness: 0.12 }, o));
+  // every suit material gets a rim light in the aura colour and the engraved panel seams
+  const rim = (m) => {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uRim = hero.rimU;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
+        .replace('#include <opaque_fragment>', 'float rimF = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);\noutgoingLight += uRim*(rimF*rimF*rimF);\n#include <opaque_fragment>');
+    };
+    return m;
+  };
+  const std = (o) => rim(new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.4, metalness: 0.16, bumpMap: panelBump, bumpScale: 1.6 }, o)));
   M.suit = std({}); M.suit2 = std({});
-  M.accent = std({ roughness: 0.38, metalness: 0.5 });
+  M.accent = std({ roughness: 0.3, metalness: 0.6 });
+  M.dark = std({ color: 0x10131f, roughness: 0.55, metalness: 0.2, bumpMap: null });
+  M.visor = rim(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.7 }));
   M.glow = new THREE.MeshBasicMaterial({ color: 0xffffff });
   M.wing = new THREE.MeshBasicMaterial({ map: wingTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-  M.torsoF = std({ map: canvasTex(cv.tf), emissiveMap: canvasTex(cv.tfe), emissive: 0xffffff, emissiveIntensity: 1.0 });
-  M.torsoB = std({ map: canvasTex(cv.tb), emissiveMap: canvasTex(cv.tbe), emissive: 0xffffff, emissiveIntensity: 0.9 });
-  M.headF = std({ map: canvasTex(cv.hf), emissiveMap: canvasTex(cv.hfe), emissive: 0xffffff, emissiveIntensity: 1.3, roughness: 0.45, metalness: 0.08 });
-  M.headT = std({ map: canvasTex(cv.ht) });
-  M.limb = std({ map: canvasTex(cv.lb) });
-  const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  const limbMats = [M.limb, M.limb, M.suit, M.suit, M.limb, M.limb];
+  M.torsoF = std({ map: canvasTex(cv.tf), emissiveMap: canvasTex(cv.tfe), emissive: 0xffffff, emissiveIntensity: 1.0, bumpMap: null });
+  M.torsoB = std({ map: canvasTex(cv.tb), emissiveMap: canvasTex(cv.tbe), emissive: 0xffffff, emissiveIntensity: 1.25, bumpMap: null });
+  M.headF = std({ map: canvasTex(cv.hf), emissiveMap: canvasTex(cv.hfe), emissive: 0xffffff, emissiveIntensity: 1.3, roughness: 0.45, metalness: 0.08, bumpMap: null });
+  M.headT = std({ map: canvasTex(cv.ht), bumpMap: null });
+  M.limb = std({ map: canvasTex(cv.lb), bumpMap: null });
+  const add = (parent, m, x, y, z) => { m.position.set(x, y, z); parent.add(m); return m; };
+  const cyl = (rT, rB, h, mat, n = 14) => new THREE.Mesh(new THREE.CylinderGeometry(rT, rB, h, n), mat);
+  const limbMats = [M.limb, M.limb, M.suit, M.suit, M.limb, M.limb], B = hero.body;
 
-  // BoxGeometry face order: +x, -x, +y, -y, +z (back), -z (front). The runner faces -z.
-  const torso = box(0.82, 0.8, 0.44, [M.suit, M.suit, M.suit, M.suit, M.torsoB, M.torsoF]); torso.position.y = 1.22; hero.body.add(torso); Pt.torso = torso;
-  const belt = box(0.86, 0.11, 0.48, M.accent); belt.position.y = 0.9; hero.body.add(belt);
+  // Box face order: +x, -x, +y, -y, +z (back), -z (front). The runner faces -z.
+  const torso = add(B, rbox(0.86, 0.68, 0.46, 0.1, [M.suit, M.suit, M.suit, M.suit, M.torsoB, M.torsoF], 2, 1, 0.8), 0, 1.33, 0); Pt.torso = torso;
+  add(B, rbox(0.62, 0.26, 0.38, 0.08, M.suit2), 0, 0.87, 0);                                   // hips
+  add(B, rbox(0.7, 0.1, 0.44, 0.04, M.accent, 1), 0, 0.985, 0);                                // belt
+  add(B, rbox(0.15, 0.11, 0.05, 0.03, M.accent, 1), 0, 0.985, -0.215); add(B, rbox(0.07, 0.05, 0.02, 0.01, M.glow, 1), 0, 0.985, -0.245);                           // buckle
+  add(B, cyl(0.13, 0.15, 0.12, M.dark), 0, 1.7, 0);                                            // neck
+  // two thruster pods on the back, with a lit nozzle each
+  for (const sx of [-1, 1]) {
+    const pod = add(B, rbox(0.17, 0.42, 0.16, 0.06, M.suit2), sx * 0.21, 1.38, 0.27); pod.rotation.z = sx * 0.1;
+    add(pod, rbox(0.19, 0.07, 0.18, 0.03, M.accent, 1), 0, 0.15, 0);
+    add(pod, cyl(0.062, 0.075, 0.07, M.accent, 12), 0, -0.235, 0);
+    add(pod, cyl(0.05, 0.05, 0.03, M.glow, 12), 0, -0.275, 0);
+  }
 
-  const headG = new THREE.Group(); headG.position.y = 1.64; hero.body.add(headG); Pt.head = headG;
-  const head = box(0.66, 0.62, 0.62, [M.suit, M.suit, M.headT, M.suit, M.headT, M.headF]); head.position.y = 0.33; headG.add(head);
+  const headG = new THREE.Group(); headG.position.y = 1.72; B.add(headG); Pt.head = headG;
+  const head = add(headG, rbox(0.68, 0.62, 0.64, 0.13, [M.suit, M.suit, M.headT, M.suit, M.headT, M.headF]), 0, 0.33, 0);
+  add(headG, rbox(0.61, 0.21, 0.12, 0.055, M.visor), 0, 0.395, -0.285);                        // visor
+  add(headG, rbox(0.64, 0.035, 0.1, 0.015, M.accent, 1), 0, 0.27, -0.285);                     // trim under the visor
+  for (const sx of [-1, 1]) {                                                                   // ear pods
+    const ear = add(headG, cyl(0.115, 0.115, 0.07, M.accent, 16), sx * 0.345, 0.37, 0.03); ear.rotation.z = Math.PI / 2;
+    const dot = add(headG, cyl(0.05, 0.05, 0.02, M.glow, 12), sx * 0.385, 0.37, 0.03); dot.rotation.z = Math.PI / 2;
+  }
 
   // headgear: one of these shows, depending on the suit
   const H = hero.heads, grp = (k) => { const g = new THREE.Group(); g.position.y = 0.64; headG.add(g); H[k] = g; return g; };
-  const finShape = new THREE.Shape(); finShape.moveTo(-0.24, 0); finShape.lineTo(0.3, 0); finShape.lineTo(0.42, 0.3); finShape.lineTo(0.1, 0.13); finShape.closePath();
-  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.08, bevelEnabled: false }); finGeo.translate(0, 0, -0.04); finGeo.rotateY(-Math.PI / 2);
+  const finShape = new THREE.Shape(); finShape.moveTo(-0.26, 0); finShape.lineTo(0.3, 0); finShape.lineTo(0.46, 0.34); finShape.lineTo(0.08, 0.13); finShape.closePath();
+  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); finGeo.translate(0, 0, -0.035); finGeo.rotateY(-Math.PI / 2);
   grp('fin').add(new THREE.Mesh(finGeo, M.accent));
   const ant = grp('antenna');
   for (const sx of [-1, 1]) {
-    const rod = box(0.045, 0.34, 0.045, M.accent); rod.position.set(sx * 0.2, 0.17, 0.08); rod.rotation.z = -sx * 0.22; ant.add(rod);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.glow); tip.position.set(sx * 0.24, 0.36, 0.08); ant.add(tip);
+    const rod = add(ant, cyl(0.02, 0.03, 0.36, M.accent, 8), sx * 0.2, 0.17, 0.08); rod.rotation.z = -sx * 0.22;
+    add(ant, new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), M.glow), sx * 0.24, 0.37, 0.08);
   }
   const crest = grp('crest');
-  for (let i = 0; i < 5; i++) { const h = 0.26 - Math.abs(i - 1.2) * 0.05, b = box(0.09, h, 0.11, M.accent); b.position.set(0, h / 2, -0.24 + i * 0.125); b.rotation.x = 0.25; crest.add(b); }
+  for (let i = 0; i < 6; i++) { const h = 0.3 - Math.abs(i - 1.4) * 0.05, b = rbox(0.08, h, 0.1, 0.03, M.accent, 1); b.position.set(0, h / 2 - 0.02, -0.27 + i * 0.105); b.rotation.x = 0.3; crest.add(b); }
   const crown = grp('crown');
-  for (const [x, z, h] of [[0, -0.24, 0.3], [-0.24, -0.05, 0.22], [0.24, -0.05, 0.22], [-0.2, 0.2, 0.16], [0.2, 0.2, 0.16]]) {
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.085, h, 4), M.accent); sp.position.set(x, h / 2, z); crown.add(sp);
+  for (const [x, z, h] of [[0, -0.25, 0.32], [-0.25, -0.06, 0.24], [0.25, -0.06, 0.24], [-0.21, 0.2, 0.18], [0.21, 0.2, 0.18]]) {
+    add(crown, new THREE.Mesh(new THREE.ConeGeometry(0.085, h, 4), M.accent), x, h / 2 - 0.02, z);
+    add(crown, new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), M.glow), x, h - 0.01, z);
   }
-  const halo = grp('halo'); const hr = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 8, 28), M.glow); hr.rotation.x = Math.PI / 2; hr.position.y = 0.24; halo.add(hr);
+  const halo = grp('halo'); const hr = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 8, 32), M.glow); hr.rotation.x = Math.PI / 2; hr.position.y = 0.24; halo.add(hr);
   const horns = grp('horns');
-  for (const sx of [-1, 1]) { const hn = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 5), M.accent); hn.position.set(sx * 0.3, 0.12, 0); hn.rotation.z = -sx * 0.6; horns.add(hn); }
+  for (const sx of [-1, 1]) {
+    const hn = add(horns, new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), M.accent), sx * 0.31, 0.1, 0); hn.rotation.z = -sx * 0.62;
+    add(horns, new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), M.glow), sx * 0.44, 0.27, 0);
+  }
 
+  // arms and legs bend at the elbow and the knee
   const mkArm = (side) => {
-    const g = new THREE.Group(); g.position.set(side * 0.555, 1.58, 0);
-    const arm = box(0.27, 0.78, 0.3, limbMats); arm.position.y = -0.35; g.add(arm);
-    const glove = box(0.3, 0.2, 0.33, M.accent); glove.position.y = -0.68; g.add(glove);
-    const pad = box(0.33, 0.1, 0.36, M.accent); pad.position.y = 0.07; g.add(pad);
+    const g = new THREE.Group(); g.position.set(side * 0.555, 1.56, 0);
+    const pad = add(g, new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10, 0, TAU, 0, Math.PI * 0.62), M.accent), side * 0.02, 0.0, 0); pad.scale.set(1.02, 0.82, 1.08);
+    const upper = add(g, rbox(0.24, 0.44, 0.26, 0.07, limbMats), 0, -0.2, 0);
+    const el = new THREE.Group(); el.position.y = -0.4; g.add(el);
+    const fore = add(el, rbox(0.23, 0.36, 0.25, 0.07, limbMats), 0, -0.15, 0);
+    add(el, rbox(0.28, 0.17, 0.3, 0.05, M.accent, 1), 0, -0.25, 0);                             // gauntlet
+    add(el, rbox(0.288, 0.018, 0.308, 0.008, M.glow, 1), 0, -0.2, 0);
+    add(el, rbox(0.25, 0.2, 0.27, 0.085, M.dark), 0, -0.42, 0);                                 // fist
     // evolution II: a glowing blade on each shoulder
-    const cr = box(0.05, 0.22, 0.34, M.glow); cr.position.set(side * 0.1, 0.2, 0.04); cr.rotation.x = -0.5; g.add(cr); hero.crests.push(cr);
-    hero.body.add(g); hero.boxes.push(arm); return g;
+    const cr = add(g, rbox(0.05, 0.24, 0.36, 0.02, M.glow, 1), side * 0.1, 0.2, 0.04); cr.rotation.x = -0.5; cr.userData.keep = true; hero.crests.push(cr);
+    B.add(g); return [g, el, upper, fore];
   };
-  Pt.armL = mkArm(-1); Pt.armR = mkArm(1);
+  const aL = mkArm(-1), aR = mkArm(1); Pt.armL = aL[0]; Pt.armR = aR[0]; Pt.elbL = aL[1]; Pt.elbR = aR[1];
   const mkLeg = (side) => {
-    const g = new THREE.Group(); g.position.set(side * 0.21, 0.82, 0);
-    const leg = box(0.35, 0.82, 0.37, limbMats); leg.position.y = -0.41; g.add(leg);
-    const boot = box(0.39, 0.26, 0.46, M.accent); boot.position.set(0, -0.69, -0.035); g.add(boot);
-    hero.body.add(g); hero.boxes.push(leg); return g;
+    const g = new THREE.Group(); g.position.set(side * 0.2, 0.82, 0);
+    const thigh = add(g, rbox(0.32, 0.46, 0.34, 0.08, limbMats), 0, -0.19, 0);
+    const kn = new THREE.Group(); kn.position.y = -0.4; g.add(kn);
+    const shin = add(kn, rbox(0.29, 0.34, 0.31, 0.07, limbMats), 0, -0.13, 0);
+    add(kn, rbox(0.25, 0.17, 0.1, 0.04, M.accent, 1), 0, 0.0, -0.165);                          // knee pad
+    add(kn, rbox(0.34, 0.13, 0.36, 0.05, M.accent, 1), 0, -0.255, 0);                           // boot cuff
+    add(kn, rbox(0.33, 0.17, 0.5, 0.07, M.accent), 0, -0.33, -0.06);                            // foot
+    add(kn, rbox(0.345, 0.045, 0.515, 0.02, M.dark, 1), 0, -0.402, -0.06);                      // sole
+    add(kn, rbox(0.24, 0.05, 0.05, 0.02, M.glow, 1), 0, -0.34, 0.19);                           // heel light
+    add(kn, rbox(0.2, 0.012, 0.32, 0.005, M.glow, 1), 0, -0.427, -0.06);                        // lit tread, seen when the foot kicks up
+    B.add(g); return [g, kn, thigh, shin];
   };
-  Pt.legL = mkLeg(-1); Pt.legR = mkLeg(1);
-  hero.boxes.push(torso, head);
+  const lL = mkLeg(-1), lR = mkLeg(1); Pt.legL = lL[0]; Pt.legR = lR[0]; Pt.kneeL = lL[1]; Pt.kneeR = lR[1];
+  hero.boxes.push(torso, head, aL[2], aR[2], aL[3], aR[3], lL[2], lR[2], lL[3], lR[3]);
 
   // evolution III: wings of light on the back
   for (const side of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(side * 0.16, 1.5, 0.24); hero.body.add(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.16, 1.52, 0.37); B.add(pivot);
     const wing = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75).translate(0.75, 0, 0), M.wing); wing.scale.x = side; wing.rotation.y = side * -0.5; pivot.add(wing);
     hero.wings.push(pivot);
   }
 
   // scarf: a short chain that flaps behind the neck
-  let parent = new THREE.Group(); parent.position.set(0.12, 1.6, 0.2); hero.body.add(parent); Pt.scarfRoot = parent;
-  for (let i = 0; i < 5; i++) {
-    const seg = new THREE.Group(); seg.position.z = i === 0 ? 0 : 0.2;
-    const m = box(0.24 - i * 0.02, 0.045, 0.22, M.suit2); m.position.z = 0.1; seg.add(m);
+  let parent = new THREE.Group(); parent.position.set(0.1, 1.7, 0.2); B.add(parent); Pt.scarfRoot = parent;
+  for (let i = 0; i < 6; i++) {
+    const seg = new THREE.Group(); seg.position.z = i === 0 ? 0 : 0.19;
+    const m = rbox(0.26 - i * 0.022, 0.04, 0.21, 0.015, M.suit2, 1); m.position.z = 0.1; seg.add(m);
     parent.add(seg); hero.scarf.push(seg); parent = seg;
   }
+
+  const bones = [B, headG, ...Object.values(H), aL[0], aL[1], aR[0], aR[1], lL[0], lL[1], lR[0], lR[1]];
+  const stop = new Set([...bones, Pt.scarfRoot, ...hero.wings]);
+  for (const b of bones) mergeStatic(b, stop);
 })();
 
 /* glow that follows the runner, plus the halo aura (a ring of light at the feet) */
@@ -229,6 +372,7 @@ function applySkin(id) {
   for (const t of hero.tex) t.needsUpdate = true;
   M.suit.color.set(sk.suit); M.suit2.color.set(sk.suit2); M.accent.color.set(sk.accent); M.accent.emissive.set(sk.accent); M.accent.emissiveIntensity = 0.22;
   M.glow.color.set(sk.visor).multiplyScalar(2.2);
+  M.visor.color.set(sk.visor).multiplyScalar(0.55); M.visor.emissive.set(sk.visor); M.visor.emissiveIntensity = 0.85;
   for (const m of [M.torsoF, M.torsoB, M.headF, M.headT, M.limb]) m.color.set(0xffffff);
   for (const k in hero.heads) hero.heads[k].visible = k === (sk.head || 'fin');
   for (const c of hero.crests) c.visible = hero.evo >= 2;
@@ -292,7 +436,7 @@ function applyLocker() {
 }
 
 /* ---------- afterimages: glowing copies the runner leaves behind during Blitz, Overdrive and extreme speed ---------- */
-const GHOSTS = 5, GBOX = 6;
+const GHOSTS = 5, GBOX = 10;
 const ghostMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), GHOSTS * GBOX);
 ghostMesh.frustumCulled = false; ghostMesh.renderOrder = 4; ghostMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(ghostMesh);
 const ghostLife = new Float32Array(GHOSTS), ghostCol = Array.from({ length: GHOSTS }, () => new THREE.Color());
@@ -303,8 +447,8 @@ function ghostSpawn(color) {
   const g = ghostNext; ghostNext = (g + 1) % GHOSTS; ghostLife[g] = 1; ghostCol[g].copy(color);
   hero.root.updateMatrixWorld(true);
   for (let b = 0; b < GBOX; b++) {
-    const m = hero.boxes[b], pr = m.geometry.parameters;
-    ghostMesh.setMatrixAt(g * GBOX + b, _gm.copy(m.matrixWorld).multiply(_gsc.makeScale(pr.width, pr.height, pr.depth)));
+    const m = hero.boxes[b], sz = m.userData.size;
+    ghostMesh.setMatrixAt(g * GBOX + b, _gm.copy(m.matrixWorld).multiply(_gsc.makeScale(sz[0], sz[1], sz[2])));
   }
 }
 function ghostsUpdate(dt, adv, rate) {
@@ -326,7 +470,7 @@ function ghostsUpdate(dt, adv, rate) {
 
 /* ---------- pose and animation ---------- */
 const _hf = mkFrame();
-const pose = { legL: 0, legR: 0, armL: 0, armR: 0, armZ: 0, lean: 0.2, roll: 0, flip: 0 };
+const pose = { legL: 0, legR: 0, armL: 0, armR: 0, armZ: 0, lean: 0.2, roll: 0, flip: 0, kneeL: 0.3, kneeR: 0.3, elbL: 1, elbR: 1 };
 function heroUpdate(dt) {
   const Pt = hero.parts, sp = clamp((G.wspeed - 30) / 80, 0, 1), xs = clamp((G.wspeed - 92) / 30, 0, 1);   // xs: extreme speed
   surfFrame(G.d, G.theta, G.y, _hf);
@@ -342,17 +486,22 @@ function heroUpdate(dt) {
   // target pose for the current move
   let legL = s * amp, legR = -s * amp, armL = lerp(-s * 0.9, -1.15 + c * 0.1, sweep), armR = lerp(s * 0.9, -1.15 - c * 0.1, sweep), armZ = 0.08 + sweep * 0.22;
   let lean = 0.16 + sp * 0.36 + xs * 0.34 + acc * 0.14, roll = 0;
-  if (move === 'ninja') { armL = -1.42 + c * 0.05; armR = -1.42 - c * 0.05; armZ = 0.16; lean += 0.14; }
-  else if (move === 'skater') { legL *= 1.15; legR *= 1.15; armL = -s * 0.5; armR = s * 0.5; armZ = 0.5 + Math.abs(s0) * 0.25; roll = s0 * 0.16; }
-  else if (move === 'hero') { armR = 1.5 + c * 0.04; armL = -1.25; armZ = 0.1; lean += 0.08; }
+  // knees fold while a leg swings forward; elbows are bent at a jog and straighten as the arms sweep back
+  let kneeL = 0.2 + 1.2 * Math.max(0, c), kneeR = 0.2 + 1.2 * Math.max(0, -c), elbL = lerp(1.35, 0.3, sweep), elbR = elbL;
+  if (move === 'ninja') { armL = -1.42 + c * 0.05; armR = -1.42 - c * 0.05; armZ = 0.16; lean += 0.14; elbL = elbR = 0.12; }
+  else if (move === 'skater') { legL *= 1.15; legR *= 1.15; armL = -s * 0.5; armR = s * 0.5; armZ = 0.5 + Math.abs(s0) * 0.25; roll = s0 * 0.16; elbL = elbR = 0.6; kneeL = 0.45 + 0.5 * Math.max(0, c); kneeR = 0.45 + 0.5 * Math.max(0, -c); }
+  else if (move === 'hero') { armR = 1.5 + c * 0.04; armL = -1.25; armZ = 0.1; lean += 0.08; elbR = 0.05; elbL = 0.5; }
   if (air) {
     hero.airT += dt;
     const up = clamp(G.vy / 14, -1, 1);
     legL = 1.0 - up * 0.25; legR = -0.55 - up * 0.2; armL = -0.5 - up * 0.9; armR = -0.5 - up * 0.9; armZ = 0.85; lean = 0.1 + sp * 0.2;
+    kneeL = 1.35 - up * 0.2; kneeR = 0.55 + up * 0.3; elbL = elbR = 0.7;
   } else hero.airT = 0;
-  if (blitz) { legL = 0.12 * s0; legR = -0.12 * s0; armL = 2.85; armR = 2.85; armZ = 0.12; lean = 1.22; roll = Math.sin(G.time * 22) * 0.06; }
+  if (blitz) { legL = 0.12 * s0; legR = -0.12 * s0; armL = 2.85; armR = 2.85; armZ = 0.12; lean = 1.22; roll = Math.sin(G.time * 22) * 0.06; kneeL = kneeR = 0.08; elbL = elbR = 0.05; }
   const k = 1 - Math.exp(-(blitz ? 20 : air ? 16 : 26) * dt);
   pose.legL += (legL - pose.legL) * k; pose.legR += (legR - pose.legR) * k; pose.armL += (armL - pose.armL) * k; pose.armR += (armR - pose.armR) * k;
+  pose.kneeL += (kneeL - pose.kneeL) * k; pose.kneeR += (kneeR - pose.kneeR) * k; pose.elbL += (elbL - pose.elbL) * k; pose.elbR += (elbR - pose.elbR) * k;
+  Pt.kneeL.rotation.x = -pose.kneeL; Pt.kneeR.rotation.x = -pose.kneeR; Pt.elbL.rotation.x = pose.elbL; Pt.elbR.rotation.x = pose.elbR;
   pose.armZ += (armZ - pose.armZ) * k; pose.lean += (lean - pose.lean) * (1 - Math.exp(-9 * dt)); pose.roll += (roll - pose.roll) * k;
   Pt.legL.rotation.x = pose.legL; Pt.legR.rotation.x = pose.legR; Pt.armL.rotation.x = pose.armL; Pt.armR.rotation.x = pose.armR;
   Pt.armL.rotation.z = -pose.armZ; Pt.armR.rotation.z = pose.armZ;
@@ -403,6 +552,7 @@ function heroUpdate(dt) {
   // the aura tints the suit a little, as if it were lighting it
   const glow = 0.05 + auraPow * 0.07;
   for (const m of [hero.mats.suit, hero.mats.suit2, hero.mats.limb, hero.mats.headT]) { m.emissive.copy(aura.material.color); m.emissiveIntensity = glow; }
+  hero.rimU.value.copy(aura.material.color).multiplyScalar(0.4 + auraPow * 0.22);
   tubeU.uAura.value.copy(aura.material.color); tubeU.uAuraPow.value = (0.35 + auraPow * 0.55) * (G.air ? 0.45 : 1); tubeU.uTheta.value = G.theta;
   ribbonU.uGain.value = 0.38 + sp * 0.42 + od * 0.45;
   const spacing = 0.2 + sp * 0.22;                               // the trail always ends before it reaches the camera

@@ -52,10 +52,10 @@ src/body.html          HUD, menus and overlays
 src/style.css          all the styles
 src/boot.js            error toast and start-up watchdog
 src/js/00-core.js      numbers to tune: universes, guardians, speeds, prices, suits, locker, skills, awards. Also the save
-src/js/10-gfx.js       renderer, graphics levels, bloom, speed blur and shock ripple, skies
+src/js/10-gfx.js       renderer, graphics levels, bloom, speed blur, skies with far scenery, planets, rock and stone detail
 src/js/20-track.js     the glass tube, energy flow inside it, rings, streaks, dust, vortex
 src/js/30-props.js     scenery for each universe
-src/js/40-hero.js      the runner, suits, evolutions, animation, aura, trails, afterimages
+src/js/40-hero.js      the runner (rounded armour, elbows and knees), suits, evolutions, animation, aura, trails
 src/js/45-fx.js        lightning, shock rings, sonic cone, locker effects
 src/js/50-objects.js   gems, orbs, shards, pickups, falling hazards, sparks
 src/js/55-obstacles.js rocks, laser walls, bars, rings, spinners, traps, collapsing floor

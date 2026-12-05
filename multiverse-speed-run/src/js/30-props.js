@@ -174,7 +174,7 @@ class InstPool {
   }
 }
 const P_BUILD = new InstPool(new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), buildingMat, 210);
-const P_ROCK = new InstPool(rockGeo(3.7, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, flatShading: true }), 150);
+const P_ROCK = new InstPool(rockGeo(3.7, 1), surfDetail(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, flatShading: true }), 'rock'), 150);
 const P_CRYS = new InstPool(crystalGeo, makeCrystalMat({ gain: 0.62, alpha: 0.8 }), 260);
 const P_WIRE = new InstPool(new THREE.BoxGeometry(1, 1, 1), wireMat, 150);
 const P_GATE = new InstPool(new THREE.TorusGeometry(17, 0.7, 6, 44), new THREE.MeshBasicMaterial({ color: 0xffffff }), 14);
@@ -201,8 +201,8 @@ const orbMat = new THREE.ShaderMaterial({
       col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, vFogD)*0.85);
       gl_FragColor = vec4(col, 1.0); ${GLSL_OUT} }`,
 });
-const stoneMat = () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.05, flatShading: true });
-const P_ROCK2 = new InstPool(rockGeo(9.1, 0, 0.5), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true }), 110);
+const stoneMat = () => surfDetail(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.05, flatShading: true }), 'stone');
+const P_ROCK2 = new InstPool(rockGeo(9.1, 0, 0.5), surfDetail(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true }), 'rock'), 110);
 const P_ORB = new InstPool(new THREE.SphereGeometry(1, 20, 12), orbMat, 70);
 // a fluted column with a square cap; its top sits at the placed point and it reaches far down
 const pillarGeo = (() => {
