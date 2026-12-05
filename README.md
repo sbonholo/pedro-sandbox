@@ -20,3 +20,8 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Arco | pedro-arco |
 | Orchestra Project | pedro-orchestra (formerly b3la) |
 | 3D shooter | pedro-shooter |
+
+## Experiments in this sandbox
+| Game | Folder | Play |
+|---|---|---|
+| Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
