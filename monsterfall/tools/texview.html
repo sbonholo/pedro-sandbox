@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>texview</title><style>html,body{margin:0;background:#111;color:#ccc;font:12px monospace}canvas{display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from '../src/three.js';
+import { TexGen, DEFS } from '../src/gfx/texgen.js';
+const q = new URLSearchParams(location.search); const size = +(q.get('size') || 512); const only = q.get('only');
+const names = Object.keys(DEFS).filter((n) => !only || only.split(',').includes(n));
+const cell = +(q.get('cell') || 256), W = cell * 4, Hh = cell * names.length;
+const canvas = document.getElementById('c'); canvas.width = W; canvas.height = Hh;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); renderer.setSize(W, Hh, false);
+const tg = new TexGen(renderer); const scene = new THREE.Scene(); const cam = new THREE.OrthographicCamera(0, W, Hh, 0, -1, 1);
+window.__log = []; const t0 = performance.now();
+names.forEach((n, i) => {
+  const t = performance.now(); const s = tg.bake(n, size, 1); window.__log.push(n + ' ' + Math.round(performance.now() - t) + 'ms');
+  ['map', 'normalMap', 'orm', 'emissiveMap'].forEach((k, j) => {
+    if (!s[k]) return;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(cell - 4, cell - 4), new THREE.MeshBasicMaterial({ map: s[k] }));
+    m.position.set(j * cell + cell / 2, Hh - (i * cell + cell / 2), 0); scene.add(m);
+  });
+});
+renderer.render(scene, cam);
+window.__log.push('total ' + Math.round(performance.now() - t0) + 'ms, ' + tg.memoryMB() + 'MB'); window.__names = names; window.__ready = true;
+</script></body></html>
