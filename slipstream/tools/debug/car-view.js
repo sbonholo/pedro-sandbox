@@ -1,0 +1,20 @@
+// Debug view: the car model alone from four angles, plain lighting, no post. Used by the tests.
+import * as THREE from '../../src/three.js';
+import { CarModel } from '../../src/render/car-model.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(1200, 800); document.body.style.margin = 0; document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x30343c);
+s.add(new THREE.HemisphereLight(0xffffff, 0x404040, 1.6));
+const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3, 6, 4); s.add(d);
+const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new (class extends THREE.Scene { constructor() { super(); this.background = new THREE.Color(0x8090a0); } })(), 0).texture;
+const params = new URLSearchParams(location.search);
+const m = new CarModel({ paint: params.get('paint') || 'red', rim: params.get('rim') || 'five', rimColor: 'silver', wheelSize: 18 }, 2);
+m.headOn = 0.3; m.update({ x: 0, y: 0, z: 0, heading: 0, delta: 0.3, spinF: 0, spinR: 0, brake: 0, slope: 0 }, 0.016);
+s.add(m.group);
+const g = new THREE.GridHelper(10, 20, 0x666666, 0x444444); s.add(g);
+const views = [[5.5, 1.6, 5.5], [-6.5, 1.2, 0.01], [0.01, 1.4, -7], [0.01, 9, 0.01]];
+const cams = views.map(([x, y, z]) => { const c = new THREE.PerspectiveCamera(35, 1.5, 0.1, 100); c.position.set(x, y, z); c.lookAt(0, 0.6, 0); return c; });
+r.setScissorTest(true);
+cams.forEach((c, i) => { const x = (i % 2) * 600, y = (1 - Math.floor(i / 2)) * 400; r.setViewport(x, y, 600, 400); r.setScissor(x, y, 600, 400); r.render(s, c); });
+window.done = true;
