@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pedro · Slipstream: Apex Drift</title>
+<meta name="description" content="Slipstream: Apex Drift. A night drifting game: Tokyo expressway, mountain touge and an underground circuit.">
+<meta name="theme-color" content="#05060b">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:,">
+<style>
+/*FONTS*/
+/*STYLE*/
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="boot" class="boot">
+  <div class="boot-mark"><span>SLIPSTREAM</span><b>APEX DRIFT</b></div>
+  <div class="boot-bar"><i id="bootFill"></i></div>
+  <div class="boot-msg" id="bootMsg">Building the city</div>
+</div>
+
+<!-- MAIN MENU -->
+<section id="menu" class="screen" hidden>
+  <div class="brand">
+    <div class="kicker">MIDNIGHT DRIFT SERIES</div>
+    <h1>SLIPSTREAM<span>APEX DRIFT</span></h1>
+    <div class="brand-line"></div>
+  </div>
+  <nav class="menu-list" aria-label="Main menu">
+    <button class="mbtn primary" data-act="start"><span>START ENGINE</span><small id="menuSel">Tokyo Expressway · Free Drift</small></button>
+    <button class="mbtn" data-act="garage"><span>GARAGE</span><small>Paint, wheels, tuning</small></button>
+    <button class="mbtn" data-act="tracks"><span>TRACK SELECT</span><small id="menuTrack">Tokyo Midnight Expressway</small></button>
+    <button class="mbtn" data-act="modes"><span>GAME MODES</span><small id="menuMode">Free Drift</small></button>
+    <button class="mbtn" data-act="settings"><span>SETTINGS</span><small>Graphics, camera, sound</small></button>
+  </nav>
+  <div class="menu-foot">
+    <div class="rec" id="menuRec"></div>
+    <div class="hint" id="menuHint">W A S D drive · Space handbrake · Shift clutch kick</div>
+  </div>
+</section>
+
+<!-- SHEET: tracks, modes, settings, help -->
+<section id="sheet" class="sheet" hidden>
+  <header class="sheet-head"><h2 id="sheetTitle">TRACKS</h2><button class="icon-btn" data-act="close" aria-label="Close">✕</button></header>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<!-- GARAGE -->
+<section id="garage" class="garage" hidden>
+  <div class="garage-top">
+    <button class="icon-btn" data-act="garage-back" aria-label="Back">←</button>
+    <div class="garage-title"><small>GARAGE</small><b>SC-R COUPE</b></div>
+  </div>
+  <aside class="garage-panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="paint" aria-selected="true">PAINT</button>
+      <button role="tab" data-tab="wheels">WHEELS</button>
+      <button role="tab" data-tab="perf">PERFORMANCE</button>
+    </div>
+    <div class="tab-body" id="garageBody"></div>
+    <div class="stats" id="garageStats"></div>
+    <button class="mbtn primary slim" data-act="garage-drive"><span>DRIVE</span></button>
+  </aside>
+</section>
+
+<!-- HUD -->
+<section id="hud" hidden>
+  <div class="hud-tl">
+    <div class="hud-mode" id="hudMode">FREE DRIFT</div>
+    <div class="hud-track" id="hudTrack">TOKYO EXPRESSWAY</div>
+    <div class="hud-timer num" id="hudTimer"></div>
+    <div class="hud-sub num" id="hudSub"></div>
+    <div class="hud-prog" id="hudProg" hidden><i></i><em></em></div>
+  </div>
+  <div class="mirror" id="mirror" hidden><span>REAR</span></div>
+  <div class="hud-tc" id="hudChainBox">
+    <div class="chain num" id="hudChain">0</div>
+    <div class="chain-row"><span class="mult num" id="hudMult">x1.0</span><span class="angle num" id="hudAngle">0°</span></div>
+    <div class="combo"><i id="hudCombo"></i></div>
+    <div class="feed" id="feed"></div>
+  </div>
+  <div class="hud-tr">
+    <div class="score-line"><small>TOTAL</small><b class="num" id="hudTotal">0</b></div>
+    <div class="score-line dim"><small id="hudBestLbl">BEST CHAIN</small><b class="num" id="hudBest">0</b></div>
+    <div class="score-line dim" id="hudGapLine" hidden><small>RIVAL GAP</small><b class="num" id="hudGap">-</b></div>
+    <button class="icon-btn pause-btn" data-act="pause" aria-label="Pause">❚❚</button>
+  </div>
+  <div class="hud-big" id="hudBig"></div>
+  <div class="speedo" id="speedo">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <path class="arc-bg" d="M 38 158 A 80 80 0 1 1 162 158"/>
+      <path class="arc-red" d="M 162 158 A 80 80 0 0 0 179.2 112"/>
+      <path class="arc" id="rpmArc" d="M 38 158 A 80 80 0 1 1 162 158"/>
+    </svg>
+    <div class="spd num" id="hudSpeed">0</div>
+    <div class="unit" id="hudUnit">KM/H</div>
+    <div class="gear num" id="hudGear">N</div>
+    <div class="rpm-n num" id="hudRpm">900</div>
+  </div>
+  <div class="tele" id="tele" hidden></div>
+  <div class="keys" id="keys">W/S throttle-brake · A/D steer · SPACE handbrake · SHIFT clutch kick · R reset · C camera · ESC pause</div>
+  <div class="tctl" id="touch" hidden>
+    <div class="t-left">
+      <button class="tbtn" data-ctl="left" aria-label="Steer left">◀</button>
+      <button class="tbtn" data-ctl="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="t-right">
+      <button class="tbtn small" data-ctl="kick" aria-label="Clutch kick">KICK</button>
+      <button class="tbtn small" data-ctl="hand" aria-label="Handbrake">HAND</button>
+      <button class="tbtn brake" data-ctl="brake" aria-label="Brake">BRK</button>
+      <button class="tbtn gas" data-ctl="throttle" aria-label="Accelerate">GAS</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAUSE -->
+<section id="pause" class="modal" hidden>
+  <div class="card">
+    <h2>PAUSED</h2>
+    <button class="mbtn primary slim" data-act="resume"><span>RESUME</span></button>
+    <button class="mbtn slim" data-act="restart"><span>RESTART</span></button>
+    <button class="mbtn slim" data-act="camera"><span>CHANGE CAMERA</span><small id="pauseCam">Standard Chase</small></button>
+    <button class="mbtn slim" data-act="settings"><span>SETTINGS</span></button>
+    <button class="mbtn slim" data-act="to-garage"><span>RETURN TO GARAGE</span></button>
+    <button class="mbtn slim" data-act="quit"><span>MAIN MENU</span></button>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="modal" hidden>
+  <div class="card wide">
+    <div class="res-kicker" id="resKicker">DRIFT CHALLENGE · TOKYO</div>
+    <h2 id="resTitle">RESULTS</h2>
+    <div class="res-score num" id="resScore">0</div>
+    <div class="medals" id="resMedal"></div>
+    <div class="res-grid" id="resGrid"></div>
+    <div class="res-actions">
+      <button class="mbtn primary slim" data-act="restart"><span>RETRY</span></button>
+      <button class="mbtn slim" data-act="to-garage"><span>GARAGE</span></button>
+      <button class="mbtn slim" data-act="quit"><span>MENU</span></button>
+    </div>
+  </div>
+</section>
+
+<div id="intro" class="intro" hidden><div class="intro-n" id="introN"></div><div class="intro-sub" id="introSub"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="fade" class="fade"></div>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
