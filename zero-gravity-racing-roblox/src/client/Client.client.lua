@@ -296,7 +296,7 @@ local function box(parent, props)
 	for k, v in pairs(props) do f[k] = v end
 	return f
 end
-local posBox = box(hud, {Position = UDim2.new(0, 14, 0, 14), Size = UDim2.fromOffset(130, 70)})
+local posBox = box(hud, {Position = UDim2.new(0, 14, 0, 64), Size = UDim2.fromOffset(130, 70)})
 local posText = text("1/10", 30, posBox, {Size = UDim2.new(1, 0, 0, 38), Position = UDim2.fromOffset(0, 2)})
 local lapText = text("LAP 1/3", 15, posBox, {Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 44), TextColor3 = COL.dim})
 local timeBox = box(hud, {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(170, 62)})

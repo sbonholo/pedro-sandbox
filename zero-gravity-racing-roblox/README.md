@@ -17,5 +17,5 @@ W gas, S brake, A/D steer, Space boost, Shift drift, Q/E barrel roll, R reset, P
 - `default.project.json` also works with Rojo.
 
 ## Not verified yet
-- Not yet run in Roblox Studio (no Luau runner in the build workspace). First Play in Studio is the real test; check the Output window for red errors.
+- Tested in Roblox Studio on 5 Dec 2026: menu, track, race start, driving, HUD, no script errors. Not yet tested: phones, a full race to the finish, Race everyone here with several players.
 - Not in this version: the track builder.

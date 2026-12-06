@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXA7F9242B477145A081A33B06691E7240"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBX749AF202C50748829228411450291C1C"><Properties><string name="Name">Lighting</string><float name="ClockTime">0</float><bool name="GlobalShadows">false</bool></Properties></Item><Item class="Players" referent="RBXEAC560FC079A4B42AB3385CC051168E8"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX4B9647C9181745BAAEC134632E35AAF6"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBXE3481FB1E3B24B8CAC1719CE007FE712"><Properties><string name="Name">ZG</string></Properties><Item class="ModuleScript" referent="RBXF753C83FA43D4E0F99F46F0EB7E5FB1E"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Small maths helpers shared by the server and the client.
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX8C9BF3EAE9C04C5A857C37DC3CE8C339"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBX0A7FA4B1A50D44D6B7EBAEE02CBDE2E9"><Properties><string name="Name">Lighting</string><float name="ClockTime">0</float><bool name="GlobalShadows">false</bool></Properties></Item><Item class="Players" referent="RBX46F5187CD6734EA7B11A6151B53318E2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXEC5AB12EFE1B485CA0552729B558BABA"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX2E6F5D88FAA94C4B97FC4113BB99F660"><Properties><string name="Name">ZG</string></Properties><Item class="ModuleScript" referent="RBXCE775CA5332A4AFC848B183A501585DA"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Small maths helpers shared by the server and the client.
 local U = {}
 
 U.TAU = math.pi * 2
@@ -45,7 +45,7 @@ function U.ordinal(n)
 end
 
 return U
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD99C1BEF42174353A4895391CE949BD3"><Properties><string name="Name">Tracks</string><ProtectedString name="Source"><![CDATA[-- Every track: its shape (control points of a closed loop, in studs: x, height, z),
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX229F5C2E2A144C15AB668E6A1F0BDA37"><Properties><string name="Name">Tracks</string><ProtectedString name="Source"><![CDATA[-- Every track: its shape (control points of a closed loop, in studs: x, height, z),
 -- the special sections on it, and the look of the space around it.
 -- Positions along a track are fractions of a lap (0..1). Tracks with auto = true get their pads,
 -- recharge strips, rocks, debris and energy curtains placed by autoFeatures() in TrackData.
@@ -202,7 +202,7 @@ function Tracks.index(id)
 end
 
 return Tracks
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE8A86FCB4391450FA1D05371FDB277B4"><Properties><string name="Name">TrackData</string><ProtectedString name="Source"><![CDATA[-- The shape of a track as pure maths (no parts). Same method as the browser game's data.js.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX12450D5485554EAF9A35F7E2CC8AF874"><Properties><string name="Name">TrackData</string><ProtectedString name="Source"><![CDATA[-- The shape of a track as pure maths (no parts). Same method as the browser game's data.js.
 -- A position on the track is (s, d): s = studs along the lap, d = studs to the right of the centre line.
 -- Arrays here are 0-based (index 0 .. n-1) to match the original code.
 local U = require(script.Parent.Util)
@@ -514,7 +514,7 @@ function TrackData.get(id)
 end
 
 return TrackData
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6F2B61E3E3E947B295474E3BD0421E99"><Properties><string name="Name">Sim</string><ProtectedString name="Source"><![CDATA[-- The race itself: ship physics, AI drivers, collisions, laps and positions.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8DEDD1E443D1444C98DFEB0E78A6F6D5"><Properties><string name="Name">Sim</string><ProtectedString name="Source"><![CDATA[-- The race itself: ship physics, AI drivers, collisions, laps and positions.
 -- Pure maths on track coordinates (s along, d across). A line-by-line port of the browser game's sim.js.
 local U = require(script.Parent.Util)
 local clamp, damp, lerp, smooth = U.clamp, U.damp, U.lerp, U.smooth
@@ -1077,7 +1077,7 @@ function Sim:ai(r)
 end
 
 return Sim
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7DB89645BC754C5EAA7239C8366CACD0"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the track you see out of Roblox parts, plus the space around it, from TrackData.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX22EB2A87E9E84C43B9DFEB05B7C07A4F"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the track you see out of Roblox parts, plus the space around it, from TrackData.
 -- Everything is made on this player's screen only (the server never builds tracks).
 local Lighting = game:GetService("Lighting")
 local U = require(script.Parent.Util)
@@ -1335,7 +1335,7 @@ function World.build(td, parent)
 end
 
 return World
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD9D0C92B4882487CB5C6219A8388A774"><Properties><string name="Name">Ships</string><ProtectedString name="Source"><![CDATA[-- Rocket ships built from parts. Each ship faces -Z (forward) with its centre at the origin.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF0196526ECF34B51BC08383605B91121"><Properties><string name="Name">Ships</string><ProtectedString name="Source"><![CDATA[-- Rocket ships built from parts. Each ship faces -Z (forward) with its centre at the origin.
 local Ships = {}
 
 Ships.PAINTS = {
@@ -1465,7 +1465,7 @@ function Ships.place(ship, cf)
 end
 
 return Ships
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX2E79FFD3EAA84614A645031C45260392"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBXDEA3B4A4729940C4A78BF85460B43122"><Properties><string name="Name">ZeroGravityServer</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing server: saves each player's progress, keeps the best-lap leaderboard,
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX05404352D1EF4100A5550817EA98C986"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0804F8421D1A4A3888DEB15ED7B81670"><Properties><string name="Name">ZeroGravityServer</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing server: saves each player's progress, keeps the best-lap leaderboard,
 -- and runs "race everyone here" (up to 10 players in this server race each other).
 -- Every player's own ship is driven on their own screen; the server passes positions around.
 local Players = game:GetService("Players")
@@ -1788,7 +1788,7 @@ end)
 game:BindToClose(function()
 	for id in pairs(dirty) do store(id) end
 end)
-]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBXCB8DDBFE919049529CEEB0B8742B931F"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX3426D9C64C9647C5B94DBE8851EBA2B7"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX4EE2196C499C4D73BA6CB17900A01A5F"><Properties><string name="Name">ZeroGravityClient</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing: everything on the player's screen. Menu, race, camera, controls, HUD.
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX52854797616C44118BCE86A41E99AB05"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBXD2E308C64932434C8DE5055A22274ED0"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX657E6AE11B16467A911B4AA4B17F4526"><Properties><string name="Name">ZeroGravityClient</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing: everything on the player's screen. Menu, race, camera, controls, HUD.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -2086,7 +2086,7 @@ local function box(parent, props)
 	for k, v in pairs(props) do f[k] = v end
 	return f
 end
-local posBox = box(hud, {Position = UDim2.new(0, 14, 0, 14), Size = UDim2.fromOffset(130, 70)})
+local posBox = box(hud, {Position = UDim2.new(0, 14, 0, 64), Size = UDim2.fromOffset(130, 70)})
 local posText = text("1/10", 30, posBox, {Size = UDim2.new(1, 0, 0, 38), Position = UDim2.fromOffset(0, 2)})
 local lapText = text("LAP 1/3", 15, posBox, {Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 44), TextColor3 = COL.dim})
 local timeBox = box(hud, {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(170, 62)})
