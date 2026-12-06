@@ -26,4 +26,5 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 |---|---|---|
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
 | Zero Gravity Racing (Stage 1) | `zero-gravity-racing/` | https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo |
+| The Perfect Heist (Stage 1: The Meridian Museum) | `perfect-heist/` | https://claude.ai/artifact/Qq8UF3czmcu3jf6BM8s1SL |
 | Monsterfall (Mission 1) | `monsterfall/` | https://claude.ai/artifact/TcKw7bAD4a3xynzrKnsPkW |
