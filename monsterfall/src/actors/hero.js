@@ -1,10 +1,11 @@
-// Kael in motion: the animator (procedural locomotion, sword arcs solved with IK, gun handling),
-// and the Hero object that owns his body, weapons, cape, sword light and blade trail.
+// Kael in motion: the animator (feet planted by gait.js with the legs solved to them, sword arcs solved with IK,
+// gun handling), and the Hero object that owns his body, weapons, cape, sword light and blade trail.
 import * as THREE from '../three.js';
 import { buildKael, kaelMaterials, SKINS } from './kael.js';
 import { buildSword, buildGun, GUN_ORDER } from './weapons.js';
 import { Cape } from './cape.js';
 import { ik2, setWorldQuat } from './rig.js';
+import { Gait } from './gait.js';
 import { Spring, lerp, clamp, smooth, damp, ease, sat } from '../core/util.js';
 
 const PI = Math.PI, D2R = PI / 180;
@@ -77,6 +78,7 @@ export class Hero {
     this.phase = 0; this.t = 0; this.landS = new Spring(170, 15); this.kick = new Spring(240, 20); this.kickP = new Spring(200, 18);
     this.bladeBase = V(); this.bladeTip = V(0, 1, 0);
     this.gp = V(-0.17, 1.2, 0.26); this.gd = V(0, 0, 1); this.two = 0; this.guard = 0; this.leanS = 0; this.moveK = 0; this.airK = 0; this.back = V(0, 0, -1);
+    this.gait = new Gait(this.rig); this.go = { x: 0, y: 0, z: 0, yaw: 0, ground: null, enable: true, width: 0, stagger: 0 }; this.flat = () => this.group.position.y; this.accS = 0; this.vfP = 0;
     this.setSkin(skin); this.setStance('sword');
     this.rig.clear(); this.rig.apply(1, true);
   }
@@ -111,52 +113,58 @@ export class Hero {
 
   // s: the animation state written by the player controller each frame.
   update(dt, s) {
-    const rig = this.rig; this.t += dt; rig.clear();
-    const sp = s.speed, run = smooth(0.3, 5.4, sp), spr = smooth(5.8, 8.6, sp), mv = smooth(0.1, 1.0, sp);
-    this.moveK = damp(10, dt) * (mv - this.moveK) + this.moveK;
-    const freq = (1.55 + run * 1.15 + spr * 0.45) * (s.grounded ? 1 : 0.4);
-    this.phase += dt * freq * PI * 2 * (sp > 0.15 ? 1 : 0);
-    if (sp <= 0.15) this.phase += (Math.round(this.phase / PI) * PI - this.phase) * Math.min(1, dt * 8);
-    const sw = Math.sin(this.phase), cw = Math.cos(this.phase);
-    const fz = s.moveZ, fx = s.moveX, amp = this.moveK * (0.40 + run * 0.42 + spr * 0.16);
-    const air = (this.airK += ((s.grounded ? 0 : 1) - this.airK) * Math.min(1, dt * 12));
+    const rig = this.rig, G = this.gait; this.t += dt; rig.clear(); G.begin();
+    const act = s.act, at = s.actT || 0, gun = this.stance === 'gun', aim = s.aim || 0, pitch = s.aimPitch || 0, sp = s.speed;
+    const onG = s.onGround === undefined ? s.grounded : s.onGround, yaw = this.group.rotation.y, fz = s.moveZ, fx = s.moveX;
+
+    // ---- feet first: where each one is standing or stepping this frame (the legs are solved to them after the pose)
+    let spin = 0; if (act === 'atk' && s.swing && s.swing.spin) { const d = s.swing; spin = PI * 2 * smooth(0, 1, (at - d.wind * 0.5) / (d.act + d.wind * 0.5)); }   // the Cyclone turns his whole body: the feet pivot with it
+    const rolling = act === 'dodge' && !gun, fight = this.guard > 0.5 || act === 'atk' || act === 'cast' ? 1 : 0;
+    const o = this.go, gp = this.group.position; o.x = gp.x; o.y = gp.y; o.z = gp.z; o.yaw = yaw + spin; o.ground = s.ground || this.flat;
+    o.enable = onG && !(rolling || act === 'slide' || act === 'dead' || act === 'plunge' || (act === 'cast' && (s.cast === 'ult' || s.cast === 'dash')));
+    o.width = gun ? 0.03 : 0.015 + fight * 0.07; o.stagger = gun ? 0.09 + aim * 0.05 : 0.04 + fight * 0.15;   // a wider stance, left foot forward, when he fights
+    G.update(dt, o);
+
+    // ---- what the body does on top of the feet
+    const v = G.v, run = G.runK, spr = G.sprK;
+    this.moveK += (smooth(0.15, 1.2, v) - this.moveK) * damp(10, dt);
+    const mk = this.moveK, air = (this.airK += ((onG ? 0 : 1) - this.airK) * Math.min(1, dt * 12));
     const land = this.landS.step(0, dt), crouch = clamp(-land, 0, 0.3) + (s.crouch || 0);
-    const gun = this.stance === 'gun', aim = s.aim || 0, pitch = s.aimPitch || 0;
-    this.leanS += (clamp(s.turn || 0, -6, 6) - this.leanS) * Math.min(1, dt * 6);
+    // speeding up tips him forward, braking sits him back
+    const vf = G.vx * Math.sin(yaw) + G.vz * Math.cos(yaw); this.accS += (clamp((vf - this.vfP) / Math.max(dt, 1e-3), -45, 45) - this.accS) * Math.min(1, dt * 7); this.vfP = vf;
+    const lean = 0.03 * mk + run * 0.15 + spr * 0.12 + clamp(this.accS * 0.006, -0.16, 0.13);
+    // he banks into turns
+    this.leanS += (clamp(s.turn || 0, -7, 7) - this.leanS) * Math.min(1, dt * 7);
+    const bank = this.leanS * 0.042 * mk * (0.3 + 0.7 * run) * (onG ? 1 : 0.5);
+    // shoulders and arms swing against the legs: sn is how far the left foot leads the right, -1..1
+    const amp = mk * (0.7 + 0.3 * run) * (act === 'atk' ? 0.35 : 1), sn = clamp(G.sep / 0.72, -1, 1) * amp;
+    // a run sits lower, sinks into each step and floats between them; a walk rises over each planted foot (the leg solver does that part)
+    const bob = -mk * (0.02 + 0.055 * run + 0.02 * spr) + run * mk * (0.05 * G.air - 0.045 * G.press);
+    const hipY = bob - crouch * 0.55 + land * 0.5 - (gun && aim > 0.5 ? 0.02 : 0) + Math.sin(this.t * 1.7) * 0.004 * (1 - mk);
+    rig.move('hips', G.lat * 0.02 * mk * (1 - run) + bank * 0.07 + Math.sin(this.t * 0.55) * 0.008 * (1 - mk), hipY, 0);
+    rig.set('hips', lean * 0.35 * fz, -0.16 * sn, -bank * 0.55 + G.lat * 0.04 * mk * (1 - 0.6 * run) - fx * lean * 0.5);
+    rig.set('spine', lean * 0.45 * Math.max(-0.4, fz) + crouch * 0.5, 0.14 * sn, -bank * 0.35 - G.lat * 0.03 * mk * (1 - 0.6 * run));
+    rig.set('chest', lean * 0.30 + Math.sin(this.t * 1.7) * 0.014 * (1 - mk), 0.22 * sn, -bank * 0.1);
+    rig.set('neck', -lean * 0.4, -0.10 * sn, bank * 0.3); rig.set('head', -lean * 0.35 + (s.lookPitch || 0) * 0.25, (s.lookYaw || 0) * 0.5 - 0.10 * sn + this.leanS * 0.03 * mk, bank * 0.3);
 
-    // ---- legs and hips
-    const kneeA = this.moveK * (0.55 + run * 0.85), base = 0.10 + run * 0.12 + crouch * 2.2;
-    const leg = (side, sn, cs) => {
-      const th = -sn * amp * fz - crouch * 1.3 - run * 0.06, ab = -sn * amp * fx * 0.75;
-      const knee = base + kneeA * Math.max(0, cs * (fz >= -0.2 ? 1 : -1)) + Math.abs(fx) * this.moveK * 0.25 * Math.max(0, cs);
-      rig.set('thigh' + side, th * (1 - air) + air * (side === 'L' ? -0.95 : 0.22), 0, ab + (side === 'L' ? 0.04 : -0.04));
-      rig.set('shin' + side, knee * (1 - air) + air * (side === 'L' ? 1.35 : 0.55), 0, 0);
-      rig.set('foot' + side, (-th - knee * 0.55) * (1 - air) * 0.8 + air * 0.5, 0, 0);
-    };
-    leg('L', sw, cw); leg('R', -sw, -cw);
-    const bob = this.moveK * ((1 - run) * -0.03 * Math.abs(sw) + run * (0.055 * Math.abs(sw) - 0.05));
-    rig.move('hips', fx * this.moveK * 0.0, bob - crouch * 0.55 + land * 0.5 - (gun && aim > 0.5 ? 0.02 : 0), 0);
-    const lean = 0.04 + run * 0.13 + spr * 0.13;
-    rig.set('hips', lean * 0.35 * fz, sw * amp * 0.16, -this.leanS * 0.035 * run + cw * amp * 0.04);
-    rig.set('spine', lean * 0.5 * Math.max(-0.4, fz) + crouch * 0.5, -sw * amp * 0.10, -fx * this.moveK * 0.05);
-    rig.set('chest', lean * 0.35 + Math.sin(this.t * 1.7) * 0.014 * (1 - this.moveK), -sw * amp * 0.20, 0);
-    rig.set('neck', -lean * 0.4, 0, 0); rig.set('head', -lean * 0.35 + (s.lookPitch || 0) * 0.25, (s.lookYaw || 0) * 0.5, 0);
+    // ---- legs while his feet are off the ground: a leap on the way up (lead knee high, the other leg trailing), then both reach down for the landing
+    const up = sat((s.vy || 0) / 7 + 0.35), la = G.lead ? 'R' : 'L', lb = G.lead ? 'L' : 'R', ls = G.lead ? -1 : 1;
+    rig.set('thigh' + la, air * lerp(-0.45, -1.35, up), 0, ls * 0.04); rig.set('shin' + la, 0.10 + air * lerp(0.55, 1.75, up), 0, 0); rig.set('foot' + la, air * lerp(0.25, 0.6, up), 0, 0);
+    rig.set('thigh' + lb, air * lerp(0.10, 0.55, up), 0, -ls * 0.04); rig.set('shin' + lb, 0.10 + air * lerp(0.30, 0.85, up), 0, 0); rig.set('foot' + lb, air * lerp(0.3, 0.85, up), 0, 0);
 
-    // ---- left arm swings with the stride (when it is not holding a weapon)
+    // ---- left arm swings against the left leg (when it is not holding a weapon)
     rig.set('clavL', 0, 0, 0); rig.set('clavR', 0, 0, 0);
-    rig.set('uarmL', sw * amp * 0.8 * fz + 0.05 - air * 0.3, 0, 0.14 + run * 0.06 + air * 0.5);
-    rig.set('farmL', -(0.28 + run * 0.95 + this.moveK * 0.2 * Math.max(0, -sw)), 0, 0);
+    rig.set('uarmL', 0.05 + sn * (0.60 + 0.30 * run) * (1 - air) - air * lerp(-0.35, 1.0, up), 0, 0.14 + run * 0.07 + air * lerp(0.85, 0.35, up));   // thrown forward on the way up, out wide for balance on the way down
+    rig.set('farmL', -(0.25 + run * mk * 0.95 + spr * 0.2 + Math.max(0, -sn) * 0.35 + air * lerp(0.2, 0.7, up)), 0, 0);
     rig.set('handL', 0, 0, 0.1);
 
     // ---- overlays for whole-body actions
-    const act = s.act, at = s.actT || 0;
-    let swordTarget = this.guard > 0.5 ? GUARD : CARRY; let poseRate = 12, exact = false, two = 0, trail = false, rolling = false;
+    let swordTarget = this.guard > 0.5 ? GUARD : CARRY; let poseRate = 12, exact = false, two = 0, trail = false;
     if (run > 0.6 && this.guard < 0.5) swordTarget = mixPose(CARRY, RUNP, spr * 0.8 + run * 0.2, this.tmp);
     this.guard = Math.max(0, this.guard - dt * 0.45);
     for (let i = 0; i < rig.stiff.length; i++) rig.stiff[i] = 18;
     if (act === 'atk' && s.swing) {
       const d = s.swing, u = swingU(d, at); swingAt(d, clamp(u, -0.16, 1.07), this.tp);
-      const spin = d.spin ? PI * 2 * smooth(0, 1, (at - d.wind * 0.5) / (d.act + d.wind * 0.5)) : 0;
       if (spin) { this.tp.hand.applyAxisAngle(UP, spin); this.tp.blade.applyAxisAngle(UP, spin); this.tp.edge.applyAxisAngle(UP, spin); }
       const rec = at - d.wind - d.act; const back = rec > 0 ? smooth(0.10, Math.max(0.2, d.dur - d.wind - d.act), rec) : 0;
       if (back > 0) mixPose(this.tp, GUARD, back * 0.85, this.tp);
@@ -174,7 +182,7 @@ export class Hero {
     } else if (act === 'dodge') {
       const k = ease.inOut(sat(at)), tk = Math.sin(PI * sat(at)); rig.stiff.fill(40);
       if (gun) { rig.move('hips', 0, -0.30 * tk, 0); rig.add('spine', 0.45 * tk, 0, 0); for (const sd of ['L', 'R']) { rig.add('thigh' + sd, -0.7 * tk, 0, 0); rig.add('shin' + sd, 1.2 * tk, 0, 0); } } else {
-        rig.stiff[rig.i('hips')] = 1e4; rolling = true;
+        rig.stiff[rig.i('hips')] = 1e4;
         rig.set('hips', PI * 2 * k, 0, 0); rig.move('hips', 0, -0.50 * tk - 0.05, 0);
         rig.set('spine', 0.75 * tk, 0, 0); rig.set('chest', 0.55 * tk, 0, 0); rig.set('head', 0.4 * tk, 0, 0);
         for (const sd of ['L', 'R']) { rig.set('thigh' + sd, -1.9 * tk, 0, 0); rig.set('shin' + sd, 2.2 * tk, 0, 0); rig.set('foot' + sd, 0.4 * tk, 0, 0); rig.set('uarm' + sd, -0.7 * tk, 0, sd === 'L' ? 0.3 : -0.3); rig.set('farm' + sd, -1.7 * tk, 0, 0); }
@@ -199,7 +207,7 @@ export class Hero {
         rig.set('uarmL', -0.4 * k, 0, 1.25 * k); rig.set('farmL', -0.5 * k, 0, 0); rig.add('chest', -0.4 * k, 0, 0); rig.add('head', -0.45 * k, 0, 0); rig.move('hips', 0, 0.35 * k, 0);
         for (const sd of ['L', 'R']) { rig.add('thigh' + sd, -0.2 * k, 0, 0); rig.add('shin' + sd, 0.6 * k, 0, 0); }
         swordTarget = mixPose(GUARD, SKY, k, this.tmp); poseRate = 14;
-      } else if (s.cast === 'dash') { rig.add('spine', 0.5, 0, 0); rig.add('chest', 0.3, 0, 0); swordTarget = RUNP; poseRate = 30; trail = true; }
+      } else if (s.cast === 'dash') { rig.add('spine', 0.5, 0, 0); rig.add('chest', 0.3, 0, 0); swordTarget = RUNP; poseRate = 30; trail = true; rig.stiff.fill(40); rig.set('thighL', -1.0, 0, 0.05); rig.set('shinL', 1.3, 0, 0); rig.set('thighR', 0.6, 0, -0.05); rig.set('shinR', 0.45, 0, 0); rig.set('footR', 0.6, 0, 0); }
     } else if (act === 'victory') {
       const k = ease.inOut(sat(at * 1.2)); swordTarget = mixPose(GUARD, SKY, k, this.tmp); poseRate = 8; rig.add('chest', -0.22 * k, 0, 0); rig.add('head', -0.3 * k, 0, 0); rig.set('uarmL', 0.1, 0, 0.35 * k); rig.set('farmL', -0.9 * k, 0, 0);
     } else if (act === 'reload') { /* handled with the gun below */ }
@@ -211,6 +219,7 @@ export class Hero {
     }
     rig.apply(dt);
     this.group.updateMatrixWorld(true);
+    G.solve(dt, o);
     const mw = this.group.matrixWorld;
 
     if (!gun && rolling) {
@@ -221,7 +230,7 @@ export class Hero {
       _bl.copy(this.sp.blade).transformDirection(mw); _ed.copy(this.sp.edge).transformDirection(mw);
       _ed.addScaledVector(_bl, -_ed.dot(_bl)); if (_ed.lengthSq() < 1e-5) _ed.set(_bl.y, -_bl.x, 0); _ed.normalize(); _x.crossVectors(_bl, _ed);
       _swq.setFromRotationMatrix(_m.makeBasis(_x, _bl, _ed)); _hq.copy(_swq).multiply(GRIP_INV);
-      _grip.copy(this.sp.hand).applyMatrix4(mw);
+      _grip.copy(this.sp.hand); if (!exact) { _grip.z += sn * run * 0.10; _grip.y += (bob - G.applied) * 0.7 + Math.abs(sn) * run * 0.02; } _grip.applyMatrix4(mw);   // in a run the sword arm pumps a little and rides the body
       _wrist.copy(GRIP_OFF).applyQuaternion(_hq).negate().add(_grip);
       _pole.set(-0.55, -0.6, -0.55).transformDirection(mw);
       // let the collar follow a high swing so the pauldron lifts
@@ -284,8 +293,8 @@ export class Hero {
   }
 
   recoil(amount) { this.kick.kick(amount * 1.6); this.kickP.kick(amount * 1.1); }
-  landed(v) { this.landS.kick(-Math.min(3.2, v * 0.28)); }
+  landed(v) { this.landS.kick(-Math.min(4.2, v * 0.3)); }
   muzzle(out) { return out.copy(this.gun.muzzle).applyMatrix4(this.gun.group.matrixWorld); }
-  teleported() { this.cape.reset(); this.trail.clear(); }
+  teleported() { this.cape.reset(); this.trail.clear(); this.gait.reset(); }
   setVisible(v) { this.group.visible = v; this.cape.mesh.visible = v; }
 }

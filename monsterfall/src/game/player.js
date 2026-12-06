@@ -19,11 +19,15 @@ export class Player {
   constructor(game) {
     this.g = game; this.hero = game.hero; this.pos = V(); this.vel = V(); this.yaw = 0; this.grounded = true; this.airT = 0;
     this.state = 'move'; this.st = 0; this.dead = false; this.control = true;
-    this.anim = { speed: 0, moveX: 0, moveZ: 1, grounded: true, act: null, actT: 0, swing: null, aim: 0, aimPitch: 0, turn: 0, groundY: 0, shield: false, cast: null, firing: false, crouch: 0, lookYaw: 0, lookPitch: 0 };
+    this.anim = { speed: 0, moveX: 0, moveZ: 1, grounded: true, onGround: true, vy: 0, act: null, actT: 0, swing: null, aim: 0, aimPitch: 0, turn: 0, groundY: 0, shield: false, cast: null, firing: false, crouch: 0, lookYaw: 0, lookPitch: 0 };
     this.stance = 'sword'; this.gunId = 'rifle'; this.ammo = {}; this.cd = { dash: 0, blast: 0, wave: 0, shield: 0 };
     this.buf = null; this.bufT = 0; this.step = 0; this.chainT = 0; this.counterT = 0; this.chargeT = -1; this.swing = null; this.hits = new Set(); this.uPrev = 0; this.fired = false; this.lunge = V();
     this.iframes = 0; this.perfect = false; this.shieldT = 0; this.ultT = 0; this.ult = 0; this.sprint = false; this.aim = 0; this.fireT = 0; this.reloadT = 0; this.spread = 0; this.target = null; this.lock = null;
-    this.dodgeDir = V(); this.coyote = 0; this.finisher = null; this.castFired = false; this.noDmg = 0; this.stepT = 0;
+    this.dodgeDir = V(); this.coyote = 0; this.finisher = null; this.castFired = false; this.noDmg = 0;
+    this.sprintKey = false; this.sprintAuto = false; this.runT = 0; this.jumpBuf = 0; this.jumping = false; this.realSp = 0; this.last = V();
+    // the height of the ground under a foot: the street, a kerb or the ramp near him; his own level when he stands on something or at a drop
+    this.anim.ground = (x, z) => { const W = this.g.level.W, y = this.pos.y; if (Math.abs(W.groundY(this.pos.x, this.pos.z) - y) > 0.06) return y; const h = W.groundY(x, z); return Math.abs(h - y) > 0.34 ? y : h; };
+    this.hero.gait.onStep = (i, v, F) => this.footfall(i, v, F);
     this.refresh(true);
   }
   // Pull numbers from the progression (level and upgrades).
@@ -32,7 +36,7 @@ export class Player {
     if (full) { this.hp = this.maxHp; this.energy = this.maxEnergy; for (const id of GUN_ORDER) this.ammo[id] = { mag: s.mag(id), res: GUNS[id].reserve }; }
   }
   gunMag(id) { return this.S.mag(id); }
-  place(p, yaw = 0) { this.pos.copy(p); this.vel.set(0, 0, 0); this.yaw = yaw; this.state = 'move'; this.st = 0; this.swing = null; this.dead = false; this.grounded = true; this.sync(0); this.hero.teleported(); }
+  place(p, yaw = 0) { this.pos.copy(p); this.last.copy(p); this.vel.set(0, 0, 0); this.sprintAuto = this.sprintKey = this.sprint = false; this.runT = 0; this.yaw = yaw; this.state = 'move'; this.st = 0; this.swing = null; this.dead = false; this.grounded = true; this.sync(0); this.hero.teleported(); }
   setState(s) { this.state = s; this.st = 0; }
   busy() { return this.state !== 'move'; }
   gainUlt(v) { if (this.ultT <= 0) this.ult = Math.min(100, this.ult + v); }
@@ -43,7 +47,7 @@ export class Player {
 
   // ------------------------------------------------------------ attacks
   startSwing(key, opts = {}) {
-    const d = SWINGS[key], g = this.g; this.swing = d; this.swingKey = key; this.setState('atk'); this.hits.clear(); this.uPrev = -1; this.fired = false; this.swingOpts = opts;
+    const d = SWINGS[key], g = this.g; this.swing = d; this.swingKey = key; this.sprintAuto = false; this.runT = 0; this.setState('atk'); this.hits.clear(); this.uPrev = -1; this.fired = false; this.swingOpts = opts;
     this.speedK = (this.ultT > 0 ? 1.22 : 1) * (opts.fast || 1);
     // face and close in on the nearest monster in the direction pushed
     const inp = this.inputDir(_a); const dir = inp ? _a : _b.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
@@ -118,7 +122,7 @@ export class Player {
     dmg *= g.diff.dmg * (1 - this.armor) * (this.ultT > 0 ? 0.6 : 1); this.hp -= dmg; g.stats.taken += dmg; g.hud.hurt(dmg); g.shake(0.35 + dmg * 0.01, this.pos); g.audio.play('hurt', this.pos);
     g.fx.sparks(_a.copy(this.pos).setY(this.pos.y + 1.1), UP, 8, { r: 1, g: 0.4, b: 0.3 }, 5);
     if (this.hp <= 0) { this.hp = 0; this.die(); return true; }
-    this.iframes = 0.45;
+    this.iframes = 0.45; this.sprintAuto = false; this.runT = 0;
     if ((dmg >= 12 || o.knock) && this.state !== 'cast') {
       _a.subVectors(this.pos, from).setY(0); if (_a.lengthSq() < 0.001) _a.set(0, 0, -1); _a.normalize();
       this.vel.set(_a.x * (o.knock || 6), o.knock ? 4.5 : 0, _a.z * (o.knock || 6)); if (o.knock) this.grounded = false;
@@ -139,7 +143,7 @@ export class Player {
     if (this.ultT > 0) { this.ultT -= dt; if (this.ultT <= 0) g.audio.play('ultEnd', this.pos); }
     const uk = this.ultT > 0 ? 1 : 0; if (Math.abs(this.hero.ultK - uk) > 0.002) { this.hero.ultK += (uk - this.hero.ultK) * Math.min(1, dt * 4); this.hero.applyEnergy(); }
     if (this.ultT > 0 && Math.random() < dt * 30) g.fx.motes(_a.copy(this.pos).setY(this.pos.y + 0.9), 1, this.hero.energy, 0.5, 1.8, 0.7);
-    this.spread = Math.max(0, this.spread - dt * 0.09); this.chainT -= dt; this.counterT -= dt; this.bufT -= dt; if (this.bufT <= 0) this.buf = null;
+    this.spread = Math.max(0, this.spread - dt * 0.09); this.jumpBuf -= dt; this.chainT -= dt; this.counterT -= dt; this.bufT -= dt; if (this.bufT <= 0) this.buf = null;
     if (this.firingT > 0) { this.firingT -= dt; if (this.firingT <= 0) an.firing = false; }
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) { const am = this.ammo[this.gunId], need = Math.min(this.gunMag(this.gunId) - am.mag, am.res); am.mag += need; am.res -= need; g.hud.weapon(); g.audio.play('reloadEnd', this.pos); } }
     if (this.target && !this.target.alive) this.target = null; if (this.lock && !this.lock.alive) this.lock = null;
@@ -150,6 +154,7 @@ export class Player {
     if (ctl) {
       if (inp.hit('attack')) { this.buf = 'attack'; this.bufT = 0.32; }
       if (inp.hit('dodge')) { this.buf = 'dodge'; this.bufT = 0.25; }
+      if (inp.hit('jump')) this.jumpBuf = 0.14;   // pressed a moment before landing still counts
       if (inp.hit('swap')) { if (this.stance === 'sword') this.setStance('gun'); else this.setStance('sword'); if (this.stance === 'sword' && !g.prog.unlocked(this.gunId)) g.hud.toast('No firearm yet.'); }
       for (let i = 0; i < 6; i++) if (inp.hit('w' + i)) { if (i === 0) this.setStance('sword'); else if (!this.setGun(GUN_ORDER[i - 1])) g.hud.toast(GUNS[GUN_ORDER[i - 1]].name + ' is still locked.'); }
       const wh = inp.takeWheel(); if (wh) { const owned = GUN_ORDER.filter((id) => g.prog.unlocked(id)); if (owned.length) { if (!gun) this.setGun(this.gunId); else this.setGun(owned[(owned.indexOf(this.gunId) + (wh > 0 ? 1 : owned.length - 1)) % owned.length]); } }
@@ -161,9 +166,14 @@ export class Player {
     if (this.state === 'move') {
       const aiming = gun && ctl && (inp.held('heavy') || inp.held('aim') || (inp.touch && inp.held('attack')));
       this.aim += ((aiming ? 1 : 0) - this.aim) * Math.min(1, dt * 12);
-      if (this.sprint && (!inp.held('dodge') && !inp.touch || mag < 0.3 || aiming)) this.sprint = false;
-      if (inp.touch && mag > 0.96 && !aiming && this.grounded) { this.sprintHold = (this.sprintHold || 0) + dt; if (this.sprintHold > 0.9) this.sprint = true; } else this.sprintHold = 0;
-      speedT = mag < 0.05 ? 0 : (aiming ? 3.0 : this.sprint ? PLAYER.sprint : mag < 0.55 ? PLAYER.walk + 1 : PLAYER.run) * (this.chargeT >= 0 ? 0.45 : 1);
+      // sprint: keep Dodge held after a roll, or just keep running in the open and he builds up to it by himself
+      if (this.sprintKey && (!inp.held('dodge') || mag < 0.3 || aiming)) this.sprintKey = false;
+      const open = mag > 0.9 && !aiming && this.chargeT < 0 && this.grounded && this.realSp > 4.2 && (inp.touch || !this.threat(12));
+      this.runT = open ? this.runT + dt : this.grounded ? 0 : this.runT;
+      if (this.runT > (inp.touch ? 0.9 : 1.15)) this.sprintAuto = true;
+      if (this.sprintAuto && (mag < 0.5 || aiming || this.chargeT >= 0 || (this.grounded && this.realSp < 3 && this.runT > 0.3) || (!inp.touch && this.threat(6.5)))) { this.sprintAuto = false; this.runT = 0; }
+      this.sprint = this.sprintKey || this.sprintAuto;
+      speedT = mag < 0.05 ? 0 : (aiming ? 3.0 : this.sprint ? PLAYER.sprint : mag < 0.55 ? lerp(1.4, PLAYER.walk + 1, smooth(0.12, 0.55, mag)) : PLAYER.run) * (this.chargeT >= 0 ? 0.45 : 1);   // a gentle push on a stick is a walk
       if (md) wantYaw = Math.atan2(md.x, md.z);
       const firing = gun && ctl && inp.held('attack');
       if (gun && (aiming || firing || this.firingT > 0)) wantYaw = g.cam.yaw;
@@ -183,7 +193,7 @@ export class Player {
             if (!this.grounded && this.airT > 0.12) this.airAttack(); else if (this.counterT > 0) { this.counterT = 0; this.step = 0; this.startSwing('counter'); g.hud.callout('RIPOSTE'); } else { if (this.chainT <= 0) this.step = 0; this.startSwing(COMBO[this.step]); }
           }
         }
-        if (inp.hit('jump') && (this.grounded || this.coyote > 0) && this.state === 'move') { this.vel.y = PLAYER.jump; this.grounded = false; this.coyote = 0; g.audio.play('jump', this.pos); }
+        if (this.jumpBuf > 0 && (this.grounded || this.coyote > 0) && this.state === 'move') { this.vel.y = PLAYER.jump; this.grounded = false; this.coyote = 0; this.jumpBuf = 0; this.jumping = true; this.airT = 0; g.audio.play('jump', this.pos); }
       }
       if (this.chargeT >= 0) { an.act = 'atk'; an.swing = SWINGS.heavy; an.actT = Math.min(SWINGS.heavy.wind * 0.9, this.chargeT * 0.6); }
       if (this.reloadT > 0 && gun) { an.act = 'reload'; an.actT = 1 - this.reloadT / this.reloadDur; }
@@ -216,7 +226,7 @@ export class Player {
     } else if (this.state === 'dodge') {
       const k = this.st / PLAYER.dodgeTime; an.act = 'dodge'; an.actT = k; const sp = (PLAYER.dodgeDist / PLAYER.dodgeTime) * (1.5 - k);
       this.vel.x = this.dodgeDir.x * sp; this.vel.z = this.dodgeDir.z * sp; wantYaw = gun ? g.cam.yaw : Math.atan2(this.dodgeDir.x, this.dodgeDir.z);
-      if (k >= 1) { this.setState('move'); this.perfect = false; if (ctl && (inp.held('dodge')) && mag > 0.3) this.sprint = true; }
+      if (k >= 1) { this.setState('move'); this.perfect = false; if (ctl && (inp.held('dodge')) && mag > 0.3) this.sprintKey = true; }
     } else if (this.state === 'slide') {
       const k = this.st / PLAYER.slideTime; an.act = 'slide'; an.actT = k; const sp = PLAYER.slideSpeed * (1 - k * 0.6);
       this.vel.x = this.slideDir.x * sp; this.vel.z = this.slideDir.z * sp; if (Math.random() < dt * 40) g.fx.sparks(_c.copy(this.pos).setY(this.pos.y + 0.05), _b.copy(this.slideDir).negate(), 1, { r: 1, g: 0.6, b: 0.25 }, 3, 0.5, 6);
@@ -245,29 +255,45 @@ export class Player {
 
     // ---- integrate
     if (this.state === 'move') {
-      const tx = md ? md.x * speedT : 0, tz = md ? md.z * speedT : 0, k = Math.min(1, (this.grounded ? accel : PLAYER.air) * dt / Math.max(1, PLAYER.run));
-      this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k;
+      // steady acceleration towards the speed asked for: quick off the mark, quicker to stop, quickest to turn back
+      const tx = md ? md.x * speedT : 0, tz = md ? md.z * speedT : 0, dvx = tx - this.vel.x, dvz = tz - this.vel.z, dv = Math.hypot(dvx, dvz), cur = Math.hypot(this.vel.x, this.vel.z);
+      const a = !this.grounded ? PLAYER.air : tx * this.vel.x + tz * this.vel.z < 0 ? PLAYER.brake * 1.3 : speedT < cur - 0.3 ? PLAYER.brake : cur > PLAYER.run - 0.2 && speedT > PLAYER.run ? PLAYER.sprintAccel : PLAYER.accel, stp = a * dt;
+      if (dv <= stp) { this.vel.x = tx; this.vel.z = tz; } else { this.vel.x += (dvx / dv) * stp; this.vel.z += (dvz / dv) * stp; }
     }
     if (wantYaw !== null) { const oy = this.yaw; this.yaw = angDamp(this.yaw, wantYaw, this.state === 'move' ? (gun && this.aim > 0.3 ? 22 : 13) : 20, dt); an.turn = wrapPi(this.yaw - oy) / Math.max(dt, 1e-4); } else an.turn = 0;
-    if (!this.grounded) this.vel.y -= PLAYER.gravity * dt * (this.state === 'cast' && this.cast === 'ult' ? 0 : 1);
+    if (!this.grounded) {
+      if (this.jumping && this.airT > 0.1 && this.vel.y > 2.5 && ctl && !inp.touch && !inp.held('jump')) { this.vel.y *= 0.6; this.jumping = false; }   // let go early: a shorter hop
+      this.vel.y -= PLAYER.gravity * dt * (this.state === 'cast' && this.cast === 'ult' ? 0 : this.vel.y < 0 ? PLAYER.fall : 1);
+    }
     // fast moves (dash, riposte) are walked in short steps so they can never skip through a thin wall or an energy gate
     const mx = this.vel.x * dt, mz = this.vel.z * dt, steps = Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.3)); let sup = 0;
     this.pos.y += this.vel.y * dt;
     for (let i = 0; i < steps; i++) { this.pos.x += mx / steps; this.pos.z += mz / steps; sup = W.resolve(this.pos, PLAYER.radius, 0.5); }
     if (this.pos.y <= sup + 0.02 && this.vel.y <= 0.01) {
-      if (!this.grounded) { this.hero.landed(-this.vel.y); if (this.vel.y < -7) { g.audio.play('land', this.pos); g.fx.dust(this.pos, 5, 0.9); } }
+      if (!this.grounded) {
+        const fall = -this.vel.y; this.hero.landed(fall); this.jumping = false;
+        if (fall > 7) { g.audio.play('land', this.pos, sat(fall / 13)); g.fx.dust(this.pos, 5, 0.9); }
+        if (fall > 15.5 && this.state === 'move') { this.setState('recover'); this.recoverT = 0.22; g.shake(0.22, this.pos); }   // a long drop: he takes a moment to gather himself
+      }
       this.grounded = true; this.vel.y = 0; this.airT = 0; this.coyote = 0.1;
       this.pos.y = sup - this.pos.y > 0.02 ? Math.min(sup, this.pos.y + Math.max(0.04, (sup - this.pos.y) * Math.min(1, dt * 20))) : sup;
     } else if (this.grounded && this.pos.y - sup < 0.55 && this.vel.y <= 0) { this.pos.y = Math.max(sup, this.pos.y - dt * 6); } else { if (this.grounded) this.vel.y = Math.min(this.vel.y, 0); this.grounded = false; this.airT += dt; this.coyote -= dt; }
-    // footsteps
     const sp = Math.hypot(this.vel.x, this.vel.z);
-    if (this.grounded && sp > 1.5 && this.state === 'move') { this.stepT -= dt * (0.9 + sp * 0.33); if (this.stepT <= 0) { this.stepT = 1; g.audio.play('step', this.pos, 0.5 + sp * 0.05); } }
+    if (dt > 0) { this.realSp += (Math.hypot(this.pos.x - this.last.x, this.pos.z - this.last.z) / dt - this.realSp) * Math.min(1, dt * 12); this.last.copy(this.pos); }   // how fast he is really getting anywhere (a wall stops him, not his legs)
     this.sync(dt, sp);
+  }
+  // Is a living monster within r metres?
+  threat(r) { for (const e of this.g.combat.enemies) if (e.alive && Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) < r + (e.radius || 0)) return true; return false; }
+  // Called by the leg animation each time a foot comes down: the sound belongs to the step you can see.
+  footfall(i, v, F) {
+    const g = this.g; if (this.dead || !g.audio) return;
+    g.audio.play('step', this.pos, v < 0.5 ? 0.2 : Math.min(0.95, 0.38 + v * 0.06), (i ? 1.05 : 0.95) * (v > 7 ? 1.1 : 1));
+    if (v > 7 && g.fx) g.fx.dust(_c.set(F.x, F.y - 0.05, F.z), 1, 0.4, 0.14, 1.2);
   }
 
   sync(dt, sp = 0) {
     const an = this.anim, cy = Math.cos(-this.yaw), sy = Math.sin(-this.yaw), g = this.g;
-    an.speed = this.state === 'move' || this.state === 'slide' ? sp : 0; an.grounded = this.grounded || this.state === 'atk' && !(this.swing && this.swing.hop);
+    an.speed = this.state === 'move' || this.state === 'slide' ? sp : 0; an.grounded = this.grounded || this.state === 'atk' && !(this.swing && this.swing.hop); an.onGround = this.grounded; an.vy = this.vel.y;
     if (sp > 0.2) { an.moveX = (this.vel.x * cy + this.vel.z * sy) / sp; an.moveZ = (-this.vel.x * sy + this.vel.z * cy) / sp; } else { an.moveX = 0; an.moveZ = 1; }
     an.aim = this.aim; an.aimPitch = g.cam ? -g.cam.pitch : 0; an.groundY = g.level.W.groundY(this.pos.x, this.pos.z); an.shield = this.shieldT > 0;
     this.hero.group.position.copy(this.pos); this.hero.group.rotation.y = this.yaw;

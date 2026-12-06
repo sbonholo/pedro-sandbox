@@ -24,12 +24,13 @@ Then open the address it prints (http://127.0.0.1:8000).
 
 | | Keyboard and mouse | Touch |
 |---|---|---|
-| Move | W A S D | Drag on the left side |
+| Move | W A S D | Drag on the left side (a little to walk, all the way to run) |
 | Look | Mouse (click the view first) | Drag on the right side |
 | Attack / fire | Left click | Sword or gun button |
 | Heavy (hold to charge) / aim | Right click | Heavy button; hold the gun button to aim |
-| Dodge / sprint | Tap Shift / hold Shift | Dodge button; full stick to sprint |
-| Jump, slide | Space, C while sprinting | Jump button |
+| Dodge | Tap Shift | Dodge button |
+| Sprint | Keep running in the open and he breaks into a sprint (or keep Shift held after a roll) | Keep the stick pushed all the way |
+| Jump, slide | Space (hold for a higher jump), C while sprinting | Jump button |
 | Sword and firearms | 1 to 6, Tab, mouse wheel | Weapon button |
 | Reload | R | Reload button |
 | Dash, Blast, Wave, Shield | Q, E, F, Z | Diamond buttons |
@@ -43,6 +44,12 @@ Controllers work too (standard layout). They have not been tried on real hardwar
 Sword moves: attack x5 is the full combo. Attack, attack, heavy is a Rising Cleave. Hold heavy for a Crescent
 Breaker. Dodge at the last moment for a Perfect Dodge, then attack for a Riposte. Attack in the air to plunge.
 Staggered monsters glow: get close and use the finisher.
+
+## What changed in 0.2
+
+- **Movement.** Kael's feet now plant on the ground and stay where they land, with a real walk, run and sprint,
+  leaning into speed and turns, a proper leap and landing. He starts, stops and turns faster.
+- **Music.** Fights and bosses have a new score that is faster and heavier and climbs with the danger.
 
 ## Folders
 

@@ -159,9 +159,10 @@ class Game {
     const cp = this.mission.cp; this.fallCp = cp === this.fallAt ? (this.fallCp || 0) + 1 : 1; this.fallAt = cp;
     $('overS').textContent = this.fallCp >= 3 && this.settings.diff !== 'story' ? 'Tip: Settings has a Story difficulty with weaker monsters.' : 'The city is not lost yet.';
   }
-  onUltimate() { this.prog.count('ult'); this.hud.callout('ULTIMATE FORM'); }
+  onUltimate() { this.prog.count('ult'); this.hud.callout('ULTIMATE FORM'); this.audio.sting('ult'); }
   onBossDown() { this.mission.bossDown(); }
-  onBossPhase(ph) { const pl = this.player, A = this.level.arena; for (let i = 0; i < 2; i++) this.mission.drop(new THREE.Vector3((i ? 1 : -1) * 7, A.y, A.z - 4), i ? 'ammo' : 'hp', true);   // a breather between phases
+  onBossPhase(ph) { const pl = this.player, A = this.level.arena; this.audio.setIntensity(ph >= 3 ? 4 : 3.5); this.audio.sting('phase');   // each phase of the Colossus pushes the score harder
+    for (let i = 0; i < 2; i++) this.mission.drop(new THREE.Vector3((i ? 1 : -1) * 7, A.y, A.z - 4), i ? 'ammo' : 'hp', true);   // a breather between phases
     this.hud.callout(ph === 2 ? 'THE CORE IS OPEN' : 'THE COLOSSUS RAGES'); this.hud.toast(ph === 2 ? 'Its molten core is exposed. Shoot the core, and cut the fists while they are stuck in the floor.' : 'Last third. Its head drops when it is staggered: finish it there.', 6500); this.flash(0.4); }
   onBossSummon(ph) { this.mission.bossSummon(ph); }
   onProgress() { this.player.refresh(false); this.hero.setSkin(this.prog.p.skin); this.save(); if (this.menu) this.menu.refresh(); }
@@ -223,7 +224,9 @@ class Game {
     const sat = play && pl.dead ? 0.35 : 1.06; u.uSat.value += (sat - u.uSat.value) * Math.min(1, rdt * 3);
     // a soft key light on Kael while he is on show in the character, weapon and upgrade pages
     const ml = this.menuLight, show = st === 'menu' && ['character', 'weapons', 'upgrades'].includes(this.menu.page); ml.i += ((show ? 42 : 0) - ml.i) * Math.min(1, rdt * 4); ml.on = ml.i > 0.5; if (ml.on) { ml.pos.copy(cam.position); ml.pos.y += 0.7; }
-    this.audio.update(rdt, cam); gfx.perf(rdt); gfx.render(dt);
+    // the score follows the danger: a crowd of monsters, low health, a long combo and the Ultimate Form all push it up while a fight is on
+    let heat = 0; if (st === 'play' && !pl.dead) { let n = 0; for (const e of this.combat.enemies) if (e.alive && !e.isBoss) n += e.kind === 'brute' || e.kind === 'alpha' ? 2 : 1; heat = Math.min(1, Math.min(0.6, n * 0.13) + (pl.hp < pl.maxHp * 0.35 ? 0.35 : 0) + (this.combat.combo >= 12 ? 0.25 : this.combat.combo >= 6 ? 0.12 : 0) + (pl.ultT > 0 ? 0.5 : 0)); }
+    this.audio.setHeat(heat); this.audio.update(rdt, cam); gfx.perf(rdt); gfx.render(dt);
   }
   // In Auto, step the graphics level down if even the lowest resolution cannot hold a playable frame rate.
   autoTune(rdt) {

@@ -1,6 +1,6 @@
-// All sound is synthesised in code (Web Audio): effects, monster voices, ambience and a score that
-// thickens when a fight starts and again for boss battles. Nothing is downloaded.
-const N = (a) => a;   // readability marker for note tables
+// All sound is synthesised in code (Web Audio): effects, monster voices and ambience here, the score in music.js.
+// Nothing is downloaded.
+import { Score } from './music.js';
 
 // Each effect is a list of layers.  n = filtered noise, o = oscillator.  f: [start Hz, end Hz], d: seconds, g: gain, a: attack.
 const FX = {
@@ -50,34 +50,34 @@ const FX = {
   objective: [['o', { t: 'sine', f: [587, 587], d: 0.2, g: 0.16 }], ['o', { t: 'sine', f: [880, 880], d: 0.4, g: 0.16, at: 0.16 }]], comm: [['o', { t: 'square', f: [1200, 1200], d: 0.04, g: 0.05 }], ['o', { t: 'square', f: [1600, 1600], d: 0.04, g: 0.05, at: 0.06 }]],
   gate: [['o', { t: 'sawtooth', f: [80, 200], d: 0.5, g: 0.3, a: 0.2 }], ['n', { f: [600, 3000], q: 3, d: 0.5, g: 0.3 }]], door: [['o', { t: 'sawtooth', f: [45, 38], d: 3.0, g: 0.5, v: 6, a: 0.3 }], ['n', { f: [200, 120], q: 1, d: 3.0, g: 0.6, a: 0.3 }]],
 };
-const CHORDS = [N([146.83, 174.61, 220.0]), N([116.54, 146.83, 174.61]), N([174.61, 220.0, 261.63]), N([130.81, 164.81, 196.0])];   // Dm, Bb, F, C
+const MUSIC_GAIN = 0.55, SFX_GAIN = 1.25;   // how loud the score and the effects sit at the default settings
 
 export class Audio {
-  constructor() { this.ctx = null; this.vol = { master: 0.8, music: 0.6, sfx: 0.9 }; this.last = {}; this.voices = 0; this.intensity = 0; this.target = 0; this.step = 0; this.next = 0; this.on = false; this.lp = { x: 0, y: 0, z: 0 }; this.rx = 1; this.rz = 0; }
-  // Must be called from a tap or click.
-  start() {
+  constructor() { this.ctx = null; this.vol = { master: 0.8, music: 0.6, sfx: 0.9 }; this.last = {}; this.voices = 0; this.intensity = 0; this.base = 0; this.heat = 0; this.on = false; this.offline = false; this.lp = { x: 0, y: 0, z: 0 }; this.rx = 1; this.rz = 0; }
+  // Must be called from a tap or click. (Tests pass their own offline context.)
+  start(ctx) {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); } catch (e) { return; }
+    if (ctx) { this.ctx = ctx; this.offline = true; } else try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); } catch (e) { return; }
     const c = this.ctx; this.master = c.createGain(); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.master.connect(this.comp); this.comp.connect(c.destination);
-    this.sfx = c.createGain(); this.sfx.connect(this.master); this.mus = c.createGain(); this.mus.connect(this.master);
+    this.sfx = c.createGain(); this.sfx.connect(this.master); this.mus = c.createGain(); this.duck = c.createGain(); this.mus.connect(this.duck); this.duck.connect(this.master);   // the score dips for a moment under a loud effect, so hits always cut through
     const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noiseBuf = b;
-    // music buses: pad (always), drive (combat), boss
-    this.bus = [0, 1, 2].map(() => { const g = c.createGain(); g.gain.value = 0; g.connect(this.mus); return g; });
-    this.padF = c.createBiquadFilter(); this.padF.type = 'lowpass'; this.padF.frequency.value = 700; this.padF.connect(this.bus[0]);
+    this.score = new Score(c, this.mus, b);
     // ambience: wind through the towers
     const w = c.createBufferSource(); w.buffer = b; w.loop = true; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 380; wf.Q.value = 0.6; const wg = c.createGain(); wg.gain.value = 0.06; w.connect(wf); wf.connect(wg); wg.connect(this.sfx); w.start(); this.wind = { f: wf, g: wg };
     this.on = true; this.applyVol(); this.next = c.currentTime + 0.1;
   }
-  applyVol() { if (!this.ctx) return; this.master.gain.value = this.vol.master; this.sfx.gain.value = this.vol.sfx; this.mus.gain.value = this.vol.music * 0.55; }
+  applyVol() { if (!this.ctx) return; this.master.gain.value = this.vol.master; this.sfx.gain.value = this.vol.sfx * SFX_GAIN; this.mus.gain.value = this.vol.music * MUSIC_GAIN; }
   suspend(s) { if (!this.ctx) return; try { if (s) this.ctx.suspend(); else this.ctx.resume(); } catch (e) { /* fine */ } }
   listener(p) { this.lp.x = p.x; this.lp.y = p.y; this.lp.z = p.z; }
 
   play(name, pos, vol = 1, pitch = 1) {
-    const c = this.ctx, def = FX[name]; if (!c || !def || c.state !== 'running') return; const now = c.currentTime;
+    const c = this.ctx, def = FX[name]; if (!c || !def || (c.state !== 'running' && !this.offline)) return; const now = c.currentTime;
     if (this.last[name] && now - this.last[name] < 0.035) return; this.last[name] = now; if (this.voices > 40) return;
     let pan = 0, att = 1;
     if (pos) { const dx = pos.x - this.lp.x, dy = pos.y - this.lp.y, dz = pos.z - this.lp.z, d = Math.hypot(dx, dy, dz); att = 1 / (1 + Math.pow(d / 9, 1.6)); if (att < 0.02) return; pan = Math.max(-1, Math.min(1, (dx * this.rx + dz * this.rz) / (d + 3))); }
     const out = c.createGain(); out.gain.value = vol * att; let dst = out;
+    let loud = 0, long = 0; for (const [, o] of def) { if (o.g > loud) loud = o.g; if (o.d > long) long = o.d; } loud *= vol * att;
+    if (loud > 0.25) { const p = this.duck.gain; p.cancelScheduledValues(now); p.setTargetAtTime(1 - 0.38 * Math.min(1, loud), now, 0.008); p.setTargetAtTime(1, now + 0.05 + Math.min(0.5, long * 0.5), 0.14); }
     if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; out.connect(p); p.connect(this.sfx); } else out.connect(this.sfx);
     for (const [kind, o] of def) {
       const t0 = now + (o.at || 0), d = o.d, g = c.createGain(), a = o.a || 0.004;
@@ -91,43 +91,18 @@ export class Audio {
       g.connect(dst); src.start(t0, kind === 'n' ? Math.random() : 0); src.stop(t0 + d + 0.05); this.voices++; src.onended = () => { this.voices--; };
     }
   }
-  setIntensity(v) { this.target = v; }
-
-  // ---- music: one bar of D minor harmony every 2.5 s; layers fade with the action
-  note(bus, type, freq, t, dur, gain, cutoff) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + Math.min(0.02, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    if (cutoff) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, t); f.frequency.exponentialRampToValueAtTime(Math.max(80, cutoff * 0.25), t + dur); o.connect(f); f.connect(g); } else o.connect(g);
-    g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
-  }
-  drum(bus, kind, t, gain) {
-    const c = this.ctx, g = c.createGain(); g.connect(bus);
-    if (kind === 'k') { const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.16); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); o.start(t); o.stop(t + 0.32); } else {
-      const s = c.createBufferSource(); s.buffer = this.noiseBuf; const f = c.createBiquadFilter(); f.type = kind === 'h' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'h' ? 7000 : kind === 't' ? 180 : 1700; f.Q.value = kind === 't' ? 4 : 0.8;
-      const d = kind === 'h' ? 0.04 : kind === 't' ? 0.3 : 0.16; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); s.start(t, Math.random()); s.stop(t + d + 0.02);
-    }
-  }
+  // ---- music. The mission sets how serious things are (0 exploring, 1 a fight, 2 a hard fight, 3 to 4 the boss and its phases);
+  // the game adds heat (0..1) while a fight is on: a crowd of monsters, low health, a long combo, the Ultimate Form.
+  setIntensity(v) { this.base = v; }
+  setHeat(h) { this.heat = h; }
+  // a one-off musical moment: 'start' (a fight begins), 'phase' (a boss arrives or changes), 'clear' (a fight is won), 'ult'
+  sting(kind) { const c = this.ctx; if (c && this.score && c.state === 'running') this.score.sting(kind, c.currentTime + 0.03); }
   update(dt, cam) {
     const c = this.ctx; if (!c || c.state !== 'running') return;
     if (cam) { this.listener(cam.position); const e = cam.matrixWorld.elements; this.rx = e[0]; this.rz = e[2]; }
-    this.intensity += (this.target - this.intensity) * Math.min(1, dt * 0.9); const I = this.intensity, now = c.currentTime;
-    this.bus[0].gain.value = 0.5 + 0.2 * Math.min(1, I); this.bus[1].gain.value = Math.min(1, Math.max(0, I)) * 0.8; this.bus[2].gain.value = Math.min(1, Math.max(0, I - 1)) * 0.9;
-    this.padF.frequency.value = 600 + I * 700; this.wind.f.frequency.value = 340 + Math.sin(now * 0.13) * 120; this.wind.g.gain.value = 0.05 + 0.02 * Math.sin(now * 0.31);
-    const bpm = 96, s16 = 60 / bpm / 4; if (this.next < now) this.next = now + 0.05;
-    while (this.next < now + 0.25) {
-      const st = this.step, t = this.next, bar = Math.floor(st / 16) % 4, ch = CHORDS[bar], k = st % 16;
-      if (k === 0) { for (const f of ch) for (const det of [0.997, 1.003]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f * det; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.9); g.gain.linearRampToValueAtTime(0.0001, t + s16 * 16 + 0.6); o.connect(g); g.connect(this.padF); o.start(t); o.stop(t + s16 * 16 + 0.7); } this.note(this.bus[0], 'sine', ch[0] / 2, t, s16 * 15, 0.16); }
-      if (k === 6 || k === 12) this.note(this.bus[0], 'sine', ch[(st >> 2) % 3] * 4, t, 1.2, 0.03);
-      if (I > 0.05) {
-        if (k % 2 === 0) this.note(this.bus[1], 'sawtooth', ch[0] / 2 * (k === 14 ? 1.5 : 1), t, s16 * 1.6, 0.16, 500 + I * 500);
-        if (k === 0 || k === 8 || (k === 10 && bar % 2)) this.drum(this.bus[1], 'k', t, 0.55); if (k === 4 || k === 12) this.drum(this.bus[1], 's', t, 0.22); if (k % 2 === 0) this.drum(this.bus[1], 'h', t, 0.05 + (k % 4 === 2 ? 0.04 : 0));
-      }
-      if (I > 1.05) {
-        this.note(this.bus[2], 'triangle', ch[[0, 1, 2, 1][k % 4]] * (k % 8 < 4 ? 2 : 4), t, s16 * 0.9, 0.07);
-        if (k === 3 || k === 6 || k === 11 || k === 14) this.drum(this.bus[2], 't', t, 0.5); if (k % 4 === 0) this.drum(this.bus[2], 'k', t, 0.45);
-        if (k === 0) for (const f of ch) this.note(this.bus[2], 'sawtooth', f * 2, t, s16 * 14, 0.035, 1800);
-      }
-      this.step++; this.next += s16;
-    }
+    // it rises quickly and settles slowly, so a fight starts with a jolt and ends with a breath
+    const want = Math.min(4, this.base + (this.base >= 1 ? this.heat : 0)); this.intensity += (want - this.intensity) * Math.min(1, dt * (want > this.intensity ? 2.4 : 0.42));
+    const now = c.currentTime; this.wind.f.frequency.value = 340 + Math.sin(now * 0.13) * 120; this.wind.g.gain.value = 0.05 + 0.02 * Math.sin(now * 0.31);
+    this.score.run(now, this.intensity);
   }
 }

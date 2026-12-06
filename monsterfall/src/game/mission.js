@@ -74,13 +74,13 @@ export class Mission {
   tutorial(i) {
     const g = this.g, t = g.input.touch, T = [
       t ? 'Drag on the left to move. Drag on the right to look around.' : 'Move with W A S D. Click the view, then move the mouse to look.',
-      t ? 'Tap DODGE to roll through attacks. Push the stick all the way to sprint.' : 'Tap Shift to roll through attacks. Hold it to sprint. Space jumps.',
+      t ? 'Tap DODGE to roll through attacks. Keep running and Kael breaks into a sprint.' : 'Tap Shift to roll through attacks. Keep running and Kael breaks into a sprint. Space jumps.',
       t ? 'Tap ATTACK up to five times for a full combo. Hold HEAVY to charge a breaker.' : 'Left click up to five times for a full combo. Hold right click to charge a breaker.',
     ];
     if (i < T.length) { g.hud.toast(T[i], 6200); this.tutT = 7; this.tutI = i + 1; } else this.tutT = 0;
   }
 
-  startEnc(id) { const e = ENC[id], g = this.g; this.enc = { id, def: e, wave: -1, q: [], live: [], t: 0, total: e.waves.reduce((n, w) => n + w.length, 0), killed: 0 }; for (const k of e.gates) this.L.setGate(k, true); if (e.gates.length) g.audio.play('gate', g.player.pos); g.hud.objective(e.name, '0 / ' + this.enc.total); g.hud.waypoint(null); g.audio.setIntensity(1); this.nextWave(); }
+  startEnc(id) { const e = ENC[id], g = this.g; this.enc = { id, def: e, wave: -1, q: [], live: [], t: 0, total: e.waves.reduce((n, w) => n + w.length, 0), killed: 0 }; for (const k of e.gates) this.L.setGate(k, true); if (e.gates.length) g.audio.play('gate', g.player.pos); g.hud.objective(e.name, '0 / ' + this.enc.total); g.hud.waypoint(null); g.audio.setIntensity(1); g.audio.sting('start'); this.nextWave(); }
   nextWave() { const e = this.enc; e.wave++; e.t = 0; e.q = e.def.waves[e.wave].map((s) => Object.assign({}, s)); }
   spawn(s) { const g = this.g, W = this.L.W, y = W.groundY(s.x, s.z); const m = g.monsters.spawn(s.k, V(s.x, y, s.z), Math.atan2(g.player.pos.x - s.x, g.player.pos.z - s.z), s.o || {}); return m; }
 
@@ -92,7 +92,7 @@ export class Mission {
   }
   openGate(instant) { const L = this.L; L.energyBridge.on = true; for (const w of L.northWalls) w.on = false; L.doors.col.on = false; if (instant) L.doors.open = 1; else { this.doorT = 0.001; this.g.audio.play('door', V(0, ARENA.y, 466)); } }
   bossStart(quick) {
-    const g = this.g, b = g.boss; this.enc = null; g.monsters.clear(); this.L.setGate('g5', true); b.enter(); g.cam.boss = b; g.audio.setIntensity(2); g.hud.objective('Bring down the Colossus'); g.hud.waypoint(null);
+    const g = this.g, b = g.boss; this.enc = null; g.monsters.clear(); this.L.setGate('g5', true); b.enter(); g.cam.boss = b; g.audio.setIntensity(3); g.audio.sting('phase'); g.hud.objective('Bring down the Colossus'); g.hud.waypoint(null);
     if (quick) { b.st = 4.4; b.drop = b.dropT = 0; for (let i = 0; i < 2; i++) { b.hand[i].cur.copy(b.rest(i)); b.hand[i].t = 1; } b.entered = [true, true, false, true, true]; g.hud.boss(b, 'THE COLOSSUS'); return; }
     const p = g.player.pos;
     this.play('boss', [{ t: 0, p: [-7, ARENA.y + 1.7, 399], l: [0, ARENA.y + 2.5, 431], fov: 50 }, { t: 2.6, p: [6, ARENA.y + 1.4, 406], l: [0, ARENA.y + 5, 433], fov: 46 }, { t: 4.8, p: [0, ARENA.y + 1.6, 396], l: [0, ARENA.y + 17, 437], fov: 58 }, { t: 7.4, p: [0, ARENA.y + 2.2, p.z - 5], l: [0, ARENA.y + 15, 437], fov: 60 }],
@@ -110,7 +110,7 @@ export class Mission {
       e.t += dt; for (let i = e.q.length - 1; i >= 0; i--) if (e.q[i].d <= e.t) { e.live.push(this.spawn(e.q[i])); e.q.splice(i, 1); }
       let alive = 0; for (const m of e.live) if (m.alive) alive++;
       const killed = e.live.length - alive + (e.killedPrev || 0); if (killed !== e.killed) { e.killed = killed; g.hud.objective(e.def.name, killed + ' / ' + e.total); }
-      if (!e.q.length && alive === 0 && e.t > 0.5) { if (e.wave < e.def.waves.length - 1) { e.killedPrev = killed; e.live = []; this.nextWave(); this.onWave(e.id, e.wave); } else { const id = e.id; this.enc = null; for (const k of e.def.gates) L.setGate(k, false); g.audio.setIntensity(0); this.onClear(id); } }
+      if (!e.q.length && alive === 0 && e.t > 0.5) { if (e.wave < e.def.waves.length - 1) { e.killedPrev = killed; e.live = []; this.nextWave(); this.onWave(e.id, e.wave); } else { const id = e.id; this.enc = null; for (const k of e.def.gates) L.setGate(k, false); g.audio.setIntensity(0); g.audio.sting('clear'); this.onClear(id); } }
     }
     // story steps (each trigger fires once)
     const once = (k) => { if (this.done[k]) return false; this.done[k] = true; return true; };
@@ -165,7 +165,7 @@ export class Mission {
   }
   // The Alpha Brute arrives. quick = a retry: straight to the fight, without the waves or the camera shot.
   startAlpha(quick) {
-    const g = this.g, ready = () => { g.audio.setIntensity(2); g.hud.objective('Defeat the Alpha Brute'); g.hud.waypoint(null); };
+    const g = this.g, ready = () => { g.audio.setIntensity(2); g.audio.sting('phase'); g.hud.objective('Defeat the Alpha Brute'); g.hud.waypoint(null); };
     if (quick) ready(); else this.play('alpha', [{ t: 0, p: [7, 2.4, 243], l: [0, 4, 261], fov: 50 }, { t: 3.0, p: [4.5, 1.7, 247], l: [0, 4.6, 258], fov: 44 }], ready);
     const a = g.monsters.spawn('alpha', V(0, 0, 258.5), Math.PI); this.alphaM = a; g.hud.boss(a, 'ALPHA BRUTE'); this.L.setGate('g3a', true); this.L.setGate('g3b', true); this.step = 'alpha'; this.alphaReached = true;
   }
@@ -175,13 +175,13 @@ export class Mission {
     c.addShards(e.shards || 0); c.addXp((e.xp || 0) * (e.elite ? 1.5 : 1));
     if (!e.isBoss) { const r = Math.random(); if (g.player.hp < g.player.maxHp * 0.6 && r < 0.4 || r < 0.14) this.drop(e.pos, 'hp'); else if (r < 0.5) this.drop(e.pos, 'ammo'); else if (r < 0.7) this.drop(e.pos, 'en'); }
     if (e.kind === 'alpha' && this.step === 'alpha') {
-      c.count('alpha'); g.hud.boss(null); g.slowmo(1.2, 0.3); g.audio.setIntensity(0); this.L.setGate('g3a', false); this.L.setGate('g3b', false); this.closePortal(false);
+      c.count('alpha'); g.hud.boss(null); g.slowmo(1.2, 0.3); g.audio.setIntensity(0); g.audio.sting('clear'); this.L.setGate('g3a', false); this.L.setGate('g3b', false); this.closePortal(false);
       if (c.unlockGun('cannon')) { g.hud.unlock(GUNS.cannon.name, 'Torn from the Alpha. ' + GUNS.cannon.role, 'cannon'); g.player.ammo.cannon = { mag: g.player.gunMag('cannon'), res: GUNS.cannon.reserve }; }
       this.say('ORACLE', 'The tear is closing. Kael, the beam is still burning. The fortress. Go.'); this.checkpoint(3); this.go('toBridge');
     }
   }
   bossDown() {
-    const g = this.g, pl = g.player, c = g.prog; c.count('colossus'); g.hud.boss(null); g.cam.boss = null; g.slowmo(2.0, 0.25); g.audio.setIntensity(0); g.monsters.clear(); this.L.setGate('g5', false); pl.noDmg = 12; g.stats.bossDone = true;
+    const g = this.g, pl = g.player, c = g.prog; c.count('colossus'); g.hud.boss(null); g.cam.boss = null; g.slowmo(2.0, 0.25); g.audio.setIntensity(0); g.audio.sting('clear'); g.monsters.clear(); this.L.setGate('g5', false); pl.noDmg = 12; g.stats.bossDone = true;
     c.addXp(500); c.addShards(200);
     this.play('bossDown', [{ t: 0, p: [pl.pos.x - 7, ARENA.y + 2.4, pl.pos.z - 7], l: [0, ARENA.y + 15, 437], fov: 56 }, { t: 3.4, p: [-15, ARENA.y + 6, 408], l: [0, ARENA.y + 9, 438], fov: 50 }, { t: 6.4, p: [pl.pos.x + 2.4, ARENA.y + 1.3, pl.pos.z + 4.2], l: [pl.pos.x, ARENA.y + 1.6, pl.pos.z], fov: 40 }, { t: 9.4, p: [pl.pos.x + 1.6, ARENA.y + 1.5, pl.pos.z + 3.4], l: [pl.pos.x, ARENA.y + 1.7, pl.pos.z], fov: 36 }],
       () => { pl.setState('move'); this.openGate(false); this.checkpoint(5); this.go('toGate'); }, { noSkip: true });
