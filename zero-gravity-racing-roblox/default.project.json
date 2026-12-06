@@ -1,0 +1,29 @@
+{
+  "name": "ZeroGravityRacing",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "ZG": {
+        "$className": "Folder",
+        "Util": { "$path": "src/shared/Util.lua" },
+        "Tracks": { "$path": "src/shared/Tracks.lua" },
+        "TrackData": { "$path": "src/shared/TrackData.lua" },
+        "Sim": { "$path": "src/shared/Sim.lua" },
+        "World": { "$path": "src/client/World.lua" },
+        "Ships": { "$path": "src/client/Ships.lua" }
+      }
+    },
+    "ServerScriptService": {
+      "ZeroGravityServer": { "$path": "src/server/Server.server.lua" }
+    },
+    "StarterPlayer": {
+      "$properties": { "EnableMouseLockOption": false },
+      "StarterPlayerScripts": {
+        "ZeroGravityClient": { "$path": "src/client/Client.client.lua" }
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": false }
+    }
+  }
+}
