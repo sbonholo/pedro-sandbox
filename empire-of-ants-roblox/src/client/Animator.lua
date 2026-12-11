@@ -1,0 +1,195 @@
+-- Animator: procedural animation for every ant rig the client can see.
+-- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
+-- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+
+local Animator = {}
+
+local rigs = {} -- [model] = data
+local LEGS = { "L1", "L2", "L3", "R1", "R2", "R3" }
+local PHASE = { L1 = 0, R2 = 0, L3 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5 }
+local LOD_DIST = 110
+local TAU = math.pi * 2
+
+local function collect(model: Model)
+	local j = {}
+	for _, m in model:GetDescendants() do
+		if m:IsA("Motor6D") and m.Name ~= "Fix" then
+			j[m.Name] = m
+		end
+	end
+	local signs = {}
+	for _, leg in LEGS do
+		local hip = j[leg .. "Hip"]
+		if hip then
+			local fwd = hip.C0.Rotation:VectorToObjectSpace(Vector3.new(0, 0, -1))
+			signs[leg] = fwd.X < 0 and 1 or -1
+		end
+	end
+	return {
+		model = model,
+		j = j,
+		signs = signs,
+		phase = math.random(),
+		t = math.random() * 10,
+		scale = model:GetAttribute("AntScale") or 1,
+		speed = 0,
+		carrying = false,
+		isChar = model:FindFirstChildOfClass("Humanoid") ~= nil,
+	}
+end
+
+function Animator.register(model: Model)
+	if rigs[model] then
+		return rigs[model]
+	end
+	local d = collect(model)
+	rigs[model] = d
+	return d
+end
+
+function Animator.unregister(model: Model)
+	rigs[model] = nil
+end
+
+function Animator.setState(model: Model, speed: number, carrying: boolean)
+	local d = rigs[model]
+	if d then
+		d.speed = speed
+		d.carrying = carrying
+	end
+end
+
+local function animate(d, dt: number)
+	local model = d.model
+	local j = d.j
+	local speed = d.speed
+	local digging, laying = false, false
+	if d.isChar then
+		local root = model.PrimaryPart
+		if not root then
+			return
+		end
+		local v = root.AssemblyLinearVelocity
+		speed = Vector3.new(v.X, 0, v.Z).Magnitude + math.abs(v.Y) * 0.3
+		digging = model:GetAttribute("Digging") == true
+		laying = (model:GetAttribute("LayingUntil") or 0) > workspace:GetServerTimeNow()
+	end
+	d.t += dt
+	local t = d.t
+	local s = d.scale
+	local stride = 2.8 * s
+	d.phase = (d.phase + dt * math.min(speed, 30) / stride) % 1
+	local amp = math.clamp(speed / (5 * s), 0, 1)
+	local A = 0.42 * amp
+	local LIFT = 0.45 * amp
+	for idx, leg in LEGS do
+		local hip, knee, ankle = j[leg .. "Hip"], j[leg .. "Knee"], j[leg .. "Ankle"]
+		if hip then
+			local sign = d.signs[leg]
+			local q = (d.phase + PHASE[leg]) % 1
+			local swing, lift
+			if q < 0.5 then
+				local u = q / 0.5
+				swing = -A + 2 * A * u
+				lift = math.sin(math.pi * u) * LIFT
+			else
+				local u = (q - 0.5) / 0.5
+				swing = A - 2 * A * u
+				lift = 0
+			end
+			if amp < 0.05 then
+				lift = math.sin(t * 1.7 + idx) * 0.015
+			end
+			if digging and (leg == "L1" or leg == "R1") then
+				swing = 0.45
+				lift = 0.25 + math.sin(t * 15 + (leg == "L1" and 0 or math.pi)) * 0.38
+			end
+			hip.Transform = CFrame.Angles(0, swing * sign, 0) * CFrame.Angles(lift, 0, 0)
+			if knee then
+				knee.Transform = CFrame.Angles(lift * 0.5, 0, 0)
+			end
+			if ankle then
+				ankle.Transform = CFrame.Angles(-lift * 0.4, 0, 0)
+			end
+		end
+	end
+	-- antennae
+	for k, side in { "L", "R" } do
+		local base, elbow = j["AntBase" .. side], j["AntElbow" .. side]
+		local off = k * 1.7
+		if base then
+			local down = digging and -0.35 or 0
+			base.Transform = CFrame.Angles(math.sin(t * 1.4 + off) * 0.16 + down, math.sin(t * 0.9 + off) * 0.22, 0)
+		end
+		if elbow then
+			elbow.Transform = CFrame.Angles(math.sin(t * 2.3 + off) * 0.14, 0, 0)
+		end
+	end
+	-- mandibles
+	local open = digging and (0.22 + 0.24 * math.sin(t * 18)) or (d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3))
+	if j.MandL then
+		j.MandL.Transform = CFrame.Angles(0, open, 0)
+	end
+	if j.MandR then
+		j.MandR.Transform = CFrame.Angles(0, -open, 0)
+	end
+	-- head
+	if j.HeadJoint then
+		if digging then
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 15) * 0.08 + 0.12, 0, 0)
+		else
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 1.1) * 0.03, math.sin(t * 0.7) * 0.07, 0)
+		end
+	end
+	-- gaster sway / egg laying bend
+	if j.GasterJoint then
+		if laying then
+			j.GasterJoint.Transform = CFrame.Angles(0.5, 0, 0)
+		else
+			j.GasterJoint.Transform = CFrame.Angles(math.sin(d.phase * TAU * 2) * 0.04 * amp, math.sin(d.phase * TAU) * 0.07 * amp, 0)
+		end
+	end
+	-- body: bob while walking, tilt toward the dig direction
+	if j.Body then
+		local pitch = model:GetAttribute("BodyPitch") or 0
+		local bob = math.sin(d.phase * TAU * 2) * 0.03 * amp
+		j.Body.Transform = CFrame.new(0, bob * s, 0) * CFrame.Angles(pitch, 0, math.sin(d.phase * TAU) * 0.03 * amp)
+	end
+end
+
+function Animator.start()
+	local function onTagged(inst)
+		if inst:IsA("Model") and inst:FindFirstChildOfClass("Humanoid") then
+			Animator.register(inst)
+		end
+	end
+	for _, inst in CollectionService:GetTagged("AntRig") do
+		onTagged(inst)
+	end
+	CollectionService:GetInstanceAddedSignal("AntRig"):Connect(onTagged)
+	CollectionService:GetInstanceRemovedSignal("AntRig"):Connect(function(inst)
+		rigs[inst] = nil
+	end)
+
+	local camera = workspace.CurrentCamera
+	RunService.PreSimulation:Connect(function(dt)
+		local camPos = camera.CFrame.Position
+		for model, d in rigs do
+			if not model.Parent then
+				if d.isChar then
+					rigs[model] = nil
+				end
+				continue
+			end
+			local root = model.PrimaryPart
+			if root and (root.Position - camPos).Magnitude < LOD_DIST then
+				animate(d, dt)
+			end
+		end
+	end)
+end
+
+return Animator

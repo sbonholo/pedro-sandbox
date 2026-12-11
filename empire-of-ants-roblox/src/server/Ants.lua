@@ -1,0 +1,585 @@
+-- Ants: server simulation of every worker, scout and soldier.
+-- Ants are data, not physics objects: they walk the tunnel graph underground
+-- and sampled ground lines on the surface. Clients get packed snapshots and
+-- draw/animate the ants themselves (distance-based detail).
+local Players = game:GetService("Players")
+
+local Ants = {}
+local G, Config, Soil, Colony, Food
+
+local all = {} -- [id] = ant
+local nextId = 1
+local rng = Random.new()
+
+local CASTE_CODE = { Worker = 1, Scout = 2, Soldier = 3 }
+Ants.CASTE_CODE = CASTE_CODE
+
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+
+function Ants.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+	Colony = g.Colony
+	Food = g.Food
+end
+
+local function groundAt(x: number, z: number): Vector3
+	local y0 = Soil.surfaceHeight(x, z)
+	local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -60, 0), terrainOnly)
+	return hit and hit.Position or Vector3.new(x, y0, z)
+end
+
+local function speedOf(ant): number
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging)
+end
+
+-- ---------------------------------------------------------------- spawn / remove
+function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
+	local id = nextId
+	nextId = nextId % 65000 + 1
+	local ant = {
+		id = id,
+		colony = c,
+		caste = caste,
+		cfg = Config.CASTES[caste],
+		pos = pos,
+		node = nodeId,
+		yaw = rng:NextNumber(-math.pi, math.pi),
+		task = "Idle",
+		carry = 0,
+		wait = rng:NextNumber(0.5, 2),
+		pi = 1,
+		scanT = 0,
+	}
+	all[id] = ant
+	table.insert(c.ants, ant)
+	c.counts[caste] += 1
+	c.dirty = true
+	return ant
+end
+
+function Ants.removeColony(c)
+	for _, ant in c.ants do
+		all[ant.id] = nil
+	end
+	c.ants = {}
+end
+
+-- ---------------------------------------------------------------- navigation
+local function pushGraph(c, fromId: number, toId: number, pts, nodes): boolean
+	local ids = Colony.path(c, fromId, toId)
+	if not ids then
+		return false
+	end
+	for i = 2, #ids do
+		table.insert(pts, Colony.floor(c, ids[i]))
+		table.insert(nodes, ids[i])
+	end
+	return true
+end
+
+local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+	local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+	local n = math.max(1, math.floor(flat.Magnitude / 6))
+	for i = 1, n - 1 do
+		local p = a + flat * (i / n)
+		table.insert(pts, groundAt(p.X, p.Z))
+		table.insert(nodes, false)
+	end
+	table.insert(pts, b)
+	table.insert(nodes, endNode or false)
+end
+
+function Ants.goNode(ant, targetId: number): boolean
+	local c = ant.colony
+	if not c.nodes[targetId] then
+		return false
+	end
+	local pts, nodes = {}, {}
+	if ant.node and c.nodes[ant.node] then
+		if not pushGraph(c, ant.node, targetId, pts, nodes) then
+			return false
+		end
+	else
+		local e = Colony.nearestEntrance(c, ant.pos)
+		if not e then
+			return false
+		end
+		pushSurface(ant.pos, Colony.floor(c, e.id), pts, nodes, e.id)
+		if not pushGraph(c, e.id, targetId, pts, nodes) then
+			return false
+		end
+	end
+	ant.path, ant.pathNodes, ant.pi = pts, nodes, 1
+	return true
+end
+
+function Ants.goSurface(ant, dest: Vector3): boolean
+	local c = ant.colony
+	local pts, nodes = {}, {}
+	if ant.node and c.nodes[ant.node] then
+		local e = Colony.nearestEntrance(c, dest)
+		if not e then
+			return false
+		end
+		if not pushGraph(c, ant.node, e.id, pts, nodes) then
+			return false
+		end
+		pushSurface(Colony.floor(c, e.id), dest, pts, nodes, false)
+	else
+		pushSurface(ant.pos, dest, pts, nodes, false)
+	end
+	ant.path, ant.pathNodes, ant.pi = pts, nodes, 1
+	return true
+end
+
+function Ants.goChamber(ant, ch, wander: boolean): boolean
+	if not Ants.goNode(ant, ch.node) then
+		return false
+	end
+	local off = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
+	if off.Magnitude < 0.05 then
+		off = Vector3.xAxis
+	end
+	off = off.Unit * (wander and rng:NextNumber(1.5, 5.5) or rng:NextNumber(0.5, 2))
+	local hit = workspace:Raycast(ch.center + off + Vector3.new(0, 2, 0), Vector3.new(0, -22, 0), terrainOnly)
+	if hit then
+		table.insert(ant.path, hit.Position)
+		table.insert(ant.pathNodes, ch.node)
+	end
+	return true
+end
+
+-- ---------------------------------------------------------------- decisions
+local function knownFoods(c)
+	local list = {}
+	for id in c.known do
+		local f = Food.get(id)
+		if f and f.pieces > 0 then
+			table.insert(list, f)
+		end
+	end
+	return list
+end
+
+local function countTask(c, task: string): number
+	local n = 0
+	for _, a in c.ants do
+		if a.task == task then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function randomChamber(c, ctype: string?)
+	local list = {}
+	for _, ch in c.chambers do
+		if not ctype or ch.type == ctype then
+			table.insert(list, ch)
+		end
+	end
+	if #list == 0 then
+		return nil
+	end
+	return list[rng:NextInteger(1, #list)]
+end
+
+local function homeNode(c): number?
+	local q = Colony.findChamber(c, "Queen")
+	if q then
+		return q.node
+	end
+	local n = Colony.randomNode(c, rng)
+	return n and n.id
+end
+
+local function goFood(ant, f): boolean
+	local c = ant.colony
+	local e = Colony.nearestEntrance(c, f.pos)
+	local from = e and e.pos or ant.pos
+	local dir = Vector3.new(from.X - f.pos.X, 0, from.Z - f.pos.Z)
+	if dir.Magnitude < 0.1 then
+		dir = Vector3.xAxis
+	end
+	dir = dir.Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X) * rng:NextNumber(-f.radius * 0.6, f.radius * 0.6)
+	local p = f.pos + dir * (f.radius * 0.7) + side
+	if Ants.goSurface(ant, groundAt(p.X, p.Z)) then
+		ant.task = "ToFood"
+		ant.foodId = f.id
+		return true
+	end
+	return false
+end
+
+local function exploreTarget(c, radius: number): Vector3
+	local a = rng:NextNumber(0, math.pi * 2)
+	local d = rng:NextNumber(radius * 0.3, radius)
+	local x = math.clamp(c.origin.X + math.cos(a) * d, -570, 570)
+	local z = math.clamp(c.origin.Z + math.sin(a) * d, -570, 570)
+	return groundAt(x, z)
+end
+
+local function startExplore(ant, legs: number, radius: number): boolean
+	if Colony.entranceCount(ant.colony) == 0 then
+		return false
+	end
+	ant.legs = legs
+	ant.exploreRadius = radius
+	if Ants.goSurface(ant, exploreTarget(ant.colony, radius)) then
+		ant.task = "Explore"
+		return true
+	end
+	return false
+end
+
+local function goHome(ant): boolean
+	local h = homeNode(ant.colony)
+	if h and Ants.goNode(ant, h) then
+		ant.task = "Return"
+		return true
+	end
+	return false
+end
+
+local function decideSoldier(ant)
+	local c = ant.colony
+	local cmd = c.soldierCmd
+	if cmd == "Queen" then
+		local char = c.owner.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then
+			local qp = root.Position
+			local ok = false
+			if qp.Y < Soil.surfaceHeight(qp.X, qp.Z) - 3 then
+				local n = Colony.nearestNode(c, qp, 30)
+				ok = n ~= nil and Ants.goNode(ant, n.id)
+			else
+				ok = Ants.goSurface(ant, groundAt(qp.X + rng:NextNumber(-7, 7), qp.Z + rng:NextNumber(-7, 7)))
+			end
+			if ok then
+				ant.task = "Guard"
+				return
+			end
+		end
+	elseif cmd == "Patrol" then
+		local n = Colony.randomNode(c, rng)
+		if n and Ants.goNode(ant, n.id) then
+			ant.task = "Guard"
+			return
+		end
+	elseif cmd == "Food" then
+		local list = knownFoods(c)
+		if #list > 0 then
+			local f = list[rng:NextInteger(1, #list)]
+			local a = rng:NextNumber(0, math.pi * 2)
+			if Ants.goSurface(ant, groundAt(f.pos.X + math.cos(a) * (f.radius + 6), f.pos.Z + math.sin(a) * (f.radius + 6))) then
+				ant.task = "Guard"
+				return
+			end
+		end
+	end
+	-- default: guard the entrance
+	local entrances = {}
+	for _, n in c.nodes do
+		if n.entrance then
+			table.insert(entrances, n)
+		end
+	end
+	if #entrances > 0 then
+		local e = entrances[rng:NextInteger(1, #entrances)]
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(6, 13)
+		if Ants.goSurface(ant, groundAt(e.pos.X + math.cos(a) * d, e.pos.Z + math.sin(a) * d)) then
+			ant.task = "Guard"
+			return
+		end
+	end
+	ant.wait = 3
+end
+
+local function decide(ant)
+	local c = ant.colony
+	if ant.caste == "Soldier" then
+		return decideSoldier(ant)
+	end
+	if ant.caste == "Scout" then
+		if not startExplore(ant, 3, Config.PLOT_RADIUS * 1.4) then
+			ant.wait = 4
+		end
+		return
+	end
+	-- Worker: 1) move brood to the nursery
+	local b, nursery = Colony.broodNeedingMove(c)
+	if b then
+		local from = c.chambers[b.chamber]
+		if from and Ants.goChamber(ant, from, false) then
+			b.reserved = ant.id
+			ant.brood = b
+			ant.dest = nursery
+			ant.task = "FetchBrood"
+			return
+		end
+	end
+	-- 2) forage known food, or explore to find some
+	if c.food < c.foodCap - 1 then
+		local list = knownFoods(c)
+		local workers = c.counts.Worker
+		-- a few workers keep exploring so the colony's territory keeps growing
+		if #list > 0 and workers >= 4 and countTask(c, "Explore") < math.floor(workers / 5) and rng:NextNumber() < 0.3 then
+			if startExplore(ant, 2, Config.PLOT_RADIUS * 1.2) then
+				return
+			end
+		end
+		if #list > 0 then
+			if countTask(c, "ToFood") + countTask(c, "ReturnFood") < math.max(1, math.ceil(workers * 0.75)) then
+				table.sort(list, function(x, y)
+					return (x.pos - c.origin).Magnitude < (y.pos - c.origin).Magnitude
+				end)
+				local f = list[math.min(#list, rng:NextInteger(1, 2))]
+				if goFood(ant, f) then
+					return
+				end
+			end
+		elseif countTask(c, "Explore") < math.max(1, math.ceil(workers * 0.5)) then
+			if startExplore(ant, 2, Config.PLOT_RADIUS) then
+				return
+			end
+		end
+	end
+	-- 3) nurse brood or rest in a chamber
+	local target
+	if #c.brood > 0 and rng:NextNumber() < 0.6 then
+		target = randomChamber(c, "Nursery") or randomChamber(c, "Queen")
+	end
+	target = target or randomChamber(c)
+	if target and Ants.goChamber(ant, target, true) then
+		ant.task = "Nurse"
+		return
+	end
+	local n = Colony.randomNode(c, rng)
+	if n and Ants.goNode(ant, n.id) then
+		ant.task = "Wander"
+		return
+	end
+	ant.wait = 3
+end
+
+local function onArrive(ant)
+	local c = ant.colony
+	local t = ant.task
+	if t == "ToFood" then
+		local f = Food.get(ant.foodId or -1)
+		if f and f.pieces > 0 then
+			local flag, value = Food.take(f)
+			if flag then
+				ant.carry = flag
+				ant.carryValue = value
+				ant.wait = 0.7
+				local store = randomChamber(c, "Food") or Colony.findChamber(c, "Queen")
+				local ok = store ~= nil and Ants.goChamber(ant, store, true)
+				if not ok then
+					local h = homeNode(c)
+					ok = h ~= nil and Ants.goNode(ant, h)
+				end
+				if ok then
+					ant.task = "ReturnFood"
+					return
+				end
+				Colony.addFood(c, value)
+				ant.carry = 0
+			end
+		end
+		ant.task = "Idle"
+	elseif t == "ReturnFood" then
+		if ant.carry > 0 then
+			Colony.addFood(c, ant.carryValue or 1)
+			ant.carry = 0
+			ant.carryValue = nil
+			ant.wait = 0.6
+		end
+		local f = Food.get(ant.foodId or -1)
+		if f and f.pieces > 0 and c.food < c.foodCap - 1 and goFood(ant, f) then
+			return
+		end
+		ant.task = "Idle"
+	elseif t == "Explore" then
+		ant.legs = (ant.legs or 1) - 1
+		if ant.legs > 0 and Ants.goSurface(ant, exploreTarget(c, ant.exploreRadius or Config.PLOT_RADIUS)) then
+			return
+		end
+		if not goHome(ant) then
+			ant.task = "Idle"
+			ant.wait = 2
+		end
+	elseif t == "FetchBrood" then
+		local b = ant.brood
+		if b and table.find(c.brood, b) and not b.carrier then
+			b.carrier = ant.id
+			if b.part then
+				b.part.Transparency = 1
+			end
+			ant.carry = Colony.BROOD_FLAGS[b.stage]
+			ant.wait = 0.8
+			if ant.dest and c.chambers[ant.dest.id] and Ants.goChamber(ant, ant.dest, false) then
+				ant.task = "DeliverBrood"
+				return
+			end
+			b.carrier = nil
+			b.reserved = nil
+			ant.carry = 0
+			if b.part then
+				b.part.Transparency = 0
+			end
+		elseif b then
+			b.reserved = nil
+		end
+		ant.brood = nil
+		ant.task = "Idle"
+	elseif t == "DeliverBrood" then
+		local b = ant.brood
+		if b and table.find(c.brood, b) then
+			b.carrier = nil
+			b.reserved = nil
+			local dest = (ant.dest and c.chambers[ant.dest.id]) or c.chambers[b.chamber]
+			if dest then
+				Colony.placeBrood(c, b, dest)
+			end
+			c.dirty = true
+		end
+		ant.carry = 0
+		ant.brood = nil
+		ant.dest = nil
+		ant.task = "Idle"
+		ant.wait = 1
+	elseif t == "Nurse" then
+		ant.task = "Idle"
+		ant.wait = rng:NextNumber(3, 8)
+	elseif t == "Guard" then
+		ant.task = "Idle"
+		ant.wait = c.soldierCmd == "Queen" and 0.5 or rng:NextNumber(2, 6)
+	else
+		ant.task = "Idle"
+		ant.wait = rng:NextNumber(1, 4)
+	end
+end
+
+-- ---------------------------------------------------------------- simulation step
+local function scan(ant)
+	-- ants on the surface can discover food
+	if ant.node then
+		return
+	end
+	local c = ant.colony
+	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS)
+	if f then
+		c.known[f.id] = true
+		c.dirty = true
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found a " .. Config.FOOD[f.kind].Display:lower() .. "! Workers will carry it home.", "good")
+		if ant.caste == "Worker" and ant.task == "Explore" and ant.carry == 0 then
+			goFood(ant, f)
+		end
+	end
+end
+
+local function step(ant, dt: number)
+	if ant.wait > 0 then
+		ant.wait -= dt
+		return
+	end
+	ant.scanT -= dt
+	if ant.scanT <= 0 then
+		ant.scanT = 0.5
+		scan(ant)
+	end
+	local path = ant.path
+	if not path then
+		decide(ant)
+		return
+	end
+	local i = ant.pi
+	local target = path[i]
+	local move = speedOf(ant) * dt
+	while target do
+		local delta = target - ant.pos
+		local dist = delta.Magnitude
+		if dist > move then
+			ant.pos += delta / dist * move
+			if delta.X * delta.X + delta.Z * delta.Z > 0.0001 then
+				ant.yaw = math.atan2(-delta.X, -delta.Z)
+			end
+			break
+		end
+		ant.pos = target
+		local nodeId = ant.pathNodes[i]
+		ant.node = nodeId or nil
+		move -= dist
+		i += 1
+		target = path[i]
+	end
+	ant.pi = i
+	if not target then
+		ant.path = nil
+		ant.pathNodes = nil
+		onArrive(ant)
+	end
+end
+
+function Ants.tick(dt: number)
+	for _, ant in all do
+		local ok, err = pcall(step, ant, dt)
+		if not ok then
+			warn("[Ants] ", err)
+			ant.path = nil
+			ant.task = "Idle"
+			ant.wait = 2
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- snapshots
+local RECORD = 12
+local RANGE = 280
+local MAX_PER_SNAPSHOT = 450
+
+function Ants.sendSnapshots()
+	local remote = G.Net.get("AntSnapshot")
+	for _, player in Players:GetPlayers() do
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if not root then
+			continue
+		end
+		local center = root.Position
+		local list = {}
+		for _, ant in all do
+			if (ant.pos - center).Magnitude < RANGE then
+				table.insert(list, ant)
+				if #list >= MAX_PER_SNAPSHOT then
+					break
+				end
+			end
+		end
+		local buf = buffer.create(2 + #list * RECORD)
+		buffer.writeu16(buf, 0, #list)
+		local o = 2
+		for _, ant in list do
+			buffer.writeu16(buf, o, ant.id)
+			buffer.writeu8(buf, o + 2, CASTE_CODE[ant.caste])
+			buffer.writeu8(buf, o + 3, ant.carry or 0)
+			buffer.writei16(buf, o + 4, math.clamp(math.round(ant.pos.X * 8), -32768, 32767))
+			buffer.writei16(buf, o + 6, math.clamp(math.round(ant.pos.Y * 8), -32768, 32767))
+			buffer.writei16(buf, o + 8, math.clamp(math.round(ant.pos.Z * 8), -32768, 32767))
+			buffer.writeu8(buf, o + 10, math.floor(((ant.yaw % (2 * math.pi)) / (2 * math.pi)) * 255))
+			buffer.writeu8(buf, o + 11, ant.colony.plot)
+			o += RECORD
+		end
+		remote:FireClient(player, buf)
+	end
+end
+
+return Ants

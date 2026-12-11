@@ -1,0 +1,5345 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXD54180A1651B45BEAD5CCAB1A507FE88"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXBD8E30E21A3D4007B5A9ADAC4344AE74"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX2B0058E5DCA041B1BE2CE56C580F7D25"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX7A8C3B61DAD440D38832B2D2C23CE8EC"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBX42DE630B8A43484ABCB70EF5A599777E"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXF7F1B997545B479380528FCFB9B228DF"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX4B20C06E38A74208A9BE187038299DAC"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX58F7F3F2B1B443FD81F921F1CCAE0783"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+-- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
+local Config = {}
+
+Config.VERSION = 1
+
+-- World (1 stud is roughly 1.5 mm, so the queen is about 1 cm long)
+Config.WORLD = {
+	HalfSize = 600, -- the backyard lawn spans -600..600 on X and Z
+	SurfaceY = 0,
+	SoilBottom = -200,
+	BedrockBottom = -216,
+}
+
+-- Each player gets their own patch of the lawn for their colony
+Config.PLOTS = {
+	Vector3.new(-290, 0, -250),
+	Vector3.new(290, 0, -250),
+	Vector3.new(-290, 0, 300),
+	Vector3.new(290, 0, 300),
+}
+Config.PLOT_RADIUS = 240
+
+Config.QUEEN = {
+	Scale = 0.85,
+	WalkSpeed = 12,
+	SprintSpeed = 20,
+	DigPush = 6,
+	ClimbSpeed = 8,
+	JumpHeight = 2.4,
+	MaxHealth = 100,
+}
+
+Config.DIG = {
+	TickRate = 0.1, -- seconds between soil bites
+	Reach = 3.4, -- how far in front of the queen the soil opens
+	Sizes = {
+		{ Name = "Tunnel", Radius = 4.7 },
+		{ Name = "Wide", Radius = 6.5 },
+		{ Name = "Chamber", Radius = 9.5 },
+	},
+	NodeSpacing = 4,
+	PitchMin = -88,
+	PitchMax = 65,
+	BaseBitesPerSecond = 6,
+}
+
+-- Soil types (Roblox terrain materials) and how fast they dig. Rate 0 = cannot dig.
+Config.SOIL = {
+	[Enum.Material.Ground] = { Name = "Soft soil", Rate = 1.0 },
+	[Enum.Material.LeafyGrass] = { Name = "Topsoil", Rate = 1.0 },
+	[Enum.Material.Grass] = { Name = "Topsoil", Rate = 1.0 },
+	[Enum.Material.Mud] = { Name = "Dense soil", Rate = 0.6 },
+	[Enum.Material.Sand] = { Name = "Sand", Rate = 1.6, Unstable = true },
+	[Enum.Material.Sandstone] = { Name = "Clay", Rate = 0.4 },
+	[Enum.Material.Rock] = { Name = "Rocky ground", Rate = 0.2 },
+	[Enum.Material.Basalt] = { Name = "Bedrock", Rate = 0 },
+	[Enum.Material.Concrete] = { Name = "Concrete", Rate = 0 },
+	[Enum.Material.Pavement] = { Name = "Concrete", Rate = 0 },
+	[Enum.Material.Asphalt] = { Name = "Asphalt", Rate = 0 },
+	[Enum.Material.Brick] = { Name = "Brick", Rate = 0 },
+}
+
+Config.CHAMBERS = {
+	Queen = { Display = "Queen Chamber", Max = 1, Housing = 6, Light = Color3.fromRGB(255, 196, 140), Desc = "The heart of the colony. The queen lays eggs here." },
+	Nursery = { Display = "Nursery", Max = 4, Brood = 14, Light = Color3.fromRGB(255, 232, 200), Desc = "Workers raise eggs, larvae and pupae here." },
+	Food = { Display = "Food Storage", Max = 4, FoodCap = 160, Light = Color3.fromRGB(240, 200, 120), Desc = "Workers stack food here. Raises food storage." },
+	Worker = { Display = "Worker Chamber", Max = 6, Housing = 14, Light = Color3.fromRGB(210, 190, 160), Desc = "Room for 14 more ants." },
+	Soldier = { Display = "Soldier Chamber", Max = 3, Housing = 8, Light = Color3.fromRGB(230, 150, 120), Desc = "Barracks. Soldiers rest here." },
+	Main = { Display = "Main Hall", Max = 1, Housing = 10, Light = Color3.fromRGB(220, 205, 175), Desc = "Connects the colony. Room for 10 ants." },
+	Expansion = { Display = "Expansion", Max = 10, Housing = 10, Light = Color3.fromRGB(200, 190, 170), Desc = "Extra room for 10 ants." },
+}
+Config.CHAMBER_ORDER = { "Queen", "Nursery", "Food", "Worker", "Soldier", "Main", "Expansion" }
+Config.CHAMBER_CHECK_RADIUS = 7.5
+Config.CHAMBER_MIN_AIR = 0.55
+Config.CHAMBER_MIN_SPACING = 15
+Config.CHAMBER_MIN_DEPTH = 10
+
+Config.BASE = {
+	Housing = 0,
+	Brood = 6,
+	FoodCap = 60,
+	StartFood = 32, -- the queen's body reserves feed her first brood
+}
+
+Config.CASTES = {
+	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, Desc = "Collects food, raises brood, keeps tunnels clean." },
+	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, Desc = "Explores far away and finds new food." },
+	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8, EggCost = 9, LarvaFood = 5, Level = 3, Desc = "Big head and jaws. Guards the colony." },
+}
+Config.CASTE_ORDER = { "Worker", "Scout", "Soldier" }
+
+Config.BROOD = {
+	EggTime = 25,
+	LarvaTime = 40,
+	PupaTime = 30,
+	LayCooldown = 2.5,
+}
+
+Config.LEVELS = { 0, 5, 12, 25, 50, 100, 200, 400 } -- population needed for each colony level
+
+Config.UPGRADES = {
+	Digging = { Display = "Strong Mandibles", Desc = "+25% digging speed per level", Costs = { 40, 90, 180 } },
+	Brood = { Display = "Royal Jelly", Desc = "Brood grows 20% faster per level", Costs = { 50, 110, 220 } },
+	Foraging = { Display = "Trail Pheromones", Desc = "Ants walk 15% faster per level", Costs = { 40, 90, 180 } },
+}
+Config.UPGRADE_ORDER = { "Digging", "Brood", "Foraging" }
+
+Config.FOOD = {
+	Crumb = { Display = "Bread crumb", Value = 2, Pieces = 14 },
+	Sugar = { Display = "Sugar crystal", Value = 3, Pieces = 5 },
+	Seed = { Display = "Seed", Value = 4, Pieces = 6 },
+	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
+	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
+}
+Config.FOOD_TARGET_COUNT = 36 -- food sources kept on the lawn
+Config.FOOD_DISCOVER_RADIUS = 28
+
+Config.SPECIES = {
+	Garden = {
+		Display = "Black Garden Ant",
+		Body = Color3.fromRGB(46, 35, 30),
+		Gaster = Color3.fromRGB(38, 30, 27),
+		Leg = Color3.fromRGB(70, 53, 42),
+		Mandible = Color3.fromRGB(96, 56, 32),
+	},
+}
+
+Config.SAVE_INTERVAL = 90
+
+return Config
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2A42599CCC8A49C99C727E302CD75588"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local NAMES = {
+	"DigState", -- client -> server: (active, direction, sizeIndex)
+	"Interact", -- client -> server: (action, arg)
+	"ColonyState", -- server -> owner: colony summary for HUD and menus
+	"AntSnapshot", -- server -> client: packed positions of nearby ants
+	"Toast", -- server -> client: (message, kind)
+	"DigFX", -- server -> nearby clients: (position, material, radius)
+	"WorldInfo", -- server -> all: plots and owners
+}
+
+local Net = {}
+local folder: Folder
+
+if RunService:IsServer() then
+	folder = ReplicatedStorage:FindFirstChild("EmpireRemotes") :: Folder
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "EmpireRemotes"
+		folder.Parent = ReplicatedStorage
+	end
+	for _, n in NAMES do
+		if not folder:FindFirstChild(n) then
+			local r = Instance.new("RemoteEvent")
+			r.Name = n
+			r.Parent = folder
+		end
+	end
+else
+	folder = ReplicatedStorage:WaitForChild("EmpireRemotes") :: Folder
+end
+
+function Net.get(name: string): RemoteEvent
+	return folder:WaitForChild(name) :: RemoteEvent
+end
+
+return Net
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX392D4726FB1E48B2A45BBA859AE692C9"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+-- head, thorax, petiole, segmented gaster). Used for the player queen and for
+-- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
+local CollectionService = game:GetService("CollectionService")
+
+local AntRig = {}
+
+local CASTE_SHAPE = {
+	Queen = { head = 1.0, gaster = 1.0, thorax = 1.0, legs = 1.0, mand = 1.0, queen = true },
+	Worker = { head = 1.1, gaster = 0.72, thorax = 0.85, legs = 1.05, mand = 1.0 },
+	Scout = { head = 1.05, gaster = 0.66, thorax = 0.82, legs = 1.15, mand = 0.95 },
+	Soldier = { head = 1.6, gaster = 0.8, thorax = 0.95, legs = 1.05, mand = 1.7 },
+}
+
+local GROUND = -1.6 -- feet height in design units (root at y = 0)
+
+local function newPart(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, ball: boolean?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.Reflectance = 0
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if ball then
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	p.Parent = parent
+	return p
+end
+
+local function joint(name: string, p0: BasePart, p1: BasePart, jointCF: CFrame): Motor6D
+	local m = Instance.new("Motor6D")
+	m.Name = name
+	m.Part0 = p0
+	m.Part1 = p1
+	m.C0 = p0.CFrame:ToObjectSpace(jointCF)
+	m.C1 = p1.CFrame:ToObjectSpace(jointCF)
+	m.Parent = p0
+	return m
+end
+
+local function lookCF(a: Vector3, b: Vector3): CFrame
+	local dir = b - a
+	local up = Vector3.yAxis
+	if math.abs(dir.Unit:Dot(up)) > 0.98 then
+		up = Vector3.zAxis
+	end
+	return CFrame.lookAt((a + b) / 2, b, up)
+end
+
+-- capsule-ish segment between two points (cylinder along X)
+local function segment(parent, name, a: Vector3, b: Vector3, d: number, color: Color3): Part
+	local len = (b - a).Magnitude
+	local p = newPart(parent, name, Vector3.new(len, d, d), lookCF(a, b) * CFrame.Angles(0, math.pi / 2, 0), color)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+-- ellipsoid stretched between two points (long axis along X)
+local function ellipsoidBetween(parent, name, a: Vector3, b: Vector3, h: number, w: number, color: Color3): Part
+	local len = (b - a).Magnitude
+	return newPart(parent, name, Vector3.new(len, h, w), lookCF(a, b) * CFrame.Angles(0, math.pi / 2, 0), color, true)
+end
+
+--[[
+	params = {
+		caste = "Queen" | "Worker" | "Scout" | "Soldier",
+		scale = number,
+		colors = { Body, Gaster, Leg, Mandible },
+		character = true -> HumanoidRootPart + Humanoid (player queen)
+	}
+]]
+function AntRig.build(params)
+	local caste = params.caste or "Worker"
+	local shape = CASTE_SHAPE[caste] or CASTE_SHAPE.Worker
+	local s = params.scale or 1
+	local colors = params.colors
+	local cBody: Color3 = colors.Body
+	local cGaster: Color3 = colors.Gaster
+	local cLeg: Color3 = colors.Leg
+	local cMand: Color3 = colors.Mandible
+	local cEye = Color3.fromRGB(12, 11, 11)
+
+	local function P(x: number, y: number, z: number): Vector3
+		return Vector3.new(x, y, z) * s
+	end
+	local function S(x: number, y: number, z: number): Vector3
+		return Vector3.new(x, y, z) * s
+	end
+
+	local model = Instance.new("Model")
+	model.Name = caste
+
+	-- Root
+	local root: Part
+	if params.character then
+		root = newPart(model, "HumanoidRootPart", S(2.0, 1.0, 3.6), CFrame.new(), cBody)
+		root.CanCollide = true
+		root.CanQuery = true
+		root.CanTouch = true
+		root.Massless = false
+	else
+		root = newPart(model, "Root", S(0.4, 0.4, 0.4), CFrame.new(), cBody)
+		root.Anchored = true
+	end
+	root.Transparency = 1
+	root.CastShadow = false
+	model.PrimaryPart = root
+
+	local mw = shape.thorax
+	-- Thorax (mesosoma)
+	local meso = newPart(model, "Mesosoma", S(1.35 * mw, 1.35, 2.7), CFrame.new(P(0, 0.15, -1.55)), cBody, true)
+	joint("Body", root, meso, CFrame.new(P(0, 0.15, -1.2)))
+	local pron = newPart(model, "Pronotum", S(1.2 * mw, 1.15, 1.15), CFrame.new(P(0, 0.32, -2.42)), cBody, true)
+	joint("Fix", meso, pron, pron.CFrame)
+	local prop = newPart(model, "Propodeum", S(1.0 * mw, 1.05, 0.95), CFrame.new(P(0, 0.12, -0.5)), cBody, true)
+	joint("Fix", meso, prop, prop.CFrame)
+	if shape.queen then
+		local scutum = newPart(model, "Scutum", S(1.15, 0.78, 1.6), CFrame.new(P(0, 0.62, -1.75)), cBody:Lerp(Color3.new(0.35, 0.2, 0.12), 0.18), true)
+		joint("Fix", meso, scutum, scutum.CFrame)
+		local scutellum = newPart(model, "Scutellum", S(0.8, 0.5, 0.62), CFrame.new(P(0, 0.6, -0.92)), cBody, true)
+		joint("Fix", meso, scutellum, scutellum.CFrame)
+		for _, side in { -1, 1 } do
+			local stub = newPart(model, "WingScar", S(0.5, 0.12, 0.7), CFrame.new(P(0.58 * side, 0.58, -1.42)) * CFrame.Angles(0, 0, -0.4 * side), cBody:Lerp(Color3.new(0.5, 0.42, 0.3), 0.25), true)
+			joint("Fix", meso, stub, stub.CFrame)
+		end
+	end
+
+	-- Head group
+	local hs = shape.head
+	local J = P(0, 0.3, -2.85)
+	local function H(x: number, y: number, z: number): Vector3
+		return J + Vector3.new(x, y, z) * s * hs
+	end
+	local head = newPart(model, "Head", S(1.75, 1.45, 1.6) * hs, CFrame.new(H(0, 0.05, -0.72)), cBody, true)
+	joint("HeadJoint", meso, head, CFrame.new(J))
+	local clyp = newPart(model, "Clypeus", S(0.9, 0.55, 0.45) * hs, CFrame.new(H(0, -0.25, -1.38)), cBody, true)
+	joint("Fix", head, clyp, clyp.CFrame)
+	for _, side in { -1, 1 } do
+		local eye = newPart(model, "Eye", S(0.42, 0.6, 0.55) * hs, CFrame.new(H(0.8 * side, 0.2, -0.62)), cEye, true)
+		eye.Reflectance = 0.08
+		joint("Fix", head, eye, eye.CFrame)
+	end
+	if shape.queen then
+		for _, o in { Vector3.new(0, 0.72, -0.78), Vector3.new(-0.18, 0.68, -0.52), Vector3.new(0.18, 0.68, -0.52) } do
+			local oc = newPart(model, "Ocellus", S(0.14, 0.14, 0.14), CFrame.new(H(o.X, o.Y, o.Z)), Color3.fromRGB(120, 80, 30), true)
+			oc.Reflectance = 0.3
+			joint("Fix", head, oc, oc.CFrame)
+		end
+	end
+	-- Mandibles
+	local ms = shape.mand
+	for _, side in { -1, 1 } do
+		local tag = side < 0 and "L" or "R"
+		local hinge = H(0.42 * side, -0.35, -1.4)
+		local tip = hinge + Vector3.new(-0.38 * side, -0.05, -0.95) * s * hs * ms
+		local mand = ellipsoidBetween(model, "Mandible" .. tag, hinge, tip, 0.24 * s * hs * ms, 0.36 * s * hs * ms, cMand)
+		joint("Mand" .. tag, head, mand, CFrame.new(hinge))
+	end
+	-- Antennae (elbowed: scape + funiculus + club)
+	for _, side in { -1, 1 } do
+		local tag = side < 0 and "L" or "R"
+		local base = H(0.42 * side, 0.25, -1.25)
+		local elbow = base + Vector3.new(0.55 * side, 0.85, -0.85) * s * hs
+		local tipA = elbow + Vector3.new(0.5 * side, -0.35, -1.85) * s * hs
+		local scape = segment(model, "Scape" .. tag, base, elbow, 0.16 * s * hs, cLeg)
+		joint("AntBase" .. tag, head, scape, CFrame.new(base))
+		local fun = segment(model, "Funiculus" .. tag, elbow, tipA, 0.13 * s * hs, cLeg)
+		joint("AntElbow" .. tag, scape, fun, CFrame.new(elbow))
+		local dir = (tipA - elbow).Unit
+		local club = ellipsoidBetween(model, "Club" .. tag, tipA - dir * 0.3 * s * hs, tipA + dir * 0.25 * s * hs, 0.24 * s * hs, 0.24 * s * hs, cLeg)
+		joint("Fix", fun, club, club.CFrame)
+	end
+	local fx = Instance.new("Attachment")
+	fx.Name = "MouthFX"
+	fx.Position = head.CFrame:PointToObjectSpace(H(0, -0.3, -2.2))
+	fx.Parent = head
+
+	-- Petiole + gaster
+	local pj = P(0, 0.05, -0.15)
+	local pet = newPart(model, "Petiole", S(0.55, 1.0, 0.42), CFrame.new(P(0, 0.18, 0.05)), cBody, true)
+	joint("Petiole", meso, pet, CFrame.new(pj))
+	local gs = shape.gaster
+	local G = P(0, 0.12, 0.25)
+	local function GP(x: number, y: number, z: number): Vector3
+		return G + Vector3.new(x, y, z) * s * gs
+	end
+	local g1 = newPart(model, "Gaster", S(2.35, 2.0, 2.4) * gs, CFrame.new(GP(0, 0.22, 1.75)), cGaster, true)
+	joint("GasterJoint", pet, g1, CFrame.new(G))
+	local band = cGaster:Lerp(Color3.new(0.45, 0.38, 0.3), 0.12)
+	local g0 = newPart(model, "GasterSeg1", S(1.95, 1.72, 1.4) * gs, CFrame.new(GP(0, 0.18, 0.85)), band, true)
+	joint("Fix", g1, g0, g0.CFrame)
+	local g2 = newPart(model, "GasterSeg3", S(2.02, 1.72, 1.5) * gs, CFrame.new(GP(0, 0.16, 2.78)), band, true)
+	joint("Fix", g1, g2, g2.CFrame)
+	local g3 = newPart(model, "GasterTip", S(1.05, 0.85, 0.85) * gs, CFrame.new(GP(0, 0.0, 3.52)), cGaster, true)
+	joint("Fix", g1, g3, g3.CFrame)
+	local ga = Instance.new("Attachment")
+	ga.Name = "EggPoint"
+	ga.Position = g1.CFrame:PointToObjectSpace(GP(0, -0.4, 3.9))
+	ga.Parent = g1
+
+	-- Legs: hip -> coxa -> femur -> tibia -> tarsus
+	local L = shape.legs
+	local legDefs = {
+		{ idx = 1, hip = Vector3.new(0.5, -0.3, -2.3), knee = Vector3.new(1.85, 0.4, -2.9), ankle = Vector3.new(2.45, -1.0, -3.6), foot = Vector3.new(2.7, GROUND, -4.2) },
+		{ idx = 2, hip = Vector3.new(0.55, -0.3, -1.55), knee = Vector3.new(1.95, 0.45, -1.5), ankle = Vector3.new(2.7, -1.0, -1.4), foot = Vector3.new(3.15, GROUND, -1.3) },
+		{ idx = 3, hip = Vector3.new(0.55, -0.3, -0.85), knee = Vector3.new(1.85, 0.45, -0.2), ankle = Vector3.new(2.5, -1.0, 0.9), foot = Vector3.new(2.8, GROUND, 1.7) },
+	}
+	local fd, td, sd = 0.27, 0.2, 0.14
+	for _, side in { -1, 1 } do
+		local tag = side < 0 and "L" or "R"
+		for _, d in legDefs do
+			local name = tag .. d.idx
+			local hip0 = Vector3.new(d.hip.X * mw * side, d.hip.Y, d.hip.Z)
+			local function spread(v: Vector3): Vector3
+				local off = Vector3.new(v.X * side - hip0.X, 0, v.Z - hip0.Z) * L
+				return Vector3.new(hip0.X + off.X, v.Y, hip0.Z + off.Z)
+			end
+			local hip = hip0 * s
+			local knee = spread(d.knee) * s
+			local ankle = spread(d.ankle) * s
+			local foot = spread(d.foot) * s
+			local flat = Vector3.new(foot.X - hip.X, 0, foot.Z - hip.Z).Unit
+			local coxa = newPart(model, name .. "Coxa", S(0.42, 0.5, 0.42), CFrame.new(hip), cLeg, true)
+			joint("Fix", meso, coxa, coxa.CFrame)
+			local femur = segment(model, name .. "Femur", hip, knee, fd * s, cLeg)
+			joint(name .. "Hip", meso, femur, CFrame.lookAt(hip, hip + flat))
+			local kb = newPart(model, name .. "KneeBall", S(fd * 1.15, fd * 1.15, fd * 1.15), CFrame.new(knee), cLeg, true)
+			joint("Fix", femur, kb, kb.CFrame)
+			local tibia = segment(model, name .. "Tibia", knee, ankle, td * s, cLeg)
+			joint(name .. "Knee", femur, tibia, CFrame.lookAt(knee, knee + flat))
+			local tarsus = segment(model, name .. "Tarsus", ankle, foot, sd * s, cLeg)
+			joint(name .. "Ankle", tibia, tarsus, CFrame.lookAt(ankle, ankle + flat))
+			local claw = newPart(model, name .. "Claw", S(0.2, 0.16, 0.2), CFrame.new(foot), cLeg:Lerp(Color3.new(), 0.3), true)
+			joint("Fix", tarsus, claw, claw.CFrame)
+		end
+	end
+
+	local carry = Instance.new("Attachment")
+	carry.Name = "CarryPoint"
+	carry.Position = head.CFrame:PointToObjectSpace(H(0, -0.45, -2.3))
+	carry.Parent = head
+
+	if params.character then
+		local hum = Instance.new("Humanoid")
+		hum.RigType = Enum.HumanoidRigType.R15
+		hum.HipHeight = 1.6 * s - root.Size.Y / 2
+		hum.RequiresNeck = false
+		hum.BreakJointsOnDeath = false
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		hum.UseJumpPower = false
+		hum.JumpHeight = 2.4
+		hum.AutoJumpEnabled = false
+		hum.MaxSlopeAngle = 70
+		hum.Parent = model
+		local animator = Instance.new("Animator")
+		animator.Parent = hum
+	end
+
+	model:SetAttribute("AntCaste", caste)
+	model:SetAttribute("AntScale", s)
+	CollectionService:AddTag(model, "AntRig")
+	return model
+end
+
+function AntRig.groundOffset(scale: number): number
+	return -GROUND * scale -- root height above the ground
+end
+
+return AntRig
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXB0B2BB48ED1D4CE0A621ABD30DBD03C2"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX2E638F0A843B4BBE8855353771D755A6"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+-- queen from behind, over the shoulder. Works above ground and inside
+-- tunnels (pulls in when walls are close so the queen stays visible).
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Cam = {}
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local yaw, pitch = 0, -0.28
+local zoom = 14
+local curDist = 14
+local underground = false
+local menuOpen = false
+local shake = 0
+local MOUSE_SENS = 0.0034
+local TOUCH_SENS = 0.0062
+local STICK_SENS = 2.6
+local PITCH_MIN, PITCH_MAX = -1.35, 0.95
+
+local castParams = RaycastParams.new()
+castParams.FilterType = Enum.RaycastFilterType.Exclude
+local upParams = RaycastParams.new()
+upParams.FilterType = Enum.RaycastFilterType.Include
+upParams.FilterDescendantsInstances = { workspace.Terrain }
+
+local touches = {}
+
+function Cam.setMenuOpen(v: boolean)
+	menuOpen = v
+end
+
+function Cam.isUnderground(): boolean
+	return underground
+end
+
+function Cam.getYaw(): number
+	return yaw
+end
+
+function Cam.getPitch(): number
+	return pitch
+end
+
+function Cam.addShake(a: number)
+	shake = math.max(shake, a)
+end
+
+local function refreshFilter()
+	local list = { workspace:FindFirstChild("ClientAnts"), workspace:FindFirstChild("ClientFX") }
+	local world = workspace:FindFirstChild("World")
+	if world and world:FindFirstChild("Grass") then
+		table.insert(list, world.Grass)
+	end
+	if workspace:FindFirstChild("Food") then
+		table.insert(list, workspace.Food)
+	end
+	if workspace:FindFirstChild("Colonies") then
+		table.insert(list, workspace.Colonies)
+	end
+	if world and world:FindFirstChild("Boundary") then
+		table.insert(list, world.Boundary)
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(list, p.Character)
+		end
+	end
+	castParams.FilterDescendantsInstances = list
+end
+
+function Cam.start()
+	local stick = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext"):WaitForChild("CameraStick")
+
+	UserInputService.InputChanged:Connect(function(input, gp)
+		if input.UserInputType == Enum.UserInputType.MouseWheel and not gp and not menuOpen then
+			zoom = math.clamp(zoom - input.Position.Z * 2, 7, 30)
+		end
+	end)
+	UserInputService.TouchStarted:Connect(function(touch, gp)
+		if gp then
+			return
+		end
+		local vp = camera.ViewportSize
+		if touch.Position.X > vp.X * 0.38 then
+			touches[touch] = touch.Position
+		end
+	end)
+	UserInputService.TouchMoved:Connect(function(touch)
+		local last = touches[touch]
+		if last and not menuOpen then
+			local d = touch.Position - last
+			touches[touch] = touch.Position
+			yaw -= d.X * TOUCH_SENS
+			pitch = math.clamp(pitch - d.Y * TOUCH_SENS, PITCH_MIN, PITCH_MAX)
+		end
+	end)
+	UserInputService.TouchEnded:Connect(function(touch)
+		touches[touch] = nil
+	end)
+
+	local filterT = 0
+	RunService:BindToRenderStep("EmpireCamera", Enum.RenderPriority.Camera.Value + 1, function(dt)
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.FieldOfView = 72
+		if menuOpen then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			UserInputService.MouseIconEnabled = true
+		else
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			UserInputService.MouseIconEnabled = false
+			local md = UserInputService:GetMouseDelta()
+			yaw -= md.X * MOUSE_SENS
+			pitch = math.clamp(pitch - md.Y * MOUSE_SENS, PITCH_MIN, PITCH_MAX)
+			local s = stick:GetState()
+			if typeof(s) == "Vector2" and s.Magnitude > 0.12 then
+				yaw -= s.X * STICK_SENS * dt
+				pitch = math.clamp(pitch + s.Y * STICK_SENS * 0.7 * dt, PITCH_MIN, PITCH_MAX)
+			end
+		end
+
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart
+		if not root then
+			return
+		end
+		filterT -= dt
+		if filterT <= 0 then
+			filterT = 1
+			refreshFilter()
+		end
+
+		local up = workspace:Raycast(root.Position, Vector3.new(0, 90, 0), upParams)
+		underground = up ~= nil
+
+		local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+		local right = (CFrame.Angles(0, yaw, 0)).RightVector
+		local shoulder = underground and 0.7 or 1.3
+		local focus = root.Position + Vector3.new(0, underground and 1.4 or 2.0, 0) + right * shoulder
+		local want = underground and math.min(zoom, 9) or zoom
+		local back = rot.LookVector * -1
+		local hit = workspace:Spherecast(focus, 0.9, back * want, castParams)
+		local target = want
+		if hit then
+			target = math.max(1.6, hit.Distance - 0.25)
+		end
+		if target < curDist then
+			curDist = target + (curDist - target) * math.exp(-30 * dt)
+		else
+			curDist = target + (curDist - target) * math.exp(-4 * dt)
+		end
+		local camPos = focus + back * curDist
+		local cf = CFrame.lookAt(camPos, camPos + rot.LookVector)
+		if shake > 0.001 then
+			shake *= math.exp(-8 * dt)
+			cf *= CFrame.Angles((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0)
+		end
+		camera.CFrame = cf
+		camera.Focus = CFrame.new(focus)
+	end)
+end
+
+function Cam.snapBehind(char: Model)
+	local root = char:WaitForChild("HumanoidRootPart", 5) :: BasePart
+	if root then
+		local lv = root.CFrame.LookVector
+		yaw = math.atan2(-lv.X, -lv.Z)
+		pitch = -0.28
+	end
+end
+
+return Cam
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5D427A76273341D49BD0FB31D30E42B3"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+-- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
+-- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+
+local Animator = {}
+
+local rigs = {} -- [model] = data
+local LEGS = { "L1", "L2", "L3", "R1", "R2", "R3" }
+local PHASE = { L1 = 0, R2 = 0, L3 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5 }
+local LOD_DIST = 110
+local TAU = math.pi * 2
+
+local function collect(model: Model)
+	local j = {}
+	for _, m in model:GetDescendants() do
+		if m:IsA("Motor6D") and m.Name ~= "Fix" then
+			j[m.Name] = m
+		end
+	end
+	local signs = {}
+	for _, leg in LEGS do
+		local hip = j[leg .. "Hip"]
+		if hip then
+			local fwd = hip.C0.Rotation:VectorToObjectSpace(Vector3.new(0, 0, -1))
+			signs[leg] = fwd.X < 0 and 1 or -1
+		end
+	end
+	return {
+		model = model,
+		j = j,
+		signs = signs,
+		phase = math.random(),
+		t = math.random() * 10,
+		scale = model:GetAttribute("AntScale") or 1,
+		speed = 0,
+		carrying = false,
+		isChar = model:FindFirstChildOfClass("Humanoid") ~= nil,
+	}
+end
+
+function Animator.register(model: Model)
+	if rigs[model] then
+		return rigs[model]
+	end
+	local d = collect(model)
+	rigs[model] = d
+	return d
+end
+
+function Animator.unregister(model: Model)
+	rigs[model] = nil
+end
+
+function Animator.setState(model: Model, speed: number, carrying: boolean)
+	local d = rigs[model]
+	if d then
+		d.speed = speed
+		d.carrying = carrying
+	end
+end
+
+local function animate(d, dt: number)
+	local model = d.model
+	local j = d.j
+	local speed = d.speed
+	local digging, laying = false, false
+	if d.isChar then
+		local root = model.PrimaryPart
+		if not root then
+			return
+		end
+		local v = root.AssemblyLinearVelocity
+		speed = Vector3.new(v.X, 0, v.Z).Magnitude + math.abs(v.Y) * 0.3
+		digging = model:GetAttribute("Digging") == true
+		laying = (model:GetAttribute("LayingUntil") or 0) > workspace:GetServerTimeNow()
+	end
+	d.t += dt
+	local t = d.t
+	local s = d.scale
+	local stride = 2.8 * s
+	d.phase = (d.phase + dt * math.min(speed, 30) / stride) % 1
+	local amp = math.clamp(speed / (5 * s), 0, 1)
+	local A = 0.42 * amp
+	local LIFT = 0.45 * amp
+	for idx, leg in LEGS do
+		local hip, knee, ankle = j[leg .. "Hip"], j[leg .. "Knee"], j[leg .. "Ankle"]
+		if hip then
+			local sign = d.signs[leg]
+			local q = (d.phase + PHASE[leg]) % 1
+			local swing, lift
+			if q < 0.5 then
+				local u = q / 0.5
+				swing = -A + 2 * A * u
+				lift = math.sin(math.pi * u) * LIFT
+			else
+				local u = (q - 0.5) / 0.5
+				swing = A - 2 * A * u
+				lift = 0
+			end
+			if amp < 0.05 then
+				lift = math.sin(t * 1.7 + idx) * 0.015
+			end
+			if digging and (leg == "L1" or leg == "R1") then
+				swing = 0.45
+				lift = 0.25 + math.sin(t * 15 + (leg == "L1" and 0 or math.pi)) * 0.38
+			end
+			hip.Transform = CFrame.Angles(0, swing * sign, 0) * CFrame.Angles(lift, 0, 0)
+			if knee then
+				knee.Transform = CFrame.Angles(lift * 0.5, 0, 0)
+			end
+			if ankle then
+				ankle.Transform = CFrame.Angles(-lift * 0.4, 0, 0)
+			end
+		end
+	end
+	-- antennae
+	for k, side in { "L", "R" } do
+		local base, elbow = j["AntBase" .. side], j["AntElbow" .. side]
+		local off = k * 1.7
+		if base then
+			local down = digging and -0.35 or 0
+			base.Transform = CFrame.Angles(math.sin(t * 1.4 + off) * 0.16 + down, math.sin(t * 0.9 + off) * 0.22, 0)
+		end
+		if elbow then
+			elbow.Transform = CFrame.Angles(math.sin(t * 2.3 + off) * 0.14, 0, 0)
+		end
+	end
+	-- mandibles
+	local open = digging and (0.22 + 0.24 * math.sin(t * 18)) or (d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3))
+	if j.MandL then
+		j.MandL.Transform = CFrame.Angles(0, open, 0)
+	end
+	if j.MandR then
+		j.MandR.Transform = CFrame.Angles(0, -open, 0)
+	end
+	-- head
+	if j.HeadJoint then
+		if digging then
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 15) * 0.08 + 0.12, 0, 0)
+		else
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 1.1) * 0.03, math.sin(t * 0.7) * 0.07, 0)
+		end
+	end
+	-- gaster sway / egg laying bend
+	if j.GasterJoint then
+		if laying then
+			j.GasterJoint.Transform = CFrame.Angles(0.5, 0, 0)
+		else
+			j.GasterJoint.Transform = CFrame.Angles(math.sin(d.phase * TAU * 2) * 0.04 * amp, math.sin(d.phase * TAU) * 0.07 * amp, 0)
+		end
+	end
+	-- body: bob while walking, tilt toward the dig direction
+	if j.Body then
+		local pitch = model:GetAttribute("BodyPitch") or 0
+		local bob = math.sin(d.phase * TAU * 2) * 0.03 * amp
+		j.Body.Transform = CFrame.new(0, bob * s, 0) * CFrame.Angles(pitch, 0, math.sin(d.phase * TAU) * 0.03 * amp)
+	end
+end
+
+function Animator.start()
+	local function onTagged(inst)
+		if inst:IsA("Model") and inst:FindFirstChildOfClass("Humanoid") then
+			Animator.register(inst)
+		end
+	end
+	for _, inst in CollectionService:GetTagged("AntRig") do
+		onTagged(inst)
+	end
+	CollectionService:GetInstanceAddedSignal("AntRig"):Connect(onTagged)
+	CollectionService:GetInstanceRemovedSignal("AntRig"):Connect(function(inst)
+		rigs[inst] = nil
+	end)
+
+	local camera = workspace.CurrentCamera
+	RunService.PreSimulation:Connect(function(dt)
+		local camPos = camera.CFrame.Position
+		for model, d in rigs do
+			if not model.Parent then
+				if d.isChar then
+					rigs[model] = nil
+				end
+				continue
+			end
+			local root = model.PrimaryPart
+			if root and (root.Position - camPos).Magnitude < LOD_DIST then
+				animate(d, dt)
+			end
+		end
+	end)
+end
+
+return Animator
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFD5BA84AFC1444FABA165250770EE5C0"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws the colony's ants from server snapshots.
+-- Near ants get a full jointed, animated rig; far ants a cheap single shape.
+-- Rigs are pooled so thousands of hatch/despawn events stay cheap.
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Renderer = {}
+local AntRig, Config, Animator
+
+local CASTES = { "Worker", "Scout", "Soldier" }
+local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
+local INTERVAL = 0.2
+
+local folder: Folder
+local ants = {} -- [id] = entry
+local pools = { Worker = {}, Scout = {}, Soldier = {} }
+local lodPool = {}
+
+local CARRY_LOOK = {
+	[1] = { size = Vector3.new(1.3, 1.0, 1.1), color = Color3.fromRGB(226, 196, 146), mat = Enum.Material.Sand },
+	[2] = { size = Vector3.new(0.9, 0.9, 0.9), color = Color3.fromRGB(250, 250, 255), mat = Enum.Material.Glass, box = true },
+	[3] = { size = Vector3.new(0.8, 0.6, 1.5), color = Color3.fromRGB(48, 42, 40), mat = Enum.Material.SmoothPlastic },
+	[4] = { size = Vector3.new(1.2, 1.0, 1.2), color = Color3.fromRGB(245, 232, 200), mat = Enum.Material.SmoothPlastic },
+	[5] = { size = Vector3.new(1.4, 0.8, 1.2), color = Color3.fromRGB(196, 146, 84), mat = Enum.Material.Sand },
+	[6] = { size = Vector3.new(0.95, 0.68, 0.68), color = Color3.fromRGB(246, 242, 228), mat = Enum.Material.SmoothPlastic },
+	[7] = { size = Vector3.new(1.6, 1.0, 1.0), color = Color3.fromRGB(242, 232, 204), mat = Enum.Material.SmoothPlastic },
+	[8] = { size = Vector3.new(2.1, 1.1, 1.1), color = Color3.fromRGB(212, 184, 138), mat = Enum.Material.SmoothPlastic },
+}
+
+local function makeCarry(flag: number): Part
+	local look = CARRY_LOOK[flag] or CARRY_LOOK[1]
+	local p = Instance.new("Part")
+	p.Name = "Carry"
+	p.Size = look.size
+	p.Color = look.color
+	p.Material = look.mat
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	if not look.box then
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	if look.mat == Enum.Material.Glass then
+		p.Transparency = 0.15
+	end
+	return p
+end
+
+local function acquireRig(caste: string): Model
+	local m = table.remove(pools[caste])
+	if not m then
+		m = AntRig.build({ caste = caste, scale = Config.CASTES[caste].Scale, colors = Config.SPECIES.Garden })
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.CastShadow = false
+			end
+		end
+	end
+	m.Parent = folder
+	Animator.register(m)
+	return m
+end
+
+local function releaseRig(caste: string, m: Model)
+	Animator.unregister(m)
+	local carry = m:FindFirstChild("Carry", true)
+	if carry then
+		carry:Destroy()
+	end
+	m.Parent = nil
+	table.insert(pools[caste], m)
+end
+
+local function acquireLod(scale: number): Part
+	local p = table.remove(lodPool)
+	if not p then
+		p = Instance.new("Part")
+		p.Name = "AntLOD"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = Config.SPECIES.Garden.Body
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	p.Size = Vector3.new(1.6, 0.9, 6.5) * scale
+	p.Parent = folder
+	return p
+end
+
+local function setCarry(e, flag: number)
+	if e.carryFlag == flag then
+		return
+	end
+	e.carryFlag = flag
+	if not e.model then
+		return
+	end
+	local old = e.model:FindFirstChild("Carry", true)
+	if old then
+		old:Destroy()
+	end
+	if flag > 0 then
+		local head = e.model:FindFirstChild("Head")
+		local cp = head and head:FindFirstChild("CarryPoint") :: Attachment
+		if head and cp then
+			local item = makeCarry(flag)
+			item.Size *= math.clamp(e.scale / 0.42, 0.8, 1.4)
+			item.CFrame = cp.WorldCFrame
+			local w = Instance.new("Weld")
+			w.Part0 = head
+			w.Part1 = item
+			w.C0 = cp.CFrame
+			w.Parent = item
+			item.Parent = head
+		end
+	end
+end
+
+local function removeAnt(id: number)
+	local e = ants[id]
+	if not e then
+		return
+	end
+	if e.model then
+		releaseRig(e.caste, e.model)
+	end
+	if e.lod then
+		e.lod.Parent = nil
+		table.insert(lodPool, e.lod)
+	end
+	ants[id] = nil
+end
+
+function Renderer.onSnapshot(buf: buffer)
+	local now = os.clock()
+	local count = buffer.readu16(buf, 0)
+	local seen = {}
+	local o = 2
+	for _ = 1, count do
+		local id = buffer.readu16(buf, o)
+		local casteCode = buffer.readu8(buf, o + 2)
+		local carry = buffer.readu8(buf, o + 3)
+		local pos = Vector3.new(buffer.readi16(buf, o + 4) / 8, buffer.readi16(buf, o + 6) / 8, buffer.readi16(buf, o + 8) / 8)
+		local yaw = buffer.readu8(buf, o + 10) / 255 * math.pi * 2
+		o += 12
+		seen[id] = true
+		local caste = CASTES[casteCode] or "Worker"
+		local e = ants[id]
+		if e and e.caste ~= caste then
+			removeAnt(id)
+			e = nil
+		end
+		if not e then
+			e = {
+				caste = caste,
+				scale = Config.CASTES[caste].Scale,
+				from = pos,
+				to = pos,
+				cur = pos,
+				start = now,
+				look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw)),
+				yaw = yaw,
+				carryFlag = -1,
+				carry = carry,
+			}
+			ants[id] = e
+		else
+			if (pos - e.cur).Magnitude > 30 then
+				e.cur = pos
+			end
+			e.from = e.cur
+			e.to = pos
+			e.start = now
+			e.yaw = yaw
+			e.carry = carry
+		end
+	end
+	for id in ants do
+		if not seen[id] then
+			removeAnt(id)
+		end
+	end
+end
+
+local function update(dt: number)
+	local now = os.clock()
+	local camPos = workspace.CurrentCamera.CFrame.Position
+	local parts, cfs = {}, {}
+	for _, e in ants do
+		local alpha = math.clamp((now - e.start) / INTERVAL, 0, 1)
+		local prev = e.cur
+		e.cur = e.from:Lerp(e.to, alpha)
+		local moved = e.cur - prev
+		local speed = dt > 0 and moved.Magnitude / dt or 0
+		local want
+		if moved.Magnitude > 0.004 then
+			want = moved.Unit
+		else
+			want = Vector3.new(-math.sin(e.yaw), 0, -math.cos(e.yaw))
+		end
+		-- keep ants mostly level unless climbing a real slope
+		local look = e.look:Lerp(want, 1 - math.exp(-9 * dt))
+		if look.Magnitude < 0.01 then
+			look = want
+		end
+		e.look = look.Unit
+		local dist = (e.cur - camPos).Magnitude
+		local lift = 1.6 * e.scale
+		local cf = CFrame.lookAt(e.cur, e.cur + e.look) * CFrame.new(0, lift, 0)
+		if dist < NEAR or (e.model and dist < FAR) then
+			if not e.model then
+				if e.lod then
+					e.lod.Parent = nil
+					table.insert(lodPool, e.lod)
+					e.lod = nil
+				end
+				e.model = acquireRig(e.caste)
+				e.carryFlag = -1
+			end
+			setCarry(e, e.carry)
+			Animator.setState(e.model, speed, e.carry > 0)
+			table.insert(parts, e.model.PrimaryPart)
+			table.insert(cfs, cf)
+		else
+			if e.model then
+				releaseRig(e.caste, e.model)
+				e.model = nil
+			end
+			if not e.lod then
+				e.lod = acquireLod(e.scale)
+			end
+			table.insert(parts, e.lod)
+			table.insert(cfs, CFrame.lookAt(e.cur, e.cur + e.look) * CFrame.new(0, lift * 0.6, 0))
+		end
+	end
+	if #parts > 0 then
+		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+function Renderer.count(): number
+	local n = 0
+	for _ in ants do
+		n += 1
+	end
+	return n
+end
+
+function Renderer.start(deps)
+	AntRig = deps.AntRig
+	Config = deps.Config
+	Animator = deps.Animator
+	folder = Instance.new("Folder")
+	folder.Name = "ClientAnts"
+	folder.Parent = workspace
+	deps.Net.get("AntSnapshot").OnClientEvent:Connect(Renderer.onSnapshot)
+	RunService.RenderStepped:Connect(update)
+end
+
+return Renderer
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7C695CBBAFA24524972C1D19025FFD67"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, and a gentle
+-- wind sway for the giant grass blades near the camera.
+local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
+
+local Effects = {}
+
+local fxFolder: Folder
+local emitterPart: Part
+local dust: ParticleEmitter
+local liveCrumbs = 0
+local MAX_CRUMBS = 60
+local rng = Random.new()
+
+local function materialColor(mat: Enum.Material): Color3
+	local ok, c = pcall(function()
+		return workspace.Terrain:GetMaterialColor(mat)
+	end)
+	if ok and c then
+		return c
+	end
+	return Color3.fromRGB(96, 74, 54)
+end
+
+function Effects.digBurst(pos: Vector3, mat: Enum.Material, radius: number, cam)
+	if typeof(pos) ~= "Vector3" then
+		return
+	end
+	local color = materialColor(typeof(mat) == "EnumItem" and mat or Enum.Material.Ground)
+	if mat == Enum.Material.Air then
+		color = Color3.fromRGB(110, 90, 70)
+	end
+	emitterPart.Position = pos
+	dust.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.15), color)
+	dust:Emit(math.clamp(math.floor(radius * 1.6), 4, 16))
+	local n = math.min(6, MAX_CRUMBS - liveCrumbs)
+	for _ = 1, n do
+		local p = Instance.new("Part")
+		local s = rng:NextNumber(0.3, 0.75)
+		p.Shape = Enum.PartType.Ball
+		p.Size = Vector3.new(s, s, s)
+		p.Color = color:Lerp(Color3.new(0, 0, 0), rng:NextNumber(0, 0.25))
+		p.Material = Enum.Material.Ground
+		p.CanCollide = true
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-1.5, 1.5), rng:NextNumber(-0.5, 1.5), rng:NextNumber(-1.5, 1.5)))
+			* CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), 0)
+		p.AssemblyLinearVelocity = Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(4, 14), rng:NextNumber(-8, 8))
+		p.Parent = fxFolder
+		liveCrumbs += 1
+		Debris:AddItem(p, 1.4)
+		task.delay(1.4, function()
+			liveCrumbs -= 1
+		end)
+	end
+	if cam then
+		local camPos = workspace.CurrentCamera.CFrame.Position
+		if (camPos - pos).Magnitude < 14 then
+			cam.addShake(0.012)
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- sound
+-- Audio API: birds and breeze above ground, a low earthy hum underground,
+-- and a soil-crunch loop while you dig. Crossfades as you go underground.
+local SOUNDS = {
+	day = { asset = "rbxassetid://9116970137", volume = 0.35 }, -- morning birds
+	under = { asset = "rbxassetid://9112795463", volume = 0.22 }, -- hollow earth hum
+	dig = { asset = "rbxassetid://9126272282", volume = 0.5 }, -- soil crunching
+}
+
+function Effects.startAudio(cam, isDigging)
+	local ok, err = pcall(function()
+		local out = Instance.new("AudioDeviceOutput")
+		out.Name = "EmpireOutput"
+		out.Parent = fxFolder
+		local players = {}
+		for key, s in SOUNDS do
+			local ap = Instance.new("AudioPlayer")
+			ap.Name = "Sound_" .. key
+			ap.Asset = s.asset
+			ap.Looping = true
+			ap.Volume = 0
+			ap.Parent = fxFolder
+			local w = Instance.new("Wire")
+			w.SourceInstance = ap
+			w.TargetInstance = out
+			w.Parent = ap
+			players[key] = ap
+			ap:Play()
+		end
+		local mix = { day = 0, under = 0, dig = 0 }
+		RunService.RenderStepped:Connect(function(dt)
+			local under = cam.isUnderground()
+			local target = {
+				day = under and 0 or SOUNDS.day.volume,
+				under = under and SOUNDS.under.volume or 0,
+				dig = isDigging() and SOUNDS.dig.volume or 0,
+			}
+			for key, ap in players do
+				local speed = key == "dig" and 10 or 1.5
+				mix[key] += (target[key] - mix[key]) * math.min(1, dt * speed)
+				ap.Volume = mix[key]
+			end
+			if mix.dig > 0.02 then
+				players.dig.PlaybackSpeed = 0.9 + math.sin(os.clock() * 3) * 0.08
+			end
+		end)
+	end)
+	if not ok then
+		warn("[Empire] audio off: ", err)
+	end
+end
+
+-- ---------------------------------------------------------------- grass wind
+local blades = {} -- list of { lower, upper, pivot, offL, offU, phase }
+local cells = {} -- spatial grid of blade indexes
+local CELL = 48
+local active = {}
+
+local function cellKey(x: number, z: number): string
+	return math.floor(x / CELL) .. "," .. math.floor(z / CELL)
+end
+
+local function indexGrass()
+	local world = workspace:FindFirstChild("World")
+	local grass = world and world:FindFirstChild("Grass")
+	if not grass then
+		return
+	end
+	blades = {}
+	cells = {}
+	for _, model in grass:GetChildren() do
+		local ch = model:GetChildren()
+		for i = 1, #ch - 1 do
+			local a, b = ch[i], ch[i + 1]
+			if a.ClassName == "Part" and b.ClassName == "WedgePart" then
+				local pivot = a.CFrame * CFrame.new(0, -a.Size.Y / 2, 0)
+				table.insert(blades, {
+					lower = a,
+					upper = b,
+					pivot = pivot,
+					offL = pivot:ToObjectSpace(a.CFrame),
+					offU = pivot:ToObjectSpace(b.CFrame),
+					phase = pivot.Position.X * 0.045 + pivot.Position.Z * 0.03,
+					flex = 0.5 + (a.Size.Y + b.Size.Y) / 90,
+				})
+				local k = cellKey(pivot.Position.X, pivot.Position.Z)
+				cells[k] = cells[k] or {}
+				table.insert(cells[k], #blades)
+			end
+		end
+	end
+end
+
+local function refreshActive()
+	local camPos = workspace.CurrentCamera.CFrame.Position
+	active = {}
+	local cx, cz = math.floor(camPos.X / CELL), math.floor(camPos.Z / CELL)
+	for dx = -2, 2 do
+		for dz = -2, 2 do
+			local list = cells[(cx + dx) .. "," .. (cz + dz)]
+			if list then
+				for _, i in list do
+					local b = blades[i]
+					if b.lower.Parent and b.upper.Parent then
+						table.insert(active, b)
+					end
+				end
+			end
+		end
+	end
+end
+
+function Effects.start(cam)
+	fxFolder = Instance.new("Folder")
+	fxFolder.Name = "ClientFX"
+	fxFolder.Parent = workspace
+	emitterPart = Instance.new("Part")
+	emitterPart.Name = "DustEmitter"
+	emitterPart.Anchored = true
+	emitterPart.CanCollide = false
+	emitterPart.CanQuery = false
+	emitterPart.Transparency = 1
+	emitterPart.Size = Vector3.new(2, 2, 2)
+	emitterPart.Parent = fxFolder
+	dust = Instance.new("ParticleEmitter")
+	dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	dust.Rate = 0
+	dust.Lifetime = NumberRange.new(0.8, 1.6)
+	dust.Speed = NumberRange.new(2, 7)
+	dust.SpreadAngle = Vector2.new(180, 180)
+	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 3.2) })
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	dust.Drag = 3
+	dust.Acceleration = Vector3.new(0, -2, 0)
+	dust.LightInfluence = 1
+	dust.Rotation = NumberRange.new(0, 360)
+	dust.RotSpeed = NumberRange.new(-40, 40)
+	dust.Parent = emitterPart
+
+	-- grass wind sway
+	task.spawn(function()
+		task.wait(3)
+		indexGrass()
+		local n = 0
+		while true do
+			refreshActive()
+			task.wait(0.6)
+			n += 1
+			if #blades == 0 or n % 20 == 0 then
+				indexGrass() -- streaming brings new blades in as the queen travels
+			end
+		end
+	end)
+	local t = 0
+	RunService.RenderStepped:Connect(function(dt)
+		if cam.isUnderground() or #active == 0 then
+			return
+		end
+		t += dt
+		local gust = 0.5 + 0.5 * math.sin(t * 0.35) * math.sin(t * 0.13 + 1)
+		local parts, cfs = {}, {}
+		for _, b in active do
+			local sway = (math.sin(t * 1.6 + b.phase) * 0.025 + gust * 0.03) * b.flex
+			local rot = b.pivot * CFrame.Angles(sway * 0.6, 0, sway)
+			table.insert(parts, b.lower)
+			table.insert(cfs, rot * b.offL)
+			table.insert(parts, b.upper)
+			table.insert(cfs, rot * b.offU * CFrame.Angles(0, 0, sway * 0.8))
+		end
+		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	end)
+end
+
+return Effects
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCF8928CF56D54CFAB52606E155048D1B"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+-- Hold Dig (F) = dig continuously toward where the camera looks; the queen
+-- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
+-- Shift = run. E = interact (lay eggs / make chambers). Tab = colony. M = map.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Controls = {}
+local player = Players.LocalPlayer
+
+local Config, Net, Cam, UI
+local digging = false
+local sizeIdx = 1
+local sprinting = false
+local climbHeld = false
+local lastSentDir = Vector3.zero
+local lastSendT = 0
+local context = nil -- "LayEgg" | "Designate" | nil
+
+local wallParams = RaycastParams.new()
+wallParams.FilterType = Enum.RaycastFilterType.Include
+
+function Controls.isDigging(): boolean
+	return digging
+end
+
+function Controls.getSize(): number
+	return sizeIdx
+end
+
+function Controls.getContext()
+	return context
+end
+
+function Controls.digDirection(): Vector3
+	local yaw = Cam.getYaw()
+	local p = math.clamp((Cam.getPitch() + 0.2) * 1.4, math.rad(Config.DIG.PitchMin), math.rad(Config.DIG.PitchMax))
+	return (CFrame.Angles(0, yaw, 0) * CFrame.Angles(p, 0, 0)).LookVector, p
+end
+
+local function humanoid(): Humanoid?
+	local char = player.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function sendDig(force: boolean?)
+	local dir = Controls.digDirection()
+	local now = os.clock()
+	if force or (digging and (dir - lastSentDir).Magnitude > 0.05 and now - lastSendT > 0.08) then
+		lastSentDir = dir
+		lastSendT = now
+		Net.get("DigState"):FireServer(digging, dir, sizeIdx)
+	end
+end
+
+function Controls.setDigging(on: boolean)
+	if on == digging then
+		return
+	end
+	if on and UI.isMenuOpen() then
+		return
+	end
+	digging = on
+	local hum = humanoid()
+	if hum then
+		hum.AutoRotate = not on
+	end
+	sendDig(true)
+	UI.setDigging(on)
+end
+
+function Controls.cycleSize()
+	sizeIdx = sizeIdx % #Config.DIG.Sizes + 1
+	UI.setDigSize(sizeIdx)
+	if digging then
+		sendDig(true)
+	end
+end
+
+function Controls.interact()
+	if context == "LayEgg" then
+		Net.get("Interact"):FireServer("LayEgg")
+	elseif context == "Designate" then
+		UI.openChamberPicker()
+	else
+		UI.toast("Nothing to use here. Dig a big room underground (R = Chamber size), then press E inside it.", "info")
+	end
+end
+
+-- share of open space around a point (client copy of the server check)
+local function airFraction(center: Vector3, radius: number): number
+	local region = Region3.new(center - Vector3.one * radius, center + Vector3.one * radius):ExpandToGrid(4)
+	local ok, _, occ = pcall(function()
+		return workspace.Terrain:ReadVoxels(region, 4)
+	end)
+	if not ok or not occ then
+		return 0
+	end
+	local size = occ.Size
+	local minP = region.CFrame.Position - region.Size / 2
+	local air, total = 0, 0
+	for ix = 1, size.X do
+		for iy = 1, size.Y do
+			for iz = 1, size.Z do
+				local p = minP + Vector3.new(ix - 0.5, iy - 0.5, iz - 0.5) * 4
+				if (p - center).Magnitude <= radius then
+					total += 1
+					if occ[ix][iy][iz] < 0.5 then
+						air += 1
+					end
+				end
+			end
+		end
+	end
+	return total > 0 and air / total or 0
+end
+
+local function updateContext()
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart
+	local state = UI.getState()
+	if not root or not state then
+		context = nil
+		return
+	end
+	local p = root.Position
+	local inside = nil
+	for _, ch in state.chambers do
+		if (ch.pos - p).Magnitude < 14 then
+			inside = ch
+			break
+		end
+	end
+	if inside then
+		context = inside.type == "Queen" and "LayEgg" or nil
+		UI.setRoom(inside.type)
+		return
+	end
+	UI.setRoom(nil)
+	if Cam.isUnderground() and airFraction(p + Vector3.new(0, 3, 0), Config.CHAMBER_CHECK_RADIUS) >= Config.CHAMBER_MIN_AIR then
+		context = "Designate"
+	else
+		context = nil
+	end
+end
+
+function Controls.start(deps)
+	Config, Net, Cam, UI = deps.Config, deps.Net, deps.Cam, deps.UI
+	local ctx = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext")
+	local function act(name)
+		return ctx:WaitForChild(name) :: InputAction
+	end
+	act("Dig").Pressed:Connect(function()
+		Controls.setDigging(true)
+	end)
+	act("Dig").Released:Connect(function()
+		Controls.setDigging(false)
+	end)
+	act("Interact").Pressed:Connect(function()
+		if not UI.isMenuOpen() then
+			Controls.interact()
+		end
+	end)
+	act("Sprint").Pressed:Connect(function()
+		sprinting = not sprinting or not UI.isTouch()
+		UI.setSprint(sprinting)
+	end)
+	act("Sprint").Released:Connect(function()
+		if not UI.isTouch() then
+			sprinting = false
+			UI.setSprint(false)
+		end
+	end)
+	act("DigSize").Pressed:Connect(Controls.cycleSize)
+	act("Colony").Pressed:Connect(function()
+		UI.toggleColony()
+	end)
+	act("Map").Pressed:Connect(function()
+		UI.toggleMap()
+	end)
+	act("Climb").Pressed:Connect(function()
+		climbHeld = true
+	end)
+	act("Climb").Released:Connect(function()
+		climbHeld = false
+	end)
+
+	wallParams.FilterDescendantsInstances = { workspace.Terrain, workspace:WaitForChild("World") }
+
+	local ctxT = 0
+	RunService:BindToRenderStep("EmpireQueenControl", Enum.RenderPriority.Input.Value + 2, function(dt)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not root or not hum or hum.Health <= 0 then
+			return
+		end
+		ctxT -= dt
+		if ctxT <= 0 then
+			ctxT = 0.25
+			updateContext()
+		end
+		local v = root.AssemblyLinearVelocity
+		if digging then
+			sendDig(false)
+			local dir, pitch = Controls.digDirection()
+			local flat = Vector3.new(dir.X, 0, dir.Z)
+			if flat.Magnitude > 0.01 then
+				flat = flat.Unit
+				-- face the dig direction
+				local cur = root.CFrame.LookVector
+				local want = cur:Lerp(flat, 1 - math.exp(-10 * dt))
+				if want.Magnitude > 0.01 then
+					root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(want.X, 0, want.Z))
+				end
+			end
+			hum.WalkSpeed = Config.QUEEN.DigPush
+			local push = math.cos(pitch)
+			if push > 0.15 then
+				hum:Move(flat * push, false)
+			else
+				hum:Move(Vector3.zero, false)
+			end
+			if pitch > 0.2 then
+				root.AssemblyLinearVelocity = Vector3.new(v.X, math.max(v.Y, Config.QUEEN.ClimbSpeed * math.sin(pitch) * 0.9), v.Z)
+			end
+			char:SetAttribute("BodyPitch", math.clamp(pitch * 0.6, -0.6, 0.5))
+		else
+			hum.WalkSpeed = sprinting and Config.QUEEN.SprintSpeed or Config.QUEEN.WalkSpeed
+			char:SetAttribute("BodyPitch", (char:GetAttribute("BodyPitch") or 0) * math.exp(-6 * dt))
+			-- climbing: hold Space (or the jump button) against a steep wall
+			local wantsClimb = climbHeld or (UI.isTouch() and hum.Jump)
+			if wantsClimb then
+				local look = root.CFrame.LookVector
+				local dirs = { look, -look, root.CFrame.RightVector, -root.CFrame.RightVector }
+				local wall = nil
+				for i, d in dirs do
+					local hit = workspace:Raycast(root.Position, d * (i == 1 and 4 or 3), wallParams)
+					if hit and math.abs(hit.Normal.Y) < 0.75 then
+						wall = hit
+						break
+					end
+				end
+				if wall then
+					root.AssemblyLinearVelocity = Vector3.new(v.X * 0.6, Config.QUEEN.ClimbSpeed, v.Z * 0.6) - wall.Normal * 2
+					char:SetAttribute("BodyPitch", 0.45)
+				end
+			end
+		end
+	end)
+
+	player.CharacterAdded:Connect(function(char)
+		digging = false
+		UI.setDigging(false)
+	end)
+end
+
+return Controls
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEBB836CA1D54415CBBA1EE6D77081127"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+-- and touch buttons. Built in code so every value is live.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local UI = {}
+local player = Players.LocalPlayer
+local Config, Net, Cam
+
+local state = nil
+local world = nil
+local gui: ScreenGui
+local refs = {}
+local openPanel = nil -- "Colony" | "Chamber" | "Map" | nil
+local colonyTab = "Colony"
+local currentRoom = nil
+
+-- palette
+local BG = Color3.fromRGB(20, 16, 12)
+local BG2 = Color3.fromRGB(36, 29, 22)
+local AMBER = Color3.fromRGB(255, 184, 76)
+local TEXT = Color3.fromRGB(246, 238, 224)
+local SUB = Color3.fromRGB(196, 180, 158)
+local GOOD = Color3.fromRGB(146, 222, 120)
+local WARN = Color3.fromRGB(255, 160, 92)
+local F_REG = Font.fromEnum(Enum.Font.BuilderSans)
+local F_MED = Font.fromEnum(Enum.Font.BuilderSansMedium)
+local F_BOLD = Font.fromEnum(Enum.Font.BuilderSansBold)
+
+local FOOD_COLORS = {
+	Crumb = Color3.fromRGB(226, 196, 146),
+	Sugar = Color3.fromRGB(240, 244, 255),
+	Seed = Color3.fromRGB(120, 100, 80),
+	Apple = Color3.fromRGB(230, 70, 60),
+	Cookie = Color3.fromRGB(196, 146, 84),
+}
+
+-- ---------------------------------------------------------------- tiny builders
+local function new(class: string, props: { [string]: any }, children: { Instance }?)
+	local o = Instance.new(class)
+	for k, v in props do
+		if k ~= "Parent" then
+			o[k] = v
+		end
+	end
+	for _, c in children or {} do
+		c.Parent = o
+	end
+	if props.Parent then
+		o.Parent = props.Parent
+	end
+	return o
+end
+
+local function corner(r: number)
+	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+end
+
+local function stroke(t: number?)
+	return new("UIStroke", { Color = AMBER, Transparency = t or 0.78, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+
+local function pad(p: number)
+	return new("UIPadding", { PaddingLeft = UDim.new(0, p), PaddingRight = UDim.new(0, p), PaddingTop = UDim.new(0, p), PaddingBottom = UDim.new(0, p) })
+end
+
+local function list(spacing: number, horizontal: boolean?)
+	return new("UIListLayout", {
+		Padding = UDim.new(0, spacing),
+		FillDirection = horizontal and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = horizontal and Enum.VerticalAlignment.Center or Enum.VerticalAlignment.Top,
+	})
+end
+
+local function text(props)
+	local base = {
+		BackgroundTransparency = 1,
+		TextColor3 = TEXT,
+		FontFace = F_REG,
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}
+	for k, v in props do
+		base[k] = v
+	end
+	return new("TextLabel", base)
+end
+
+local function button(props, onClick)
+	local base = {
+		BackgroundColor3 = BG2,
+		BackgroundTransparency = 0.1,
+		TextColor3 = TEXT,
+		FontFace = F_BOLD,
+		TextSize = 16,
+		AutoButtonColor = true,
+		Size = UDim2.new(0, 120, 0, 44),
+	}
+	for k, v in props do
+		base[k] = v
+	end
+	local b = new("TextButton", base, { corner(10), stroke(0.7) })
+	if onClick then
+		b.Activated:Connect(onClick)
+	end
+	return b
+end
+
+local function bar(parent: Instance, color: Color3, order: number)
+	local back = new("Frame", { Parent = parent, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = Color3.fromRGB(60, 50, 40), BackgroundTransparency = 0.2 }, { corner(4) })
+	local fill = new("Frame", { Parent = back, Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, { corner(4) })
+	return fill
+end
+
+function UI.isTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
+
+function UI.getState()
+	return state
+end
+
+function UI.isMenuOpen(): boolean
+	return openPanel ~= nil
+end
+
+-- ---------------------------------------------------------------- toasts
+local KIND_COLOR = { good = GOOD, warn = WARN, info = AMBER, goal = AMBER, event = Color3.fromRGB(140, 200, 255) }
+
+function UI.toast(msg: string, kind: string?)
+	if not refs.toasts then
+		return
+	end
+	local color = KIND_COLOR[kind or "info"] or AMBER
+	local f = new("Frame", {
+		Parent = refs.toasts,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.18,
+		LayoutOrder = -math.floor(os.clock() * 100),
+	}, { corner(10), stroke(0.75), pad(10) })
+	new("Frame", { Parent = f, Size = UDim2.new(0, 4, 1, 0), Position = UDim2.fromOffset(-6, 0), BackgroundColor3 = color, BorderSizePixel = 0 }, { corner(2) })
+	local t = text({ Parent = f, Text = msg, TextSize = 15, FontFace = F_MED, Position = UDim2.fromOffset(4, 0), Size = UDim2.new(1, -4, 0, 0) })
+	local kids = {}
+	for _, c in refs.toasts:GetChildren() do
+		if c:IsA("Frame") then
+			table.insert(kids, c)
+		end
+	end
+	if #kids > 4 then
+		table.sort(kids, function(a, b)
+			return a.LayoutOrder > b.LayoutOrder
+		end)
+		kids[1]:Destroy()
+	end
+	task.delay(kind == "goal" and 7 or 4.8, function()
+		if f.Parent then
+			TweenService:Create(f, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(t, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+			task.wait(0.45)
+			f:Destroy()
+		end
+	end)
+end
+
+-- ---------------------------------------------------------------- HUD
+local function buildHUD()
+	-- colony card
+	local card = new("Frame", {
+		Parent = gui,
+		Name = "ColonyCard",
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.fromOffset(290, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.22,
+	}, { corner(14), stroke(), pad(12), list(6) })
+	refs.card = card
+	text({ Parent = card, LayoutOrder = 1, Text = "EMPIRE OF ANTS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER })
+	refs.species = text({ Parent = card, LayoutOrder = 2, Text = "Your colony", TextSize = 17, FontFace = F_BOLD })
+	refs.level = text({ Parent = card, LayoutOrder = 3, Text = "Level 1", TextSize = 14, TextColor3 = SUB })
+	refs.levelBar = bar(card, AMBER, 4)
+	local grid = new("Frame", { Parent = card, LayoutOrder = 5, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, {
+		new("UIGridLayout", { CellSize = UDim2.new(0.5, -4, 0, 20), CellPadding = UDim2.fromOffset(8, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	refs.stats = {}
+	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Eggs", "Larvae", "Pupae", "Territory", "Depth" } do
+		refs.stats[key] = text({ Parent = grid, LayoutOrder = i, Text = key .. ": 0", TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+	end
+	refs.health = text({ Parent = card, LayoutOrder = 6, Text = "Queen health", TextSize = 13, TextColor3 = SUB })
+	refs.healthBar = bar(card, Color3.fromRGB(230, 90, 80), 7)
+
+	-- goal banner
+	local goal = new("Frame", {
+		Parent = gui,
+		Name = "Goal",
+		Position = UDim2.fromOffset(330, 12),
+		Size = UDim2.fromOffset(420, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.25,
+	}, { corner(12), stroke(), pad(10), list(2) })
+	refs.goalTitle = text({ Parent = goal, LayoutOrder = 1, Text = "GOAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center })
+	refs.goalText = text({ Parent = goal, LayoutOrder = 2, Text = "Loading your colony...", TextSize = 17, FontFace = F_MED, TextXAlignment = Enum.TextXAlignment.Center })
+
+	-- toasts
+	refs.toasts = new("Frame", {
+		Parent = gui,
+		Name = "Toasts",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 12),
+		Size = UDim2.fromOffset(330, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, { list(6) })
+
+	-- bottom: action prompt + dig info
+	local bottom = new("Frame", {
+		Parent = gui,
+		Name = "Bottom",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -18),
+		Size = UDim2.fromOffset(0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundTransparency = 1,
+	}, {
+		new("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	refs.prompt = new("TextLabel", {
+		Parent = bottom,
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(0, 40),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.15,
+		TextColor3 = TEXT,
+		FontFace = F_BOLD,
+		TextSize = 17,
+		Text = "",
+		Visible = false,
+	}, { corner(10), stroke(0.5), new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }) })
+	refs.dig = new("TextLabel", {
+		Parent = bottom,
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(0, 30),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.35,
+		TextColor3 = SUB,
+		FontFace = F_MED,
+		TextSize = 14,
+		Text = "",
+	}, { corner(8), new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }) })
+
+	-- keyboard help
+	refs.help = text({
+		Parent = gui,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 14, 1, -12),
+		Size = UDim2.fromOffset(330, 0),
+		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Space climb   Shift run   Tab colony   M map",
+		TextSize = 13,
+		TextColor3 = SUB,
+		TextTransparency = 0.15,
+		TextStrokeTransparency = 0.7,
+	})
+end
+
+local function setStat(key: string, value: string)
+	local l = refs.stats[key]
+	if l then
+		l.Text = key .. ": " .. value
+	end
+end
+
+local function refreshHUD()
+	if not state then
+		return
+	end
+	refs.species.Text = state.species .. " colony"
+	local nextAt = state.nextLevelAt
+	if nextAt then
+		refs.level.Text = string.format("Level %d   %d / %d ants to level %d", state.level, state.population, nextAt, state.level + 1)
+		refs.levelBar.Size = UDim2.fromScale(math.clamp(state.population / nextAt, 0, 1), 1)
+	else
+		refs.level.Text = "Level " .. state.level .. " (max)"
+		refs.levelBar.Size = UDim2.fromScale(1, 1)
+	end
+	setStat("Population", state.population .. "/" .. state.housing)
+	setStat("Food", state.food .. "/" .. state.foodCap)
+	setStat("Workers", tostring(state.counts.Worker))
+	setStat("Soldiers", tostring(state.counts.Soldier))
+	setStat("Scouts", tostring(state.counts.Scout))
+	setStat("Eggs", tostring(state.brood.Egg))
+	setStat("Larvae", tostring(state.brood.Larva) .. (state.brood.Hungry > 0 and " (hungry)" or ""))
+	setStat("Pupae", tostring(state.brood.Pupa))
+	setStat("Territory", #state.knownFood .. " food sites")
+	setStat("Depth", state.maxDepth .. " deep")
+	refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
+	refs.goalText.Text = state.objective
+end
+
+function UI.setRoom(roomType: string?)
+	currentRoom = roomType
+end
+
+local digOn, digSize, sprintOn = false, 1, false
+function UI.setDigging(v: boolean)
+	digOn = v
+	if refs.digBtn then
+		refs.digBtn.BackgroundColor3 = v and Color3.fromRGB(150, 96, 40) or BG2
+	end
+end
+function UI.setDigSize(i: number)
+	digSize = i
+	if refs.sizeBtn then
+		refs.sizeBtn.Text = Config.DIG.Sizes[i].Name:upper()
+	end
+end
+function UI.setSprint(v: boolean)
+	sprintOn = v
+	if refs.runBtn then
+		refs.runBtn.BackgroundColor3 = v and Color3.fromRGB(150, 96, 40) or BG2
+	end
+end
+
+local function refreshPrompt(ctx: string?)
+	local char = player.Character
+	local soil = char and char:GetAttribute("DigSoil") or ""
+	local sizeName = Config.DIG.Sizes[digSize].Name
+	local key = UI.isTouch() and "" or "  (R)"
+	if digOn then
+		refs.dig.Text = "Digging: " .. sizeName .. key .. (soil ~= "" and ("   Soil: " .. soil) or "")
+		refs.dig.TextColor3 = TEXT
+	else
+		refs.dig.Text = "Dig size: " .. sizeName .. key .. (currentRoom and ("   In: " .. Config.CHAMBERS[currentRoom].Display) or "")
+		refs.dig.TextColor3 = SUB
+	end
+	local ekey = UI.isTouch() and "Tap E" or "Press E"
+	if ctx == "LayEgg" and state then
+		local c = Config.CASTES[state.nextCaste]
+		refs.prompt.Text = string.format("%s: lay a %s egg (%d food)", ekey, c.Display:lower(), c.EggCost)
+		refs.prompt.Visible = true
+	elseif ctx == "Designate" then
+		refs.prompt.Text = ekey .. ": make this room a chamber"
+		refs.prompt.Visible = true
+	else
+		refs.prompt.Visible = false
+	end
+end
+
+-- ---------------------------------------------------------------- panels
+local function closePanels()
+	for _, name in { "colonyPanel", "chamberPanel", "mapPanel" } do
+		if refs[name] then
+			refs[name].Visible = false
+		end
+	end
+	openPanel = nil
+	Cam.setMenuOpen(false)
+end
+
+local function panel(name: string, title: string, w: number, h: number)
+	local f = new("Frame", {
+		Parent = gui,
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.52),
+		Size = UDim2.new(0.94, 0, 0.84, 0),
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.06,
+		Visible = false,
+		ZIndex = 10,
+	}, { corner(16), stroke(0.6), new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }) })
+	text({ Parent = f, Text = title, TextSize = 22, FontFace = F_BOLD, Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -90, 0, 30), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 11 })
+	button({ Parent = f, Text = "X", Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), ZIndex = 11 }, closePanels)
+	local body = new("ScrollingFrame", {
+		Parent = f,
+		Name = "Body",
+		Position = UDim2.fromOffset(16, 64),
+		Size = UDim2.new(1, -32, 1, -76),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 6,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 11,
+	}, { list(8) })
+	return f, body
+end
+
+local function clear(body: Instance)
+	for _, c in body:GetChildren() do
+		if not c:IsA("UIListLayout") and not c:IsA("UIGridLayout") then
+			c:Destroy()
+		end
+	end
+end
+
+local function card(parent: Instance, order: number, highlighted: boolean?)
+	return new("Frame", {
+		Parent = parent,
+		LayoutOrder = order,
+		Size = UDim2.new(1, -8, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = highlighted and Color3.fromRGB(70, 50, 26) or BG2,
+		BackgroundTransparency = 0.1,
+		ZIndex = 11,
+	}, { corner(10), stroke(highlighted and 0.3 or 0.8), pad(10), list(4) })
+end
+
+local function renderColonyTab()
+	local body = refs.colonyBody
+	clear(body)
+	-- tab row
+	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 46), BackgroundTransparency = 1, ZIndex = 11 }, { list(8, true) })
+	for i, name in { "Colony", "Eggs", "Soldiers", "Upgrades" } do
+		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, Size = UDim2.new(0.25, -6, 0, 44), ZIndex = 12 }, function()
+			colonyTab = name
+			renderColonyTab()
+		end)
+		if colonyTab == name then
+			b.BackgroundColor3 = Color3.fromRGB(120, 78, 30)
+		end
+	end
+	if not state then
+		text({ Parent = body, LayoutOrder = 1, Text = "Loading...", ZIndex = 11 })
+		return
+	end
+	if colonyTab == "Colony" then
+		local c1 = card(body, 1)
+		text({ Parent = c1, Text = string.format("%s colony   Level %d", state.species, state.level), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
+		text({ Parent = c1, Text = string.format("Ants %d (room for %d)   Workers %d   Scouts %d   Soldiers %d", state.population, state.housing, state.counts.Worker, state.counts.Scout, state.counts.Soldier), TextColor3 = SUB, ZIndex = 12 })
+		text({ Parent = c1, Text = string.format("Food %d / %d   Brood %d / %d (eggs %d, larvae %d, pupae %d)", state.food, state.foodCap, state.brood.Egg + state.brood.Larva + state.brood.Pupa, state.broodCap, state.brood.Egg, state.brood.Larva, state.brood.Pupa), TextColor3 = SUB, ZIndex = 12 })
+		local c2 = card(body, 2)
+		text({ Parent = c2, Text = "CHAMBERS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		local counts = {}
+		for _, ch in state.chambers do
+			counts[ch.type] = (counts[ch.type] or 0) + 1
+		end
+		for _, key in Config.CHAMBER_ORDER do
+			local d = Config.CHAMBERS[key]
+			text({ Parent = c2, Text = string.format("%s  %d / %d   %s", d.Display, counts[key] or 0, d.Max, d.Desc), TextSize = 14, TextColor3 = (counts[key] or 0) > 0 and TEXT or SUB, ZIndex = 12 })
+		end
+		local c3 = card(body, 3)
+		text({ Parent = c3, Text = "HOW YOUR COLONY GROWS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = c3, Text = "Lay eggs in the Queen Chamber. Eggs become larvae, which eat food, then pupae, then adult ants. Workers find food on the surface and carry it home. More rooms = more ants. Food Storage rooms hold more food. Nurseries hold more brood.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		text({ Parent = c3, Text = state.saving and "Your colony saves automatically." or "Saving is off in this test (publish the game to turn it on).", TextColor3 = state.saving and GOOD or WARN, TextSize = 13, ZIndex = 12 })
+	elseif colonyTab == "Eggs" then
+		text({ Parent = body, LayoutOrder = 1, Text = "Choose what the queen's next eggs become:", TextColor3 = SUB, ZIndex = 11 })
+		for i, key in Config.CASTE_ORDER do
+			local d = Config.CASTES[key]
+			local unlocked = state.level >= d.Level
+			local c = card(body, i + 1, state.nextCaste == key)
+			text({ Parent = c, Text = d.Display .. (state.nextCaste == key and "   (selected)" or ""), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
+			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
+			text({ Parent = c, Text = string.format("Egg costs %d food. Larva eats %d food.", d.EggCost, d.LarvaFood), TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			if unlocked then
+				button({ Parent = c, Text = state.nextCaste == key and "Selected" or "Choose", Size = UDim2.fromOffset(140, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("SetCaste", key)
+				end)
+			else
+				text({ Parent = c, Text = "Unlocks at colony level " .. d.Level .. " (" .. Config.LEVELS[d.Level] .. " ants)", TextColor3 = WARN, ZIndex = 12 })
+			end
+		end
+	elseif colonyTab == "Soldiers" then
+		text({ Parent = body, LayoutOrder = 1, Text = string.format("You have %d soldiers. Give them an order:", state.counts.Soldier), TextColor3 = SUB, ZIndex = 11 })
+		local cmds = {
+			{ "Entrance", "Guard the entrance", "Stand watch around your nest entrances." },
+			{ "Queen", "Protect the queen", "Follow you wherever you go." },
+			{ "Patrol", "Patrol the tunnels", "Walk the tunnels and chambers." },
+			{ "Food", "Guard food sources", "Watch over the food your ants found." },
+		}
+		for i, cmd in cmds do
+			local c = card(body, i + 1, state.soldierCmd == cmd[1])
+			text({ Parent = c, Text = cmd[2] .. (state.soldierCmd == cmd[1] and "   (current order)" or ""), TextSize = 17, FontFace = F_BOLD, ZIndex = 12 })
+			text({ Parent = c, Text = cmd[3], TextColor3 = SUB, ZIndex = 12 })
+			button({ Parent = c, Text = "Give order", Size = UDim2.fromOffset(140, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("SoldierCmd", cmd[1])
+			end)
+		end
+		if state.counts.Soldier == 0 then
+			text({ Parent = body, LayoutOrder = 9, Text = "Soldiers unlock at colony level 3. Then pick Soldier in the Eggs tab.", TextColor3 = WARN, ZIndex = 11 })
+		end
+	elseif colonyTab == "Upgrades" then
+		text({ Parent = body, LayoutOrder = 1, Text = state.level >= 3 and "Spend food to make your colony stronger:" or "Upgrades unlock at colony level 3 (12 ants).", TextColor3 = state.level >= 3 and SUB or WARN, ZIndex = 11 })
+		for i, key in Config.UPGRADE_ORDER do
+			local d = Config.UPGRADES[key]
+			local lvl = state.upgrades[key] or 0
+			local cost = d.Costs[lvl + 1]
+			local c = card(body, i + 1)
+			text({ Parent = c, Text = string.format("%s   %d / %d", d.Display, lvl, #d.Costs), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
+			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
+			if cost then
+				button({ Parent = c, Text = "Buy: " .. cost .. " food", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("Upgrade", key)
+				end)
+			else
+				text({ Parent = c, Text = "Maxed out", TextColor3 = GOOD, ZIndex = 12 })
+			end
+		end
+	end
+end
+
+local function renderChamberPicker()
+	local body = refs.chamberBody
+	clear(body)
+	text({ Parent = body, LayoutOrder = 0, Text = "What should this room be? Each room type helps your colony in a different way.", TextColor3 = SUB, ZIndex = 11 })
+	local counts = {}
+	for _, ch in (state and state.chambers or {}) do
+		counts[ch.type] = (counts[ch.type] or 0) + 1
+	end
+	for i, key in Config.CHAMBER_ORDER do
+		local d = Config.CHAMBERS[key]
+		local have = counts[key] or 0
+		local full = have >= d.Max
+		local c = card(body, i, key == "Queen" and have == 0)
+		text({ Parent = c, Text = string.format("%s   %d / %d", d.Display, have, d.Max), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
+		text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
+		if full then
+			text({ Parent = c, Text = "You have the most allowed.", TextColor3 = WARN, ZIndex = 12 })
+		else
+			button({ Parent = c, Text = "Make " .. d.Display, Size = UDim2.fromOffset(210, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("Designate", key)
+				closePanels()
+			end)
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- map
+local MAP_SIZE = 380
+local function worldToMap(p: Vector3): UDim2
+	local half = Config.WORLD.HalfSize
+	local x = (p.X + half) / (half * 2)
+	local y = (p.Z + half) / (half * 2)
+	return UDim2.fromScale(math.clamp(x, 0, 1), math.clamp(y, 0, 1))
+end
+
+local function dot(parent: Instance, pos: UDim2, size: number, color: Color3, round: boolean?, label: string?)
+	local f = new("Frame", {
+		Parent = parent,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = pos,
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = color,
+		BorderSizePixel = 0,
+		ZIndex = 13,
+	}, { corner(round and size or 2) })
+	if label then
+		text({ Parent = f, Text = label, TextSize = 12, FontFace = F_BOLD, Position = UDim2.fromOffset(size + 3, -4), Size = UDim2.fromOffset(120, 14), AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, ZIndex = 14, TextStrokeTransparency = 0.5 })
+	end
+	return f
+end
+
+local function renderMap()
+	local canvas = refs.mapCanvas
+	for _, c in canvas:GetChildren() do
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") then
+			c:Destroy()
+		end
+	end
+	local half = Config.WORLD.HalfSize
+	if world then
+		for _, plot in world.plots do
+			local mine = plot.userId == player.UserId
+			local r = world.radius / (half * 2)
+			new("Frame", {
+				Parent = canvas,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = worldToMap(Vector3.new(plot.x, 0, plot.z)),
+				Size = UDim2.fromScale(r * 2, r * 2),
+				BackgroundColor3 = mine and Color3.fromRGB(255, 184, 76) or Color3.fromRGB(140, 150, 160),
+				BackgroundTransparency = mine and 0.75 or 0.85,
+				ZIndex = 12,
+			}, { corner(1000), new("UIStroke", { Color = mine and AMBER or Color3.fromRGB(180, 190, 200), Transparency = 0.4 }) })
+			if plot.owner then
+				text({ Parent = canvas, Text = mine and "Your land" or (plot.owner .. "'s colony"), TextSize = 12, FontFace = F_BOLD, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(plot.x, 0, plot.z - world.radius * 0.8)), Size = UDim2.fromOffset(140, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13, TextStrokeTransparency = 0.5 })
+			end
+		end
+	end
+	-- landmarks
+	text({ Parent = canvas, Text = "HOUSE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -30, 0, 2), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
+	text({ Parent = canvas, Text = "FENCE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(1, -44, 0.5, -7), Size = UDim2.fromOffset(42, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
+	text({ Parent = canvas, Text = "SIDEWALK", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -36, 1, -16), Size = UDim2.fromOffset(72, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
+	text({ Parent = canvas, Text = "GARDEN", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0, 4, 0.5, -7), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
+	if state then
+		for _, f in state.knownFood do
+			dot(canvas, worldToMap(f.pos), 8, FOOD_COLORS[f.kind] or AMBER, true)
+		end
+		for _, ch in state.chambers do
+			dot(canvas, worldToMap(ch.pos), 6, Color3.fromRGB(200, 150, 90), false)
+		end
+		for _, e in state.entrances do
+			dot(canvas, worldToMap(e), 9, Color3.fromRGB(70, 50, 30), true, "Nest")
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			local me = p == player
+			local m = new("TextLabel", {
+				Parent = canvas,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = worldToMap(root.Position),
+				Size = UDim2.fromOffset(18, 18),
+				BackgroundTransparency = 1,
+				Text = "^",
+				TextSize = 22,
+				FontFace = F_BOLD,
+				TextColor3 = me and Color3.fromRGB(255, 230, 120) or Color3.fromRGB(150, 200, 255),
+				TextStrokeTransparency = 0.3,
+				Rotation = -math.deg(math.atan2(-root.CFrame.LookVector.X, -root.CFrame.LookVector.Z)),
+				ZIndex = 15,
+			})
+			if not me then
+				m.Text = "o"
+			end
+		end
+	end
+end
+
+local function buildPanels()
+	local cp, cb = panel("ColonyPanel", "Your Colony", 640, 520)
+	refs.colonyPanel, refs.colonyBody = cp, cb
+	local chp, chb = panel("ChamberPanel", "Make a Chamber", 600, 540)
+	refs.chamberPanel, refs.chamberBody = chp, chb
+	local mp, mb = panel("MapPanel", "Backyard Map", 440, 520)
+	refs.mapPanel = mp
+	refs.mapCanvas = new("Frame", {
+		Parent = mb,
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(MAP_SIZE, MAP_SIZE),
+		BackgroundColor3 = Color3.fromRGB(62, 92, 46),
+		ZIndex = 12,
+	}, { corner(8), stroke(0.5), new("UIAspectRatioConstraint", { AspectRatio = 1 }) })
+	text({ Parent = mb, LayoutOrder = 2, Text = "^ you   o other queens   brown dots: nest entrances   small squares: chambers   round dots: food your ants found", TextSize = 13, TextColor3 = SUB, ZIndex = 12 })
+end
+
+local function open(name: string)
+	closePanels()
+	openPanel = name
+	Cam.setMenuOpen(true)
+	if UI.onMenuOpened then
+		UI.onMenuOpened()
+	end
+	if name == "Colony" then
+		renderColonyTab()
+		refs.colonyPanel.Visible = true
+	elseif name == "Chamber" then
+		renderChamberPicker()
+		refs.chamberPanel.Visible = true
+	elseif name == "Map" then
+		renderMap()
+		refs.mapPanel.Visible = true
+	end
+end
+
+function UI.toggleColony()
+	if openPanel == "Colony" then
+		closePanels()
+	else
+		open("Colony")
+	end
+end
+
+function UI.toggleMap()
+	if openPanel == "Map" then
+		closePanels()
+	else
+		open("Map")
+	end
+end
+
+function UI.openChamberPicker()
+	open("Chamber")
+end
+
+-- ---------------------------------------------------------------- touch buttons
+local function buildTouch()
+	local holder = new("Frame", {
+		Parent = gui,
+		Name = "TouchButtons",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -16, 1, -170),
+		Size = UDim2.fromOffset(230, 230),
+		BackgroundTransparency = 1,
+		Visible = false,
+	})
+	refs.touch = holder
+	local function round(name: string, label: string, size: number, pos: UDim2)
+		return new("TextButton", {
+			Parent = holder,
+			Name = name,
+			Text = label,
+			Size = UDim2.fromOffset(size, size),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = pos,
+			BackgroundColor3 = BG2,
+			BackgroundTransparency = 0.15,
+			TextColor3 = TEXT,
+			FontFace = F_BOLD,
+			TextSize = size > 90 and 22 or 15,
+			AutoButtonColor = true,
+		}, { corner(size), stroke(0.4) })
+	end
+	refs.digBtn = round("Dig", "DIG", 104, UDim2.new(1, -56, 1, -56))
+	refs.useBtn = round("Use", "E", 72, UDim2.new(1, -170, 1, -40))
+	refs.sizeBtn = round("Size", "TUNNEL", 64, UDim2.new(1, -150, 1, -130))
+	refs.runBtn = round("Run", "RUN", 64, UDim2.new(1, -56, 1, -170))
+	local side = new("Frame", {
+		Parent = gui,
+		Name = "TouchMenu",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.45, 0),
+		Size = UDim2.fromOffset(64, 140),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, { list(10) })
+	refs.touchMenu = side
+	refs.colonyBtn = button({ Parent = side, Text = "COLONY", TextSize = 12, Size = UDim2.fromOffset(64, 56), LayoutOrder = 1 })
+	refs.mapBtn = button({ Parent = side, Text = "MAP", TextSize = 12, Size = UDim2.fromOffset(64, 56), LayoutOrder = 2 })
+
+	-- route touch buttons through the same input actions as keys
+	-- (bindings only exist while the player is on touch, so keys never misfire)
+	local ctx = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext")
+	local pairsList = {
+		{ "Dig", refs.digBtn },
+		{ "Interact", refs.useBtn },
+		{ "DigSize", refs.sizeBtn },
+		{ "Sprint", refs.runBtn },
+		{ "Colony", refs.colonyBtn },
+		{ "Map", refs.mapBtn },
+	}
+	local function setTouchBindings(on: boolean)
+		for _, pr in pairsList do
+			local a = ctx:FindFirstChild(pr[1])
+			if a then
+				local existing = a:FindFirstChild("TouchButton")
+				if on and not existing then
+					local b = Instance.new("InputBinding")
+					b.Name = "TouchButton"
+					b.UIButton = pr[2]
+					b.Parent = a
+				elseif not on and existing then
+					existing:Destroy()
+				end
+			end
+		end
+	end
+
+	local function applyDevice()
+		local touch = UI.isTouch()
+		holder.Visible = touch
+		side.Visible = touch
+		refs.help.Visible = not touch
+		setTouchBindings(touch)
+		UI.applyLayout()
+	end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyDevice)
+	applyDevice()
+end
+
+-- ---------------------------------------------------------------- layout
+-- keeps the colony card, goal banner and toasts from overlapping on any screen
+function UI.applyLayout()
+	if not gui or not refs.card then
+		return
+	end
+	local vp = workspace.CurrentCamera.ViewportSize
+	local narrow = vp.X < 1000 or UI.isTouch()
+	local cardW = narrow and 230 or 290
+	refs.card.Size = UDim2.fromOffset(cardW, 0)
+	local goal = gui:FindFirstChild("Goal")
+	local toastW = math.clamp(vp.X * 0.3, 240, 330)
+	refs.toasts.Size = UDim2.fromOffset(toastW, 0)
+	local left = cardW + 24
+	local middle = vp.X - left - toastW - 24
+	if middle >= 300 then
+		-- room between the card and the toasts
+		local w = math.min(520, middle)
+		goal.Position = UDim2.fromOffset(left + (middle - w) / 2, 12)
+		goal.Size = UDim2.fromOffset(w, 0)
+		refs.toasts.Position = UDim2.new(1, -12, 0, 12)
+	elseif vp.X - left - 12 >= 300 then
+		-- goal beside the card, toasts drop below it
+		local w = math.min(520, vp.X - left - 12)
+		goal.Position = UDim2.fromOffset(left, 12)
+		goal.Size = UDim2.fromOffset(w, 0)
+		refs.toasts.Position = UDim2.new(1, -12, 0, 12 + goal.AbsoluteSize.Y + 10)
+	else
+		-- very narrow: stack goal under the card
+		goal.Position = UDim2.fromOffset(12, 12 + refs.card.AbsoluteSize.Y + 8)
+		goal.Size = UDim2.fromOffset(cardW, 0)
+		refs.toasts.Position = UDim2.new(1, -12, 0, 12)
+	end
+end
+
+-- ---------------------------------------------------------------- start
+function UI.start(deps)
+	Config, Net, Cam = deps.Config, deps.Net, deps.Cam
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	end)
+	gui = new("ScreenGui", {
+		Name = "EmpireHUD",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+		Parent = player:WaitForChild("PlayerGui"),
+	})
+	buildHUD()
+	buildPanels()
+	buildTouch()
+	UI.setDigSize(1)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(UI.applyLayout)
+	task.defer(UI.applyLayout)
+
+	Net.get("ColonyState").OnClientEvent:Connect(function(s)
+		state = s
+		refreshHUD()
+		if openPanel == "Colony" then
+			renderColonyTab()
+		end
+	end)
+	Net.get("WorldInfo").OnClientEvent:Connect(function(w)
+		world = w
+	end)
+	Net.get("Toast").OnClientEvent:Connect(function(msg, kind)
+		if typeof(msg) == "string" then
+			UI.toast(msg, kind)
+		end
+	end)
+
+	-- live bits: prompt, health, map
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			local ok, err = pcall(function()
+				UI.applyLayout()
+				refreshPrompt(deps.getContext())
+				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+				if hum then
+					refs.healthBar.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
+					refs.health.Text = string.format("Queen health %d / %d", math.floor(hum.Health), hum.MaxHealth)
+				end
+				if openPanel == "Map" then
+					renderMap()
+				end
+			end)
+			if not ok then
+				warn("[EmpireUI] ", err)
+			end
+		end
+	end)
+	Net.get("Interact"):FireServer("RequestState")
+end
+
+return UI
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX936F006AD17B407AB5CCC9C4A1CBC243"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX9020A9D488B74134BC0B39DCBF715124"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX4DD14E4768634CAC90947F7620B1C808"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+-- the simulation loops.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local folder = script.Parent
+local G = {}
+G.Config = require(ReplicatedStorage.Empire.Config)
+G.Net = require(ReplicatedStorage.Empire.Net)
+G.Soil = require(folder.Soil)
+G.Colony = require(folder.Colony)
+G.Digging = require(folder.Digging)
+G.Food = require(folder.Food)
+G.Ants = require(folder.Ants)
+G.Data = require(folder.Data)
+
+local Config, Colony, Soil = G.Config, G.Colony, G.Soil
+
+Players.CharacterAutoLoads = false
+
+-- ---------------------------------------------------------------- helpers
+function G.toast(player: Player?, msg: string, kind: string?)
+	if player and player.Parent then
+		G.Net.get("Toast"):FireClient(player, msg, kind or "info")
+	end
+end
+
+function G.fx(pos: Vector3, mat: Enum.Material, radius: number)
+	local remote = G.Net.get("DigFX")
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and (root.Position - pos).Magnitude < 160 then
+			remote:FireClient(p, pos, mat, radius)
+		end
+	end
+end
+
+function G.fxAll(pos: Vector3, mat: Enum.Material, radius: number)
+	G.Net.get("DigFX"):FireAllClients(pos, mat, radius)
+end
+
+-- ---------------------------------------------------------------- setup
+-- the backyard (only built here when the place does not already contain it)
+require(folder.WorldGen).ensure(Soil, Config)
+
+-- the player character is the queen ant rig
+if not game.StarterPlayer:FindFirstChild("StarterCharacter") then
+	local AntRig = require(ReplicatedStorage.Empire.AntRig)
+	local q = AntRig.build({ caste = "Queen", scale = Config.QUEEN.Scale, colors = Config.SPECIES.Garden, character = true })
+	q.Name = "StarterCharacter"
+	q.Parent = game.StarterPlayer
+end
+
+-- input actions: keyboard, gamepad (touch buttons are bound by the client UI)
+if not ReplicatedStorage:FindFirstChild("Inputs") then
+	local inputs = Instance.new("Folder")
+	inputs.Name = "Inputs"
+	local ctx = Instance.new("InputContext")
+	ctx.Name = "PlayContext"
+	ctx.Parent = inputs
+	local defs = {
+		{ "Dig", Enum.KeyCode.F, Enum.KeyCode.ButtonR2 },
+		{ "Interact", Enum.KeyCode.E, Enum.KeyCode.ButtonX },
+		{ "Sprint", Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3 },
+		{ "DigSize", Enum.KeyCode.R, Enum.KeyCode.ButtonB },
+		{ "Colony", Enum.KeyCode.Tab, Enum.KeyCode.ButtonY },
+		{ "Map", Enum.KeyCode.M, Enum.KeyCode.DPadUp },
+		{ "Climb", Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
+	}
+	for _, d in defs do
+		local a = Instance.new("InputAction")
+		a.Name = d[1]
+		for i, key in { d[2], d[3] } do
+			local b = Instance.new("InputBinding")
+			b.Name = i == 1 and "Keyboard" or "Gamepad"
+			b.KeyCode = key
+			b.Parent = a
+		end
+		a.Parent = ctx
+	end
+	local stick = Instance.new("InputAction")
+	stick.Name = "CameraStick"
+	stick.Type = Enum.InputActionType.Direction2D
+	local sb = Instance.new("InputBinding")
+	sb.Name = "Gamepad"
+	sb.KeyCode = Enum.KeyCode.Thumbstick2
+	sb.Parent = stick
+	stick.Parent = ctx
+	inputs.Parent = ReplicatedStorage
+end
+
+for _, name in { "Colony", "Digging", "Food", "Ants", "Data" } do
+	G[name].init(G)
+end
+G.Digging.start()
+G.Food.ensureCount()
+
+-- ---------------------------------------------------------------- plots
+local plotOwner = {} -- [plotIndex] = userId
+
+local function freePlot(): number?
+	for i = 1, #Config.PLOTS do
+		if not plotOwner[i] then
+			return i
+		end
+	end
+	return nil
+end
+
+local function broadcastWorld()
+	local plots = {}
+	for i, p in Config.PLOTS do
+		local uid = plotOwner[i]
+		local owner = uid and Players:GetPlayerByUserId(uid)
+		table.insert(plots, { index = i, x = p.X, z = p.Z, owner = owner and owner.DisplayName or nil, userId = uid })
+	end
+	G.Net.get("WorldInfo"):FireAllClients({ plots = plots, radius = Config.PLOT_RADIUS })
+end
+
+-- ---------------------------------------------------------------- characters
+local function spawnPoint(c): Vector3
+	local qc = Colony.findChamber(c, "Queen")
+	if qc then
+		return qc.floor + Vector3.new(0, 2.2, 0)
+	end
+	local o = c.origin
+	return Vector3.new(o.X, Soil.surfaceHeight(o.X, o.Z) + 2.5, o.Z)
+end
+
+local function setupCharacter(player: Player, char: Model)
+	local c = Colony.get(player)
+	local hum = char:WaitForChild("Humanoid") :: Humanoid
+	hum.WalkSpeed = Config.QUEEN.WalkSpeed
+	hum.MaxHealth = Config.QUEEN.MaxHealth
+	hum.Health = Config.QUEEN.MaxHealth
+	if c then
+		local pos = spawnPoint(c)
+		char:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0))
+	end
+	hum.Died:Connect(function()
+		G.Digging.stop(player)
+		task.wait(4)
+		if player.Parent then
+			player:LoadCharacter()
+		end
+	end)
+end
+
+local function spawnQueen(player: Player)
+	local c = Colony.get(player)
+	if not c then
+		return
+	end
+	local pos = spawnPoint(c)
+	pcall(function()
+		player:RequestStreamAroundAsync(pos, 8)
+	end)
+	if player.Parent then
+		player:LoadCharacter()
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	local plot = freePlot()
+	if not plot then
+		player:Kick("This backyard is full (4 colonies). Please join another server!")
+		return
+	end
+	plotOwner[plot] = player.UserId
+	player.CharacterAdded:Connect(function(char)
+		setupCharacter(player, char)
+	end)
+	local c = Colony.new(player, plot)
+	G.Food.seedNear(c.origin)
+	local ok, data = G.Data.load(player.UserId)
+	if not player.Parent then
+		return
+	end
+	if ok and data then
+		G.Data.restore(c, data)
+		G.toast(player, "Welcome back! Your colony is waiting underground.", "good")
+	elseif not ok then
+		G.toast(player, "Could not load your saved colony. Starting fresh (it will not overwrite your save).", "warn")
+	end
+	c.loaded = ok
+	Colony.checkObjectives(c)
+	broadcastWorld()
+	spawnQueen(player)
+	Colony.flush(c, true)
+	if not G.Data.available then
+		task.delay(6, function()
+			G.toast(player, "Saving is off until the game is published with API access on.", "info")
+		end)
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, p)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	local c = Colony.get(player)
+	for i, uid in plotOwner do
+		if uid == player.UserId then
+			plotOwner[i] = nil
+		end
+	end
+	if c then
+		G.Data.save(c)
+		Colony.destroy(c)
+	end
+	broadcastWorld()
+end)
+
+game:BindToClose(function()
+	local threads = {}
+	for _, c in Colony.colonies do
+		table.insert(threads, task.spawn(function()
+			G.Data.save(c)
+		end))
+	end
+	task.wait(RunService:IsStudio() and 1 or 5)
+end)
+
+-- ---------------------------------------------------------------- remotes
+local lastInteract = {}
+G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
+	local now = os.clock()
+	if now - (lastInteract[player] or 0) < 0.12 then
+		return
+	end
+	lastInteract[player] = now
+	local c = Colony.get(player)
+	if not c or typeof(action) ~= "string" then
+		return
+	end
+	if action == "Designate" and typeof(arg) == "string" then
+		Colony.designate(c, player, arg)
+	elseif action == "LayEgg" then
+		Colony.layEgg(c, player)
+	elseif action == "SetCaste" and typeof(arg) == "string" and Config.CASTES[arg] then
+		if c.level >= Config.CASTES[arg].Level then
+			c.nextCaste = arg
+			c.dirty = true
+		else
+			G.toast(player, Config.CASTES[arg].Display .. "s unlock at colony level " .. Config.CASTES[arg].Level .. ".", "warn")
+		end
+	elseif action == "SoldierCmd" and (arg == "Entrance" or arg == "Queen" or arg == "Patrol" or arg == "Food") then
+		c.soldierCmd = arg
+		for _, ant in c.ants do
+			if ant.caste == "Soldier" then
+				ant.path = nil
+				ant.task = "Idle"
+				ant.wait = 0
+			end
+		end
+		c.dirty = true
+	elseif action == "Upgrade" and typeof(arg) == "string" then
+		Colony.buyUpgrade(c, player, arg)
+	elseif action == "RequestState" then
+		Colony.flush(c, true)
+		broadcastWorld()
+	end
+end)
+Players.PlayerRemoving:Connect(function(player)
+	lastInteract[player] = nil
+end)
+
+-- ---------------------------------------------------------------- loops
+-- ants: 10 Hz simulation
+task.spawn(function()
+	local last = os.clock()
+	while true do
+		task.wait(0.1)
+		local now = os.clock()
+		G.Ants.tick(math.min(now - last, 0.3))
+		last = now
+	end
+end)
+
+-- snapshots: 5 Hz
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		local ok, err = pcall(G.Ants.sendSnapshots)
+		if not ok then
+			warn("[Empire] snapshot: ", err)
+		end
+	end
+end)
+
+-- brood growth, colony upkeep, HUD sync: 2 Hz
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		for _, c in Colony.colonies do
+			local ok, err = pcall(function()
+				Colony.tickBrood(c, 0.5)
+				local pop = Colony.population(c)
+				if pop > 0 then
+					c.food = math.max(0, c.food - pop * 0.004 * 0.5)
+				end
+				c.dirty = c.dirty or #c.brood > 0
+				Colony.flush(c)
+			end)
+			if not ok then
+				warn("[Empire] colony tick: ", err)
+			end
+		end
+	end
+end)
+
+-- food refill and world events
+task.spawn(function()
+	local nextCookie = os.clock() + 240
+	while true do
+		task.wait(10)
+		G.Food.ensureCount()
+		if os.clock() > nextCookie then
+			nextCookie = os.clock() + math.random(300, 480)
+			local list = {}
+			for _, c in Colony.colonies do
+				if Colony.entranceCount(c) > 0 then
+					table.insert(list, c)
+				end
+			end
+			if #list > 0 then
+				G.Food.dropCookieNear(list[math.random(1, #list)])
+			end
+		end
+	end
+end)
+
+-- autosave
+task.spawn(function()
+	while true do
+		task.wait(Config.SAVE_INTERVAL)
+		for _, c in Colony.colonies do
+			task.spawn(G.Data.save, c)
+		end
+	end
+end)
+
+-- slow day and night cycle (one day = 24 minutes)
+task.spawn(function()
+	local Lighting = game:GetService("Lighting")
+	while true do
+		task.wait(1)
+		Lighting.ClockTime = (Lighting.ClockTime + 24 / (24 * 60)) % 24
+	end
+end)
+
+print("[Empire of Ants] server ready")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX40A24EEA5F934E73BD64CE8F46641647"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
+-- a colony's tunnels when its player leaves the server.
+local Soil = {}
+
+local BEDROCK = -200
+
+function Soil.surfaceHeight(x: number, z: number): number
+	return math.noise(x / 140, z / 140, 1.3) * 4 + math.noise(x / 45, z / 45, 7.1) * 1.6 + math.noise(x / 15, z / 15, 3.3) * 0.4
+end
+
+-- Material for a solid voxel at (x, y, z); h = surface height of that column
+function Soil.materialAt(x: number, y: number, z: number, h: number): Enum.Material
+	if y < BEDROCK then
+		return Enum.Material.Basalt
+	end
+	local d = h - y
+	if d < 3 then
+		if math.noise(x / 60, z / 60, 21.7) > 0.32 then
+			return Enum.Material.Mud
+		end
+		return Enum.Material.Ground
+	end
+	if d > 4 and math.noise(x / 13, y / 11, z / 13 + 77) > 0.55 then
+		return Enum.Material.Rock -- buried pebbles
+	end
+	if d > 6 and d < 130 and math.noise(x / 38, y / 28, z / 38 + 50) > 0.38 then
+		return Enum.Material.Sand -- sand pockets
+	end
+	if d > 18 and math.noise(x / 30, y / 24, z / 30 + 100) > 0.5 then
+		return Enum.Material.Rock -- buried stones
+	end
+	if d < 45 then
+		return Enum.Material.Ground
+	elseif d < 95 then
+		return Enum.Material.Mud
+	elseif d < 145 then
+		return Enum.Material.Sandstone -- clay layer
+	end
+	if math.noise(x / 20, y / 20, z / 20 + 9) > 0.05 then
+		return Enum.Material.Rock
+	end
+	return Enum.Material.Mud
+end
+
+-- Refill a ball of air back with the right soil (voxel accurate)
+function Soil.refillBall(terrain: Terrain, center: Vector3, radius: number)
+	local r = radius + 4
+	local region = Region3.new(center - Vector3.new(r, r, r), center + Vector3.new(r, r, r)):ExpandToGrid(4)
+	local mats, occ = terrain:ReadVoxels(region, 4)
+	local size = mats.Size
+	local minP = region.CFrame.Position - region.Size / 2
+	for ix = 1, size.X do
+		local x = minP.X + (ix - 0.5) * 4
+		for iz = 1, size.Z do
+			local z = minP.Z + (iz - 0.5) * 4
+			local h = Soil.surfaceHeight(x, z)
+			for iy = 1, size.Y do
+				local y = minP.Y + (iy - 0.5) * 4
+				local p = Vector3.new(x, y, z)
+				if (p - center).Magnitude <= radius + 2 and y < h - 2 then
+					mats[ix][iy][iz] = Soil.materialAt(x, y, z, h)
+					occ[ix][iy][iz] = 1
+				end
+			end
+		end
+	end
+	terrain:WriteVoxels(region, 4, mats, occ)
+end
+
+return Soil
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5994598E5B2444008715F0F1B19C06F2"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
+-- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots).
+-- The Studio place already contains a pre-built world (World has attribute
+-- Built = true). A fresh place built from this repo builds it at server start.
+local Lighting = game:GetService("Lighting")
+
+local WorldGen = {}
+
+local function mk(class: string, props, parent: Instance)
+	local p = Instance.new(class)
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		p[k] = v
+	end
+	p.Parent = parent
+	return p
+end
+
+local function ball(p: BasePart)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	return p
+end
+
+local function cyl(name: string, a: Vector3, b: Vector3, d: number, props, parent: Instance)
+	local base = { Name = name, Shape = Enum.PartType.Cylinder, Size = Vector3.new((b - a).Magnitude, d, d), CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0) }
+	for k, v in props do
+		base[k] = v
+	end
+	return mk("Part", base, parent)
+end
+
+function WorldGen.lighting()
+	Lighting.ClockTime = 14.2
+	Lighting.GeographicLatitude = 35
+	Lighting.Brightness = 3
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 0.6
+	Lighting.Ambient = Color3.fromRGB(58, 50, 42)
+	Lighting.OutdoorAmbient = Color3.fromRGB(120, 116, 108)
+	Lighting.ShadowSoftness = 0.12
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+	atm.Density, atm.Offset, atm.Glare, atm.Haze = 0.32, 0.12, 0.2, 1.6
+	atm.Color, atm.Decay = Color3.fromRGB(205, 214, 220), Color3.fromRGB(110, 120, 130)
+	local dof = Lighting:FindFirstChildOfClass("DepthOfFieldEffect") or Instance.new("DepthOfFieldEffect", Lighting)
+	dof.FarIntensity, dof.FocusDistance, dof.InFocusRadius, dof.NearIntensity = 0.22, 30, 60, 0
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect", Lighting)
+	bloom.Intensity, bloom.Size, bloom.Threshold = 0.4, 22, 1.6
+	local cc = Lighting:FindFirstChild("ColorGrade") or Instance.new("ColorCorrectionEffect")
+	cc.Name = "ColorGrade"
+	cc.Saturation, cc.Contrast, cc.TintColor = 0.08, 0.06, Color3.fromRGB(255, 250, 242)
+	cc.Parent = Lighting
+end
+
+function WorldGen.terrain(Soil)
+	local T = workspace.Terrain
+	T:Clear()
+	pcall(function()
+		T.Decoration = false
+	end)
+	T:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(96, 74, 54))
+	T:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(70, 54, 42))
+	T:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(146, 90, 60))
+	T:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(194, 168, 120))
+	T:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(112, 106, 98))
+	T:SetMaterialColor(Enum.Material.Basalt, Color3.fromRGB(52, 50, 48))
+	local AIR = Enum.Material.Air
+	for cx = 0, 9 do
+		for cz = 0, 9 do
+			local x0, z0 = -640 + cx * 128, -640 + cz * 128
+			local nx, ny, nz = 32, 58, 32
+			local region = Region3.new(Vector3.new(x0, -216, z0), Vector3.new(x0 + nx * 4, -216 + ny * 4, z0 + nz * 4))
+			local mats, occ = table.create(nx), table.create(nx)
+			for ix = 1, nx do
+				local mx, ox = table.create(ny), table.create(ny)
+				mats[ix], occ[ix] = mx, ox
+				for iy = 1, ny do
+					mx[iy] = table.create(nz, AIR)
+					ox[iy] = table.create(nz, 0)
+				end
+			end
+			for ix = 1, nx do
+				local x = x0 + (ix - 0.5) * 4
+				for iz = 1, nz do
+					local z = z0 + (iz - 0.5) * 4
+					local h = Soil.surfaceHeight(x, z)
+					for iy = 1, ny do
+						local yb = -216 + (iy - 1) * 4
+						if yb >= h then
+							break
+						end
+						mats[ix][iy][iz] = Soil.materialAt(x, yb + 2, z, h)
+						occ[ix][iy][iz] = yb + 4 <= h and 1 or math.max(0.05, (h - yb) / 4)
+					end
+				end
+			end
+			T:WriteVoxels(region, 4, mats, occ)
+			task.wait()
+		end
+	end
+end
+
+function WorldGen.grass(Soil, plots)
+	local rng = Random.new(4242)
+	local grass = Instance.new("Folder")
+	grass.Name = "Grass"
+	grass.Parent = workspace.World
+	local sectors = {}
+	local function sector(x, z)
+		local key = math.floor((x + 600) / 200) .. "_" .. math.floor((z + 600) / 200)
+		if not sectors[key] then
+			sectors[key] = Instance.new("Model")
+			sectors[key].Name = "Grass_" .. key
+			sectors[key].Parent = grass
+		end
+		return sectors[key]
+	end
+	local function prop(p)
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.Material = Enum.Material.SmoothPlastic
+	end
+	for i = 1, 1900 do
+		local x, z = rng:NextNumber(-585, 585), rng:NextNumber(-585, 585)
+		local dens = math.noise(x / 110, z / 110, 3.9)
+		local nearPlot = false
+		for _, pc in plots do
+			if (Vector3.new(x, 0, z) - Vector3.new(pc.X, 0, pc.Z)).Magnitude < 26 then
+				nearPlot = true
+			end
+		end
+		if not nearPlot and (dens > -0.25 or rng:NextNumber() < 0.25) then
+			local y = Soil.surfaceHeight(x, z) - 0.6
+			local parent = sector(x, z)
+			local n = rng:NextInteger(3, 7)
+			local baseYaw = rng:NextNumber(0, math.pi * 2)
+			local dry = rng:NextNumber() < 0.08
+			for j = 1, n do
+				local p = Vector3.new(x + rng:NextNumber(-1.6, 1.6), y, z + rng:NextNumber(-1.6, 1.6))
+				local H = rng:NextNumber(30, 78) * (dens > 0.2 and 1.15 or 1)
+				local W = rng:NextNumber(2.0, 3.3)
+				local lean = rng:NextNumber(0.06, 0.32)
+				local h1 = H * rng:NextNumber(0.5, 0.62)
+				local h2 = H - h1
+				local base = CFrame.new(p) * CFrame.Angles(0, baseYaw + (j / n) * math.pi * 2 + rng:NextNumber(-0.4, 0.4), 0) * CFrame.Angles(0, 0, lean)
+				local g = rng:NextNumber(-12, 12)
+				local isDry = dry and j <= 2
+				local c2 = isDry and Color3.fromRGB(176 + g, 160 + g, 102) or Color3.fromRGB(84 + g, 142 + g, 50 + g * 0.5)
+				local c1 = (isDry and Color3.fromRGB(150 + g, 136 + g, 84) or Color3.fromRGB(52 + g, 96 + g, 34 + g * 0.5)):Lerp(c2, 0.55)
+				local a = Instance.new("Part")
+				prop(a)
+				a.Size = Vector3.new(0.2, h1 + 0.4, W)
+				a.CFrame = base * CFrame.new(0, (h1 + 0.4) / 2, 0)
+				a.Color = c1
+				a.Parent = parent
+				local top = base * CFrame.new(0, h1, 0) * CFrame.Angles(0, 0, lean * rng:NextNumber(0.8, 2.2) + rng:NextNumber(0.05, 0.25))
+				local b = Instance.new("WedgePart")
+				prop(b)
+				b.Size = Vector3.new(0.2, h2, W)
+				b.CFrame = top * CFrame.new(0, h2 / 2, 0)
+				b.Color = c2
+				b.Parent = parent
+			end
+		end
+		if i % 150 == 0 then
+			task.wait()
+		end
+	end
+end
+
+function WorldGen.landmarks(Soil)
+	local rng = Random.new(77)
+	local L = Instance.new("Folder")
+	L.Name = "Landmarks"
+	L.Parent = workspace.World
+	-- dandelions
+	for _, d in { { -120, -60, 230 }, { 180, 120, 260 }, { -440, 380, 200 }, { 420, -420, 240 }, { 40, 470, 210 }, { -480, -470, 250 } } do
+		local model = Instance.new("Model")
+		model.Name = "Dandelion"
+		model.Parent = L
+		local base = Vector3.new(d[1], Soil.surfaceHeight(d[1], d[2]) - 1, d[2])
+		local top = base + Vector3.new(rng:NextNumber(-0.12, 0.12), 1, rng:NextNumber(-0.12, 0.12)).Unit * d[3]
+		cyl("Stem", base, top, 5, { Color = Color3.fromRGB(96, 132, 62), Material = Enum.Material.SmoothPlastic, CanCollide = true }, model)
+		ball(mk("Part", { Name = "Receptacle", Size = Vector3.new(16, 10, 16), CFrame = CFrame.new(top), Color = Color3.fromRGB(90, 126, 56), Material = Enum.Material.SmoothPlastic, CanCollide = false }, model))
+		for ring = 1, 3 do
+			local n, r = 14 + ring * 6, 6 + ring * 7
+			for i = 1, n do
+				local cf = CFrame.new(top + Vector3.new(0, 4 - ring * 1.2, 0)) * CFrame.Angles(0, (i / n) * math.pi * 2 + ring * 0.3, 0) * CFrame.new(0, 0, -r) * CFrame.Angles(0.35 - ring * 0.12, 0, 0)
+				ball(mk("Part", { Name = "Petal", Size = Vector3.new(3.2, 0.8, 14), CFrame = cf, Color = Color3.fromRGB(255, 196 + ring * 12, 30 + ring * 6), Material = Enum.Material.SmoothPlastic, CanCollide = false }, model))
+			end
+		end
+		for _ = 1, 7 do
+			local len = rng:NextNumber(70, 120)
+			local cf = CFrame.new(base + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * CFrame.new(0, 0, -len / 2) * CFrame.Angles(0.12, 0, 0)
+			ball(mk("Part", { Name = "Leaf", Size = Vector3.new(16, 1, len), CFrame = cf, Color = Color3.fromRGB(70, 118, 44), Material = Enum.Material.SmoothPlastic, CanCollide = true }, model))
+		end
+		task.wait()
+	end
+	-- clover patches
+	for _ = 1, 14 do
+		local cx, cz = rng:NextNumber(-560, 560), rng:NextNumber(-560, 560)
+		for _ = 1, rng:NextInteger(5, 10) do
+			local x, z = cx + rng:NextNumber(-40, 40), cz + rng:NextNumber(-40, 40)
+			local model = Instance.new("Model")
+			model.Name = "Clover"
+			model.Parent = L
+			local base = Vector3.new(x, Soil.surfaceHeight(x, z) - 0.5, z)
+			local top = base + Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(24, 44), rng:NextNumber(-3, 3))
+			cyl("Stem", base, top, 1.4, { Color = Color3.fromRGB(110, 140, 80), Material = Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false }, model)
+			local yaw = rng:NextNumber(0, 6.28)
+			for i = 1, 3 do
+				local cf = CFrame.new(top) * CFrame.Angles(0, yaw + i * (math.pi * 2 / 3), 0) * CFrame.new(0, 0, -6) * CFrame.Angles(0.18, 0, 0)
+				ball(mk("Part", { Name = "Leaflet", Size = Vector3.new(11, 0.5, 12), CFrame = cf, Color = Color3.fromRGB(62, 120, 48), Material = Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false }, model))
+				ball(mk("Part", { Name = "Mark", Size = Vector3.new(6, 0.55, 4), CFrame = cf * CFrame.new(0, 0.05, 1), Color = Color3.fromRGB(150, 186, 120), Material = Enum.Material.SmoothPlastic, CanCollide = false, CanQuery = false }, model))
+			end
+		end
+		task.wait()
+	end
+	-- pebbles (half-buried terrain rock) and twigs
+	for _ = 1, 70 do
+		local x, z = rng:NextNumber(-580, 580), rng:NextNumber(-580, 580)
+		local r = rng:NextNumber(3, 12)
+		workspace.Terrain:FillBall(Vector3.new(x, Soil.surfaceHeight(x, z) - r * 0.35, z), r, Enum.Material.Rock)
+	end
+	for _ = 1, 22 do
+		local x, z = rng:NextNumber(-560, 560), rng:NextNumber(-560, 560)
+		local len, d = rng:NextNumber(50, 150), rng:NextNumber(3.5, 7)
+		local cf = CFrame.new(x, Soil.surfaceHeight(x, z) + d * 0.35, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+		mk("Part", { Name = "Twig", Shape = Enum.PartType.Cylinder, Size = Vector3.new(len, d, d), CFrame = cf, Color = Color3.fromRGB(96 + rng:NextInteger(-10, 10), 78, 60), Material = Enum.Material.Wood, CanCollide = true }, L)
+	end
+end
+
+function WorldGen.edges()
+	local W = workspace.World
+	local rng = Random.new(91)
+	-- house wall (north)
+	local house = Instance.new("Model")
+	house.Name = "House"
+	house.Parent = W
+	mk("Part", { Name = "Foundation", Size = Vector3.new(1400, 280, 60), Position = Vector3.new(0, 60, -630), Color = Color3.fromRGB(150, 147, 140), Material = Enum.Material.Concrete }, house)
+	mk("Part", { Name = "Footing", Size = Vector3.new(1400, 60, 120), Position = Vector3.new(0, -60, -640), Color = Color3.fromRGB(130, 128, 122), Material = Enum.Material.Concrete }, house)
+	for i = 0, 10 do
+		mk("Part", { Name = "Siding", Size = Vector3.new(1400, 166, 18), CFrame = CFrame.new(0, 283 + i * 160, -612) * CFrame.Angles(-0.06, 0, 0), Color = Color3.fromRGB(196, 204, 210), Material = Enum.Material.WoodPlanks }, house)
+	end
+	mk("Part", { Name = "Downspout", Size = Vector3.new(90, 1700, 70), Position = Vector3.new(380, 1050, -560), Color = Color3.fromRGB(226, 226, 222), Material = Enum.Material.SmoothPlastic }, house)
+	mk("Part", { Name = "DownspoutElbow", Size = Vector3.new(90, 90, 170), CFrame = CFrame.new(380, 220, -500) * CFrame.Angles(-0.6, 0, 0), Color = Color3.fromRGB(226, 226, 222), Material = Enum.Material.SmoothPlastic }, house)
+	mk("Part", { Name = "SplashBlock", Size = Vector3.new(140, 14, 260), Position = Vector3.new(380, 5, -430), Color = Color3.fromRGB(160, 158, 150), Material = Enum.Material.Concrete }, house)
+	workspace.Terrain:FillBlock(CFrame.new(380, -2, -360), Vector3.new(220, 8, 120), Enum.Material.Mud)
+	-- fence (east)
+	local fence = Instance.new("Model")
+	fence.Name = "Fence"
+	fence.Parent = W
+	local z = -640
+	while z < 640 do
+		mk("Part", { Name = "Board", Size = Vector3.new(18, 1300, 138), Position = Vector3.new(624, 560, z + 69), Color = Color3.fromRGB(150 + rng:NextInteger(-12, 12), 118 + rng:NextInteger(-10, 10), 86), Material = Enum.Material.Wood }, fence)
+		z += 142
+	end
+	for _, y in { 300, 1000 } do
+		mk("Part", { Name = "Rail", Size = Vector3.new(40, 90, 1300), Position = Vector3.new(650, y, 0), Color = Color3.fromRGB(128, 100, 72), Material = Enum.Material.Wood }, fence)
+	end
+	-- sidewalk (south)
+	local sw = Instance.new("Model")
+	sw.Name = "Sidewalk"
+	sw.Parent = W
+	for i = 0, 4 do
+		mk("Part", { Name = "Slab", Size = Vector3.new(256, 60, 600), Position = Vector3.new(-512 + i * 260, -20, 920), Color = Color3.fromRGB(176, 174, 166), Material = Enum.Material.Concrete }, sw)
+	end
+	-- garden edging + flowers (west)
+	local gd = Instance.new("Model")
+	gd.Name = "Garden"
+	gd.Parent = W
+	local zz = -640
+	while zz < 640 do
+		mk("Part", { Name = "Brick", Size = Vector3.new(90, 70, 188), Position = Vector3.new(-635, 22, zz + 95), Color = Color3.fromRGB(150 + rng:NextInteger(-14, 14), 70, 52), Material = Enum.Material.Brick }, gd)
+		zz += 194
+	end
+	mk("Part", { Name = "Mulch", Size = Vector3.new(700, 40, 1400), Position = Vector3.new(-1030, 30, 0), Color = Color3.fromRGB(92, 58, 40), Material = Enum.Material.Wood, CanCollide = false }, gd)
+	for _ = 1, 7 do
+		local x, z2 = -760 - rng:NextNumber(0, 400), rng:NextNumber(-560, 560)
+		local h = rng:NextNumber(900, 1500)
+		mk("Part", { Name = "FlowerStem", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 26, 26), CFrame = CFrame.new(x, 50 + h / 2, z2) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(80, 128, 60), Material = Enum.Material.SmoothPlastic, CanCollide = false }, gd)
+		local col = ({ Color3.fromRGB(220, 60, 80), Color3.fromRGB(250, 200, 60), Color3.fromRGB(240, 120, 170), Color3.fromRGB(250, 250, 245) })[rng:NextInteger(1, 4)]
+		for k = 1, 6 do
+			ball(mk("Part", { Name = "Petal", Size = Vector3.new(110, 260, 60), CFrame = CFrame.new(x, 50 + h + 90, z2) * CFrame.Angles(0, k * math.pi / 3, 0) * CFrame.new(0, 0, -40) * CFrame.Angles(-0.3, 0, 0), Color = col, Material = Enum.Material.SmoothPlastic, CanCollide = false }, gd))
+		end
+	end
+	-- giant tree beyond the fence + roots under the lawn
+	local tree = Instance.new("Model")
+	tree.Name = "Tree"
+	tree.Parent = W
+	mk("Part", { Name = "Trunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(2040, 520, 520), CFrame = CFrame.new(1150, 1000, -520) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(90, 76, 62), Material = Enum.Material.Wood }, tree)
+	for _ = 1, 9 do
+		ball(mk("Part", { Name = "Canopy", Size = Vector3.new(rng:NextNumber(1200, 1900), rng:NextNumber(700, 1000), rng:NextNumber(1200, 1900)), Position = Vector3.new(1150 + rng:NextNumber(-900, 600), 2100 + rng:NextNumber(-200, 300), -520 + rng:NextNumber(-900, 900)), Color = Color3.fromRGB(52, 92, 40), Material = Enum.Material.LeafyGrass, CanCollide = false }, tree))
+	end
+	local roots = Instance.new("Model")
+	roots.Name = "Roots"
+	roots.Parent = W
+	for _ = 1, 9 do
+		local a = Vector3.new(640, rng:NextNumber(-90, -14), rng:NextNumber(-600, -100))
+		local b = a + Vector3.new(-rng:NextNumber(250, 600), rng:NextNumber(-40, 20), rng:NextNumber(-120, 220))
+		local d = rng:NextNumber(7, 18)
+		cyl("Root", a, b, d, { Color = Color3.fromRGB(110, 82, 58), Material = Enum.Material.Wood }, roots)
+		for _ = 1, 3 do
+			local p = a:Lerp(b, rng:NextNumber(0.2, 0.9))
+			local q = p + Vector3.new(rng:NextNumber(-70, 70), rng:NextNumber(-50, 10), rng:NextNumber(-70, 70))
+			cyl("Rootlet", p, q, d * 0.45, { Color = Color3.fromRGB(128, 98, 70), Material = Enum.Material.Wood }, roots)
+		end
+	end
+	-- invisible boundary
+	local bd = Instance.new("Folder")
+	bd.Name = "Boundary"
+	bd.Parent = W
+	for _, d in { { Vector3.new(0, 200, -603), Vector3.new(1220, 800, 6) }, { Vector3.new(0, 200, 603), Vector3.new(1220, 800, 6) }, { Vector3.new(-603, 200, 0), Vector3.new(6, 800, 1220) }, { Vector3.new(603, 200, 0), Vector3.new(6, 800, 1220) } } do
+		mk("Part", { Name = "Wall", Position = d[1], Size = d[2], Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false }, bd)
+	end
+end
+
+-- builds everything once; the Studio place ships with World.Built = true
+function WorldGen.ensure(Soil, Config)
+	local world = workspace:FindFirstChild("World")
+	if world and world:GetAttribute("Built") then
+		return false
+	end
+	if not world then
+		world = Instance.new("Folder")
+		world.Name = "World"
+		world.Parent = workspace
+	end
+	world:ClearAllChildren()
+	WorldGen.lighting()
+	WorldGen.terrain(Soil)
+	WorldGen.edges()
+	WorldGen.landmarks(Soil)
+	WorldGen.grass(Soil, Config.PLOTS)
+	world:SetAttribute("Built", true)
+	return true
+end
+
+return WorldGen
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX651CEB07FF624593A6A09899FD8BBB70"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+-- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
+local Players = game:GetService("Players")
+
+local Colony = {}
+local G, Config, Soil
+
+local colonies = {} -- [userId] = colony
+Colony.colonies = colonies
+
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+
+local BROOD_LOOK = {
+	Egg = { size = Vector3.new(0.95, 0.68, 0.68), color = Color3.fromRGB(246, 242, 228) },
+	Larva = { size = Vector3.new(1.75, 1.05, 1.05), color = Color3.fromRGB(242, 232, 204) },
+	Pupa = { size = Vector3.new(2.35, 1.2, 1.2), color = Color3.fromRGB(212, 184, 138) },
+}
+Colony.BROOD_FLAGS = { Egg = 6, Larva = 7, Pupa = 8 }
+
+local OBJECTIVES = {
+	{ text = "Walk to a good spot in your patch and hold F to start digging", done = function(c) return Colony.entranceCount(c) > 0 end },
+	{ text = "Keep holding F and aim down. Dig 20 deep", done = function(c) return c.maxDepth >= 20 end },
+	{ text = "Press R for Chamber size, dig out a big room, then press E inside it and pick Queen Chamber", done = function(c) return Colony.findChamber(c, "Queen") ~= nil end },
+	{ text = "Stand in your Queen Chamber and press E to lay 3 eggs", done = function(c) return c.eggsLaid >= 3 end },
+	{ text = "Wait for your first workers to hatch (egg, larva, pupa, ant)", done = function(c) return Colony.population(c) >= 1 end },
+	{ text = "Dig another room and make it a Nursery", done = function(c) return Colony.findChamber(c, "Nursery") ~= nil end },
+	{ text = "Dig a Food Storage room so workers can stock food", done = function(c) return Colony.findChamber(c, "Food") ~= nil end },
+	{ text = "Grow to 5 ants to unlock Scouts (Tab to choose eggs)", done = function(c) return Colony.population(c) >= 5 end },
+	{ text = "Dig a Worker Chamber for more room", done = function(c) return Colony.findChamber(c, "Worker") ~= nil end },
+	{ text = "Grow to 12 ants to unlock Soldiers and upgrades", done = function(c) return Colony.population(c) >= 12 end },
+	{ text = "Grow to 25 ants", done = function(c) return Colony.population(c) >= 25 end },
+	{ text = "Grow to 50 ants and rule the backyard", done = function(c) return Colony.population(c) >= 50 end },
+	{ text = "Keep growing your empire!", done = function() return false end },
+}
+Colony.OBJECTIVE_COUNT = #OBJECTIVES
+
+function Colony.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+end
+
+-- ---------------------------------------------------------------- create
+function Colony.new(player: Player, plotIndex: number)
+	local p = Config.PLOTS[plotIndex]
+	local origin = Vector3.new(p.X, Soil.surfaceHeight(p.X, p.Z), p.Z)
+	local folder = Instance.new("Folder")
+	folder.Name = "Colony_" .. player.UserId
+	folder.Parent = workspace:WaitForChild("Colonies")
+	local c = {
+		owner = player,
+		userId = player.UserId,
+		plot = plotIndex,
+		origin = origin,
+		folder = folder,
+		species = "Garden",
+		food = Config.BASE.StartFood,
+		foodCap = Config.BASE.FoodCap,
+		housing = Config.BASE.Housing,
+		broodCap = Config.BASE.Brood,
+		nodes = {},
+		nextNode = 1,
+		chambers = {},
+		nextChamber = 1,
+		brood = {},
+		nextBrood = 1,
+		ants = {},
+		counts = { Worker = 0, Scout = 0, Soldier = 0 },
+		nextCaste = "Worker",
+		soldierCmd = "Entrance",
+		upgrades = { Digging = 0, Brood = 0, Foraging = 0 },
+		level = 1,
+		objective = 1,
+		eggsLaid = 0,
+		maxDepth = 0,
+		known = {},
+		layReadyAt = 0,
+		dirty = true,
+		lastSent = 0,
+		loaded = false,
+	}
+	colonies[player.UserId] = c
+	return c
+end
+
+function Colony.get(player: Player)
+	return colonies[player.UserId]
+end
+
+function Colony.population(c): number
+	return c.counts.Worker + c.counts.Scout + c.counts.Soldier
+end
+
+function Colony.broodCount(c): number
+	return #c.brood
+end
+
+-- ---------------------------------------------------------------- graph
+function Colony.addNode(c, pos: Vector3, r: number, entrance: boolean?, linkTo: number?, forceId: number?)
+	local id = forceId or c.nextNode
+	c.nextNode = math.max(c.nextNode, id + 1)
+	local n = { id = id, pos = pos, r = r, links = {}, entrance = entrance or false }
+	c.nodes[id] = n
+	if linkTo and c.nodes[linkTo] then
+		n.links[linkTo] = true
+		c.nodes[linkTo].links[id] = true
+	end
+	if not forceId then
+		for oid, o in c.nodes do
+			if oid ~= id and not n.links[oid] and not (o.entrance and entrance) then
+				if (o.pos - pos).Magnitude < (o.r + r) * 0.7 then
+					n.links[oid] = true
+					o.links[id] = true
+				end
+			end
+		end
+	end
+	c.dirty = true
+	return n
+end
+
+function Colony.link(c, a: number, b: number)
+	if c.nodes[a] and c.nodes[b] and a ~= b then
+		c.nodes[a].links[b] = true
+		c.nodes[b].links[a] = true
+	end
+end
+
+function Colony.nearestNode(c, pos: Vector3, maxDist: number?)
+	local best, bd = nil, maxDist or math.huge
+	for _, n in c.nodes do
+		local d = (n.pos - pos).Magnitude
+		if d < bd then
+			best, bd = n, d
+		end
+	end
+	return best
+end
+
+function Colony.invalidateFloors(c, pos: Vector3, radius: number)
+	for _, n in c.nodes do
+		if not n.entrance and (n.pos - pos).Magnitude < radius + n.r + 2 then
+			n.floor = nil
+		end
+	end
+end
+
+function Colony.floor(c, id: number): Vector3
+	local n = c.nodes[id]
+	if not n then
+		return c.origin
+	end
+	if n.floor then
+		return n.floor
+	end
+	if n.entrance then
+		n.floor = Vector3.new(n.pos.X, Soil.surfaceHeight(n.pos.X, n.pos.Z) - 0.4, n.pos.Z)
+	else
+		local hit = workspace:Raycast(n.pos + Vector3.new(0, 1, 0), Vector3.new(0, -(n.r + 10), 0), terrainOnly)
+		n.floor = hit and hit.Position or (n.pos - Vector3.new(0, n.r * 0.8, 0))
+	end
+	return n.floor
+end
+
+-- breadth-first search over the tunnel graph
+function Colony.path(c, a: number, b: number)
+	if a == b then
+		return { a }
+	end
+	if not c.nodes[a] or not c.nodes[b] then
+		return nil
+	end
+	local prev = { [a] = a }
+	local queue = { a }
+	local head = 1
+	while head <= #queue do
+		local id = queue[head]
+		head += 1
+		for nb in c.nodes[id].links do
+			if not prev[nb] and c.nodes[nb] then
+				prev[nb] = id
+				if nb == b then
+					local out = { b }
+					local cur = b
+					while cur ~= a do
+						cur = prev[cur]
+						table.insert(out, 1, cur)
+					end
+					return out
+				end
+				table.insert(queue, nb)
+			end
+		end
+	end
+	return nil
+end
+
+function Colony.entranceCount(c): number
+	local n = 0
+	for _, node in c.nodes do
+		if node.entrance then
+			n += 1
+		end
+	end
+	return n
+end
+
+function Colony.nearestEntrance(c, pos: Vector3)
+	local best, bd = nil, math.huge
+	for _, n in c.nodes do
+		if n.entrance then
+			local d = (Vector3.new(n.pos.X, 0, n.pos.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
+			if d < bd then
+				best, bd = n, d
+			end
+		end
+	end
+	return best
+end
+
+function Colony.randomNode(c, rng: Random)
+	local ids = {}
+	for id, n in c.nodes do
+		if not n.entrance then
+			table.insert(ids, id)
+		end
+	end
+	if #ids == 0 then
+		return nil
+	end
+	return c.nodes[ids[rng:NextInteger(1, #ids)]]
+end
+
+-- share of open space in a ball (used to check a room is big enough)
+function Colony.airFraction(center: Vector3, radius: number): number
+	local region = Region3.new(center - Vector3.one * radius, center + Vector3.one * radius):ExpandToGrid(4)
+	local _, occ = workspace.Terrain:ReadVoxels(region, 4)
+	local size = occ.Size
+	local minP = region.CFrame.Position - region.Size / 2
+	local air, total = 0, 0
+	for ix = 1, size.X do
+		for iy = 1, size.Y do
+			for iz = 1, size.Z do
+				local p = minP + Vector3.new(ix - 0.5, iy - 0.5, iz - 0.5) * 4
+				if (p - center).Magnitude <= radius then
+					total += 1
+					if occ[ix][iy][iz] < 0.5 then
+						air += 1
+					end
+				end
+			end
+		end
+	end
+	return total > 0 and air / total or 0
+end
+
+-- ---------------------------------------------------------------- chambers
+function Colony.findChamber(c, ctype: string)
+	for _, ch in c.chambers do
+		if ch.type == ctype then
+			return ch
+		end
+	end
+	return nil
+end
+
+function Colony.chambersOf(c, ctype: string)
+	local out = {}
+	for _, ch in c.chambers do
+		if ch.type == ctype then
+			table.insert(out, ch)
+		end
+	end
+	return out
+end
+
+function Colony.chamberAt(c, pos: Vector3)
+	for _, ch in c.chambers do
+		if (ch.center - pos).Magnitude < 13 then
+			return ch
+		end
+	end
+	return nil
+end
+
+function Colony.recalc(c)
+	local housing, brood, foodCap = Config.BASE.Housing, Config.BASE.Brood, Config.BASE.FoodCap
+	for _, ch in c.chambers do
+		local d = Config.CHAMBERS[ch.type]
+		housing += d.Housing or 0
+		brood += d.Brood or 0
+		foodCap += d.FoodCap or 0
+	end
+	c.housing, c.broodCap, c.foodCap = housing, brood, foodCap
+	c.food = math.min(c.food, foodCap)
+end
+
+local function chamberFloor(center: Vector3): Vector3
+	local hit = workspace:Raycast(center + Vector3.new(0, 1, 0), Vector3.new(0, -20, 0), terrainOnly)
+	return hit and hit.Position or (center - Vector3.new(0, 4, 0))
+end
+
+function Colony.buildChamberVisual(c, ch)
+	local def = Config.CHAMBERS[ch.type]
+	local holder = Instance.new("Part")
+	holder.Name = "Chamber_" .. ch.type
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(1, 1, 1)
+	holder.Position = ch.center + Vector3.new(0, 2, 0)
+	local light = Instance.new("PointLight")
+	light.Color = def.Light
+	light.Brightness = 0.7
+	light.Range = 24
+	light.Shadows = true
+	light.Parent = holder
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(160, 26)
+	bb.StudsOffset = Vector3.new(0, 3, 0)
+	bb.MaxDistance = 45
+	bb.LightInfluence = 0
+	bb.AlwaysOnTop = false
+	local tl = Instance.new("TextLabel")
+	tl.BackgroundTransparency = 1
+	tl.Size = UDim2.fromScale(1, 1)
+	tl.Text = def.Display
+	tl.TextColor3 = Color3.fromRGB(255, 236, 200)
+	tl.TextTransparency = 0.25
+	tl.TextStrokeTransparency = 0.6
+	tl.FontFace = Font.fromEnum(Enum.Font.BuilderSansBold)
+	tl.TextScaled = true
+	tl.Parent = bb
+	bb.Parent = holder
+	holder.Parent = c.folder
+	ch.visual = holder
+end
+
+function Colony.addChamber(c, ctype: string, center: Vector3, nodeId: number, forceId: number?)
+	local id = forceId or c.nextChamber
+	c.nextChamber = math.max(c.nextChamber, id + 1)
+	local ch = { id = id, type = ctype, center = center, node = nodeId, floor = chamberFloor(center) }
+	Colony.buildChamberVisual(c, ch)
+	c.chambers[id] = ch
+	Colony.recalc(c)
+	c.dirty = true
+	return ch
+end
+
+function Colony.designate(c, player: Player, ctype: string)
+	local def = Config.CHAMBERS[ctype]
+	if not def then
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local p = root.Position
+	if Soil.surfaceHeight(p.X, p.Z) - p.Y < Config.CHAMBER_MIN_DEPTH then
+		return G.toast(player, "Chambers must be underground. Dig deeper first.", "warn")
+	end
+	if not G.Digging.inPlot(c, p) then
+		return G.toast(player, "This is outside your colony's land.", "warn")
+	end
+	if #Colony.chambersOf(c, ctype) >= def.Max then
+		return G.toast(player, "You already have the most " .. def.Display .. " rooms allowed.", "warn")
+	end
+	local center = p + Vector3.new(0, 3, 0)
+	for _, ch in c.chambers do
+		if (ch.center - center).Magnitude < Config.CHAMBER_MIN_SPACING then
+			return G.toast(player, "This room is already your " .. Config.CHAMBERS[ch.type].Display .. ". Dig a new room further away.", "warn")
+		end
+	end
+	if Colony.airFraction(center, Config.CHAMBER_CHECK_RADIUS) < Config.CHAMBER_MIN_AIR then
+		return G.toast(player, "Room too small. Press R for Chamber size and dig it bigger.", "warn")
+	end
+	local node = Colony.nearestNode(c, center, 6)
+	if not node then
+		local near = Colony.nearestNode(c, center, 24)
+		node = Colony.addNode(c, center, 9, false, near and near.id)
+	end
+	Colony.addChamber(c, ctype, center, node.id)
+	G.toast(player, def.Display .. " built! " .. def.Desc, "good")
+	Colony.checkObjectives(c)
+end
+
+-- ---------------------------------------------------------------- brood
+local function broodPart(c, b)
+	local look = BROOD_LOOK[b.stage]
+	local p = b.part
+	if not p then
+		p = Instance.new("Part")
+		p.Name = "Brood"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Reflectance = 0.05
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+		p.Parent = c.folder
+		b.part = p
+	end
+	local mult = b.caste == "Soldier" and 1.3 or 1
+	p.Size = look.size * mult
+	p.Color = look.color
+	return p
+end
+
+local function broodSlotPos(c, ch, slot: number): Vector3
+	local a = slot * 2.39996
+	local r = 1.0 + math.sqrt(slot) * 1.15
+	local off = Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+	local hit = workspace:Raycast(ch.center + off + Vector3.new(0, 2, 0), Vector3.new(0, -24, 0), terrainOnly)
+	return hit and hit.Position or (ch.floor + off)
+end
+
+function Colony.placeBrood(c, b, ch)
+	b.chamber = ch.id
+	local slot = 0
+	for _, o in c.brood do
+		if o ~= b and o.chamber == ch.id and not o.carrier then
+			slot += 1
+		end
+	end
+	local p = broodPart(c, b)
+	local pos = broodSlotPos(c, ch, slot)
+	p.CFrame = CFrame.new(pos + Vector3.new(0, p.Size.Y / 2, 0)) * CFrame.Angles(0, slot * 1.3, 0)
+	p.Transparency = 0
+end
+
+function Colony.layEgg(c, player: Player)
+	local qc = Colony.findChamber(c, "Queen")
+	if not qc then
+		return G.toast(player, "Make a Queen Chamber first: dig a big room and press E inside it.", "warn")
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	if (root.Position - qc.center).Magnitude > 16 then
+		return G.toast(player, "Go to your Queen Chamber to lay eggs.", "warn")
+	end
+	local now = os.clock()
+	if now < c.layReadyAt then
+		return
+	end
+	local caste = c.nextCaste
+	local cdef = Config.CASTES[caste]
+	if not cdef or c.level < cdef.Level then
+		caste = "Worker"
+		cdef = Config.CASTES.Worker
+	end
+	if #c.brood >= c.broodCap then
+		return G.toast(player, "Brood is full (" .. c.broodCap .. "). Dig a Nursery for more room.", "warn")
+	end
+	if Colony.population(c) + #c.brood >= c.housing then
+		return G.toast(player, "No room for more ants. Dig a Worker Chamber or Expansion.", "warn")
+	end
+	if c.food < cdef.EggCost then
+		return G.toast(player, "Not enough food. A " .. cdef.Display .. " egg needs " .. cdef.EggCost .. " food.", "warn")
+	end
+	c.food -= cdef.EggCost
+	c.layReadyAt = now + Config.BROOD.LayCooldown
+	local b = { id = c.nextBrood, caste = caste, stage = "Egg", t = 0 }
+	c.nextBrood += 1
+	table.insert(c.brood, b)
+	Colony.placeBrood(c, b, qc)
+	c.eggsLaid += 1
+	char:SetAttribute("LayingUntil", workspace:GetServerTimeNow() + 1.3)
+	c.dirty = true
+	Colony.checkObjectives(c)
+end
+
+function Colony.removeBrood(c, b)
+	local i = table.find(c.brood, b)
+	if i then
+		table.remove(c.brood, i)
+	end
+	if b.part then
+		b.part:Destroy()
+		b.part = nil
+	end
+	c.dirty = true
+end
+
+function Colony.setBroodStage(c, b, stage: string)
+	b.stage = stage
+	b.t = 0
+	if b.part then
+		local pos = b.part.Position - Vector3.new(0, b.part.Size.Y / 2, 0)
+		broodPart(c, b)
+		b.part.CFrame = CFrame.new(pos + Vector3.new(0, b.part.Size.Y / 2, 0)) * b.part.CFrame.Rotation
+	end
+	c.dirty = true
+end
+
+-- brood that should be carried from the queen chamber to a nursery with space
+function Colony.broodNeedingMove(c)
+	local nurseries = Colony.chambersOf(c, "Nursery")
+	if #nurseries == 0 then
+		return nil
+	end
+	for _, b in c.brood do
+		if not b.carrier and not b.reserved then
+			local ch = c.chambers[b.chamber]
+			if ch and ch.type ~= "Nursery" then
+				return b, nurseries[math.random(1, #nurseries)]
+			end
+		end
+	end
+	return nil
+end
+
+function Colony.tickBrood(c, dt: number)
+	local mult = 1 + 0.2 * c.upgrades.Brood
+	-- claustral founding: until the first workers hatch, the queen feeds the
+	-- larvae from her own body reserves, so a new colony can never starve
+	local founding = Colony.population(c) == 0
+	if founding and c.food < 8 then
+		c.food = math.min(c.foodCap, c.food + 0.25 * dt)
+	end
+	for i = #c.brood, 1, -1 do
+		local b = c.brood[i]
+		local cdef = Config.CASTES[b.caste]
+		if b.stage == "Egg" then
+			b.t += dt * mult
+			if b.t >= Config.BROOD.EggTime then
+				Colony.setBroodStage(c, b, "Larva")
+			end
+		elseif b.stage == "Larva" then
+			local need = founding and 0 or cdef.LarvaFood / Config.BROOD.LarvaTime * dt * mult
+			if c.food >= need then
+				c.food -= need
+				b.t += dt * mult
+				b.hungry = false
+			else
+				if not b.hungry then
+					G.toast(c.owner, "Your larvae are hungry! Workers need to bring food.", "warn")
+				end
+				b.hungry = true
+			end
+			if b.t >= Config.BROOD.LarvaTime then
+				Colony.setBroodStage(c, b, "Pupa")
+			end
+		elseif b.stage == "Pupa" then
+			b.t = math.min(b.t + dt * mult, Config.BROOD.PupaTime)
+			if b.t >= Config.BROOD.PupaTime and not b.carrier then
+				local ch = c.chambers[b.chamber]
+				local at = b.part and b.part.Position or (ch and ch.floor) or c.origin
+				local nodeId = ch and ch.node or nil
+				Colony.removeBrood(c, b)
+				G.Ants.spawn(c, b.caste, at, nodeId)
+				if Colony.population(c) == 1 then
+					G.toast(c.owner, "Your first worker hatched! She will look for food.", "good")
+				end
+				Colony.checkObjectives(c)
+			end
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- food, levels, upgrades
+function Colony.addFood(c, amount: number)
+	c.food = math.clamp(c.food + amount, 0, c.foodCap)
+	c.dirty = true
+end
+
+function Colony.updateLevel(c)
+	local pop = Colony.population(c)
+	local lvl = 1
+	for i, need in Config.LEVELS do
+		if pop >= need then
+			lvl = i
+		end
+	end
+	if lvl > c.level then
+		c.level = lvl
+		local unlocked = {}
+		for caste, d in Config.CASTES do
+			if d.Level == lvl then
+				table.insert(unlocked, d.Display .. "s")
+			end
+		end
+		local msg = "Colony level " .. lvl .. "!"
+		if #unlocked > 0 then
+			msg ..= " Unlocked: " .. table.concat(unlocked, ", ") .. " (Tab)"
+		end
+		if lvl == 3 then
+			msg ..= " Upgrades unlocked."
+		end
+		G.toast(c.owner, msg, "good")
+		c.dirty = true
+	end
+end
+
+function Colony.buyUpgrade(c, player: Player, key: string)
+	local def = Config.UPGRADES[key]
+	if not def then
+		return
+	end
+	if c.level < 3 then
+		return G.toast(player, "Upgrades unlock at colony level 3 (12 ants).", "warn")
+	end
+	local lvl = c.upgrades[key]
+	local cost = def.Costs[lvl + 1]
+	if not cost then
+		return G.toast(player, def.Display .. " is fully upgraded.", "info")
+	end
+	if c.food < cost then
+		return G.toast(player, "Not enough food. Need " .. cost .. ".", "warn")
+	end
+	c.food -= cost
+	c.upgrades[key] = lvl + 1
+	G.toast(player, def.Display .. " level " .. (lvl + 1) .. "!", "good")
+	c.dirty = true
+end
+
+function Colony.checkObjectives(c)
+	local changed = false
+	-- if the player already did a later goal (for example built the Queen
+	-- Chamber before reaching 20 deep), jump past everything up to it
+	for i = #OBJECTIVES - 1, c.objective + 1, -1 do
+		if OBJECTIVES[i].done(c) then
+			c.objective = i
+			changed = true
+			break
+		end
+	end
+	while c.objective < #OBJECTIVES and OBJECTIVES[c.objective].done(c) do
+		c.objective += 1
+		changed = true
+	end
+	if changed then
+		G.toast(c.owner, "New goal: " .. OBJECTIVES[c.objective].text, "goal")
+		c.dirty = true
+	end
+	Colony.updateLevel(c)
+end
+
+-- ---------------------------------------------------------------- state for the owner's HUD
+function Colony.snapshot(c)
+	local broodCounts = { Egg = 0, Larva = 0, Pupa = 0, Hungry = 0 }
+	for _, b in c.brood do
+		broodCounts[b.stage] += 1
+		if b.hungry then
+			broodCounts.Hungry += 1
+		end
+	end
+	local chambers = {}
+	for _, ch in c.chambers do
+		table.insert(chambers, { id = ch.id, type = ch.type, pos = ch.center })
+	end
+	local entrances = {}
+	for _, n in c.nodes do
+		if n.entrance then
+			table.insert(entrances, n.pos)
+		end
+	end
+	local food = {}
+	for id in c.known do
+		local f = G.Food.get(id)
+		if f then
+			table.insert(food, { pos = f.pos, kind = f.kind, pieces = f.pieces })
+		end
+	end
+	local nextLevel = Config.LEVELS[c.level + 1]
+	return {
+		species = Config.SPECIES[c.species].Display,
+		level = c.level,
+		nextLevelAt = nextLevel,
+		population = Colony.population(c),
+		counts = c.counts,
+		food = math.floor(c.food),
+		foodCap = c.foodCap,
+		housing = c.housing,
+		broodCap = c.broodCap,
+		brood = broodCounts,
+		chambers = chambers,
+		entrances = entrances,
+		knownFood = food,
+		nextCaste = c.nextCaste,
+		soldierCmd = c.soldierCmd,
+		upgrades = c.upgrades,
+		objective = OBJECTIVES[c.objective].text,
+		objectiveIndex = c.objective,
+		objectiveCount = #OBJECTIVES,
+		plotCenter = c.origin,
+		plotRadius = Config.PLOT_RADIUS,
+		maxDepth = math.floor(c.maxDepth),
+		saving = G.Data.available,
+	}
+end
+
+function Colony.flush(c, force: boolean?)
+	if not c.dirty and not force then
+		return
+	end
+	local now = os.clock()
+	if not force and now - c.lastSent < 0.35 then
+		return
+	end
+	c.dirty = false
+	c.lastSent = now
+	if c.owner.Parent then
+		G.Net.get("ColonyState"):FireClient(c.owner, Colony.snapshot(c))
+	end
+end
+
+-- ---------------------------------------------------------------- remove (player left)
+function Colony.destroy(c)
+	colonies[c.userId] = nil
+	G.Ants.removeColony(c)
+	for _, b in c.brood do
+		if b.part then
+			b.part:Destroy()
+		end
+	end
+	c.folder:Destroy()
+	-- give the soil back so the next colony gets a fresh patch
+	local i = 0
+	for _, n in c.nodes do
+		Soil.refillBall(workspace.Terrain, n.pos, n.r)
+		i += 1
+		if i % 25 == 0 then
+			task.wait()
+		end
+	end
+end
+
+return Colony
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX16BE27FEC867448FA48FD760395F39F6"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+-- the dig button, the server bites soil in front of the queen (speed depends
+-- on the soil), opens the tunnel and records it in the colony's tunnel graph.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Digging = {}
+local G, Config, Soil, Colony
+
+local states = {} -- [player] = dig state
+
+function Digging.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+	Colony = g.Colony
+end
+
+function Digging.inPlot(c, p: Vector3): boolean
+	local d = Vector3.new(p.X - c.origin.X, 0, p.Z - c.origin.Z).Magnitude
+	return d <= Config.PLOT_RADIUS
+end
+
+local function sampleMaterial(target: Vector3): Enum.Material
+	local region = Region3.new(target - Vector3.new(2, 2, 2), target + Vector3.new(2, 2, 2)):ExpandToGrid(4)
+	local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
+	local best, bestOcc = Enum.Material.Air, 0.2
+	for ix = 1, mats.Size.X do
+		for iy = 1, mats.Size.Y do
+			for iz = 1, mats.Size.Z do
+				if occ[ix][iy][iz] > bestOcc then
+					bestOcc = occ[ix][iy][iz]
+					best = mats[ix][iy][iz]
+				end
+			end
+		end
+	end
+	return best
+end
+
+local function hint(player: Player, st, msg: string)
+	local now = os.clock()
+	if st.lastHint ~= msg or now - (st.hintAt or 0) > 4 then
+		st.lastHint = msg
+		st.hintAt = now
+		G.toast(player, msg, "warn")
+	end
+end
+
+-- excavated soil piles up around the entrance like a real ant hill
+local function makeMound(mouth: Vector3, r: number)
+	local rng = Random.new()
+	for i = 1, 9 do
+		local a = (i / 9) * math.pi * 2 + rng:NextNumber(-0.25, 0.25)
+		local d = r + 2.6 + rng:NextNumber(0, 2.5)
+		local x, z = mouth.X + math.cos(a) * d, mouth.Z + math.sin(a) * d
+		workspace.Terrain:FillBall(Vector3.new(x, Soil.surfaceHeight(x, z) + 0.3, z), rng:NextNumber(1.6, 2.6), Enum.Material.Ground)
+	end
+end
+
+function Digging.setState(player: Player, active: any, dir: any, size: any)
+	if typeof(active) ~= "boolean" then
+		return
+	end
+	local st = states[player]
+	if not st then
+		st = { active = false, dir = Vector3.new(0, -0.6, -0.8).Unit, size = 1, acc = 0 }
+		states[player] = st
+	end
+	if typeof(dir) == "Vector3" and dir.Magnitude > 0.5 and dir.Magnitude < 1.5 then
+		st.dir = dir.Unit
+	end
+	if typeof(size) == "number" and Config.DIG.Sizes[math.floor(size)] then
+		st.size = math.floor(size)
+	end
+	local char = player.Character
+	if active and not st.active then
+		-- new digging session: continue an existing tunnel or start a new entrance
+		st.acc = 0
+		st.lastNode = nil
+		st.entranceNode = nil
+		st.entranceStage = nil
+		st.surfaceStart = false
+		local c = Colony.get(player)
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if c and root then
+			local p = root.Position
+			local onSurface = p.Y > Soil.surfaceHeight(p.X, p.Z) - 3
+			local near = Colony.nearestNode(c, p, 9)
+			if near and not (onSurface and near.entrance and (Vector3.new(near.pos.X, 0, near.pos.Z) - Vector3.new(p.X, 0, p.Z)).Magnitude > 6) then
+				st.lastNode = near.id
+			elseif onSurface then
+				st.surfaceStart = true
+				st.entranceStage = 0
+			end
+		end
+	end
+	st.active = active
+	if char then
+		char:SetAttribute("Digging", active)
+		char:SetAttribute("DigSize", st.size)
+		if not active then
+			char:SetAttribute("DigSoil", "")
+		end
+	end
+end
+
+local function bite(player: Player, c, st, root: BasePart, target: Vector3, r: number, mat: Enum.Material)
+	local radius = r
+	if st.entranceStage and st.entranceStage < 3 then
+		st.entranceStage += 1
+		radius = math.min(r, ({ 2.3, 3.4, r })[st.entranceStage])
+	end
+	local soil = Config.SOIL[mat]
+	if soil and soil.Unstable then
+		radius *= 0.92
+	end
+	workspace.Terrain:FillBall(target, radius, Enum.Material.Air)
+
+	-- tunnel graph
+	if st.surfaceStart and not st.entranceNode then
+		local mouth = Vector3.new(target.X, Soil.surfaceHeight(target.X, target.Z), target.Z)
+		local e = Colony.addNode(c, mouth, r, true, nil)
+		st.entranceNode = e.id
+		st.lastNode = e.id
+		makeMound(mouth, r)
+		G.toast(player, "You broke ground! Keep holding F to dig deeper.", "good")
+	end
+	local last = st.lastNode and c.nodes[st.lastNode]
+	if not last or (last.pos - target).Magnitude >= Config.DIG.NodeSpacing then
+		local link = st.lastNode
+		if not link then
+			local near = Colony.nearestNode(c, target, radius + 10)
+			link = near and near.id
+		end
+		local n = Colony.addNode(c, target, radius, false, link)
+		st.lastNode = n.id
+	elseif radius > last.r then
+		last.r = radius
+	end
+	Colony.invalidateFloors(c, target, radius)
+
+	local feet = root.Position.Y - 1.4
+	local depth = Soil.surfaceHeight(root.Position.X, root.Position.Z) - feet
+	if depth > c.maxDepth then
+		c.maxDepth = depth
+		if math.floor(depth) % 5 == 0 then
+			c.dirty = true
+		end
+		Colony.checkObjectives(c)
+	end
+	G.fx(target, mat, radius)
+end
+
+local function update(dt: number)
+	for player, st in states do
+		if not st.active then
+			continue
+		end
+		local c = Colony.get(player)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not c or not root or not hum or hum.Health <= 0 then
+			continue
+		end
+		st.acc += dt
+		local size = Config.DIG.Sizes[st.size]
+		local r = size.Radius
+		local p = root.Position
+		local feet = p - Vector3.new(0, 1.4, 0)
+		local dir = st.dir
+		local onSurface = p.Y > Soil.surfaceHeight(p.X, p.Z) - 3
+		if onSurface and dir.Y > -0.55 then
+			-- on the surface the queen always bites down into the ground
+			local flat = Vector3.new(dir.X, 0, dir.Z)
+			flat = flat.Magnitude > 0.01 and flat.Unit or root.CFrame.LookVector
+			dir = (flat * 0.8 + Vector3.new(0, -0.6, 0)).Unit
+		end
+		local horiz = Vector3.new(dir.X, 0, dir.Z)
+		local reach = Config.DIG.Reach + r * 0.35
+		local vy = dir.Y
+		local target = feet + horiz * reach + Vector3.new(0, (r - 0.3) * (1 - math.abs(vy)) + vy * r * 0.85, 0)
+
+		if not Digging.inPlot(c, target) then
+			hint(player, st, "Edge of your colony's land. Dig another way.")
+			char:SetAttribute("DigSoil", "Edge of your land")
+			st.acc = 0
+			continue
+		end
+		if target.Y - r < Config.WORLD.SoilBottom + 3 then
+			hint(player, st, "Bedrock below. You cannot dig deeper here.")
+			char:SetAttribute("DigSoil", "Bedrock")
+			st.acc = 0
+			continue
+		end
+		local mat = sampleMaterial(target)
+		local soil = Config.SOIL[mat]
+		local rate
+		if mat == Enum.Material.Air or mat == Enum.Material.Water then
+			rate = 2.5
+		elseif soil then
+			rate = soil.Rate
+		else
+			rate = 0.8
+		end
+		if rate <= 0 then
+			hint(player, st, "Too hard to dig: " .. (soil and soil.Name or "solid") .. ". Try another direction.")
+			char:SetAttribute("DigSoil", (soil and soil.Name or "Solid") .. " (too hard)")
+			st.acc = 0
+			continue
+		end
+		char:SetAttribute("DigSoil", soil and soil.Name or "Open tunnel")
+		local interval = 1 / (Config.DIG.BaseBitesPerSecond * rate * (1 + 0.25 * c.upgrades.Digging))
+		if st.acc >= interval then
+			st.acc = math.min(st.acc - interval, interval)
+			bite(player, c, st, root, target, r, mat)
+		end
+	end
+end
+
+function Digging.start()
+	G.Net.get("DigState").OnServerEvent:Connect(function(player, active, dir, size)
+		Digging.setState(player, active, dir, size)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		states[player] = nil
+	end)
+	RunService.Heartbeat:Connect(update)
+end
+
+function Digging.stop(player: Player)
+	local st = states[player]
+	if st then
+		st.active = false
+	end
+end
+
+return Digging
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6E9FBA0A96FE4687A18933C0022D706D"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+-- Ants discover them, take pieces home, and they shrink until gone.
+local TweenService = game:GetService("TweenService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Food = {}
+local G, Config, Soil
+
+local foods = {} -- [id] = food
+local nextId = 1
+local folder: Folder
+local rng = Random.new()
+
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5 }
+
+local TEMPLATE = {
+	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
+	Seed = { name = "Seed", scale = 4.5, solid = false },
+	Apple = { name = "Apple", scale = 1.3, solid = true },
+	Cookie = { name = "Cookie", scale = 1.8, solid = true },
+}
+local SPAWN_WEIGHTS = { { "Crumb", 5 }, { "Seed", 4 }, { "Sugar", 3 }, { "Apple", 1 } }
+
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+
+function Food.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+	folder = Instance.new("Folder")
+	folder.Name = "Food"
+	folder.Parent = workspace
+end
+
+function Food.groundAt(x: number, z: number): Vector3
+	local y0 = Soil.surfaceHeight(x, z)
+	local hit = workspace:Raycast(Vector3.new(x, y0 + 30, z), Vector3.new(0, -80, 0), terrainOnly)
+	return hit and hit.Position or Vector3.new(x, y0, z)
+end
+
+local function styleSolid(p: BasePart, solid: boolean)
+	p.Anchored = true
+	p.CanCollide = solid
+	p.CanQuery = solid
+	p.CanTouch = false
+end
+
+local function buildModel(kind: string, pos: Vector3)
+	local model = Instance.new("Model")
+	model.Name = kind
+	local t = TEMPLATE[kind]
+	local tmpl = t and ServerStorage.Templates:FindFirstChild(t.name)
+	local radius = 3
+	if tmpl then
+		local p = tmpl:Clone() :: MeshPart
+		p.Size *= t.scale
+		styleSolid(p, t.solid)
+		p.CFrame = CFrame.new(pos + Vector3.new(0, p.Size.Y * 0.38, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+		p.Parent = model
+		model.PrimaryPart = p
+		radius = math.max(p.Size.X, p.Size.Z) / 2
+	elseif kind ~= "Sugar" then
+		-- fallback shape (a place built from source has no mesh templates)
+		local looks = {
+			Crumb = { Vector3.new(6, 4, 5), Color3.fromRGB(226, 196, 146), Enum.Material.Sand },
+			Seed = { Vector3.new(3.6, 2.2, 6), Color3.fromRGB(52, 46, 42), Enum.Material.SmoothPlastic },
+			Apple = { Vector3.new(11, 9, 12), Color3.fromRGB(245, 232, 200), Enum.Material.SmoothPlastic },
+			Cookie = { Vector3.new(40, 9, 34), Color3.fromRGB(196, 146, 84), Enum.Material.Sand },
+		}
+		local l = looks[kind] or looks.Crumb
+		local p = Instance.new("Part")
+		p.Name = kind
+		p.Size = l[1]
+		p.Color = l[2]
+		p.Material = l[3]
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+		styleSolid(p, kind == "Apple" or kind == "Cookie")
+		p.CFrame = CFrame.new(pos + Vector3.new(0, l[1].Y * 0.38, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+		p.Parent = model
+		model.PrimaryPart = p
+		radius = math.max(l[1].X, l[1].Z) / 2
+	else
+		-- sugar: a little pile of glassy crystals
+		for i = 1, 4 do
+			local p = Instance.new("Part")
+			p.Name = "Crystal"
+			local s = rng:NextNumber(1.6, 2.4)
+			p.Size = Vector3.new(s, s, s)
+			p.Material = Enum.Material.Glass
+			p.Transparency = 0.15
+			p.Color = Color3.fromRGB(250, 250, 255)
+			p.Reflectance = 0.2
+			styleSolid(p, false)
+			p.CFrame = CFrame.new(pos + Vector3.new(rng:NextNumber(-1.4, 1.4), s * 0.4 + (i == 4 and s * 0.6 or 0), rng:NextNumber(-1.4, 1.4)))
+				* CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6))
+			p.Parent = model
+			if i == 1 then
+				model.PrimaryPart = p
+			end
+		end
+		radius = 2.5
+	end
+	model.Parent = folder
+	return model, radius
+end
+
+function Food.spawn(kind: string, pos: Vector3, pieces: number?)
+	local def = Config.FOOD[kind]
+	local model, radius = buildModel(kind, pos)
+	local f = {
+		id = nextId,
+		kind = kind,
+		pos = pos,
+		radius = radius,
+		pieces = pieces or def.Pieces,
+		maxPieces = def.Pieces,
+		value = def.Value,
+		model = model,
+		baseSizes = {},
+	}
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") then
+			f.baseSizes[p] = p.Size
+		end
+	end
+	model:SetAttribute("FoodId", nextId)
+	foods[nextId] = f
+	nextId += 1
+	return f
+end
+
+function Food.get(id: number)
+	return foods[id]
+end
+
+function Food.all()
+	return foods
+end
+
+local function pickKind(): string
+	local total = 0
+	for _, w in SPAWN_WEIGHTS do
+		total += w[2]
+	end
+	local r = rng:NextNumber(0, total)
+	for _, w in SPAWN_WEIGHTS do
+		r -= w[2]
+		if r <= 0 then
+			return w[1]
+		end
+	end
+	return "Crumb"
+end
+
+local function randomLawnPoint(): Vector3
+	for _ = 1, 20 do
+		local x, z = rng:NextNumber(-560, 560), rng:NextNumber(-560, 560)
+		local ok = true
+		for _, pc in Config.PLOTS do
+			if (Vector3.new(x, 0, z) - Vector3.new(pc.X, 0, pc.Z)).Magnitude < 45 then
+				ok = false
+			end
+		end
+		if ok then
+			return Food.groundAt(x, z)
+		end
+	end
+	return Food.groundAt(0, 0)
+end
+
+function Food.ensureCount()
+	local n = 0
+	for _ in foods do
+		n += 1
+	end
+	for _ = n + 1, Config.FOOD_TARGET_COUNT do
+		Food.spawn(pickKind(), randomLawnPoint())
+	end
+end
+
+function Food.remove(f)
+	foods[f.id] = nil
+	for _, c in G.Colony.colonies do
+		c.known[f.id] = nil
+		c.dirty = true
+	end
+	for _, p in f.model:GetChildren() do
+		if p:IsA("BasePart") then
+			TweenService:Create(p, TweenInfo.new(1), { Transparency = 1 }):Play()
+		end
+	end
+	task.delay(1.1, function()
+		f.model:Destroy()
+	end)
+end
+
+-- an ant bites off one piece; returns (flag, value) or nil
+function Food.take(f)
+	if not foods[f.id] or f.pieces <= 0 then
+		return nil
+	end
+	f.pieces -= 1
+	local k = 0.45 + 0.55 * (f.pieces / f.maxPieces)
+	for p, s in f.baseSizes do
+		if p.Parent then
+			local bottom = p.Position.Y - p.Size.Y / 2
+			p.Size = s * k
+			p.Position = Vector3.new(p.Position.X, bottom + p.Size.Y / 2, p.Position.Z)
+		end
+	end
+	if f.pieces <= 0 then
+		Food.remove(f)
+	end
+	return Food.FLAGS[f.kind], f.value
+end
+
+-- a few snacks close to a new colony so the first workers find food quickly
+function Food.seedNear(origin: Vector3)
+	for i = 1, 3 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(60, 130)
+		local x = math.clamp(origin.X + math.cos(a) * d, -560, 560)
+		local z = math.clamp(origin.Z + math.sin(a) * d, -560, 560)
+		Food.spawn(i == 1 and "Crumb" or pickKind(), Food.groundAt(x, z))
+	end
+end
+
+function Food.findUndiscovered(c, pos: Vector3, radius: number)
+	for id, f in foods do
+		if not c.known[id] and f.pieces > 0 then
+			local d = Vector3.new(f.pos.X - pos.X, 0, f.pos.Z - pos.Z).Magnitude
+			if d < radius + f.radius then
+				return f
+			end
+		end
+	end
+	return nil
+end
+
+-- world event: a human drops a cookie near a colony
+function Food.dropCookieNear(c)
+	local e = G.Colony.nearestEntrance(c, c.origin)
+	local base = e and e.pos or c.origin
+	local a = rng:NextNumber(0, math.pi * 2)
+	local d = rng:NextNumber(45, 110)
+	local x, z = base.X + math.cos(a) * d, base.Z + math.sin(a) * d
+	x = math.clamp(x, -560, 560)
+	z = math.clamp(z, -560, 560)
+	local ground = Food.groundAt(x, z)
+	local f = Food.spawn("Cookie", ground)
+	local p = f.model.PrimaryPart
+	if p then
+		local finalCF = p.CFrame
+		p.CFrame = finalCF + Vector3.new(0, 900, 0)
+		TweenService:Create(p, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = finalCF }):Play()
+	end
+	task.delay(1.6, function()
+		G.fxAll(ground, Enum.Material.Ground, 14)
+	end)
+	for _, other in G.Colony.colonies do
+		G.toast(other.owner, "A giant human dropped a cookie! Your ants will smell it if they find it.", "event")
+	end
+	return f
+end
+
+return Food
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEAB0288305754AFC9A9FA6DE8C7B4F3A"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+-- Ants are data, not physics objects: they walk the tunnel graph underground
+-- and sampled ground lines on the surface. Clients get packed snapshots and
+-- draw/animate the ants themselves (distance-based detail).
+local Players = game:GetService("Players")
+
+local Ants = {}
+local G, Config, Soil, Colony, Food
+
+local all = {} -- [id] = ant
+local nextId = 1
+local rng = Random.new()
+
+local CASTE_CODE = { Worker = 1, Scout = 2, Soldier = 3 }
+Ants.CASTE_CODE = CASTE_CODE
+
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+
+function Ants.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+	Colony = g.Colony
+	Food = g.Food
+end
+
+local function groundAt(x: number, z: number): Vector3
+	local y0 = Soil.surfaceHeight(x, z)
+	local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -60, 0), terrainOnly)
+	return hit and hit.Position or Vector3.new(x, y0, z)
+end
+
+local function speedOf(ant): number
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging)
+end
+
+-- ---------------------------------------------------------------- spawn / remove
+function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
+	local id = nextId
+	nextId = nextId % 65000 + 1
+	local ant = {
+		id = id,
+		colony = c,
+		caste = caste,
+		cfg = Config.CASTES[caste],
+		pos = pos,
+		node = nodeId,
+		yaw = rng:NextNumber(-math.pi, math.pi),
+		task = "Idle",
+		carry = 0,
+		wait = rng:NextNumber(0.5, 2),
+		pi = 1,
+		scanT = 0,
+	}
+	all[id] = ant
+	table.insert(c.ants, ant)
+	c.counts[caste] += 1
+	c.dirty = true
+	return ant
+end
+
+function Ants.removeColony(c)
+	for _, ant in c.ants do
+		all[ant.id] = nil
+	end
+	c.ants = {}
+end
+
+-- ---------------------------------------------------------------- navigation
+local function pushGraph(c, fromId: number, toId: number, pts, nodes): boolean
+	local ids = Colony.path(c, fromId, toId)
+	if not ids then
+		return false
+	end
+	for i = 2, #ids do
+		table.insert(pts, Colony.floor(c, ids[i]))
+		table.insert(nodes, ids[i])
+	end
+	return true
+end
+
+local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+	local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+	local n = math.max(1, math.floor(flat.Magnitude / 6))
+	for i = 1, n - 1 do
+		local p = a + flat * (i / n)
+		table.insert(pts, groundAt(p.X, p.Z))
+		table.insert(nodes, false)
+	end
+	table.insert(pts, b)
+	table.insert(nodes, endNode or false)
+end
+
+function Ants.goNode(ant, targetId: number): boolean
+	local c = ant.colony
+	if not c.nodes[targetId] then
+		return false
+	end
+	local pts, nodes = {}, {}
+	if ant.node and c.nodes[ant.node] then
+		if not pushGraph(c, ant.node, targetId, pts, nodes) then
+			return false
+		end
+	else
+		local e = Colony.nearestEntrance(c, ant.pos)
+		if not e then
+			return false
+		end
+		pushSurface(ant.pos, Colony.floor(c, e.id), pts, nodes, e.id)
+		if not pushGraph(c, e.id, targetId, pts, nodes) then
+			return false
+		end
+	end
+	ant.path, ant.pathNodes, ant.pi = pts, nodes, 1
+	return true
+end
+
+function Ants.goSurface(ant, dest: Vector3): boolean
+	local c = ant.colony
+	local pts, nodes = {}, {}
+	if ant.node and c.nodes[ant.node] then
+		local e = Colony.nearestEntrance(c, dest)
+		if not e then
+			return false
+		end
+		if not pushGraph(c, ant.node, e.id, pts, nodes) then
+			return false
+		end
+		pushSurface(Colony.floor(c, e.id), dest, pts, nodes, false)
+	else
+		pushSurface(ant.pos, dest, pts, nodes, false)
+	end
+	ant.path, ant.pathNodes, ant.pi = pts, nodes, 1
+	return true
+end
+
+function Ants.goChamber(ant, ch, wander: boolean): boolean
+	if not Ants.goNode(ant, ch.node) then
+		return false
+	end
+	local off = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
+	if off.Magnitude < 0.05 then
+		off = Vector3.xAxis
+	end
+	off = off.Unit * (wander and rng:NextNumber(1.5, 5.5) or rng:NextNumber(0.5, 2))
+	local hit = workspace:Raycast(ch.center + off + Vector3.new(0, 2, 0), Vector3.new(0, -22, 0), terrainOnly)
+	if hit then
+		table.insert(ant.path, hit.Position)
+		table.insert(ant.pathNodes, ch.node)
+	end
+	return true
+end
+
+-- ---------------------------------------------------------------- decisions
+local function knownFoods(c)
+	local list = {}
+	for id in c.known do
+		local f = Food.get(id)
+		if f and f.pieces > 0 then
+			table.insert(list, f)
+		end
+	end
+	return list
+end
+
+local function countTask(c, task: string): number
+	local n = 0
+	for _, a in c.ants do
+		if a.task == task then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function randomChamber(c, ctype: string?)
+	local list = {}
+	for _, ch in c.chambers do
+		if not ctype or ch.type == ctype then
+			table.insert(list, ch)
+		end
+	end
+	if #list == 0 then
+		return nil
+	end
+	return list[rng:NextInteger(1, #list)]
+end
+
+local function homeNode(c): number?
+	local q = Colony.findChamber(c, "Queen")
+	if q then
+		return q.node
+	end
+	local n = Colony.randomNode(c, rng)
+	return n and n.id
+end
+
+local function goFood(ant, f): boolean
+	local c = ant.colony
+	local e = Colony.nearestEntrance(c, f.pos)
+	local from = e and e.pos or ant.pos
+	local dir = Vector3.new(from.X - f.pos.X, 0, from.Z - f.pos.Z)
+	if dir.Magnitude < 0.1 then
+		dir = Vector3.xAxis
+	end
+	dir = dir.Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X) * rng:NextNumber(-f.radius * 0.6, f.radius * 0.6)
+	local p = f.pos + dir * (f.radius * 0.7) + side
+	if Ants.goSurface(ant, groundAt(p.X, p.Z)) then
+		ant.task = "ToFood"
+		ant.foodId = f.id
+		return true
+	end
+	return false
+end
+
+local function exploreTarget(c, radius: number): Vector3
+	local a = rng:NextNumber(0, math.pi * 2)
+	local d = rng:NextNumber(radius * 0.3, radius)
+	local x = math.clamp(c.origin.X + math.cos(a) * d, -570, 570)
+	local z = math.clamp(c.origin.Z + math.sin(a) * d, -570, 570)
+	return groundAt(x, z)
+end
+
+local function startExplore(ant, legs: number, radius: number): boolean
+	if Colony.entranceCount(ant.colony) == 0 then
+		return false
+	end
+	ant.legs = legs
+	ant.exploreRadius = radius
+	if Ants.goSurface(ant, exploreTarget(ant.colony, radius)) then
+		ant.task = "Explore"
+		return true
+	end
+	return false
+end
+
+local function goHome(ant): boolean
+	local h = homeNode(ant.colony)
+	if h and Ants.goNode(ant, h) then
+		ant.task = "Return"
+		return true
+	end
+	return false
+end
+
+local function decideSoldier(ant)
+	local c = ant.colony
+	local cmd = c.soldierCmd
+	if cmd == "Queen" then
+		local char = c.owner.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then
+			local qp = root.Position
+			local ok = false
+			if qp.Y < Soil.surfaceHeight(qp.X, qp.Z) - 3 then
+				local n = Colony.nearestNode(c, qp, 30)
+				ok = n ~= nil and Ants.goNode(ant, n.id)
+			else
+				ok = Ants.goSurface(ant, groundAt(qp.X + rng:NextNumber(-7, 7), qp.Z + rng:NextNumber(-7, 7)))
+			end
+			if ok then
+				ant.task = "Guard"
+				return
+			end
+		end
+	elseif cmd == "Patrol" then
+		local n = Colony.randomNode(c, rng)
+		if n and Ants.goNode(ant, n.id) then
+			ant.task = "Guard"
+			return
+		end
+	elseif cmd == "Food" then
+		local list = knownFoods(c)
+		if #list > 0 then
+			local f = list[rng:NextInteger(1, #list)]
+			local a = rng:NextNumber(0, math.pi * 2)
+			if Ants.goSurface(ant, groundAt(f.pos.X + math.cos(a) * (f.radius + 6), f.pos.Z + math.sin(a) * (f.radius + 6))) then
+				ant.task = "Guard"
+				return
+			end
+		end
+	end
+	-- default: guard the entrance
+	local entrances = {}
+	for _, n in c.nodes do
+		if n.entrance then
+			table.insert(entrances, n)
+		end
+	end
+	if #entrances > 0 then
+		local e = entrances[rng:NextInteger(1, #entrances)]
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(6, 13)
+		if Ants.goSurface(ant, groundAt(e.pos.X + math.cos(a) * d, e.pos.Z + math.sin(a) * d)) then
+			ant.task = "Guard"
+			return
+		end
+	end
+	ant.wait = 3
+end
+
+local function decide(ant)
+	local c = ant.colony
+	if ant.caste == "Soldier" then
+		return decideSoldier(ant)
+	end
+	if ant.caste == "Scout" then
+		if not startExplore(ant, 3, Config.PLOT_RADIUS * 1.4) then
+			ant.wait = 4
+		end
+		return
+	end
+	-- Worker: 1) move brood to the nursery
+	local b, nursery = Colony.broodNeedingMove(c)
+	if b then
+		local from = c.chambers[b.chamber]
+		if from and Ants.goChamber(ant, from, false) then
+			b.reserved = ant.id
+			ant.brood = b
+			ant.dest = nursery
+			ant.task = "FetchBrood"
+			return
+		end
+	end
+	-- 2) forage known food, or explore to find some
+	if c.food < c.foodCap - 1 then
+		local list = knownFoods(c)
+		local workers = c.counts.Worker
+		-- a few workers keep exploring so the colony's territory keeps growing
+		if #list > 0 and workers >= 4 and countTask(c, "Explore") < math.floor(workers / 5) and rng:NextNumber() < 0.3 then
+			if startExplore(ant, 2, Config.PLOT_RADIUS * 1.2) then
+				return
+			end
+		end
+		if #list > 0 then
+			if countTask(c, "ToFood") + countTask(c, "ReturnFood") < math.max(1, math.ceil(workers * 0.75)) then
+				table.sort(list, function(x, y)
+					return (x.pos - c.origin).Magnitude < (y.pos - c.origin).Magnitude
+				end)
+				local f = list[math.min(#list, rng:NextInteger(1, 2))]
+				if goFood(ant, f) then
+					return
+				end
+			end
+		elseif countTask(c, "Explore") < math.max(1, math.ceil(workers * 0.5)) then
+			if startExplore(ant, 2, Config.PLOT_RADIUS) then
+				return
+			end
+		end
+	end
+	-- 3) nurse brood or rest in a chamber
+	local target
+	if #c.brood > 0 and rng:NextNumber() < 0.6 then
+		target = randomChamber(c, "Nursery") or randomChamber(c, "Queen")
+	end
+	target = target or randomChamber(c)
+	if target and Ants.goChamber(ant, target, true) then
+		ant.task = "Nurse"
+		return
+	end
+	local n = Colony.randomNode(c, rng)
+	if n and Ants.goNode(ant, n.id) then
+		ant.task = "Wander"
+		return
+	end
+	ant.wait = 3
+end
+
+local function onArrive(ant)
+	local c = ant.colony
+	local t = ant.task
+	if t == "ToFood" then
+		local f = Food.get(ant.foodId or -1)
+		if f and f.pieces > 0 then
+			local flag, value = Food.take(f)
+			if flag then
+				ant.carry = flag
+				ant.carryValue = value
+				ant.wait = 0.7
+				local store = randomChamber(c, "Food") or Colony.findChamber(c, "Queen")
+				local ok = store ~= nil and Ants.goChamber(ant, store, true)
+				if not ok then
+					local h = homeNode(c)
+					ok = h ~= nil and Ants.goNode(ant, h)
+				end
+				if ok then
+					ant.task = "ReturnFood"
+					return
+				end
+				Colony.addFood(c, value)
+				ant.carry = 0
+			end
+		end
+		ant.task = "Idle"
+	elseif t == "ReturnFood" then
+		if ant.carry > 0 then
+			Colony.addFood(c, ant.carryValue or 1)
+			ant.carry = 0
+			ant.carryValue = nil
+			ant.wait = 0.6
+		end
+		local f = Food.get(ant.foodId or -1)
+		if f and f.pieces > 0 and c.food < c.foodCap - 1 and goFood(ant, f) then
+			return
+		end
+		ant.task = "Idle"
+	elseif t == "Explore" then
+		ant.legs = (ant.legs or 1) - 1
+		if ant.legs > 0 and Ants.goSurface(ant, exploreTarget(c, ant.exploreRadius or Config.PLOT_RADIUS)) then
+			return
+		end
+		if not goHome(ant) then
+			ant.task = "Idle"
+			ant.wait = 2
+		end
+	elseif t == "FetchBrood" then
+		local b = ant.brood
+		if b and table.find(c.brood, b) and not b.carrier then
+			b.carrier = ant.id
+			if b.part then
+				b.part.Transparency = 1
+			end
+			ant.carry = Colony.BROOD_FLAGS[b.stage]
+			ant.wait = 0.8
+			if ant.dest and c.chambers[ant.dest.id] and Ants.goChamber(ant, ant.dest, false) then
+				ant.task = "DeliverBrood"
+				return
+			end
+			b.carrier = nil
+			b.reserved = nil
+			ant.carry = 0
+			if b.part then
+				b.part.Transparency = 0
+			end
+		elseif b then
+			b.reserved = nil
+		end
+		ant.brood = nil
+		ant.task = "Idle"
+	elseif t == "DeliverBrood" then
+		local b = ant.brood
+		if b and table.find(c.brood, b) then
+			b.carrier = nil
+			b.reserved = nil
+			local dest = (ant.dest and c.chambers[ant.dest.id]) or c.chambers[b.chamber]
+			if dest then
+				Colony.placeBrood(c, b, dest)
+			end
+			c.dirty = true
+		end
+		ant.carry = 0
+		ant.brood = nil
+		ant.dest = nil
+		ant.task = "Idle"
+		ant.wait = 1
+	elseif t == "Nurse" then
+		ant.task = "Idle"
+		ant.wait = rng:NextNumber(3, 8)
+	elseif t == "Guard" then
+		ant.task = "Idle"
+		ant.wait = c.soldierCmd == "Queen" and 0.5 or rng:NextNumber(2, 6)
+	else
+		ant.task = "Idle"
+		ant.wait = rng:NextNumber(1, 4)
+	end
+end
+
+-- ---------------------------------------------------------------- simulation step
+local function scan(ant)
+	-- ants on the surface can discover food
+	if ant.node then
+		return
+	end
+	local c = ant.colony
+	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS)
+	if f then
+		c.known[f.id] = true
+		c.dirty = true
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found a " .. Config.FOOD[f.kind].Display:lower() .. "! Workers will carry it home.", "good")
+		if ant.caste == "Worker" and ant.task == "Explore" and ant.carry == 0 then
+			goFood(ant, f)
+		end
+	end
+end
+
+local function step(ant, dt: number)
+	if ant.wait > 0 then
+		ant.wait -= dt
+		return
+	end
+	ant.scanT -= dt
+	if ant.scanT <= 0 then
+		ant.scanT = 0.5
+		scan(ant)
+	end
+	local path = ant.path
+	if not path then
+		decide(ant)
+		return
+	end
+	local i = ant.pi
+	local target = path[i]
+	local move = speedOf(ant) * dt
+	while target do
+		local delta = target - ant.pos
+		local dist = delta.Magnitude
+		if dist > move then
+			ant.pos += delta / dist * move
+			if delta.X * delta.X + delta.Z * delta.Z > 0.0001 then
+				ant.yaw = math.atan2(-delta.X, -delta.Z)
+			end
+			break
+		end
+		ant.pos = target
+		local nodeId = ant.pathNodes[i]
+		ant.node = nodeId or nil
+		move -= dist
+		i += 1
+		target = path[i]
+	end
+	ant.pi = i
+	if not target then
+		ant.path = nil
+		ant.pathNodes = nil
+		onArrive(ant)
+	end
+end
+
+function Ants.tick(dt: number)
+	for _, ant in all do
+		local ok, err = pcall(step, ant, dt)
+		if not ok then
+			warn("[Ants] ", err)
+			ant.path = nil
+			ant.task = "Idle"
+			ant.wait = 2
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- snapshots
+local RECORD = 12
+local RANGE = 280
+local MAX_PER_SNAPSHOT = 450
+
+function Ants.sendSnapshots()
+	local remote = G.Net.get("AntSnapshot")
+	for _, player in Players:GetPlayers() do
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if not root then
+			continue
+		end
+		local center = root.Position
+		local list = {}
+		for _, ant in all do
+			if (ant.pos - center).Magnitude < RANGE then
+				table.insert(list, ant)
+				if #list >= MAX_PER_SNAPSHOT then
+					break
+				end
+			end
+		end
+		local buf = buffer.create(2 + #list * RECORD)
+		buffer.writeu16(buf, 0, #list)
+		local o = 2
+		for _, ant in list do
+			buffer.writeu16(buf, o, ant.id)
+			buffer.writeu8(buf, o + 2, CASTE_CODE[ant.caste])
+			buffer.writeu8(buf, o + 3, ant.carry or 0)
+			buffer.writei16(buf, o + 4, math.clamp(math.round(ant.pos.X * 8), -32768, 32767))
+			buffer.writei16(buf, o + 6, math.clamp(math.round(ant.pos.Y * 8), -32768, 32767))
+			buffer.writei16(buf, o + 8, math.clamp(math.round(ant.pos.Z * 8), -32768, 32767))
+			buffer.writeu8(buf, o + 10, math.floor(((ant.yaw % (2 * math.pi)) / (2 * math.pi)) * 255))
+			buffer.writeu8(buf, o + 11, ant.colony.plot)
+			o += RECORD
+		end
+		remote:FireClient(player, buf)
+	end
+end
+
+return Ants
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1A84431A8BCE459AA16FBD2F3B2942E4"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+-- upgrades, goals) with DataStores. Positions are stored relative to the
+-- player's plot so a colony can come back on any free plot.
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+local Data = {}
+Data.available = false
+local G, Config, Colony
+local store
+
+function Data.init(g)
+	G = g
+	Config = g.Config
+	Colony = g.Colony
+	local ok = pcall(function()
+		store = DataStoreService:GetDataStore("EmpireOfAnts_v1")
+	end)
+	if ok and store then
+		-- a quick read tells us whether DataStores are reachable (needs a published place with API access on)
+		local ok2 = pcall(function()
+			store:GetAsync("probe")
+		end)
+		Data.available = ok2
+	end
+	if not Data.available then
+		warn("[Empire] DataStores unavailable: colonies will not be saved in this session.")
+	end
+end
+
+local function key(userId: number): string
+	return "colony_" .. userId
+end
+
+local function r1(n: number): number
+	return math.round(n * 10) / 10
+end
+
+function Data.serialize(c)
+	local o = c.origin
+	local nodes = {}
+	for id, n in c.nodes do
+		local links = {}
+		for l in n.links do
+			table.insert(links, l)
+		end
+		table.insert(nodes, { id, r1(n.pos.X - o.X), r1(n.pos.Y - o.Y), r1(n.pos.Z - o.Z), r1(n.r), n.entrance and 1 or 0, links })
+	end
+	local chambers = {}
+	for id, ch in c.chambers do
+		table.insert(chambers, { id, ch.type, r1(ch.center.X - o.X), r1(ch.center.Y - o.Y), r1(ch.center.Z - o.Z), ch.node })
+	end
+	local brood = {}
+	for _, b in c.brood do
+		table.insert(brood, { b.caste, b.stage, r1(b.t), b.chamber })
+	end
+	local known = {}
+	return {
+		v = 1,
+		species = c.species,
+		food = r1(c.food),
+		nextNode = c.nextNode,
+		nextChamber = c.nextChamber,
+		nodes = nodes,
+		chambers = chambers,
+		brood = brood,
+		counts = { W = c.counts.Worker, S = c.counts.Scout, D = c.counts.Soldier },
+		nextCaste = c.nextCaste,
+		soldierCmd = c.soldierCmd,
+		upgrades = c.upgrades,
+		level = c.level,
+		objective = c.objective,
+		eggsLaid = c.eggsLaid,
+		maxDepth = r1(c.maxDepth),
+		savedAt = os.time(),
+	}
+end
+
+function Data.load(userId: number)
+	if not Data.available then
+		return true, nil
+	end
+	for attempt = 1, 3 do
+		local ok, result = pcall(function()
+			return store:GetAsync(key(userId))
+		end)
+		if ok then
+			return true, result
+		end
+		task.wait(attempt)
+	end
+	return false, nil
+end
+
+function Data.save(c): boolean
+	if not Data.available or not c.loaded then
+		return false
+	end
+	local payload = Data.serialize(c)
+	for attempt = 1, 3 do
+		local ok, err = pcall(function()
+			store:SetAsync(key(c.userId), payload, { c.userId })
+		end)
+		if ok then
+			return true
+		end
+		warn("[Empire] save failed: ", err)
+		task.wait(attempt)
+	end
+	return false
+end
+
+-- rebuild a saved colony in the world
+function Data.restore(c, d)
+	if type(d) ~= "table" or d.v ~= 1 then
+		return
+	end
+	local o = c.origin
+	c.food = tonumber(d.food) or c.food
+	c.species = Config.SPECIES[d.species] and d.species or "Garden"
+	c.nextCaste = Config.CASTES[d.nextCaste] and d.nextCaste or "Worker"
+	c.soldierCmd = d.soldierCmd or "Entrance"
+	if type(d.upgrades) == "table" then
+		for k in c.upgrades do
+			c.upgrades[k] = tonumber(d.upgrades[k]) or 0
+		end
+	end
+	c.level = tonumber(d.level) or 1
+	c.objective = math.clamp(tonumber(d.objective) or 1, 1, Colony.OBJECTIVE_COUNT)
+	c.eggsLaid = tonumber(d.eggsLaid) or 0
+	c.maxDepth = tonumber(d.maxDepth) or 0
+	-- tunnels: carve them back out of the soil
+	local terrain = workspace.Terrain
+	for i, n in d.nodes or {} do
+		local pos = o + Vector3.new(n[2], n[3], n[4])
+		local node = Colony.addNode(c, pos, n[5], n[6] == 1, nil, n[1])
+		node.savedLinks = n[7]
+		if n[6] ~= 1 then
+			terrain:FillBall(pos, n[5], Enum.Material.Air)
+		end
+		if i % 40 == 0 then
+			task.wait()
+		end
+	end
+	for _, node in c.nodes do
+		for _, l in node.savedLinks or {} do
+			Colony.link(c, node.id, l)
+		end
+		node.savedLinks = nil
+	end
+	c.nextNode = math.max(c.nextNode, tonumber(d.nextNode) or 1)
+	for _, ch in d.chambers or {} do
+		if Config.CHAMBERS[ch[2]] then
+			Colony.addChamber(c, ch[2], o + Vector3.new(ch[3], ch[4], ch[5]), ch[6], ch[1])
+		end
+	end
+	c.nextChamber = math.max(c.nextChamber, tonumber(d.nextChamber) or 1)
+	for _, b in d.brood or {} do
+		local ch = c.chambers[b[4]] or Colony.findChamber(c, "Nursery") or Colony.findChamber(c, "Queen")
+		if ch and Config.CASTES[b[1]] then
+			local item = { id = c.nextBrood, caste = b[1], stage = b[2], t = tonumber(b[3]) or 0 }
+			c.nextBrood += 1
+			table.insert(c.brood, item)
+			Colony.placeBrood(c, item, ch)
+		end
+	end
+	local counts = d.counts or {}
+	local spawnList = { { "Worker", counts.W or 0 }, { "Scout", counts.S or 0 }, { "Soldier", counts.D or 0 } }
+	local rng = Random.new()
+	for _, pair in spawnList do
+		for _ = 1, pair[2] do
+			local list = {}
+			for _, ch in c.chambers do
+				table.insert(list, ch)
+			end
+			local ch = list[rng:NextInteger(1, math.max(1, #list))]
+			if ch then
+				G.Ants.spawn(c, pair[1], Colony.floor(c, ch.node), ch.node)
+			else
+				local n = Colony.randomNode(c, rng)
+				if n then
+					G.Ants.spawn(c, pair[1], Colony.floor(c, n.id), n.id)
+				end
+			end
+		end
+	end
+	Colony.recalc(c)
+	c.food = math.min(c.food, c.foodCap)
+	c.dirty = true
+end
+
+return Data
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXFB34E94F3A2447EDADF78D0476241A7B"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXD7B068D249BC49A580662C06513EA7E7"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX21A0895754C944D0B35903B3E54FC1AA"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBXD7BDF1A1AB1E4736B271BFF70DCF54AB"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX3AD2DD74486E4D428AA9D37B5E0F1F9A"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ScriptContext = game:GetService("ScriptContext")
+
+local player = Players.LocalPlayer
+local shared = ReplicatedStorage:WaitForChild("Empire")
+local client = ReplicatedStorage:WaitForChild("EmpireClient")
+
+local Config = require(shared:WaitForChild("Config"))
+local Net = require(shared:WaitForChild("Net"))
+local AntRig = require(shared:WaitForChild("AntRig"))
+local Cam = require(client:WaitForChild("CameraController"))
+local Animator = require(client:WaitForChild("Animator"))
+local Renderer = require(client:WaitForChild("AntRenderer"))
+local Effects = require(client:WaitForChild("Effects"))
+local Controls = require(client:WaitForChild("Controls"))
+local UI = require(client:WaitForChild("UI"))
+
+UI.start({ Config = Config, Net = Net, Cam = Cam, getContext = Controls.getContext })
+UI.onMenuOpened = function()
+	Controls.setDigging(false)
+end
+Cam.start()
+Animator.start()
+Renderer.start({ AntRig = AntRig, Config = Config, Animator = Animator, Net = Net })
+Effects.start(Cam)
+Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI })
+Effects.startAudio(Cam, Controls.isDigging)
+
+-- Roblox's default footstep and jump sounds are for humans, not ants
+local function silenceHumanSounds(char: Model)
+	local rcs = player:WaitForChild("PlayerScripts"):FindFirstChild("RbxCharacterSounds")
+	if rcs and rcs:IsA("BaseScript") then
+		rcs.Enabled = false
+	end
+	local root = char:WaitForChild("HumanoidRootPart", 5)
+	if root then
+		task.wait(0.5)
+		for _, s in root:GetChildren() do
+			if s:IsA("Sound") then
+				s:Destroy()
+			end
+		end
+	end
+end
+
+Net.get("DigFX").OnClientEvent:Connect(function(pos, mat, radius)
+	Effects.digBurst(pos, mat, radius or 4, Cam)
+end)
+
+-- soft local glow around your own queen so tunnels are readable but still dark
+local glow: PointLight? = nil
+local function onCharacter(char: Model)
+	task.spawn(silenceHumanSounds, char)
+	Cam.snapBehind(char)
+	local head = char:WaitForChild("Head", 5)
+	if head then
+		glow = Instance.new("PointLight")
+		glow.Name = "TunnelGlow"
+		glow.Color = Color3.fromRGB(255, 214, 170)
+		glow.Brightness = 0.6
+		glow.Range = 18
+		glow.Shadows = false
+		glow.Enabled = false
+		glow.Parent = head
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(0.4)
+		if glow and glow.Parent then
+			glow.Enabled = Cam.isUnderground()
+		end
+	end
+end)
+player.CharacterAdded:Connect(onCharacter)
+if player.Character then
+	onCharacter(player.Character)
+end
+
+-- friendly error toast instead of silent breakage
+local lastErr = 0
+ScriptContext.Error:Connect(function(message, trace, src)
+	if os.clock() - lastErr > 10 then
+		lastErr = os.clock()
+		UI.toast("Oops, something glitched. Keep playing; it should fix itself.", "warn")
+	end
+end)
+
+UI.toast("Welcome, Queen! Find a spot in your patch of the lawn and hold F to dig.", "goal")
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX281B431A09AE40C8A3FC12567ED6FF6F"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX04B44E6BC0E5464A8225282C33461BB3"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+]]></ProtectedString></Properties></Item></Item></Item></roblox>
