@@ -212,7 +212,7 @@ local function buildHUD()
 	refs.help = text({
 		Parent = card,
 		LayoutOrder = 9,
-		Text = "F dig   G fill   R size   E use\nE or click: bite   Q egg type   Space climb   Shift run\nTab colony   M map   WASD move",
+		Text = "F dig   G put soil back   Z undo dig   R size\nE use   E or click: bite   Q egg type   Space climb\nShift run   Tab colony   M map   WASD move",
 		TextSize = 12,
 		TextColor3 = SUB,
 	})
@@ -1063,6 +1063,7 @@ local function buildTouch()
 	refs.runBtn = round("Run", "RUN", 64, UDim2.new(1, -56, 1, -170))
 	refs.eggBtn = round("Egg", "EGG", 60, UDim2.new(1, -205, 1, -112))
 	refs.fillBtn = round("Fill", "FILL", 60, UDim2.new(1, -230, 1, -40))
+	refs.undoBtn = round("Undo", "UNDO", 60, UDim2.new(1, -235, 1, -180))
 	local side = new("Frame", {
 		Parent = gui,
 		Name = "TouchMenu",
@@ -1088,6 +1089,7 @@ local function buildTouch()
 		{ "Map", refs.mapBtn },
 		{ "EggType", refs.eggBtn },
 		{ "Fill", refs.fillBtn },
+		{ "Undo", refs.undoBtn },
 	}
 	local function setTouchBindings(on: boolean)
 		for _, pr in pairsList do

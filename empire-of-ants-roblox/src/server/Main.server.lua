@@ -120,19 +120,21 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 	inputs.Parent = ReplicatedStorage
 end
 
--- the fill-soil key (G) for places made before it existed
+-- keys added after the first version: fill soil (G) and undo the last dig (Z)
 do
 	local ctx = ReplicatedStorage:FindFirstChild("Inputs") and ReplicatedStorage.Inputs:FindFirstChild("PlayContext")
-	if ctx and not ctx:FindFirstChild("Fill") then
-		local a = Instance.new("InputAction")
-		a.Name = "Fill"
-		for i, key in { Enum.KeyCode.G, Enum.KeyCode.DPadDown } do
-			local b = Instance.new("InputBinding")
-			b.Name = i == 1 and "Keyboard" or "Gamepad"
-			b.KeyCode = key
-			b.Parent = a
+	for _, d in { { "Fill", Enum.KeyCode.G, Enum.KeyCode.DPadDown }, { "Undo", Enum.KeyCode.Z, Enum.KeyCode.DPadLeft } } do
+		if ctx and not ctx:FindFirstChild(d[1]) then
+			local a = Instance.new("InputAction")
+			a.Name = d[1]
+			for i, key in { d[2], d[3] } do
+				local b = Instance.new("InputBinding")
+				b.Name = i == 1 and "Keyboard" or "Gamepad"
+				b.KeyCode = key
+				b.Parent = a
+			end
+			a.Parent = ctx
 		end
-		a.Parent = ctx
 	end
 end
 
@@ -404,6 +406,8 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		G.Rivals.breakAlly(c, arg)
 	elseif action == "ShopBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
 		G.Shop.buy(player, arg.key, arg.room)
+	elseif action == "UndoDig" then
+		G.Digging.undo(player)
 	elseif action == "Bite" then
 		G.Enemies.queenBite(player)
 	elseif action == "Welcome" then

@@ -284,6 +284,18 @@ function Controls.start(d)
 		end
 	end)
 	act("DigSize").Pressed:Connect(Controls.cycleSize)
+	-- Z: undo the last dig
+	task.spawn(function()
+		local undo = ctx:WaitForChild("Undo", 30)
+		if undo then
+			undo.Pressed:Connect(function()
+				if not UI.isMenuOpen() then
+					Controls.setDigging(false)
+					Net.get("Interact"):FireServer("UndoDig")
+				end
+			end)
+		end
+	end)
 	local egg = ctx:FindFirstChild("EggType")
 	if egg then
 		egg.Pressed:Connect(Controls.cycleEgg)

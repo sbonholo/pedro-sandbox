@@ -47,6 +47,7 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Underground discoveries while digging (deeper = rarer): Buried Seeds, Old Insect Remains, Giant Root System, Insect Den, Hidden Food Chamber, Rare Crystal, Ancient Ant Nest. Each has its own look; food piles are carried home by workers; crystals and ancient nests give Legacy.
 - New rooms: Mushroom Garden (5 food per minute, workers tend it), Healing Chamber (hurt ants heal 3x faster), Royal Nursery (princesses and super soldiers grow 50% faster, +8 brood).
 - Tab > Stats: colony history (ants born, food collected, rooms, enemies defeated, discoveries, storms, time played), 24 achievements with food rewards, underground journal. All saved.
+- Put dirt back: hold G to fill soil in front of the queen (bigger and faster now), or press Z (UNDO on phones, D-pad left on controllers) to undo the whole last dig: the queen steps back to where she started and the soil goes back in. Up to 5 digs can be undone. Rooms and brood are never filled.
 - Studio test hooks: set workspace attribute ForceWeather ("Storm") or ForceDiscovery ("Crystal") during a playtest.
 
 ## Next stages

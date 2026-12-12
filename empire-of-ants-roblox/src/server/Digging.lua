@@ -1,6 +1,9 @@
 -- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
+-- Mistakes can be fixed two ways: hold G to put soil back in front of the
+-- queen, or press Z to undo the whole last dig (the queen steps back to where
+-- she started and every bite of that dig is filled in again).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -89,6 +92,15 @@ function Digging.setState(player: Player, active: any, dir: any, size: any, mode
 		st.surfaceStart = false
 		local c = Colony.get(player)
 		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if c and root and st.mode == "dig" then
+			-- remember this dig so it can be undone (Z)
+			st.history = st.history or {}
+			local rp = root.Position
+			table.insert(st.history, { start = root.CFrame, bites = {}, surface = rp.Y > Soil.surfaceHeight(rp.X, rp.Z) - 3 })
+			if #st.history > 5 then
+				table.remove(st.history, 1)
+			end
+		end
 		if c and root then
 			local p = root.Position
 			local onSurface = p.Y > Soil.surfaceHeight(p.X, p.Z) - 3
@@ -123,6 +135,10 @@ local function bite(player: Player, c, st, root: BasePart, target: Vector3, r: n
 		radius *= 0.92
 	end
 	workspace.Terrain:FillBall(target, radius, Enum.Material.Air)
+	local session = st.history and st.history[#st.history]
+	if session and #session.bites < 600 then
+		table.insert(session.bites, { pos = target, r = radius })
+	end
 
 	-- tunnel graph
 	if st.surfaceStart and not st.entranceNode then
@@ -169,7 +185,7 @@ end
 -- put soil back in front of the queen (undo a tunnel dug by mistake)
 local function fillBite(player: Player, c, st, char: Model, target: Vector3, r: number)
 	for _, ch in c.chambers do
-		if (ch.center - target).Magnitude < r + 8 then
+		if (ch.center - target).Magnitude < 9 then
 			hint(player, st, "This is your " .. Config.CHAMBERS[ch.type].Display .. ". Only tunnels can be filled in.")
 			char:SetAttribute("DigSoil", "Room (cannot fill)")
 			return
@@ -209,7 +225,7 @@ local function update(dt: number)
 		local r = size.Radius
 		if st.mode == "fill" then
 			-- fill a ball well in front of the queen so she is never buried
-			local fr = r * 0.8
+			local fr = r
 			local look = Vector3.new(st.dir.X, 0, st.dir.Z)
 			look = look.Magnitude > 0.05 and look.Unit or root.CFrame.LookVector
 			local target = root.Position + look * (fr + 4.2) + Vector3.new(0, math.clamp(st.dir.Y, -0.8, 0.8) * (fr + 3), 0)
@@ -218,7 +234,7 @@ local function update(dt: number)
 				st.acc = 0
 				continue
 			end
-			local interval = 1 / (Config.DIG.BaseBitesPerSecond * 0.9 * (1 + 0.25 * c.upgrades.Digging))
+			local interval = 1 / (Config.DIG.BaseBitesPerSecond * 1.6 * (1 + 0.25 * c.upgrades.Digging))
 			if st.acc >= interval then
 				st.acc = math.min(st.acc - interval, interval)
 				fillBite(player, c, st, char, target, fr)
@@ -285,6 +301,66 @@ function Digging.start()
 		states[player] = nil
 	end)
 	RunService.Heartbeat:Connect(update)
+end
+
+-- Z: undo the last dig. The queen steps back to where that dig started and
+-- the soil goes back in, newest bite first. Rooms and brood are never filled.
+function Digging.undo(player: Player)
+	local st = states[player]
+	local c = Colony.get(player)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not st or not c or not root then
+		return
+	end
+	if st.active then
+		st.active = false
+		char:SetAttribute("Digging", false)
+	end
+	local session
+	while st.history and #st.history > 0 do
+		session = table.remove(st.history)
+		if #session.bites > 0 then
+			break
+		end
+		session = nil
+	end
+	if not session then
+		return G.toast(player, "Nothing to undo. Hold G to put soil back in front of you.", "info")
+	end
+	char:PivotTo(session.start)
+	local startPos = session.start.Position
+	local filled = 0
+	for i = #session.bites, 1, -1 do
+		local b = session.bites[i]
+		-- underground, keep the spot where she stands open (on the surface fill it all)
+		local safe = session.surface or (b.pos - startPos).Magnitude > b.r * 0.9
+		for _, ch in c.chambers do
+			if (ch.center - b.pos).Magnitude < 9 then
+				safe = false
+			end
+		end
+		for _, br in c.brood do
+			if br.part and (br.part.Position - b.pos).Magnitude < b.r + 2 then
+				safe = false
+			end
+		end
+		if safe then
+			filled += Soil.fillBall(workspace.Terrain, b.pos, b.r)
+			Colony.removeNodesIn(c, b.pos, b.r * 0.85)
+			Colony.invalidateFloors(c, b.pos, b.r)
+		end
+		if i % 8 == 0 then
+			task.wait()
+		end
+	end
+	if session.surface then
+		char:PivotTo(session.start + Vector3.new(0, 2, 0)) -- stand on the refilled ground
+	end
+	G.Mound.update(c, true)
+	G.fx(startPos, Enum.Material.Ground, 4)
+	c.dirty = true
+	G.toast(player, filled > 0 and "Undone! The soil from your last dig is back. Press Z again to undo the dig before that." or "That dig was already filled in.", "good")
 end
 
 function Digging.stop(player: Player)
