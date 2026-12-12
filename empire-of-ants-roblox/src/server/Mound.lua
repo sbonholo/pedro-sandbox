@@ -32,8 +32,9 @@ local function profile(d: number, R: number, hole: number, H: number): number
 	return H * (1 - u ^ 1.7)
 end
 
--- grow (never shrink) a hill of radius R around a nest entrance
-function Mound.build(mouth: Vector3, R: number, seed: number?)
+-- grow (never shrink) a hill of radius R around a nest entrance. holes = every
+-- entrance of the colony, so one hill never buries a neighbouring way in.
+function Mound.build(mouth: Vector3, R: number, seed: number?, holes: { Vector3 }?)
 	local T = workspace.Terrain
 	local hole = Config.MOUND.HoleRadius
 	local H = R * Config.MOUND.HeightRatio
@@ -51,13 +52,17 @@ function Mound.build(mouth: Vector3, R: number, seed: number?)
 		for iz = 1, size.Z do
 			local z = minP.Z + (iz - 0.5) * 4
 			local d = Vector3.new(x - mouth.X, 0, z - mouth.Z).Magnitude
+			local dHole = d
+			for _, hp in holes or {} do
+				dHole = math.min(dHole, Vector3.new(x - hp.X, 0, z - hp.Z).Magnitude)
+			end
 			if d < R + 2 then
 				local h0 = Soil.surfaceHeight(x, z)
 				local wobble = 1 + 0.1 * math.noise(x / 9, z / 9, s)
 				local top = h0 + profile(d, R, hole, H) * wobble
 				for iy = 1, size.Y do
 					local y = minP.Y + (iy - 0.5) * 4
-					if d < hole * 0.85 then
+					if dHole < hole * 0.85 then
 						-- keep the way in open through the whole hill
 						if y > h0 - 3 and occ[ix][iy][iz] > 0 then
 							occ[ix][iy][iz] = 0
@@ -94,12 +99,18 @@ function Mound.update(c, force: boolean?)
 	end
 	local R = Mound.target(c)
 	c.mounds = c.mounds or {}
+	local holes = {}
+	for _, n in c.nodes do
+		if n.entrance then
+			table.insert(holes, n.pos)
+		end
+	end
 	for id, n in c.nodes do
 		if n.entrance then
 			local built = c.mounds[id] or 0
 			if force or R > built + 0.75 then
 				c.mounds[id] = R
-				Mound.build(n.pos, R, id)
+				Mound.build(n.pos, R, id, holes)
 			end
 		end
 	end
