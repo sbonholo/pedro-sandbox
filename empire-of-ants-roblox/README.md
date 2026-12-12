@@ -32,11 +32,18 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Mating flight season: princesses (Q egg type, level 4) fly away for Legacy; young queens fall from the sky and one may land by your nest. Welcome her (E) and she lays eggs too (up to 3 helper queens).
 - Rival colonies: red fire ants and big black carpenter ants with their own hills. They forage, fight for food and send war parties. Raid and conquer a rival nest for food, pupae and Legacy; it comes back later.
 
+## Stage 7 (Dec 2026)
+- 10 ant species to pick when you join (Garden, Red Fire, Carpenter, Leafcutter, Army, Bullet, Weaver, Harvester, Honeypot, Trap-jaw). Each changes speed, bite, health, digging, breeding and carrying, plus colors and body shape. Change any time in Tab > Colony; the colony stays.
+- Super soldiers (game pass): giant armored soldiers, colony level 5, picked in the Eggs tab.
+- Shop (Tab > Shop): Super Soldiers pass, Order a Room (workers dig the room you pick, fast), Helper Queen, Egg Boost (brood 2x for 10 minutes). Free for Pedro (`Config.FREE_USERS`) and the game's creator. Robux ids go in `Config.SHOP` (0 = not for sale yet).
+- Rivals tab: steal food from a nest (soldiers fight while workers carry food home), conquer a nest, or make an ally with a food gift. Allies never attack, send soldiers when you are raided, bring food gifts and join your raids.
+- Smarter ants: hurt ants rest and heal in the nest, workers avoid places where a nestmate died, scouts lay scent trails to big food, soldiers call nearby soldiers to a fight, more foragers when food is low, workers dig blocked entrances open.
+
 ## Next stages
-7: humans, weather and rain, seasons. 8: alliances and trading, species to unlock. 9: polish.
+8: humans, weather and rain, seasons. 9: polish.
 
 ## For the next session
-- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
+- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
 - Snapshot record ids: ants 1-39999, rival ants 40001-49999, bugs 50001-57999, wild queens 58001-59999, raiders 60001+. Creature codes in `Config.SNAP`.
 - A smaller Studio place is grown in Edit mode with `WorldGen.expandStep` (terrain in chunk batches, then edges, landmarks, grass, extras, done); dug tunnels in the middle are untouched.
 - Studio test saves live in `ServerStorage.StudioSaves` (copy the Server value back to Edit before stopping a playtest).

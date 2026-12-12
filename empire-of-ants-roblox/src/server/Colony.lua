@@ -769,14 +769,17 @@ function Colony.setSpecies(c, key: string)
 		G.AntRig.recolor(char, Config.SPECIES[key])
 	end
 	c.dirty = true
-	G.toast(c.owner, "Your colony are now " .. Config.SPECIES[key].Display .. "s! " .. Config.SPECIES[key].Fact, "good")
+	G.toast(c.owner, "Your ants are now " .. Config.SPECIES[key].Display .. "s! " .. Config.SPECIES[key].Fact, "good")
 end
 
 -- ---------------------------------------------------------------- food raids
 function Colony.startLoot(c, rc)
 	c.lootNest = rc.id
 	c.attackNest = nil
-	c.lootUntil = os.clock() + Config.RIVALS.LootTime
+	-- the raid clock starts when the ants get there: add the walk to the nest
+	local walk = Vector3.new(rc.pos.X - c.origin.X, 0, rc.pos.Z - c.origin.Z).Magnitude
+	local speed = Config.CASTES.Worker.Speed * (1 + 0.15 * (c.upgrades.Foraging or 0))
+	c.lootUntil = os.clock() + Config.RIVALS.LootTime + walk / speed * 1.4
 	c.lootTaken = 0
 	c.soldierCmd = "Steal"
 	c.dirty = true

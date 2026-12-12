@@ -827,9 +827,11 @@ function Rivals.damage(a, amount: number, by)
 	if a.hp <= 0 then
 		removeAnt(a)
 		local rc = a.nest
-		rc.pop = math.max(0, rc.pop - 1)
-		G.event("death", a.pos, a.code)
 		local c = by and (by.colony or by.raidFor)
+		-- a food raid never wipes a nest out: the last ants hide with their queen
+		local floor = (c and c.lootNest == rc.id) and 1 or 0
+		rc.pop = math.max(floor, rc.pop - 1)
+		G.event("death", a.pos, a.code)
 		local f = Food.spawn("Insect", a.pos, a.role == "Soldier" and 5 or 3)
 		if c and f then
 			c.known[f.id] = true
