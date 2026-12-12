@@ -8,7 +8,7 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 3. To put it on Roblox: File > Publish to Roblox. Then Game Settings > Security > turn on "Enable Studio Access to API Services" so colonies save. Set Max Players to 4.
 
 ## Controls
-- PC: WASD move, mouse look, hold F dig (aim with the camera), hold G fill soil back in, R dig size (Tunnel / Wide / Chamber), E use (lay eggs, make chambers, welcome a young queen, bite a bug), Q egg type, Space climb, Shift run, Tab colony, M map.
+- PC: WASD move, mouse look, hold F dig (aim with the camera), hold G fill soil back in, R dig size (Tunnel / Wide / Chamber), E or click bite, E use (lay eggs, make chambers, welcome a young queen, bite a bug), Q egg type, Space climb, Shift run, Tab colony, M map.
 - Phone: joystick, drag to look, DIG / FILL / E / SIZE / RUN buttons, COLONY and MAP buttons.
 - Controller: R2 dig, D-pad down fill, X use, B dig size, Y colony, D-pad up map, A climb, right stick look.
 
@@ -29,7 +29,7 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Fill (G): put soil back into a tunnel dug by mistake (never inside rooms or on brood).
 - Workers build rooms by themselves when the colony needs space, food storage or brood room: big rooms (about 24 studs wide), dug bite by bite, soil carried to the ant hill. Toggle in Tab > Colony.
 - Upgrades for the colony, the ants (armor, jaws, carry) and the queen (health, bite, speed, fertility).
-- Mating flight season: princesses (Q egg type, level 4) fly away for Legacy; young queens fall from the sky and one may land by your nest. Welcome her (E) and she lays eggs too (up to 3 helper queens).
+- Mating flight season: princesses (Q egg type, level 4) fly away for Legacy; young queens fall from the sky and one may land by your nest. Welcome her (E) and she lays eggs too (up to 6 helper queens).
 - Rival colonies: red fire ants and big black carpenter ants with their own hills. They forage, fight for food and send war parties. Raid and conquer a rival nest for food, pupae and Legacy; it comes back later.
 
 ## Stage 7 (Dec 2026)
@@ -37,6 +37,9 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Super soldiers (game pass): giant armored soldiers, colony level 5, picked in the Eggs tab.
 - Shop (Tab > Shop): Super Soldiers pass, Order a Room (workers dig the room you pick, fast), Helper Queen, Egg Boost (brood 2x for 10 minutes). Free for Pedro (`Config.FREE_USERS`) and the game's creator. Robux ids go in `Config.SHOP` (0 = not for sale yet).
 - Rivals tab: steal food from a nest (soldiers fight while workers carry food home), conquer a nest, or make an ally with a food gift. Allies never attack, send soldiers when you are raided, bring food gifts and join your raids.
+- More rooms for a giant colony: up to 20 Nurseries, 20 Food Storages, 50 Worker Chambers, 30 Soldier Chambers, 2 Main Halls and 50 Expansions.
+- A young queen landing by your nest pops up a Yes / No box. Yes: she walks into your nest and lays eggs too.
+- Easier biting: E or mouse click (BITE button on phones), longer reach, hold to keep biting, the queen turns to face the target.
 - Smarter ants: hurt ants rest and heal in the nest, workers avoid places where a nestmate died, scouts lay scent trails to big food, soldiers call nearby soldiers to a fight, more foragers when food is low, workers dig blocked entrances open.
 
 ## Next stages

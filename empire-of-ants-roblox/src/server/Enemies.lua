@@ -92,7 +92,7 @@ function Enemies.queenBite(player: Player)
 		return
 	end
 	local c = G.Colony.get(player)
-	local e = Enemies.nearestBiteable(root.Position, 7, c)
+	local e = Enemies.nearestBiteable(root.Position, Config.RAIDS.QueenBiteRange, c)
 	if e then
 		lastBite[player] = now
 		local mult = 1 + 0.4 * (c and c.upgrades.QueenBite or 0)

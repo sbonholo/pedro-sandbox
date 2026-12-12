@@ -18,6 +18,8 @@ local STAT_LABEL = { Population = "Ants", Territory = "Food sites" }
 local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
 local boostEnd = 0 -- os.clock() when the Egg Boost ends
 local pickedSpecies = false -- the species picker shows once when you join
+local joinEnd = 0 -- os.clock() when the young queen stops waiting
+local joinAnswered = false -- hides the Yes / No box right after a tap
 local openPanel = nil -- "Colony" | "Chamber" | "Map" | nil
 local colonyTab = "Colony"
 local currentRoom = nil
@@ -209,7 +211,7 @@ local function buildHUD()
 	refs.help = text({
 		Parent = card,
 		LayoutOrder = 9,
-		Text = "F dig   G fill   R size   E use / bite\nQ egg type   Space climb   Shift run\nTab colony   M map   WASD move",
+		Text = "F dig   G fill   R size   E use\nE or click: bite   Q egg type   Space climb   Shift run\nTab colony   M map   WASD move",
 		TextSize = 12,
 		TextColor3 = SUB,
 	})
@@ -352,6 +354,9 @@ function UI.setSprint(v: boolean)
 end
 
 local function refreshPrompt(ctx: string?)
+	if refs.useBtn then
+		refs.useBtn.Text = ctx == "Bite" and "BITE" or "E"
+	end
 	local char = player.Character
 	local soil = char and char:GetAttribute("DigSoil") or ""
 	local sizeName = Config.DIG.Sizes[digSize].Name
@@ -371,7 +376,7 @@ local function refreshPrompt(ctx: string?)
 		refs.prompt.Text = ekey .. ": welcome the young queen into your colony"
 		refs.prompt.Visible = true
 	elseif ctx == "Bite" then
-		refs.prompt.Text = ekey .. ": bite!"
+		refs.prompt.Text = UI.isTouch() and "Tap BITE (hold to keep biting)" or "Press E or click: bite! (hold to keep biting)"
 		refs.prompt.Visible = true
 	elseif ctx == "LayEgg" and state then
 		local c = Config.CASTES[state.nextCaste]
@@ -1052,6 +1057,52 @@ local function buildTouch()
 	applyDevice()
 end
 
+-- ---------------------------------------------------------------- young queen Yes / No box
+local function buildJoinAsk()
+	local box = new("Frame", {
+		Parent = gui,
+		Name = "JoinAsk",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0.22, 0),
+		Size = UDim2.fromOffset(380, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = BG,
+		BackgroundTransparency = 0.05,
+		Visible = false,
+		ZIndex = 40,
+	}, { corner(14), new("UIStroke", { Color = AMBER, Thickness = 2, Transparency = 0.2 }), pad(16), list(10) })
+	text({ Parent = box, LayoutOrder = 1, Text = "A YOUNG QUEEN WANTS TO JOIN!", TextSize = 18, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41 })
+	text({ Parent = box, LayoutOrder = 2, Text = "She landed by your nest. Let her in? She will walk into your Queen Chamber and lay eggs with you.", TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41 })
+	refs.joinLeft = text({ Parent = box, LayoutOrder = 3, Text = "", TextSize = 13, TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 41 })
+	local row = new("Frame", { Parent = box, LayoutOrder = 4, Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, ZIndex = 41 }, {
+		new("UIListLayout", { Padding = UDim.new(0, 14), FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local function answer(yes: boolean)
+		joinAnswered = true
+		box.Visible = false
+		Net.get("Interact"):FireServer("QueenAnswer", yes)
+	end
+	button({ Parent = row, LayoutOrder = 1, Text = "Yes, let her in", Size = UDim2.fromOffset(160, 52), BackgroundColor3 = Color3.fromRGB(46, 110, 52), TextSize = 18, ZIndex = 42 }, function()
+		answer(true)
+	end)
+	button({ Parent = row, LayoutOrder = 2, Text = "No", Size = UDim2.fromOffset(110, 52), BackgroundColor3 = Color3.fromRGB(120, 46, 40), TextSize = 18, ZIndex = 42 }, function()
+		answer(false)
+	end)
+	refs.joinAsk = box
+end
+
+local function refreshJoinAsk()
+	if not refs.joinAsk then
+		return
+	end
+	local left = joinEnd - os.clock()
+	local show = state ~= nil and state.joinQueen ~= nil and left > 0 and not joinAnswered
+	refs.joinAsk.Visible = show
+	if show then
+		refs.joinLeft.Text = string.format("She waits %d more seconds.", math.floor(left))
+	end
+end
+
 -- ---------------------------------------------------------------- layout
 -- keeps the colony card, goal banner and toasts from overlapping on any screen
 function UI.applyLayout()
@@ -1105,6 +1156,7 @@ function UI.start(deps)
 	buildHUD()
 	buildPanels()
 	buildTouch()
+	buildJoinAsk()
 	UI.setDigSize(1)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(UI.applyLayout)
 	task.defer(UI.applyLayout)
@@ -1112,6 +1164,12 @@ function UI.start(deps)
 	Net.get("ColonyState").OnClientEvent:Connect(function(s)
 		state = s
 		boostEnd = os.clock() + (s.boostLeft or 0)
+		if s.joinLeft then
+			joinEnd = os.clock() + s.joinLeft
+		else
+			joinAnswered = false -- ready for the next young queen
+			joinEnd = 0
+		end
 		refreshHUD()
 		if openPanel == "Colony" then
 			renderColonyTab()
@@ -1138,6 +1196,7 @@ function UI.start(deps)
 			local ok, err = pcall(function()
 				UI.applyLayout()
 				refreshPrompt(deps.getContext())
+				refreshJoinAsk()
 				local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 				if hum then
 					refs.healthBar.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)

@@ -3,7 +3,10 @@
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
 -- queen). G = put soil back (fill a tunnel). Tab = colony. M = map.
+-- Biting: E or a mouse click when a bug or enemy is near; hold to keep
+-- biting. The queen turns to face what she bites.
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -19,6 +22,8 @@ local climbHeld = false
 local lastSentDir = Vector3.zero
 local lastSendT = 0
 local context = nil -- "Welcome" | "Bite" | "LayEgg" | "Designate" | nil
+local biteHeld = false
+local biteT = 0
 local deps = {}
 
 local wallParams = RaycastParams.new()
@@ -127,11 +132,28 @@ function Controls.cycleEgg()
 	end
 end
 
+-- bite the closest enemy and turn to face it
+function Controls.bite(): boolean
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart
+	local e = root and deps.Renderer and deps.Renderer.nearestEnemy(root.Position, Config.RAIDS.QueenBiteRange)
+	if not e then
+		return false
+	end
+	local to = Vector3.new(e.cur.X - root.Position.X, 0, e.cur.Z - root.Position.Z)
+	if to.Magnitude > 0.1 then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + to)
+	end
+	Net.get("Interact"):FireServer("Bite")
+	biteT = Config.RAIDS.QueenBiteCooldown
+	return true
+end
+
 function Controls.interact()
 	if context == "Welcome" then
 		Net.get("Interact"):FireServer("Welcome")
 	elseif context == "Bite" then
-		Net.get("Interact"):FireServer("Bite")
+		Controls.bite()
 	elseif context == "LayEgg" then
 		Net.get("Interact"):FireServer("LayEgg")
 	elseif context == "Designate" then
@@ -182,7 +204,7 @@ local function updateContext()
 		context = "Welcome"
 		return
 	end
-	if deps.Renderer and deps.Renderer.nearestEnemy(p, 7) then
+	if deps.Renderer and deps.Renderer.nearestEnemy(p, Config.RAIDS.QueenBiteRange) then
 		context = "Bite"
 		return
 	end
@@ -221,7 +243,23 @@ function Controls.start(d)
 	end)
 	act("Interact").Pressed:Connect(function()
 		if not UI.isMenuOpen() then
+			biteHeld = context == "Bite"
 			Controls.interact()
+		end
+	end)
+	act("Interact").Released:Connect(function()
+		biteHeld = false
+	end)
+	-- a mouse click also bites when something is close enough
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not processed and not UI.isMenuOpen() and context == "Bite" then
+			biteHeld = true
+			Controls.bite()
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			biteHeld = false
 		end
 	end)
 	act("Sprint").Pressed:Connect(function()
@@ -277,6 +315,11 @@ function Controls.start(d)
 		if ctxT <= 0 then
 			ctxT = 0.25
 			updateContext()
+		end
+		-- holding bite keeps biting
+		biteT -= dt
+		if biteHeld and biteT <= 0 and not Controls.bite() then
+			biteT = 0.2
 		end
 		local v = root.AssemblyLinearVelocity
 		local state = UI.getState()

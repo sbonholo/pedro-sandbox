@@ -406,6 +406,8 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		G.Enemies.queenBite(player)
 	elseif action == "Welcome" then
 		G.Flight.accept(player)
+	elseif action == "QueenAnswer" and typeof(arg) == "boolean" then
+		G.Flight.answer(player, arg)
 	elseif action == "AutoBuild" then
 		c.autoBuild = not (c.autoBuild ~= false)
 		if not c.autoBuild then

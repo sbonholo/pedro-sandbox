@@ -2,7 +2,8 @@
 -- with winged queens. Princesses raised in your colony climb the ant hill and
 -- fly away to start new colonies (+Legacy). Young queens from other nests
 -- flutter down, drop their wings and dig in somewhere; sometimes one lands
--- next to your nest and asks to join. Welcome her (E) and she becomes a
+-- next to your nest and asks to join. A Yes / No box pops up on your screen
+-- (or walk to her and press E). Yes: she walks into your nest and becomes a
 -- helper queen who lays eggs by herself, so your colony grows faster.
 local Flight = {}
 local G, Config, Soil, Colony
@@ -92,12 +93,8 @@ function Flight.accept(player: Player)
 	local c = Colony.get(player)
 	local q = c and c.joinQueen
 	local char = player.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	if not q or not root or q.state ~= "Waiting" then
+	if not q or not char or q.state ~= "Waiting" then
 		return
-	end
-	if Vector3.new(root.Position.X - q.pos.X, 0, root.Position.Z - q.pos.Z).Magnitude > 12 then
-		return G.toast(player, "Walk right up to the young queen first.", "warn")
 	end
 	if Flight.helperCount(c) >= Config.FLIGHT.MaxHelperQueens then
 		return G.toast(player, "Your colony already has the most helper queens.", "warn")
@@ -107,8 +104,35 @@ function Flight.accept(player: Player)
 	local ant = G.Ants.spawn(c, "Queen", q.pos, nil)
 	ant.yaw = q.yaw
 	G.event("join", q.pos, "Queen")
-	G.toast(player, "The young queen joined your colony! She will live in your Queen Chamber and lay eggs by herself.", "good")
+	G.toast(player, "The young queen joined your colony! She is walking into your Queen Chamber and will lay eggs by herself.", "good")
 	c.dirty = true
+end
+
+-- the player answered the Yes / No box
+function Flight.answer(player: Player, yes: boolean)
+	local c = Colony.get(player)
+	local q = c and c.joinQueen
+	if not q or q.state ~= "Waiting" then
+		return
+	end
+	if yes then
+		return Flight.accept(player)
+	end
+	c.joinQueen = nil
+	q.colony = nil
+	q.state = "Dig"
+	q.t = 0
+	c.dirty = true
+	G.toast(player, "You said no. The young queen flew off to start her own colony.", "info")
+end
+
+-- seconds left to answer (for the Yes / No box)
+function Flight.joinLeft(c): number?
+	local q = c.joinQueen
+	if q and q.state == "Waiting" then
+		return math.max(0, Config.FLIGHT.WaitToJoin - q.t)
+	end
+	return nil
 end
 
 local function step(q, dt: number)
@@ -125,7 +149,8 @@ local function step(q, dt: number)
 			if q.colony then
 				q.state = "Waiting"
 				G.event("dewing", q.pos, "Queen")
-				G.toast(q.colony.owner, "A young queen landed by your nest and wants to join your colony! Go to her and press E to welcome her.", "event")
+				q.colony.dirty = true
+				G.toast(q.colony.owner, "A young queen landed by your nest and wants to join your colony! Pick Yes or No on your screen.", "event")
 			else
 				q.state = "Wander"
 			end
@@ -136,6 +161,7 @@ local function step(q, dt: number)
 			local c = q.colony
 			if c then
 				c.joinQueen = nil
+				c.dirty = true
 				G.toast(c.owner, "The young queen got tired of waiting and left to start her own colony.", "warn")
 			end
 			q.state = "Dig"

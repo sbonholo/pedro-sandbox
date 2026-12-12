@@ -65,12 +65,12 @@ Config.SOIL = {
 
 Config.CHAMBERS = {
 	Queen = { Display = "Queen Chamber", Max = 1, Housing = 6, Light = Color3.fromRGB(255, 196, 140), Desc = "The heart of the colony. The queen lays eggs here." },
-	Nursery = { Display = "Nursery", Max = 4, Brood = 14, Light = Color3.fromRGB(255, 232, 200), Desc = "Workers raise eggs, larvae and pupae here." },
-	Food = { Display = "Food Storage", Max = 4, FoodCap = 160, Light = Color3.fromRGB(240, 200, 120), Desc = "Workers stack food here. Raises food storage." },
-	Worker = { Display = "Worker Chamber", Max = 6, Housing = 14, Light = Color3.fromRGB(210, 190, 160), Desc = "Room for 14 more ants." },
-	Soldier = { Display = "Soldier Chamber", Max = 3, Housing = 8, Light = Color3.fromRGB(230, 150, 120), Desc = "Barracks. Soldiers rest here." },
-	Main = { Display = "Main Hall", Max = 1, Housing = 10, Light = Color3.fromRGB(220, 205, 175), Desc = "Connects the colony. Room for 10 ants." },
-	Expansion = { Display = "Expansion", Max = 10, Housing = 10, Light = Color3.fromRGB(200, 190, 170), Desc = "Extra room for 10 ants." },
+	Nursery = { Display = "Nursery", Max = 20, Brood = 14, Light = Color3.fromRGB(255, 232, 200), Desc = "Workers raise eggs, larvae and pupae here." },
+	Food = { Display = "Food Storage", Max = 20, FoodCap = 160, Light = Color3.fromRGB(240, 200, 120), Desc = "Workers stack food here. Raises food storage." },
+	Worker = { Display = "Worker Chamber", Max = 50, Housing = 14, Light = Color3.fromRGB(210, 190, 160), Desc = "Room for 14 more ants." },
+	Soldier = { Display = "Soldier Chamber", Max = 30, Housing = 8, Light = Color3.fromRGB(230, 150, 120), Desc = "Barracks. Soldiers rest here." },
+	Main = { Display = "Main Hall", Max = 2, Housing = 10, Light = Color3.fromRGB(220, 205, 175), Desc = "Connects the colony. Room for 10 ants." },
+	Expansion = { Display = "Expansion", Max = 50, Housing = 10, Light = Color3.fromRGB(200, 190, 170), Desc = "Extra room for 10 ants." },
 }
 Config.CHAMBER_ORDER = { "Queen", "Nursery", "Food", "Worker", "Soldier", "Main", "Expansion" }
 Config.CHAMBER_CHECK_RADIUS = 7.5
@@ -149,8 +149,9 @@ Config.RAIDS = {
 	SoldierSight = 70,
 	WorkerFlee = 16,
 	QueenDamage = 9,
-	QueenBite = 22,
-	QueenBiteCooldown = 0.7,
+	QueenBite = 30,
+	QueenBiteCooldown = 0.45,
+	QueenBiteRange = 14, -- how far away the queen can reach with a bite
 }
 Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the lawn
 Config.FOOD_DISCOVER_RADIUS = 28
@@ -333,7 +334,7 @@ Config.FLIGHT = {
 	JoinChance = 0.7, -- a wild queen lands near your nest
 	JoinChancePerPrincess = 0.1,
 	WaitToJoin = 150, -- seconds she waits for you to welcome her
-	MaxHelperQueens = 3,
+	MaxHelperQueens = 6,
 	WildQueens = 10, -- extra winged queens fluttering down around the backyard
 	HelperLayEvery = 18, -- seconds per egg from each helper queen
 	HelperFoodReserve = 12,

@@ -898,6 +898,7 @@ function Colony.snapshot(c)
 		autoBuild = c.autoBuild ~= false,
 		project = c.project and { type = c.project.type, progress = G.Builder.progress(c) } or nil,
 		joinQueen = c.joinQueen and c.joinQueen.state == "Waiting" and c.joinQueen.pos or nil,
+		joinLeft = G.Flight.joinLeft(c),
 		flightActive = G.Flight.active(),
 		helperQueens = c.counts.Queen or 0,
 		moundRadius = math.floor(G.Mound.target(c)),
