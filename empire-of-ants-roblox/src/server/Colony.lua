@@ -133,6 +133,7 @@ function Colony.addNode(c, pos: Vector3, r: number, entrance: boolean?, linkTo: 
 		n.links[linkTo] = true
 		c.nodes[linkTo].links[id] = true
 	end
+	c.graphVer = (c.graphVer or 0) + 1
 	if not forceId then
 		for oid, o in c.nodes do
 			if oid ~= id and not n.links[oid] and not (o.entrance and entrance) then
@@ -151,6 +152,7 @@ function Colony.link(c, a: number, b: number)
 	if c.nodes[a] and c.nodes[b] and a ~= b then
 		c.nodes[a].links[b] = true
 		c.nodes[b].links[a] = true
+		c.graphVer = (c.graphVer or 0) + 1
 	end
 end
 
@@ -219,6 +221,7 @@ function Colony.removeNodesIn(c, pos: Vector3, radius: number): number
 			c.mounds[id] = nil
 		end
 	end
+	c.graphVer = (c.graphVer or 0) + 1
 	G.Ants.onNodesRemoved(c, removed)
 	c.dirty = true
 	return count
@@ -288,13 +291,45 @@ function Colony.nearestEntrance(c, pos: Vector3, fromNode: number?)
 		root = qc and qc.node
 	end
 	if root and c.nodes[root] and #list > 1 then
+		-- joined-up pieces of the tunnel graph, worked out once per change
+		-- (a path search for every call made big colonies lag)
+		local comp = Colony.components(c)
 		for _, e in list do
-			if Colony.path(c, root, e.n.id) then
+			if comp[e.n.id] == comp[root] then
 				return e.n
 			end
 		end
 	end
 	return list[1].n
+end
+
+-- which connected piece of the tunnel graph each node belongs to (cached)
+function Colony.components(c)
+	if c.compCache and c.compVer == (c.graphVer or 0) then
+		return c.compCache
+	end
+	local comp, label = {}, 0
+	for id in c.nodes do
+		if not comp[id] then
+			label += 1
+			comp[id] = label
+			local stack = { id }
+			while #stack > 0 do
+				local cur = table.remove(stack)
+				local n = c.nodes[cur]
+				if n then
+					for nb in n.links do
+						if not comp[nb] and c.nodes[nb] then
+							comp[nb] = label
+							table.insert(stack, nb)
+						end
+					end
+				end
+			end
+		end
+	end
+	c.compCache, c.compVer = comp, (c.graphVer or 0)
+	return comp
 end
 
 function Colony.randomNode(c, rng: Random)
