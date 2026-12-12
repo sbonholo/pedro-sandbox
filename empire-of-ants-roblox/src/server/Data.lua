@@ -164,6 +164,15 @@ function Data.load(userId: number)
 			if type(result) == "table" and result.v == 1 then
 				return true, result
 			end
+			-- first time in the published game: bring over a colony made in Studio
+			local folder = ServerStorage:FindFirstChild("StudioSaves")
+			local v = folder and folder:FindFirstChild(key(userId))
+			if v and v:IsA("StringValue") and v.Value ~= "" then
+				local okDecode, d = pcall(HttpService.JSONDecode, HttpService, v.Value)
+				if okDecode and type(d) == "table" and d.v == 1 then
+					return true, d
+				end
+			end
 			return true, nil -- brand-new queen
 		end
 		if not ok then
