@@ -6,7 +6,8 @@ Config.VERSION = 1
 
 -- World (1 stud is roughly 1.5 mm, so the queen is about 1 cm long)
 Config.WORLD = {
-	HalfSize = 600, -- the backyard lawn spans -600..600 on X and Z
+	HalfSize = 1500, -- the backyard lawn spans -1500..1500 on X and Z
+	OldHalfSize = 600, -- size before the big expansion (Studio place upgrade)
 	SurfaceY = 0,
 	SoilBottom = -200,
 	BedrockBottom = -216,
@@ -48,6 +49,7 @@ Config.DIG = {
 -- Soil types (Roblox terrain materials) and how fast they dig. Rate 0 = cannot dig.
 Config.SOIL = {
 	[Enum.Material.Ground] = { Name = "Soft soil", Rate = 1.0 },
+	[Enum.Material.Limestone] = { Name = "Ant hill soil", Rate = 1.5 },
 	[Enum.Material.LeafyGrass] = { Name = "Topsoil", Rate = 1.0 },
 	[Enum.Material.Grass] = { Name = "Topsoil", Rate = 1.0 },
 	[Enum.Material.Mud] = { Name = "Dense soil", Rate = 0.6 },
@@ -84,11 +86,14 @@ Config.BASE = {
 }
 
 Config.CASTES = {
-	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, HP = 40, Damage = 3, Desc = "Collects food, raises brood, keeps tunnels clean." },
-	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, HP = 35, Damage = 3, Desc = "Explores far away and finds new food." },
-	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 160, Damage = 20, Desc = "Huge head and jaws. Hunts down beetles and spiders that raid your nest." },
+	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, HP = 40, Damage = 3, Desc = "Collects food, raises brood, digs new rooms, carries soil to the ant hill." },
+	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, HP = 35, Damage = 3, Desc = "Explores far away and finds new food and prey." },
+	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 160, Damage = 20, Desc = "Huge head and jaws. Fights raiders and rival ants, hunts bugs for food." },
+	Princess = { Display = "Princess", Scale = 0.78, Speed = 7, EggCost = 30, LarvaFood = 12, Level = 4, HP = 70, Damage = 5, Winged = true, Desc = "Young winged queen. Flies away in the mating flight to start a new colony (+Legacy)." },
+	-- helper queens that joined your colony (not laid as eggs)
+	Queen = { Display = "Helper queen", Scale = 0.8, Speed = 5, EggCost = 0, LarvaFood = 0, Level = 99, HP = 300, Damage = 10, Desc = "A queen that joined your colony. She lays eggs by herself." },
 }
-Config.CASTE_ORDER = { "Worker", "Scout", "Soldier" }
+Config.CASTE_ORDER = { "Worker", "Scout", "Soldier", "Princess" }
 
 Config.BROOD = {
 	EggTime = 25,
@@ -100,11 +105,22 @@ Config.BROOD = {
 Config.LEVELS = { 0, 5, 12, 25, 50, 100, 200, 400 } -- population needed for each colony level
 
 Config.UPGRADES = {
-	Digging = { Display = "Strong Mandibles", Desc = "+25% digging speed per level", Costs = { 40, 90, 180 } },
-	Brood = { Display = "Royal Jelly", Desc = "Brood grows 20% faster per level", Costs = { 50, 110, 220 } },
-	Foraging = { Display = "Trail Pheromones", Desc = "Ants walk 15% faster per level", Costs = { 40, 90, 180 } },
+	-- colony
+	Digging = { Group = "Colony", Display = "Strong Mandibles", Desc = "+25% digging speed for you and your workers per level", Costs = { 40, 90, 180 } },
+	Brood = { Group = "Colony", Display = "Royal Jelly", Desc = "Brood grows 20% faster per level", Costs = { 50, 110, 220 } },
+	Foraging = { Group = "Colony", Display = "Trail Pheromones", Desc = "Ants walk 15% faster per level", Costs = { 40, 90, 180 } },
+	-- ants
+	Armor = { Group = "Ants", Display = "Tough Shells", Desc = "All ants get +25% health per level", Costs = { 60, 130, 260 } },
+	Jaws = { Group = "Ants", Display = "Sharp Jaws", Desc = "All ants bite 25% harder per level", Costs = { 60, 130, 260 } },
+	Carry = { Group = "Ants", Display = "Strong Backs", Desc = "Workers bring home 30% more food per trip per level", Costs = { 50, 110, 220 } },
+	-- queen
+	QueenHealth = { Group = "Queen", Display = "Royal Armor", Desc = "Queen gets +40 health per level", Costs = { 50, 110, 220 } },
+	QueenBite = { Group = "Queen", Display = "Queen's Jaws", Desc = "Queen bites 40% harder per level", Costs = { 50, 110, 220 } },
+	QueenSpeed = { Group = "Queen", Display = "Royal Legs", Desc = "Queen walks and runs 12% faster per level", Costs = { 40, 90, 180 } },
+	Fertility = { Group = "Queen", Display = "Fertile Queen", Desc = "Queens lay eggs 25% faster per level (you and helper queens)", Costs = { 60, 130, 260 } },
 }
-Config.UPGRADE_ORDER = { "Digging", "Brood", "Foraging" }
+Config.UPGRADE_ORDER = { "Digging", "Brood", "Foraging", "Armor", "Jaws", "Carry", "QueenHealth", "QueenBite", "QueenSpeed", "Fertility" }
+Config.UPGRADE_GROUPS = { "Colony", "Ants", "Queen" }
 
 Config.FOOD = {
 	Crumb = { Display = "Bread crumb", Value = 2, Pieces = 14 },
@@ -113,6 +129,8 @@ Config.FOOD = {
 	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
 	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
 	Insect = { Display = "Dead insect", Value = 5, Pieces = 14 },
+	Acorn = { Display = "Acorn", Value = 4, Pieces = 24 },
+	Berry = { Display = "Fallen berry", Value = 3, Pieces = 12 },
 }
 
 -- Raiders: insects that attack colonies above ground. Soldiers fight them.
@@ -133,7 +151,7 @@ Config.RAIDS = {
 	QueenBite = 22,
 	QueenBiteCooldown = 0.7,
 }
-Config.FOOD_TARGET_COUNT = 36 -- food sources kept on the lawn
+Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the lawn
 Config.FOOD_DISCOVER_RADIUS = 28
 
 Config.SPECIES = {
@@ -144,7 +162,137 @@ Config.SPECIES = {
 		Leg = Color3.fromRGB(70, 53, 42),
 		Mandible = Color3.fromRGB(96, 56, 32),
 	},
+	Fire = {
+		Display = "Red Fire Ant",
+		Body = Color3.fromRGB(150, 58, 30),
+		Gaster = Color3.fromRGB(70, 30, 22),
+		Leg = Color3.fromRGB(160, 76, 40),
+		Mandible = Color3.fromRGB(110, 40, 20),
+	},
+	Carpenter = {
+		Display = "Carpenter Ant",
+		Body = Color3.fromRGB(26, 24, 26),
+		Gaster = Color3.fromRGB(34, 30, 32),
+		Leg = Color3.fromRGB(110, 60, 36),
+		Mandible = Color3.fromRGB(70, 36, 22),
+	},
 }
+
+-- ---------------------------------------------------------------- wildlife
+-- Bugs living in the backyard. Ants hunt them for food (soldiers hunt, groups
+-- of workers catch the slow ones, the queen can bite with E). None of them
+-- hurt ants: they hop, fly, roll up or crawl away instead.
+Config.CRITTERS = {
+	Cricket = { Display = "cricket", Scale = 1.0, Speed = 5, HP = 45, Pieces = 12, Weight = 5, Hop = { 18, 7 }, Slow = false },
+	Grasshopper = { Display = "grasshopper", Scale = 1.25, Speed = 5, HP = 60, Pieces = 16, Weight = 4, Hop = { 30, 11 }, Slow = false },
+	Caterpillar = { Display = "caterpillar", Scale = 1.0, Speed = 2, HP = 55, Pieces = 18, Weight = 5, Slow = true },
+	Earthworm = { Display = "earthworm", Scale = 1.0, Speed = 2.4, HP = 70, Pieces = 22, Weight = 4, Slow = true, Burrows = true },
+	Ladybug = { Display = "ladybug", Scale = 0.9, Speed = 3, HP = 35, Pieces = 8, Weight = 4, Flies = true, Slow = true },
+	PillBug = { Display = "pill bug", Scale = 0.95, Speed = 2.6, HP = 60, Pieces = 12, Weight = 4, Rolls = true, Slow = true },
+	Butterfly = { Display = "butterfly", Scale = 1.6, Speed = 9, HP = 30, Pieces = 8, Weight = 3, Flier = true },
+}
+Config.CRITTER_ORDER = { "Cricket", "Grasshopper", "Caterpillar", "Earthworm", "Ladybug", "PillBug", "Butterfly" }
+Config.WILDLIFE = {
+	Target = 70, -- bugs kept alive in the backyard
+	ActiveRange = 520, -- bugs further than this from every queen rest (cheap)
+	WorkerHuntRange = 18, -- workers join a hunt on slow bugs this close
+	SoldierHuntRange = 55,
+	MaxHuntersPerBug = 4,
+}
+
+-- ---------------------------------------------------------------- rival colonies
+Config.RIVALS = {
+	Sites = {
+		{ Species = "Fire", Pos = Vector3.new(-720, 0, 640) },
+		{ Species = "Carpenter", Pos = Vector3.new(740, 0, -700) },
+		{ Species = "Fire", Pos = Vector3.new(660, 0, 760) },
+		{ Species = "Carpenter", Pos = Vector3.new(-700, 0, -740) },
+	},
+	Active = 3, -- rival nests alive at once (a conquered one is replaced later)
+	StartPop = { 18, 30 },
+	MaxPop = 90,
+	GrowEvery = 30, -- seconds per new ant while they have food
+	RespawnDelay = 480,
+	Worker = { Scale = 0.42, Speed = 8.5, HP = 40, Damage = 4 },
+	Soldier = { Scale = 0.6, Speed = 8, HP = 130, Damage = 15, BiteEvery = 0.8 },
+	Carpenter = { Scale = 1.15 }, -- carpenter ants are bigger and tougher
+	MaxForagers = 14,
+	MaxGuards = 8,
+	RaidMinLevel = 3,
+	RaidInterval = { 360, 560 },
+	RaidSize = { 4, 7 },
+	StormDamageEvery = 2.5, -- one rival ant dies per soldier this often while storming
+}
+
+-- ---------------------------------------------------------------- mating flight
+Config.FLIGHT = {
+	Every = { 540, 720 }, -- seconds between flight seasons
+	FirstDelay = 240,
+	Duration = 100,
+	JoinChance = 0.55, -- a wild queen lands near your nest
+	JoinChancePerPrincess = 0.1,
+	WaitToJoin = 150, -- seconds she waits for you to welcome her
+	MaxHelperQueens = 3,
+	WildQueens = 10, -- extra winged queens fluttering down around the backyard
+	HelperLayEvery = 18, -- seconds per egg from each helper queen
+	HelperFoodReserve = 12,
+}
+
+-- ---------------------------------------------------------------- building
+Config.BUILD = {
+	RoomRadius = 11, -- workers dig big, roomy chambers
+	TunnelRadius = 4.6,
+	TunnelLength = { 18, 30 },
+	MinWorkers = 6,
+	MaxDiggers = 8,
+	WorkPerBite = 1,
+	BitesPerTunnelBall = 2,
+	BitesPerRoomBall = 5,
+	DigTime = 3.2, -- seconds a worker scrapes before carrying the soil out
+	SoilPellet = 11, -- carry flag for a soil pellet
+}
+
+-- ---------------------------------------------------------------- ant hill
+Config.MOUND = {
+	BaseRadius = 7,
+	PerAnt = 0.32,
+	PerPellet = 0.02,
+	MaxRadius = 46,
+	HeightRatio = 0.34,
+	HoleRadius = 4.6,
+}
+
+-- ---------------------------------------------------------------- snapshot codes
+-- Every creature the clients draw: code -> how to build it. The server packs
+-- the code in each snapshot record; the client looks it up here.
+Config.SNAP = {
+	[1] = { Name = "Worker", Kind = "Ant", Caste = "Worker", Species = "Garden", Scale = 0.42 },
+	[2] = { Name = "Scout", Kind = "Ant", Caste = "Scout", Species = "Garden", Scale = 0.4 },
+	[3] = { Name = "Soldier", Kind = "Ant", Caste = "Soldier", Species = "Garden", Scale = 0.6 },
+	[4] = { Name = "Beetle", Kind = "Raider", Scale = 1.45 },
+	[5] = { Name = "Spider", Kind = "Raider", Scale = 1.5 },
+	[6] = { Name = "FireWorker", Kind = "Ant", Caste = "Worker", Species = "Fire", Scale = 0.42, Rival = true },
+	[7] = { Name = "FireSoldier", Kind = "Ant", Caste = "Soldier", Species = "Fire", Scale = 0.6, Rival = true },
+	[8] = { Name = "Queen", Kind = "Ant", Caste = "Queen", Species = "Garden", Scale = 0.8 },
+	[9] = { Name = "Princess", Kind = "Ant", Caste = "Queen", Species = "Garden", Scale = 0.78, Wings = true },
+	[10] = { Name = "Cricket", Kind = "Critter", Scale = 1.0 },
+	[11] = { Name = "Grasshopper", Kind = "Critter", Scale = 1.25 },
+	[12] = { Name = "Caterpillar", Kind = "Critter", Scale = 1.0 },
+	[13] = { Name = "Earthworm", Kind = "Critter", Scale = 1.0 },
+	[14] = { Name = "Ladybug", Kind = "Critter", Scale = 0.9 },
+	[15] = { Name = "PillBug", Kind = "Critter", Scale = 0.95 },
+	[16] = { Name = "Butterfly", Kind = "Critter", Scale = 1.6 },
+	[17] = { Name = "WildQueen", Kind = "Ant", Caste = "Queen", Species = "Garden", Scale = 0.8, Wings = true },
+	[18] = { Name = "CarpenterWorker", Kind = "Ant", Caste = "Worker", Species = "Carpenter", Scale = 0.48, Rival = true },
+	[19] = { Name = "CarpenterSoldier", Kind = "Ant", Caste = "Soldier", Species = "Carpenter", Scale = 0.69, Rival = true },
+}
+Config.SNAP_CODE = {}
+for code, d in Config.SNAP do
+	Config.SNAP_CODE[d.Name] = code
+end
+-- snapshot flags (byte 3): 1-5, 10, 12 food carried, 6-8 brood carried,
+-- 9 fighting, 11 soil pellet, 13 digging, 20 flying, 21 rolled up, 22 hidden
+Config.FLAG = { Fight = 9, Soil = 11, Dig = 13, Fly = 20, Rolled = 21, Hidden = 22 }
 
 Config.SAVE_INTERVAL = 90
 

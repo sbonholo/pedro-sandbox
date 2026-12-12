@@ -67,4 +67,39 @@ function Soil.refillBall(terrain: Terrain, center: Vector3, radius: number)
 	terrain:WriteVoxels(region, 4, mats, occ)
 end
 
+-- Put soil back into a ball (the queen filling a tunnel she dug by mistake).
+-- Fills up to the ground surface with the soil that belongs at that depth.
+-- Returns how many voxels were filled.
+function Soil.fillBall(terrain: Terrain, center: Vector3, radius: number): number
+	local r = radius + 4
+	local region = Region3.new(center - Vector3.new(r, r, r), center + Vector3.new(r, r, r)):ExpandToGrid(4)
+	local mats, occ = terrain:ReadVoxels(region, 4)
+	local size = mats.Size
+	local minP = region.CFrame.Position - region.Size / 2
+	local filled = 0
+	for ix = 1, size.X do
+		local x = minP.X + (ix - 0.5) * 4
+		for iz = 1, size.Z do
+			local z = minP.Z + (iz - 0.5) * 4
+			local h = Soil.surfaceHeight(x, z)
+			for iy = 1, size.Y do
+				local y = minP.Y + (iy - 0.5) * 4
+				local d = (Vector3.new(x, y, z) - center).Magnitude
+				if d <= radius and y - 2 < h and occ[ix][iy][iz] < 1 and mats[ix][iy][iz] ~= Enum.Material.Water then
+					local want = y + 2 <= h and 1 or math.clamp((h - (y - 2)) / 4, 0.05, 1)
+					if want > occ[ix][iy][iz] then
+						mats[ix][iy][iz] = Soil.materialAt(x, y, z, h)
+						occ[ix][iy][iz] = want
+						filled += 1
+					end
+				end
+			end
+		end
+	end
+	if filled > 0 then
+		terrain:WriteVoxels(region, 4, mats, occ)
+	end
+	return filled
+end
+
 return Soil

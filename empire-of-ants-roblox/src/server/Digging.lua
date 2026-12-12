@@ -58,14 +58,20 @@ local function makeMound(mouth: Vector3, r: number)
 	end
 end
 
-function Digging.setState(player: Player, active: any, dir: any, size: any)
+function Digging.setState(player: Player, active: any, dir: any, size: any, mode: any)
 	if typeof(active) ~= "boolean" then
 		return
 	end
 	local st = states[player]
 	if not st then
-		st = { active = false, dir = Vector3.new(0, -0.6, -0.8).Unit, size = 1, acc = 0 }
+		st = { active = false, dir = Vector3.new(0, -0.6, -0.8).Unit, size = 1, acc = 0, mode = "dig" }
 		states[player] = st
+	end
+	if mode == "fill" or mode == "dig" then
+		if active and mode ~= st.mode then
+			st.active = false -- switching between digging and filling starts fresh
+		end
+		st.mode = mode
 	end
 	if typeof(dir) == "Vector3" and dir.Magnitude > 0.5 and dir.Magnitude < 1.5 then
 		st.dir = dir.Unit
@@ -97,7 +103,8 @@ function Digging.setState(player: Player, active: any, dir: any, size: any)
 	end
 	st.active = active
 	if char then
-		char:SetAttribute("Digging", active)
+		char:SetAttribute("Digging", active and st.mode == "dig")
+		char:SetAttribute("Filling", active and st.mode == "fill")
 		char:SetAttribute("DigSize", st.size)
 		if not active then
 			char:SetAttribute("DigSoil", "")
@@ -139,6 +146,11 @@ local function bite(player: Player, c, st, root: BasePart, target: Vector3, r: n
 		last.r = radius
 	end
 	Colony.invalidateFloors(c, target, radius)
+	st.bites = (st.bites or 0) + 1
+	if st.bites % 12 == 0 then
+		c.excavated = (c.excavated or 0) + 1
+		G.Mound.update(c)
+	end
 
 	local feet = root.Position.Y - 1.4
 	local depth = Soil.surfaceHeight(root.Position.X, root.Position.Z) - feet
@@ -150,6 +162,32 @@ local function bite(player: Player, c, st, root: BasePart, target: Vector3, r: n
 		Colony.checkObjectives(c)
 	end
 	G.fx(target, mat, radius)
+end
+
+-- put soil back in front of the queen (undo a tunnel dug by mistake)
+local function fillBite(player: Player, c, st, char: Model, target: Vector3, r: number)
+	for _, ch in c.chambers do
+		if (ch.center - target).Magnitude < r + 8 then
+			hint(player, st, "This is your " .. Config.CHAMBERS[ch.type].Display .. ". Only tunnels can be filled in.")
+			char:SetAttribute("DigSoil", "Room (cannot fill)")
+			return
+		end
+	end
+	for _, b in c.brood do
+		if b.part and (b.part.Position - target).Magnitude < r + 2 then
+			hint(player, st, "Brood is lying here. Move it first.")
+			return
+		end
+	end
+	local filled = Soil.fillBall(workspace.Terrain, target, r)
+	if filled == 0 then
+		char:SetAttribute("DigSoil", "Already solid")
+		return
+	end
+	char:SetAttribute("DigSoil", "Filling")
+	Colony.removeNodesIn(c, target, r * 0.85)
+	Colony.invalidateFloors(c, target, r)
+	G.fx(target, Enum.Material.Ground, r * 0.7)
 end
 
 local function update(dt: number)
@@ -167,6 +205,24 @@ local function update(dt: number)
 		st.acc += dt
 		local size = Config.DIG.Sizes[st.size]
 		local r = size.Radius
+		if st.mode == "fill" then
+			-- fill a ball well in front of the queen so she is never buried
+			local fr = r * 0.8
+			local look = Vector3.new(st.dir.X, 0, st.dir.Z)
+			look = look.Magnitude > 0.05 and look.Unit or root.CFrame.LookVector
+			local target = root.Position + look * (fr + 4.2) + Vector3.new(0, math.clamp(st.dir.Y, -0.8, 0.8) * (fr + 3), 0)
+			if not Digging.inPlot(c, target) then
+				hint(player, st, "Edge of your colony's land.")
+				st.acc = 0
+				continue
+			end
+			local interval = 1 / (Config.DIG.BaseBitesPerSecond * 0.9 * (1 + 0.25 * c.upgrades.Digging))
+			if st.acc >= interval then
+				st.acc = math.min(st.acc - interval, interval)
+				fillBite(player, c, st, char, target, fr)
+			end
+			continue
+		end
 		local p = root.Position
 		local feet = p - Vector3.new(0, 1.4, 0)
 		local dir = st.dir
@@ -220,8 +276,8 @@ local function update(dt: number)
 end
 
 function Digging.start()
-	G.Net.get("DigState").OnServerEvent:Connect(function(player, active, dir, size)
-		Digging.setState(player, active, dir, size)
+	G.Net.get("DigState").OnServerEvent:Connect(function(player, active, dir, size, mode)
+		Digging.setState(player, active, dir, size, mode)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil

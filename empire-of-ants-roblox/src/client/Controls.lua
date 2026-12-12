@@ -1,7 +1,8 @@
 -- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
--- Shift = run. E = interact (lay eggs / make chambers). Tab = colony. M = map.
+-- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
+-- queen). G = put soil back (fill a tunnel). Tab = colony. M = map.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,19 +12,24 @@ local player = Players.LocalPlayer
 
 local Config, Net, Cam, UI
 local digging = false
+local filling = false
 local sizeIdx = 1
 local sprinting = false
 local climbHeld = false
 local lastSentDir = Vector3.zero
 local lastSendT = 0
-local context = nil -- "Bite" | "LayEgg" | "Designate" | nil
+local context = nil -- "Welcome" | "Bite" | "LayEgg" | "Designate" | nil
 local deps = {}
 
 local wallParams = RaycastParams.new()
 wallParams.FilterType = Enum.RaycastFilterType.Include
 
 function Controls.isDigging(): boolean
-	return digging
+	return digging or filling
+end
+
+function Controls.isFilling(): boolean
+	return filling
 end
 
 function Controls.getSize(): number
@@ -48,11 +54,25 @@ end
 local function sendDig(force: boolean?)
 	local dir = Controls.digDirection()
 	local now = os.clock()
-	if force or (digging and (dir - lastSentDir).Magnitude > 0.05 and now - lastSendT > 0.08) then
+	local active = digging or filling
+	if force or (active and (dir - lastSentDir).Magnitude > 0.05 and now - lastSendT > 0.08) then
 		lastSentDir = dir
 		lastSendT = now
-		Net.get("DigState"):FireServer(digging, dir, sizeIdx)
+		Net.get("DigState"):FireServer(active, dir, sizeIdx, filling and "fill" or "dig")
 	end
+end
+
+-- hold G: put soil back in front of the queen
+function Controls.setFilling(on: boolean)
+	if on == filling then
+		return
+	end
+	if on and (UI.isMenuOpen() or digging) then
+		return
+	end
+	filling = on
+	sendDig(true)
+	UI.setFilling(on)
 end
 
 function Controls.setDigging(on: boolean)
@@ -61,6 +81,10 @@ function Controls.setDigging(on: boolean)
 	end
 	if on and UI.isMenuOpen() then
 		return
+	end
+	if on and filling then
+		filling = false
+		UI.setFilling(false)
 	end
 	digging = on
 	local hum = humanoid()
@@ -103,7 +127,9 @@ function Controls.cycleEgg()
 end
 
 function Controls.interact()
-	if context == "Bite" then
+	if context == "Welcome" then
+		Net.get("Interact"):FireServer("Welcome")
+	elseif context == "Bite" then
 		Net.get("Interact"):FireServer("Bite")
 	elseif context == "LayEgg" then
 		Net.get("Interact"):FireServer("LayEgg")
@@ -151,7 +177,11 @@ local function updateContext()
 		return
 	end
 	local p = root.Position
-	if deps.Renderer and deps.Renderer.nearestRaider(p, 7) then
+	if state.joinQueen and Vector3.new(state.joinQueen.X - p.X, 0, state.joinQueen.Z - p.Z).Magnitude < 11 then
+		context = "Welcome"
+		return
+	end
+	if deps.Renderer and deps.Renderer.nearestEnemy(p, 7) then
 		context = "Bite"
 		return
 	end
@@ -203,6 +233,17 @@ function Controls.start(d)
 			UI.setSprint(false)
 		end
 	end)
+	task.spawn(function()
+		local fill = ctx:WaitForChild("Fill", 30)
+		if fill then
+			fill.Pressed:Connect(function()
+				Controls.setFilling(true)
+			end)
+			fill.Released:Connect(function()
+				Controls.setFilling(false)
+			end)
+		end
+	end)
 	act("DigSize").Pressed:Connect(Controls.cycleSize)
 	local egg = ctx:FindFirstChild("EggType")
 	if egg then
@@ -237,6 +278,20 @@ function Controls.start(d)
 			updateContext()
 		end
 		local v = root.AssemblyLinearVelocity
+		local state = UI.getState()
+		local speedMul = 1 + 0.12 * (state and state.upgrades and state.upgrades.QueenSpeed or 0)
+		if filling then
+			sendDig(false)
+			local dir = Controls.digDirection()
+			local flat = Vector3.new(dir.X, 0, dir.Z)
+			if flat.Magnitude > 0.01 then
+				local cur = root.CFrame.LookVector
+				local want = cur:Lerp(flat.Unit, 1 - math.exp(-10 * dt))
+				if want.Magnitude > 0.01 then
+					root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(want.X, 0, want.Z))
+				end
+			end
+		end
 		if digging then
 			sendDig(false)
 			local dir, pitch = Controls.digDirection()
@@ -262,7 +317,7 @@ function Controls.start(d)
 			end
 			char:SetAttribute("BodyPitch", math.clamp(pitch * 0.6, -0.6, 0.5))
 		else
-			hum.WalkSpeed = sprinting and Config.QUEEN.SprintSpeed or Config.QUEEN.WalkSpeed
+			hum.WalkSpeed = (sprinting and Config.QUEEN.SprintSpeed or Config.QUEEN.WalkSpeed) * speedMul
 			char:SetAttribute("BodyPitch", (char:GetAttribute("BodyPitch") or 0) * math.exp(-6 * dt))
 			-- climbing: hold Space (or the jump button) against a steep wall
 			local wantsClimb = climbHeld or (UI.isTouch() and hum.Jump)
@@ -287,7 +342,9 @@ function Controls.start(d)
 
 	player.CharacterAdded:Connect(function(char)
 		digging = false
+		filling = false
 		UI.setDigging(false)
+		UI.setFilling(false)
 	end)
 end
 

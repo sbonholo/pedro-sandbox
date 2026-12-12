@@ -78,7 +78,11 @@ function Data.serialize(c)
 		nodes = nodes,
 		chambers = chambers,
 		brood = brood,
-		counts = { W = c.counts.Worker, S = c.counts.Scout, D = c.counts.Soldier },
+		counts = { W = c.counts.Worker, S = c.counts.Scout, D = c.counts.Soldier, P = c.counts.Princess or 0, Q = c.counts.Queen or 0 },
+		legacy = c.legacy or 0,
+		conquests = c.conquests or 0,
+		excavated = c.excavated or 0,
+		autoBuild = c.autoBuild ~= false,
 		nextCaste = c.nextCaste,
 		soldierCmd = c.soldierCmd,
 		upgrades = c.upgrades,
@@ -161,6 +165,10 @@ function Data.restore(c, d)
 	c.objective = math.clamp(tonumber(d.objective) or 1, 1, Colony.OBJECTIVE_COUNT)
 	c.eggsLaid = tonumber(d.eggsLaid) or 0
 	c.maxDepth = tonumber(d.maxDepth) or 0
+	c.legacy = tonumber(d.legacy) or 0
+	c.conquests = tonumber(d.conquests) or 0
+	c.excavated = tonumber(d.excavated) or 0
+	c.autoBuild = d.autoBuild ~= false
 	-- tunnels: carve them back out of the soil
 	local terrain = workspace.Terrain
 	for i, n in d.nodes or {} do
@@ -237,7 +245,7 @@ function Data.restore(c, d)
 		end
 	end
 	local counts = d.counts or {}
-	local spawnList = { { "Worker", counts.W or 0 }, { "Scout", counts.S or 0 }, { "Soldier", counts.D or 0 } }
+	local spawnList = { { "Worker", counts.W or 0 }, { "Scout", counts.S or 0 }, { "Soldier", counts.D or 0 }, { "Princess", counts.P or 0 } }
 	local rng = Random.new()
 	for _, pair in spawnList do
 		for _ = 1, pair[2] do
@@ -254,6 +262,13 @@ function Data.restore(c, d)
 					G.Ants.spawn(c, pair[1], Colony.floor(c, n.id), n.id)
 				end
 			end
+		end
+	end
+	-- helper queens live in the Queen Chamber
+	local qc = Colony.findChamber(c, "Queen")
+	for _ = 1, math.min(tonumber(counts.Q) or 0, Config.FLIGHT.MaxHelperQueens) do
+		if qc then
+			G.Ants.spawn(c, "Queen", Colony.floor(c, qc.node), qc.node)
 		end
 	end
 	Colony.recalc(c)

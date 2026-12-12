@@ -8,8 +8,8 @@ local Players = game:GetService("Players")
 local Animator = {}
 
 local rigs = {} -- [model] = data
-local LEGS = { "L1", "L2", "L3", "L4", "R1", "R2", "R3", "R4" } -- L4/R4: spiders
-local PHASE = { L1 = 0, R2 = 0, L3 = 0, R4 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5, L4 = 0.5 }
+local LEGS = { "L1", "L2", "L3", "L4", "L5", "L6", "L7", "R1", "R2", "R3", "R4", "R5", "R6", "R7" } -- 4: spiders, 5-7: pill bugs
+local PHASE = { L1 = 0, R2 = 0, L3 = 0, R4 = 0, L5 = 0, R6 = 0, L7 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5, L4 = 0.5, R5 = 0.5, L6 = 0.5, R7 = 0.5 }
 local LOD_DIST = 110
 local TAU = math.pi * 2
 
@@ -28,9 +28,17 @@ local function collect(model: Model)
 			signs[leg] = fwd.X < 0 and 1 or -1
 		end
 	end
+	local segs = {}
+	local i = 1
+	while j["Seg" .. i] do
+		segs[i] = j["Seg" .. i]
+		i += 1
+	end
 	return {
 		model = model,
 		j = j,
+		segs = segs,
+		wave = model:GetAttribute("Wave"),
 		signs = signs,
 		phase = math.random(),
 		t = math.random() * 10,
@@ -54,12 +62,13 @@ function Animator.unregister(model: Model)
 	rigs[model] = nil
 end
 
-function Animator.setState(model: Model, speed: number, carrying: boolean, fighting: boolean?)
+function Animator.setState(model: Model, speed: number, carrying: boolean, fighting: boolean?, flying: boolean?)
 	local d = rigs[model]
 	if d then
 		d.speed = speed
 		d.carrying = carrying
 		d.fighting = fighting == true
+		d.flying = flying == true
 	end
 end
 
@@ -162,6 +171,44 @@ local function animate(d, dt: number)
 			j.GasterJoint.Transform = CFrame.Angles(0.5, 0, 0)
 		else
 			j.GasterJoint.Transform = CFrame.Angles(math.sin(d.phase * TAU * 2) * 0.04 * amp, math.sin(d.phase * TAU) * 0.07 * amp, 0)
+		end
+	end
+	-- worms and caterpillars: a wave runs down the body
+	if #d.segs > 0 then
+		local go = math.clamp(speed / (1.5 * s), 0.25, 1)
+		for i, seg in d.segs do
+			local w = math.sin(t * 5 * go - i * 0.75)
+			if d.wave == "Yaw" then
+				seg.Transform = CFrame.Angles(0, w * 0.16, 0)
+			else
+				seg.Transform = CFrame.Angles(w * 0.1, math.sin(t * 1.3 - i * 0.4) * 0.05, 0)
+			end
+		end
+	end
+	-- folded ant wings swing out and beat in flight
+	local flap = math.sin(t * 38)
+	for _, side in { "L", "R" } do
+		local sgn = side == "L" and -1 or 1
+		for _, name in { "Wing", "Wing2" } do
+			local w = j[name .. side]
+			if w then
+				if d.flying then
+					w.Transform = CFrame.Angles(0, 0, sgn * (0.25 + flap * 0.55)) * CFrame.Angles(0, sgn * (name == "Wing" and 1.35 or 1.6), 0)
+				else
+					w.Transform = CFrame.identity
+				end
+			end
+		end
+		-- ladybug wing covers open for flight
+		local el = j["Elytra" .. side]
+		if el then
+			el.Transform = d.flying and CFrame.Angles(0, 0, sgn * 0.9) or CFrame.identity
+		end
+		-- butterflies flap slowly all the time
+		local sail = j["Sail" .. side]
+		if sail then
+			local beat = d.flying and math.sin(t * 9) or math.sin(t * 2) * 0.3 + 0.2
+			sail.Transform = CFrame.Angles(0, 0, sgn * (0.15 + beat * 0.75))
 		end
 	end
 	-- body: bob while walking, tilt toward the dig direction

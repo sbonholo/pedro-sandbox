@@ -32,6 +32,10 @@ local OBJECTIVES = {
 	{ text = "Grow to 12 ants to unlock Soldiers and upgrades", done = function(c) return Colony.population(c) >= 12 end },
 	{ text = "Grow to 25 ants", done = function(c) return Colony.population(c) >= 25 end },
 	{ text = "Grow to 50 ants and rule the backyard", done = function(c) return Colony.population(c) >= 50 end },
+	{ text = "Raise a princess and send her on the mating flight (Q in the Queen Chamber)", done = function(c) return (c.legacy or 0) >= 1 end },
+	{ text = "Welcome a young queen into your colony during a mating flight", done = function(c) return (c.counts.Queen or 0) >= 1 end },
+	{ text = "Conquer a rival ant colony (Tab, Soldiers, Raid a rival nest)", done = function(c) return (c.conquests or 0) >= 1 end },
+	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Keep growing your empire!", done = function() return false end },
 }
 Colony.OBJECTIVE_COUNT = #OBJECTIVES
@@ -67,10 +71,15 @@ function Colony.new(player: Player, plotIndex: number)
 		brood = {},
 		nextBrood = 1,
 		ants = {},
-		counts = { Worker = 0, Scout = 0, Soldier = 0 },
+		counts = { Worker = 0, Scout = 0, Soldier = 0, Princess = 0, Queen = 0 },
 		nextCaste = "Worker",
 		soldierCmd = "Entrance",
-		upgrades = { Digging = 0, Brood = 0, Foraging = 0 },
+		upgrades = { Digging = 0, Brood = 0, Foraging = 0, Armor = 0, Jaws = 0, Carry = 0, QueenHealth = 0, QueenBite = 0, QueenSpeed = 0, Fertility = 0 },
+		excavated = 0,
+		legacy = 0,
+		conquests = 0,
+		autoBuild = true,
+		project = nil,
 		level = 1,
 		objective = 1,
 		eggsLaid = 0,
@@ -90,7 +99,7 @@ function Colony.get(player: Player)
 end
 
 function Colony.population(c): number
-	return c.counts.Worker + c.counts.Scout + c.counts.Soldier
+	return c.counts.Worker + c.counts.Scout + c.counts.Soldier + (c.counts.Princess or 0)
 end
 
 function Colony.broodCount(c): number
@@ -162,6 +171,40 @@ function Colony.floor(c, id: number): Vector3
 		n.floor = hit and hit.Position or (n.pos - Vector3.new(0, n.r * 0.8, 0))
 	end
 	return n.floor
+end
+
+-- the queen filled soil back in: forget the tunnel pieces that are gone
+function Colony.removeNodesIn(c, pos: Vector3, radius: number): number
+	local chamberNodes = {}
+	for _, ch in c.chambers do
+		chamberNodes[ch.node] = true
+	end
+	local removed, count = {}, 0
+	for id, n in c.nodes do
+		if not chamberNodes[id] and (n.pos - pos).Magnitude <= radius then
+			removed[id] = true
+			count += 1
+		end
+	end
+	if count == 0 then
+		return 0
+	end
+	for id in removed do
+		local n = c.nodes[id]
+		for other in n.links do
+			local o = c.nodes[other]
+			if o then
+				o.links[id] = nil
+			end
+		end
+		c.nodes[id] = nil
+		if c.mounds then
+			c.mounds[id] = nil
+		end
+	end
+	G.Ants.onNodesRemoved(c, removed)
+	c.dirty = true
+	return count
 end
 
 -- breadth-first search over the tunnel graph
@@ -409,7 +452,7 @@ local function broodPart(c, b)
 		p.Parent = c.folder
 		b.part = p
 	end
-	local mult = b.caste == "Soldier" and 1.3 or 1
+	local mult = b.caste == "Soldier" and 1.3 or b.caste == "Princess" and 1.7 or 1
 	p.Size = look.size * mult
 	p.Color = look.color
 	return p
@@ -470,7 +513,7 @@ function Colony.layEgg(c, player: Player)
 		return G.toast(player, "Not enough food. A " .. cdef.Display .. " egg needs " .. cdef.EggCost .. " food.", "warn")
 	end
 	c.food -= cdef.EggCost
-	c.layReadyAt = now + Config.BROOD.LayCooldown
+	c.layReadyAt = now + Config.BROOD.LayCooldown / (1 + 0.25 * (c.upgrades.Fertility or 0))
 	local b = { id = c.nextBrood, caste = caste, stage = "Egg", t = 0 }
 	c.nextBrood += 1
 	table.insert(c.brood, b)
@@ -528,6 +571,30 @@ function Colony.tickBrood(c, dt: number)
 	local founding = Colony.population(c) == 0
 	if founding and c.food < 8 then
 		c.food = math.min(c.foodCap, c.food + 0.25 * dt)
+	end
+	-- helper queens lay eggs by themselves
+	local helpers = c.counts.Queen or 0
+	local qc = helpers > 0 and Colony.findChamber(c, "Queen")
+	if qc then
+		c.helperLayT = (c.helperLayT or 0) + dt * helpers * (1 + 0.25 * (c.upgrades.Fertility or 0))
+		local every = Config.FLIGHT.HelperLayEvery
+		if c.helperLayT >= every then
+			c.helperLayT = 0
+			local caste = c.nextCaste
+			if caste == "Princess" or not Config.CASTES[caste] or c.level < Config.CASTES[caste].Level then
+				caste = "Worker"
+			end
+			local cdef = Config.CASTES[caste]
+			if #c.brood < c.broodCap and Colony.population(c) + #c.brood < c.housing and c.food >= cdef.EggCost + Config.FLIGHT.HelperFoodReserve then
+				c.food -= cdef.EggCost
+				local b = { id = c.nextBrood, caste = caste, stage = "Egg", t = 0 }
+				c.nextBrood += 1
+				table.insert(c.brood, b)
+				Colony.placeBrood(c, b, qc)
+				c.eggsLaid += 1
+				c.dirty = true
+			end
+		end
 	end
 	for i = #c.brood, 1, -1 do
 		local b = c.brood[i]
@@ -588,7 +655,7 @@ function Colony.updateLevel(c)
 		local unlocked = {}
 		for caste, d in Config.CASTES do
 			if d.Level == lvl then
-				table.insert(unlocked, d.Display .. "s")
+				table.insert(unlocked, d.Display:sub(-1) == "s" and d.Display .. "es" or d.Display .. "s")
 			end
 		end
 		local msg = "Colony level " .. lvl .. "!"
@@ -622,6 +689,9 @@ function Colony.buyUpgrade(c, player: Player, key: string)
 	c.food -= cost
 	c.upgrades[key] = lvl + 1
 	G.toast(player, def.Display .. " level " .. (lvl + 1) .. "!", "good")
+	if G.onUpgrade then
+		G.onUpgrade(c, player, key, lvl, lvl + 1)
+	end
 	c.dirty = true
 end
 
@@ -697,7 +767,15 @@ function Colony.snapshot(c)
 		plotCenter = c.origin,
 		plotRadius = Config.PLOT_RADIUS,
 		maxDepth = math.floor(c.maxDepth),
-		saving = G.Data.available,
+		saving = G.Data.available or G.Data.studio,
+		legacy = c.legacy or 0,
+		conquests = c.conquests or 0,
+		autoBuild = c.autoBuild ~= false,
+		project = c.project and { type = c.project.type, progress = G.Builder.progress(c) } or nil,
+		joinQueen = c.joinQueen and c.joinQueen.state == "Waiting" and c.joinQueen.pos or nil,
+		flightActive = G.Flight.active(),
+		helperQueens = c.counts.Queen or 0,
+		moundRadius = math.floor(G.Mound.target(c)),
 	}
 end
 
@@ -721,6 +799,8 @@ function Colony.destroy(c)
 	colonies[c.userId] = nil
 	G.Ants.removeColony(c)
 	G.Raiders.removeColony(c)
+	G.Rivals.removeColony(c)
+	G.Flight.removeColony(c)
 	for _, b in c.brood do
 		if b.part then
 			b.part:Destroy()

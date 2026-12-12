@@ -11,7 +11,7 @@ local nextId = 1
 local folder: Folder
 local rng = Random.new()
 
-Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10 }
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10, Acorn = 3, Berry = 12 }
 
 local TEMPLATE = {
 	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
@@ -19,7 +19,7 @@ local TEMPLATE = {
 	Apple = { name = "Apple", scale = 1.3, solid = true },
 	Cookie = { name = "Cookie", scale = 1.8, solid = true },
 }
-local SPAWN_WEIGHTS = { { "Crumb", 5 }, { "Seed", 4 }, { "Sugar", 3 }, { "Apple", 1 } }
+local SPAWN_WEIGHTS = { { "Crumb", 5 }, { "Seed", 4 }, { "Sugar", 3 }, { "Apple", 1 }, { "Acorn", 1.5 }, { "Berry", 2 } }
 
 local terrainOnly = RaycastParams.new()
 terrainOnly.FilterType = Enum.RaycastFilterType.Include
@@ -68,6 +68,9 @@ local function buildModel(kind: string, pos: Vector3)
 			Seed = { Vector3.new(3.6, 2.2, 6), Color3.fromRGB(52, 46, 42), Enum.Material.SmoothPlastic },
 			Apple = { Vector3.new(11, 9, 12), Color3.fromRGB(245, 232, 200), Enum.Material.SmoothPlastic },
 			Cookie = { Vector3.new(40, 9, 34), Color3.fromRGB(196, 146, 84), Enum.Material.Sand },
+			Acorn = { Vector3.new(9, 12, 9), Color3.fromRGB(150, 104, 52), Enum.Material.SmoothPlastic },
+			Insect = { Vector3.new(3.2, 1.8, 6.5), Color3.fromRGB(74, 34, 24), Enum.Material.SmoothPlastic },
+			Berry = { Vector3.new(7, 7, 7), Color3.fromRGB(110, 30, 70), Enum.Material.SmoothPlastic },
 		}
 		local l = looks[kind] or looks.Crumb
 		local p = Instance.new("Part")
@@ -83,6 +86,21 @@ local function buildModel(kind: string, pos: Vector3)
 		p.Parent = model
 		model.PrimaryPart = p
 		radius = math.max(l[1].X, l[1].Z) / 2
+		if kind == "Acorn" then
+			local cap = Instance.new("Part")
+			cap.Name = "Cap"
+			cap.Size = Vector3.new(10, 4.5, 10)
+			cap.Color = Color3.fromRGB(112, 86, 56)
+			cap.Material = Enum.Material.Sand
+			local cm = Instance.new("SpecialMesh")
+			cm.MeshType = Enum.MeshType.Sphere
+			cm.Parent = cap
+			styleSolid(cap, false)
+			cap.CFrame = p.CFrame * CFrame.new(0, 4.6, 0)
+			cap.Parent = model
+		elseif kind == "Berry" then
+			p.Reflectance = 0.15
+		end
 	else
 		-- sugar: a little pile of glassy crystals
 		for i = 1, 4 do
@@ -136,13 +154,14 @@ function Food.spawn(kind: string, pos: Vector3, pieces: number?)
 	return f
 end
 
--- a raider killed by ants: lies on its back and becomes food
+-- a raider or backyard bug killed by ants: lies on its back and becomes food
 function Food.spawnInsect(bugKind: string, pos: Vector3)
 	local AntRig = require(game:GetService("ReplicatedStorage").Empire.AntRig)
-	local cfg = Config.ENEMIES[bugKind]
-	local f = Food.spawn("Insect", pos)
+	local critter = Config.CRITTERS[bugKind]
+	local cfg = Config.ENEMIES[bugKind] or critter
+	local f = Food.spawn("Insect", pos, critter and critter.Pieces or nil)
 	f.model:ClearAllChildren()
-	local bug = AntRig.buildBug(bugKind, cfg and cfg.Scale or 1.4)
+	local bug = critter and AntRig.buildCritter(bugKind, critter.Scale) or AntRig.buildBug(bugKind, cfg and cfg.Scale or 1.4)
 	for _, p in bug:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.Anchored = true
@@ -182,8 +201,19 @@ local function pickKind(): string
 end
 
 local function randomLawnPoint(): Vector3
+	-- most food lands around the colonies, the rest anywhere in the big yard
+	local origins = {}
+	for _, c in G.Colony.colonies do
+		table.insert(origins, c.origin)
+	end
 	for _ = 1, 20 do
-		local x, z = rng:NextNumber(-560, 560), rng:NextNumber(-560, 560)
+		local x, z = rng:NextNumber(-Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40), rng:NextNumber(-Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+		if #origins > 0 and rng:NextNumber() < 0.55 then
+			local o = origins[rng:NextInteger(1, #origins)]
+			local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(60, 420)
+			x = math.clamp(o.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+			z = math.clamp(o.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+		end
 		local ok = true
 		for _, pc in Config.PLOTS do
 			if (Vector3.new(x, 0, z) - Vector3.new(pc.X, 0, pc.Z)).Magnitude < 45 then
@@ -245,11 +275,11 @@ end
 
 -- a few snacks close to a new colony so the first workers find food quickly
 function Food.seedNear(origin: Vector3)
-	for i = 1, 3 do
+	for i = 1, 8 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local d = rng:NextNumber(60, 130)
-		local x = math.clamp(origin.X + math.cos(a) * d, -560, 560)
-		local z = math.clamp(origin.Z + math.sin(a) * d, -560, 560)
+		local d = rng:NextNumber(60, i <= 3 and 130 or 260)
+		local x = math.clamp(origin.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+		local z = math.clamp(origin.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 		Food.spawn(i == 1 and "Crumb" or pickKind(), Food.groundAt(x, z))
 	end
 end
@@ -273,8 +303,8 @@ function Food.dropCookieNear(c)
 	local a = rng:NextNumber(0, math.pi * 2)
 	local d = rng:NextNumber(45, 110)
 	local x, z = base.X + math.cos(a) * d, base.Z + math.sin(a) * d
-	x = math.clamp(x, -560, 560)
-	z = math.clamp(z, -560, 560)
+	x = math.clamp(x, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+	z = math.clamp(z, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 	local ground = Food.groundAt(x, z)
 	local f = Food.spawn("Cookie", ground)
 	local p = f.model.PrimaryPart

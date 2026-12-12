@@ -76,8 +76,8 @@ function Raiders.spawn(c, kind: string?)
 	local cfg = Config.ENEMIES[kind]
 	local a = rng:NextNumber(0, math.pi * 2)
 	local d = rng:NextNumber(Config.RAIDS.SpawnDistance[1], Config.RAIDS.SpawnDistance[2])
-	local x = math.clamp(ent.pos.X + math.cos(a) * d, -570, 570)
-	local z = math.clamp(ent.pos.Z + math.sin(a) * d, -570, 570)
+	local x = math.clamp(ent.pos.X + math.cos(a) * d, -Config.WORLD.HalfSize + 30, Config.WORLD.HalfSize - 30)
+	local z = math.clamp(ent.pos.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 30, Config.WORLD.HalfSize - 30)
 	local start = groundAt(x, z)
 	local e = {
 		id = nextId,
@@ -94,6 +94,7 @@ function Raiders.spawn(c, kind: string?)
 		stolen = 0,
 		radius = cfg.Scale * 2.2,
 		hitT = 0,
+		mod = Raiders,
 	}
 	nextId = nextId >= 65000 and 60001 or nextId + 1
 	enemies[e.id] = e

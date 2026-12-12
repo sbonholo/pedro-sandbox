@@ -36,6 +36,9 @@ local FOOD_COLORS = {
 	Seed = Color3.fromRGB(120, 100, 80),
 	Apple = Color3.fromRGB(230, 70, 60),
 	Cookie = Color3.fromRGB(196, 146, 84),
+	Insect = Color3.fromRGB(90, 60, 40),
+	Acorn = Color3.fromRGB(150, 104, 52),
+	Berry = Color3.fromRGB(140, 40, 90),
 }
 
 -- ---------------------------------------------------------------- tiny builders
@@ -192,7 +195,7 @@ local function buildHUD()
 		new("UIGridLayout", { CellSize = UDim2.new(0.5, -4, 0, 20), CellPadding = UDim2.fromOffset(8, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	refs.stats = {}
-	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Eggs", "Larvae", "Pupae", "Territory", "Depth" } do
+	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Princesses", "Eggs", "Larvae", "Pupae", "Queens", "Territory", "Legacy" } do
 		refs.stats[key] = text({ Parent = grid, LayoutOrder = i, Text = key .. ": 0", TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
 	end
 	refs.health = text({ Parent = card, LayoutOrder = 6, Text = "Queen health", TextSize = 13, TextColor3 = SUB })
@@ -266,7 +269,7 @@ local function buildHUD()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 14, 1, -12),
 		Size = UDim2.fromOffset(330, 0),
-		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Q egg type   Space climb   Shift run   Tab colony   M map",
+		Text = "WASD move   Mouse look   F hold to dig   G hold to fill   R size\nE use / bite   Q egg type   Space climb   Shift run   Tab colony   M map",
 		TextSize = 13,
 		TextColor3 = SUB,
 		TextTransparency = 0.15,
@@ -302,8 +305,10 @@ local function refreshHUD()
 	setStat("Eggs", tostring(state.brood.Egg))
 	setStat("Larvae", tostring(state.brood.Larva) .. (state.brood.Hungry > 0 and " (hungry)" or ""))
 	setStat("Pupae", tostring(state.brood.Pupa))
+	setStat("Princesses", tostring(state.counts.Princess or 0))
+	setStat("Queens", tostring(1 + (state.helperQueens or 0)))
 	setStat("Territory", #state.knownFood .. " food sites")
-	setStat("Depth", state.maxDepth .. " deep")
+	setStat("Legacy", tostring(state.legacy or 0))
 	refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
 	refs.goalText.Text = state.objective
 end
@@ -312,7 +317,13 @@ function UI.setRoom(roomType: string?)
 	currentRoom = roomType
 end
 
-local digOn, digSize, sprintOn = false, 1, false
+local digOn, digSize, sprintOn, fillOn = false, 1, false, false
+function UI.setFilling(v: boolean)
+	fillOn = v
+	if refs.fillBtn then
+		refs.fillBtn.BackgroundColor3 = v and Color3.fromRGB(110, 120, 60) or BG2
+	end
+end
 function UI.setDigging(v: boolean)
 	digOn = v
 	if refs.digBtn then
@@ -337,7 +348,10 @@ local function refreshPrompt(ctx: string?)
 	local soil = char and char:GetAttribute("DigSoil") or ""
 	local sizeName = Config.DIG.Sizes[digSize].Name
 	local key = UI.isTouch() and "" or "  (R)"
-	if digOn then
+	if fillOn then
+		refs.dig.Text = "Putting soil back: " .. sizeName .. key .. (soil ~= "" and ("   " .. soil) or "")
+		refs.dig.TextColor3 = TEXT
+	elseif digOn then
 		refs.dig.Text = "Digging: " .. sizeName .. key .. (soil ~= "" and ("   Soil: " .. soil) or "")
 		refs.dig.TextColor3 = TEXT
 	else
@@ -345,8 +359,11 @@ local function refreshPrompt(ctx: string?)
 		refs.dig.TextColor3 = SUB
 	end
 	local ekey = UI.isTouch() and "Tap E" or "Press E"
-	if ctx == "Bite" then
-		refs.prompt.Text = ekey .. ": bite the raider!"
+	if ctx == "Welcome" then
+		refs.prompt.Text = ekey .. ": welcome the young queen into your colony"
+		refs.prompt.Visible = true
+	elseif ctx == "Bite" then
+		refs.prompt.Text = ekey .. ": bite!"
 		refs.prompt.Visible = true
 	elseif ctx == "LayEgg" and state then
 		local c = Config.CASTES[state.nextCaste]
@@ -444,7 +461,21 @@ local function renderColonyTab()
 		text({ Parent = c1, Text = string.format("%s colony   Level %d", state.species, state.level), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
 		text({ Parent = c1, Text = string.format("Ants %d (room for %d)   Workers %d   Scouts %d   Soldiers %d", state.population, state.housing, state.counts.Worker, state.counts.Scout, state.counts.Soldier), TextColor3 = SUB, ZIndex = 12 })
 		text({ Parent = c1, Text = string.format("Food %d / %d   Brood %d / %d (eggs %d, larvae %d, pupae %d)", state.food, state.foodCap, state.brood.Egg + state.brood.Larva + state.brood.Pupa, state.broodCap, state.brood.Egg, state.brood.Larva, state.brood.Pupa), TextColor3 = SUB, ZIndex = 12 })
+		text({ Parent = c1, Text = string.format("Queens %d   Princesses %d   Legacy %d   Rival colonies conquered %d   Ant hill %d wide", 1 + (state.helperQueens or 0), state.counts.Princess or 0, state.legacy or 0, state.conquests or 0, (state.moundRadius or 0) * 2), TextColor3 = SUB, ZIndex = 12 })
+		local cb = card(body, 2, state.project ~= nil)
+		text({ Parent = cb, Text = "WORKERS DIG NEW ROOMS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		if state.project then
+			text({ Parent = cb, Text = string.format("Digging a new %s: %d%% done. Workers carry the soil up to the ant hill.", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100)), ZIndex = 12 })
+		elseif state.autoBuild then
+			text({ Parent = cb, Text = "When your colony runs out of room, food storage or nursery space, workers dig a big new room by themselves.", TextColor3 = SUB, ZIndex = 12 })
+		else
+			text({ Parent = cb, Text = "Off. You dig every room yourself.", TextColor3 = WARN, ZIndex = 12 })
+		end
+		button({ Parent = cb, Text = state.autoBuild and "Turn off" or "Turn on", Size = UDim2.fromOffset(140, 44), ZIndex = 12 }, function()
+			Net.get("Interact"):FireServer("AutoBuild")
+		end)
 		local c2 = card(body, 2)
+		c2.LayoutOrder = 3
 		text({ Parent = c2, Text = "CHAMBERS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
 		local counts = {}
 		for _, ch in state.chambers do
@@ -454,9 +485,10 @@ local function renderColonyTab()
 			local d = Config.CHAMBERS[key]
 			text({ Parent = c2, Text = string.format("%s  %d / %d   %s", d.Display, counts[key] or 0, d.Max, d.Desc), TextSize = 14, TextColor3 = (counts[key] or 0) > 0 and TEXT or SUB, ZIndex = 12 })
 		end
-		local c3 = card(body, 3)
+		local c3 = card(body, 4)
 		text({ Parent = c3, Text = "HOW YOUR COLONY GROWS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
-		text({ Parent = c3, Text = "Lay eggs in the Queen Chamber. Eggs become larvae, which eat food, then pupae, then adult ants. Workers find food on the surface and carry it home. More rooms = more ants. Food Storage rooms hold more food. Nurseries hold more brood.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		text({ Parent = c3, Text = "Lay eggs in the Queen Chamber. Eggs become larvae, which eat food, then pupae, then adult ants. Workers find food and catch bugs on the surface and carry it home. More rooms = more ants. Dug a tunnel by mistake? Hold G to put the soil back.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		text({ Parent = c3, Text = "Mating flight: raise Princesses (Q in the Queen Chamber). When the flight season comes they fly away (+Legacy), and a young queen may land by your nest. Press E next to her to make her a helper queen who lays eggs for you.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
 		text({ Parent = c3, Text = state.saving and "Your colony saves automatically." or "Saving is off in this test (publish the game to turn it on).", TextColor3 = state.saving and GOOD or WARN, TextSize = 13, ZIndex = 12 })
 	elseif colonyTab == "Eggs" then
 		text({ Parent = body, LayoutOrder = 1, Text = "Choose what the queen's next eggs become:", TextColor3 = SUB, ZIndex = 11 })
@@ -482,6 +514,8 @@ local function renderColonyTab()
 			{ "Queen", "Protect the queen", "Follow you wherever you go." },
 			{ "Patrol", "Patrol the tunnels", "Walk the tunnels and chambers." },
 			{ "Food", "Guard food sources", "Watch over the food your ants found." },
+			{ "Hunt", "Hunt bugs", "Roam your land and catch crickets, caterpillars, worms and more for food." },
+			{ "Attack", "Raid a rival nest", "March on the nearest rival ant colony. Kill the guards, then storm the nest to conquer it and bring home food and pupae." },
 		}
 		for i, cmd in cmds do
 			local c = card(body, i + 1, state.soldierCmd == cmd[1])
@@ -496,11 +530,19 @@ local function renderColonyTab()
 		end
 	elseif colonyTab == "Upgrades" then
 		text({ Parent = body, LayoutOrder = 1, Text = state.level >= 3 and "Spend food to make your colony stronger:" or "Upgrades unlock at colony level 3 (12 ants).", TextColor3 = state.level >= 3 and SUB or WARN, ZIndex = 11 })
-		for i, key in Config.UPGRADE_ORDER do
-			local d = Config.UPGRADES[key]
+		local order = 2
+		for _, group in Config.UPGRADE_GROUPS do
+			text({ Parent = body, LayoutOrder = order, Text = group == "Queen" and "YOUR QUEEN" or group == "Ants" and "YOUR ANTS" or "YOUR COLONY", TextSize = 13, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 11 })
+			order += 1
+			for _, key in Config.UPGRADE_ORDER do
+				local d = Config.UPGRADES[key]
+				if d.Group ~= group then
+					continue
+				end
 			local lvl = state.upgrades[key] or 0
 			local cost = d.Costs[lvl + 1]
-			local c = card(body, i + 1)
+			local c = card(body, order)
+			order += 1
 			text({ Parent = c, Text = string.format("%s   %d / %d", d.Display, lvl, #d.Costs), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
 			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
 			if cost then
@@ -509,6 +551,7 @@ local function renderColonyTab()
 				end)
 			else
 				text({ Parent = c, Text = "Maxed out", TextColor3 = GOOD, ZIndex = 12 })
+			end
 			end
 		end
 	end
@@ -606,6 +649,14 @@ local function renderMap()
 		for _, e in state.entrances do
 			dot(canvas, worldToMap(e), 9, Color3.fromRGB(70, 50, 30), true, "Nest")
 		end
+		if state.joinQueen then
+			dot(canvas, worldToMap(state.joinQueen), 10, Color3.fromRGB(255, 230, 120), true, "Young queen")
+		end
+	end
+	if world and world.rivals then
+		for _, r in world.rivals do
+			dot(canvas, worldToMap(Vector3.new(r.x, 0, r.z)), 11, r.species == "Fire" and Color3.fromRGB(220, 70, 40) or Color3.fromRGB(30, 28, 34), true, r.name .. " (" .. r.pop .. ")")
+		end
 	end
 	for _, p in Players:GetPlayers() do
 		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
@@ -646,7 +697,7 @@ local function buildPanels()
 		BackgroundColor3 = Color3.fromRGB(62, 92, 46),
 		ZIndex = 12,
 	}, { corner(8), stroke(0.5), new("UIAspectRatioConstraint", { AspectRatio = 1 }) })
-	text({ Parent = mb, LayoutOrder = 2, Text = "^ you   o other queens   brown dots: nest entrances   small squares: chambers   round dots: food your ants found", TextSize = 13, TextColor3 = SUB, ZIndex = 12 })
+	text({ Parent = mb, LayoutOrder = 2, Text = "^ you   o other queens   brown dots: your nest   red/black dots: rival ant colonies   small squares: chambers   round dots: food your ants found", TextSize = 13, TextColor3 = SUB, ZIndex = 12 })
 end
 
 local function open(name: string)
@@ -695,7 +746,7 @@ local function buildTouch()
 		Name = "TouchButtons",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -16, 1, -170),
-		Size = UDim2.fromOffset(260, 230),
+		Size = UDim2.fromOffset(280, 230),
 		BackgroundTransparency = 1,
 		Visible = false,
 	})
@@ -721,6 +772,7 @@ local function buildTouch()
 	refs.sizeBtn = round("Size", "TUNNEL", 64, UDim2.new(1, -150, 1, -130))
 	refs.runBtn = round("Run", "RUN", 64, UDim2.new(1, -56, 1, -170))
 	refs.eggBtn = round("Egg", "EGG", 60, UDim2.new(1, -205, 1, -112))
+	refs.fillBtn = round("Fill", "FILL", 60, UDim2.new(1, -230, 1, -40))
 	local side = new("Frame", {
 		Parent = gui,
 		Name = "TouchMenu",
@@ -745,6 +797,7 @@ local function buildTouch()
 		{ "Colony", refs.colonyBtn },
 		{ "Map", refs.mapBtn },
 		{ "EggType", refs.eggBtn },
+		{ "Fill", refs.fillBtn },
 	}
 	local function setTouchBindings(on: boolean)
 		for _, pr in pairsList do

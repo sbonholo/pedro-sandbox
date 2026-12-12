@@ -64,6 +64,24 @@
         "Raiders": {
           "$path": "src/server/Raiders.lua"
         },
+        "Critters": {
+          "$path": "src/server/Critters.lua"
+        },
+        "Rivals": {
+          "$path": "src/server/Rivals.lua"
+        },
+        "Flight": {
+          "$path": "src/server/Flight.lua"
+        },
+        "Builder": {
+          "$path": "src/server/Builder.lua"
+        },
+        "Mound": {
+          "$path": "src/server/Mound.lua"
+        },
+        "Enemies": {
+          "$path": "src/server/Enemies.lua"
+        },
         "Data": {
           "$path": "src/server/Data.lua"
         }

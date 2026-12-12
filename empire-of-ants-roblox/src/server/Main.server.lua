@@ -14,6 +14,12 @@ G.Digging = require(folder.Digging)
 G.Food = require(folder.Food)
 G.Ants = require(folder.Ants)
 G.Raiders = require(folder.Raiders)
+G.Critters = require(folder.Critters)
+G.Rivals = require(folder.Rivals)
+G.Flight = require(folder.Flight)
+G.Builder = require(folder.Builder)
+G.Mound = require(folder.Mound)
+G.Enemies = require(folder.Enemies)
 G.Data = require(folder.Data)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -81,6 +87,7 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 		{ "Map", Enum.KeyCode.M, Enum.KeyCode.DPadUp },
 		{ "Climb", Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
 		{ "EggType", Enum.KeyCode.Q, Enum.KeyCode.DPadRight },
+		{ "Fill", Enum.KeyCode.G, Enum.KeyCode.DPadDown },
 	}
 	for _, d in defs do
 		local a = Instance.new("InputAction")
@@ -104,11 +111,43 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 	inputs.Parent = ReplicatedStorage
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Data" } do
+-- the fill-soil key (G) for places made before it existed
+do
+	local ctx = ReplicatedStorage:FindFirstChild("Inputs") and ReplicatedStorage.Inputs:FindFirstChild("PlayContext")
+	if ctx and not ctx:FindFirstChild("Fill") then
+		local a = Instance.new("InputAction")
+		a.Name = "Fill"
+		for i, key in { Enum.KeyCode.G, Enum.KeyCode.DPadDown } do
+			local b = Instance.new("InputBinding")
+			b.Name = i == 1 and "Keyboard" or "Gamepad"
+			b.KeyCode = key
+			b.Parent = a
+		end
+		a.Parent = ctx
+	end
+end
+
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data" } do
 	G[name].init(G)
 end
+G.Mound.colorTerrain()
 G.Digging.start()
 G.Food.ensureCount()
+G.Critters.ensure()
+G.Rivals.ensure()
+
+-- upgrades that change things right away
+function G.onUpgrade(c, player: Player, key: string, old: number, new: number)
+	if key == "Armor" then
+		G.Ants.applyArmor(c, old, new)
+	elseif key == "QueenHealth" then
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.MaxHealth = Config.QUEEN.MaxHealth + 40 * new
+			hum.Health = hum.MaxHealth
+		end
+	end
+end
 
 -- ---------------------------------------------------------------- plots
 local plotOwner = {} -- [plotIndex] = userId
@@ -129,7 +168,7 @@ local function broadcastWorld()
 		local owner = uid and Players:GetPlayerByUserId(uid)
 		table.insert(plots, { index = i, x = p.X, z = p.Z, owner = owner and owner.DisplayName or nil, userId = uid })
 	end
-	G.Net.get("WorldInfo"):FireAllClients({ plots = plots, radius = Config.PLOT_RADIUS })
+	G.Net.get("WorldInfo"):FireAllClients({ plots = plots, radius = Config.PLOT_RADIUS, rivals = G.Rivals.summary() })
 end
 
 -- ---------------------------------------------------------------- characters
@@ -146,8 +185,8 @@ local function setupCharacter(player: Player, char: Model)
 	local c = Colony.get(player)
 	local hum = char:WaitForChild("Humanoid") :: Humanoid
 	hum.WalkSpeed = Config.QUEEN.WalkSpeed
-	hum.MaxHealth = Config.QUEEN.MaxHealth
-	hum.Health = Config.QUEEN.MaxHealth
+	hum.MaxHealth = Config.QUEEN.MaxHealth + 40 * (c and c.upgrades.QueenHealth or 0)
+	hum.Health = hum.MaxHealth
 	if c then
 		local pos = spawnPoint(c)
 		char:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0))
@@ -198,6 +237,7 @@ local function onPlayerAdded(player: Player)
 		G.toast(player, "Could not load your saved colony. Starting fresh (it will not overwrite your save).", "warn")
 	end
 	c.loaded = ok
+	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
 	broadcastWorld()
 	spawnQueen(player)
@@ -261,7 +301,17 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		else
 			G.toast(player, Config.CASTES[arg].Display .. "s unlock at colony level " .. Config.CASTES[arg].Level .. ".", "warn")
 		end
-	elseif action == "SoldierCmd" and (arg == "Entrance" or arg == "Queen" or arg == "Patrol" or arg == "Food") then
+	elseif action == "SoldierCmd" and (arg == "Entrance" or arg == "Queen" or arg == "Patrol" or arg == "Food" or arg == "Hunt" or arg == "Attack") then
+		if arg == "Attack" then
+			local rc = G.Rivals.nearestNest(c.origin)
+			if not rc then
+				return G.toast(player, "There is no rival nest to raid right now.", "warn")
+			end
+			if c.counts.Soldier < 4 then
+				G.toast(player, "Only " .. c.counts.Soldier .. " soldiers. A raid works best with 8 or more!", "warn")
+			end
+			G.toast(player, "Your soldiers march on the " .. rc.display .. " nest! Kill the guards, then they storm inside.", "event")
+		end
 		c.soldierCmd = arg
 		for _, ant in c.ants do
 			if ant.caste == "Soldier" then
@@ -272,7 +322,16 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		end
 		c.dirty = true
 	elseif action == "Bite" then
-		G.Raiders.queenBite(player)
+		G.Enemies.queenBite(player)
+	elseif action == "Welcome" then
+		G.Flight.accept(player)
+	elseif action == "AutoBuild" then
+		c.autoBuild = not (c.autoBuild ~= false)
+		if not c.autoBuild then
+			c.project = nil
+		end
+		G.toast(player, c.autoBuild and "Workers will dig new rooms by themselves when you need space." or "Workers will not dig new rooms. You dig them yourself.", "info")
+		c.dirty = true
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
 	elseif action == "RequestState" then
@@ -282,6 +341,7 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	lastInteract[player] = nil
+	G.Enemies.forget(player)
 end)
 
 -- ---------------------------------------------------------------- loops
@@ -294,6 +354,9 @@ task.spawn(function()
 		local dt = math.min(now - last, 0.3)
 		G.Ants.tick(dt)
 		G.Raiders.tick(dt)
+		G.Critters.tick(dt)
+		G.Rivals.tick(dt)
+		G.Flight.tick(dt)
 		last = now
 	end
 end)
@@ -316,6 +379,7 @@ task.spawn(function()
 		for _, c in Colony.colonies do
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
+				G.Builder.tick(c)
 				local pop = Colony.population(c)
 				if pop > 0 then
 					c.food = math.max(0, c.food - pop * 0.004 * 0.5)
@@ -338,6 +402,10 @@ task.spawn(function()
 		if not ok then
 			warn("[Empire] raids: ", err)
 		end
+		ok, err = pcall(G.Flight.schedule)
+		if not ok then
+			warn("[Empire] flight: ", err)
+		end
 	end
 end)
 
@@ -347,6 +415,14 @@ task.spawn(function()
 	while true do
 		task.wait(10)
 		G.Food.ensureCount()
+		local ok, err = pcall(function()
+			G.Critters.ensure()
+			G.Rivals.ensure()
+			broadcastWorld()
+		end)
+		if not ok then
+			warn("[Empire] wildlife: ", err)
+		end
 		if os.clock() > nextCookie then
 			nextCookie = os.clock() + math.random(300, 480)
 			local list = {}

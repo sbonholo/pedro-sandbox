@@ -48,9 +48,17 @@ end
 Net.get("DigFX").OnClientEvent:Connect(function(pos, mat, radius)
 	Effects.digBurst(pos, mat, radius or 4, Cam)
 end)
+local BIG = { Beetle = 3, Spider = 3, Grasshopper = 2.2, Earthworm = 2.2, Caterpillar = 2, Cricket = 2, Butterfly = 1.6, Ladybug = 1.4, PillBug = 1.6, Dig = 2 }
 Net.get("Event").OnClientEvent:Connect(function(kind, pos, who)
-	if kind == "death" and typeof(pos) == "Vector3" then
-		Effects.puff(pos, (who == "Beetle" or who == "Spider") and 3 or 1.2)
+	if typeof(pos) ~= "Vector3" then
+		return
+	end
+	if kind == "death" then
+		Effects.puff(pos, BIG[who] or 1.2)
+	elseif kind == "conquer" then
+		Effects.puff(pos, 6)
+	elseif kind == "join" or kind == "dewing" then
+		Effects.puff(pos, 1.5)
 	end
 end)
 
