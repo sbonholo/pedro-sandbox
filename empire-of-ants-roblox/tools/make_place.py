@@ -26,10 +26,10 @@ def script(cls, name, source):
 
 shared = Node("Folder", "Empire").add(*[script("ModuleScript", n, read(f"shared/{n}.lua")) for n in ("Config", "Net", "AntRig")])
 client = Node("Folder", "EmpireClient").add(*[script("ModuleScript", n, read(f"client/{n}.lua")) for n in
-                                              ("CameraController", "Animator", "AntRenderer", "Effects", "Controls", "UI")])
+                                              ("CameraController", "Animator", "AntRenderer", "Effects", "Controls", "UI", "Settings")])
 server = Node("Folder", "EmpireServer").add(
     script("Script", "Main", read("server/Main.server.lua")),
-    *[script("ModuleScript", n, read(f"server/{n}.lua")) for n in ("Soil", "WorldGen", "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries")])
+    *[script("ModuleScript", n, read(f"server/{n}.lua")) for n in ("Soil", "WorldGen", "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial")])
 
 services = [
     Node("Workspace", "Workspace", [p_bool("StreamingEnabled", True), p_float("StreamingTargetRadius", 900.0),
