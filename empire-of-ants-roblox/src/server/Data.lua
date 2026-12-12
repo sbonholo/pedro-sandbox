@@ -72,7 +72,16 @@ function Data.serialize(c)
 	return {
 		v = 1,
 		species = c.species,
-		food = r1(c.food),
+		food = r1(c.food + G.Ants.depositFood(c)), -- food piles still underground count as food
+		stats = c.stats,
+		achievements = (function()
+			local list = {}
+			for id in c.achievements or {} do
+				table.insert(list, id)
+			end
+			return list
+		end)(),
+		journal = c.journal,
 		nextNode = c.nextNode,
 		nextChamber = c.nextChamber,
 		nodes = nodes,
@@ -189,6 +198,23 @@ function Data.restore(c, d)
 		c.boostUntil = 0
 	end
 	c.stolenTotal = tonumber(d.stolen) or 0
+	if type(d.stats) == "table" then
+		for k in c.stats do
+			c.stats[k] = tonumber(d.stats[k]) or c.stats[k]
+		end
+	end
+	for _, id in (type(d.achievements) == "table" and d.achievements or {}) do
+		if type(id) == "string" then
+			c.achievements[id] = true
+		end
+	end
+	if type(d.journal) == "table" then
+		for k, n in d.journal do
+			if Config.DISCOVERIES[k] then
+				c.journal[k] = tonumber(n) or 1
+			end
+		end
+	end
 	-- tunnels: carve them back out of the soil
 	local terrain = workspace.Terrain
 	for i, n in d.nodes or {} do

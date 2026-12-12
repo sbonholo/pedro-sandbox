@@ -207,6 +207,7 @@ local function buildHUD()
 	refs.health = text({ Parent = card, LayoutOrder = 6, Text = "Queen health", TextSize = 13, TextColor3 = SUB })
 	refs.healthBar = bar(card, Color3.fromRGB(230, 90, 80), 7)
 	refs.boost = text({ Parent = card, LayoutOrder = 8, Text = "", TextSize = 13, FontFace = F_BOLD, TextColor3 = GOOD, Visible = false })
+	refs.weather = text({ Parent = card, LayoutOrder = 8, Text = "", TextSize = 13, FontFace = F_BOLD, TextColor3 = Color3.fromRGB(170, 210, 255) })
 	-- keyboard help (inside the card so it never covers the bottom prompts)
 	refs.help = text({
 		Parent = card,
@@ -455,10 +456,10 @@ local function renderColonyTab()
 	local body = refs.colonyBody
 	clear(body)
 	-- tab row
-	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 96), BackgroundTransparency = 1, ZIndex = 11 }, {
+	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 148), BackgroundTransparency = 1, ZIndex = 11 }, {
 		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop" } do
+	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop", "Stats" } do
 		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, ZIndex = 12 }, function()
 			colonyTab = name
 			renderColonyTab()
@@ -619,6 +620,66 @@ local function renderColonyTab()
 		text({ Parent = h, Text = "Steal food: your soldiers fight the guards while some workers sneak in and carry food home. The nest will want revenge!", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
 		text({ Parent = h, Text = "Conquer: your soldiers kill the guards and storm the nest. You win its food, pupae and Legacy +3.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
 		text({ Parent = h, Text = "Make allies: give them food. Allies never attack you, help fight raiders, bring food gifts and send soldiers on your raids.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+	elseif colonyTab == "Stats" then
+		local st = state.stats or {}
+		local v = state.statValues or {}
+		local c1 = card(body, 1)
+		text({ Parent = c1, Text = "COLONY HISTORY", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		local mins = math.floor((st.time or 0) / 60)
+		local lines = {
+			{ "Ants ever born", st.born or 0 },
+			{ "Food collected", math.floor(st.food or 0) },
+			{ "Soil dug out", (state.excavated or 0) },
+			{ "Rooms built", st.rooms or 0 },
+			{ "Enemies defeated", st.kills or 0 },
+			{ "Colonies conquered", state.conquests or 0 },
+			{ "Princesses flown", st.princesses or 0 },
+			{ "Underground discoveries", st.discoveries or 0 },
+			{ "Storms survived", st.storms or 0 },
+			{ "Deepest tunnel", (state.maxDepth or 0) .. " deep" },
+			{ "Time played", string.format("%dh %02dm", math.floor(mins / 60), mins % 60) },
+		}
+		local grid = new("Frame", { Parent = c1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
+			new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 22), CellPadding = UDim2.fromOffset(8, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+		})
+		for i, l in lines do
+			text({ Parent = grid, LayoutOrder = i, Text = l[1] .. ": " .. tostring(l[2]), TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 12 })
+		end
+		-- achievements
+		local got, total = 0, #Config.ACHIEVEMENTS
+		for _, a in Config.ACHIEVEMENTS do
+			if state.achievements and state.achievements[a.id] then
+				got += 1
+			end
+		end
+		local c2 = card(body, 2)
+		text({ Parent = c2, Text = string.format("ACHIEVEMENTS  %d / %d", got, total), TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		for _, a in Config.ACHIEVEMENTS do
+			local done = state.achievements and state.achievements[a.id]
+			local have = math.min(a.Need, math.floor(v[a.Stat] or 0))
+			text({
+				Parent = c2,
+				Text = (done and "[done]  " or "") .. a.Display .. ": " .. a.Desc .. (done and "" or string.format("  (%d / %d)", have, a.Need)) .. "  +" .. a.Food .. " food",
+				TextSize = 14,
+				TextColor3 = done and GOOD or SUB,
+				ZIndex = 12,
+			})
+		end
+		-- discovery journal
+		local c3 = card(body, 3)
+		text({ Parent = c3, Text = "UNDERGROUND JOURNAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = c3, Text = "Dig deep to find secrets. Rarer finds are deeper down.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		for _, key in Config.DISCOVERY_ORDER do
+			local d = Config.DISCOVERIES[key]
+			local n = state.journal and state.journal[key]
+			text({
+				Parent = c3,
+				Text = n and string.format("%s (found %d)  %s", d.Display, n, d.Desc) or string.format("???  (dig deeper than %d to find it)", d.MinDepth),
+				TextSize = 14,
+				TextColor3 = n and TEXT or SUB,
+				ZIndex = 12,
+			})
+		end
 	elseif colonyTab == "Shop" then
 		text({ Parent = body, LayoutOrder = 1, Text = state.free and "Everything in the shop is FREE for you!" or "Grow your empire faster with Robux.", TextColor3 = state.free and GOOD or SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
 		local function price(d)
@@ -781,7 +842,7 @@ local function renderSpeciesPicker()
 		text({ Parent = info, LayoutOrder = 2, Text = d.Latin or "", TextSize = 12, TextColor3 = SUB, ZIndex = 12 })
 		text({ Parent = info, LayoutOrder = 3, Text = d.Fact, TextSize = 14, TextColor3 = SUB, ZIndex = 12 })
 		local stats = new("Frame", { Parent = c, LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
-			new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 20), CellPadding = UDim2.fromOffset(8, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
+			new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 20), CellPadding = UDim2.fromOffset(8, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
 		})
 		for j, st in Config.SPECIES_STATS do
 			local v = d[st[1]] or 1
@@ -1201,6 +1262,12 @@ function UI.start(deps)
 				if hum then
 					refs.healthBar.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
 					refs.health.Text = string.format("Queen health %d / %d", math.floor(hum.Health), hum.MaxHealth)
+				end
+				local wk = workspace:GetAttribute("Weather") or "Clear"
+				local wd = Config.WEATHER[wk]
+				if wd then
+					local wl = math.max(0, (workspace:GetAttribute("WeatherEnds") or 0) - workspace:GetServerTimeNow())
+					refs.weather.Text = string.format("Weather: %s%s", wd.Display, wk ~= "Clear" and string.format(" (%d:%02d)", math.floor(wl / 60), math.floor(wl % 60)) or "")
 				end
 				local left = boostEnd - os.clock()
 				refs.boost.Visible = left > 0

@@ -71,8 +71,13 @@ Config.CHAMBERS = {
 	Soldier = { Display = "Soldier Chamber", Max = 30, Housing = 8, Light = Color3.fromRGB(230, 150, 120), Desc = "Barracks. Soldiers rest here." },
 	Main = { Display = "Main Hall", Max = 2, Housing = 10, Light = Color3.fromRGB(220, 205, 175), Desc = "Connects the colony. Room for 10 ants." },
 	Expansion = { Display = "Expansion", Max = 50, Housing = 10, Light = Color3.fromRGB(200, 190, 170), Desc = "Extra room for 10 ants." },
+	Mushroom = { Display = "Mushroom Garden", Max = 10, Housing = 2, FoodPerMin = 5, Light = Color3.fromRGB(190, 230, 170), Desc = "Workers grow fungus here. Makes 5 food every minute, rain or shine." },
+	Healing = { Display = "Healing Chamber", Max = 5, Housing = 4, Light = Color3.fromRGB(150, 210, 255), Desc = "Hurt ants come here and heal 3 times faster." },
+	RoyalNursery = { Display = "Royal Nursery", Max = 3, Brood = 8, Light = Color3.fromRGB(255, 214, 110), Desc = "Raises princesses and super soldiers 50% faster. Room for 8 more brood." },
 }
-Config.CHAMBER_ORDER = { "Queen", "Nursery", "Food", "Worker", "Soldier", "Main", "Expansion" }
+Config.CHAMBER_ORDER = { "Queen", "Nursery", "Food", "Worker", "Soldier", "Main", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
+Config.HEALING_BOOST = 3 -- how much faster ants heal with a Healing Chamber
+Config.ROYAL_BROOD_BOOST = 1.5 -- princess / super soldier brood speed with a Royal Nursery
 Config.CHAMBER_CHECK_RADIUS = 7.5
 Config.CHAMBER_MIN_AIR = 0.55
 Config.CHAMBER_MIN_SPACING = 15
@@ -320,7 +325,7 @@ Config.SHOP = {
 	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
 }
 Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
-Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion" }
+Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
 Config.EGG_BOOST_SECONDS = 600
 Config.FREE_USERS = {
 	[4873216920] = true, -- Pedro (the game's creator)
@@ -415,5 +420,64 @@ end
 Config.FLAG = { Fight = 9, Soil = 11, Dig = 13, Fly = 20, Rolled = 21, Hidden = 22 }
 
 Config.SAVE_INTERVAL = 90
+
+-- ---------------------------------------------------------------- weather
+-- Each kind changes the game: Speed = ants walking on the surface, Forage =
+-- share of workers that go out for food, Brood = how fast brood grows,
+-- Upkeep = food the colony eats. Weights pick the next weather.
+Config.WEATHER = {
+	Clear = { Display = "Sunny", Weight = 5, Speed = 1, Forage = 1, Brood = 1, Upkeep = 1, Desc = "Perfect foraging weather." },
+	Rain = { Display = "Rain", Weight = 3, Speed = 0.8, Forage = 0.6, Brood = 1, Upkeep = 1, Puddles = 10, Desc = "Ants walk slower outside and puddles form. Fewer workers go out." },
+	Storm = { Display = "Thunderstorm", Weight = 1, Speed = 0.6, Forage = 0.25, Brood = 1, Upkeep = 1, Puddles = 18, Shelter = true, Desc = "Ants run home for shelter! Deep puddles slow everyone down." },
+	Wind = { Display = "Windy", Weight = 2, Speed = 0.85, Forage = 0.8, Brood = 1, Upkeep = 1, Desc = "Strong wind pushes the grass around. Ants walk a bit slower outside." },
+	Heat = { Display = "Heat wave", Weight = 2, Speed = 1.05, Forage = 0.7, Brood = 1.2, Upkeep = 1.6, Desc = "Brood grows faster, but the colony gets thirsty and eats more food." },
+	Cold = { Display = "Cold snap", Weight = 2, Speed = 0.75, Forage = 0.6, Brood = 0.7, Upkeep = 0.8, Desc = "Ants get sluggish and brood grows slower. Mushroom Gardens keep making food." },
+	Fog = { Display = "Fog", Weight = 2, Speed = 1, Forage = 0.9, Brood = 1, Upkeep = 1, Sight = 0.5, Desc = "Thick fog. Ants only find food that is close to them." },
+}
+Config.WEATHER_TIME = { 150, 280 } -- seconds each weather lasts
+Config.PUDDLE_SLOW = 0.45 -- walking speed inside a puddle
+
+-- ---------------------------------------------------------------- underground discoveries
+-- Rolled while the queen digs. MinDepth in studs below the surface.
+Config.DISCOVERY_CHANCE = 0.09 -- per chunk of soil dug (every 12 bites)
+Config.DISCOVERIES = {
+	Seeds = { Display = "Buried Seeds", Weight = 30, MinDepth = 0, Food = { "Seed", 10 }, Desc = "A squirrel buried these long ago." },
+	Remains = { Display = "Old Insect Remains", Weight = 20, MinDepth = 6, Food = { "Insect", 12 }, Desc = "A beetle shell full of food." },
+	Roots = { Display = "Giant Root System", Weight = 14, MinDepth = 8, Sap = 60, Desc = "Thick roots full of sweet sap." },
+	Den = { Display = "Underground Insect Den", Weight = 10, MinDepth = 14, Food = { "Insect", 24 }, Cavity = 6, Desc = "An empty grub den packed with food." },
+	Cache = { Display = "Hidden Food Chamber", Weight = 8, MinDepth = 18, Food = { "Acorn", 30 }, Cavity = 8, Desc = "A secret pantry hidden underground." },
+	Crystal = { Display = "Rare Crystal", Weight = 6, MinDepth = 22, Legacy = 1, Desc = "A glowing mineral, very rare." },
+	Ancient = { Display = "Ancient Ant Nest", Weight = 3, MinDepth = 30, Legacy = 3, Sap = 120, Cavity = 10, Desc = "The ruins of a colony from long ago." },
+}
+Config.DISCOVERY_ORDER = { "Seeds", "Remains", "Roots", "Den", "Cache", "Crystal", "Ancient" }
+
+-- ---------------------------------------------------------------- achievements
+-- Stat = which colony number to check, Need = how much. Food = reward.
+Config.ACHIEVEMENTS = {
+	{ id = "FirstEgg", Display = "First Egg", Desc = "Lay your first egg.", Stat = "eggs", Need = 1, Food = 10 },
+	{ id = "FirstWorker", Display = "First Worker", Desc = "Hatch your first ant.", Stat = "born", Need = 1, Food = 10 },
+	{ id = "Ants100", Display = "100 Ants", Desc = "Grow your colony to 100 ants.", Stat = "pop", Need = 100, Food = 50 },
+	{ id = "Ants500", Display = "500 Ants", Desc = "Grow your colony to 500 ants.", Stat = "pop", Need = 500, Food = 150 },
+	{ id = "Ants1000", Display = "1,000 Ants", Desc = "Grow your colony to 1,000 ants.", Stat = "pop", Need = 1000, Food = 300 },
+	{ id = "Born1000", Display = "Mother of Thousands", Desc = "1,000 ants born in your colony.", Stat = "born", Need = 1000, Food = 200 },
+	{ id = "FirstSoldier", Display = "First Soldier", Desc = "Raise a soldier.", Stat = "soldiers", Need = 1, Food = 20 },
+	{ id = "FirstSuper", Display = "First Super Soldier", Desc = "Raise a super soldier.", Stat = "supers", Need = 1, Food = 50 },
+	{ id = "FirstPrincess", Display = "First Princess", Desc = "Send a princess on the mating flight.", Stat = "princesses", Need = 1, Food = 40 },
+	{ id = "FirstQueen", Display = "Royal Family", Desc = "Welcome a helper queen.", Stat = "queens", Need = 1, Food = 40 },
+	{ id = "FirstConquest", Display = "First Conquest", Desc = "Conquer a rival colony.", Stat = "conquests", Need = 1, Food = 60 },
+	{ id = "Conqueror", Display = "Conqueror", Desc = "Conquer 10 rival colonies.", Stat = "conquests", Need = 10, Food = 250 },
+	{ id = "FirstAlliance", Display = "First Alliance", Desc = "Make a rival colony your ally.", Stat = "allies", Need = 1, Food = 40 },
+	{ id = "Hunter", Display = "Hunter", Desc = "Defeat 50 bugs and enemies.", Stat = "kills", Need = 50, Food = 60 },
+	{ id = "Warlord", Display = "Warlord", Desc = "Defeat 500 bugs and enemies.", Stat = "kills", Need = 500, Food = 250 },
+	{ id = "Rooms10", Display = "Architect", Desc = "Have 10 rooms.", Stat = "rooms", Need = 10, Food = 40 },
+	{ id = "Rooms50", Display = "Master Architect", Desc = "Have 50 rooms.", Stat = "rooms", Need = 50, Food = 200 },
+	{ id = "DeepDigger", Display = "Deep Digger", Desc = "Dig 60 deep.", Stat = "depth", Need = 60, Food = 60 },
+	{ id = "FirstDiscovery", Display = "Explorer", Desc = "Find something buried underground.", Stat = "discoveries", Need = 1, Food = 20 },
+	{ id = "Treasure", Display = "Treasure Hunter", Desc = "Make 20 underground discoveries.", Stat = "discoveries", Need = 20, Food = 150 },
+	{ id = "AllFinds", Display = "Archaeologist", Desc = "Find every kind of underground discovery.", Stat = "findKinds", Need = 7, Food = 300 },
+	{ id = "Hoarder", Display = "Food Hoarder", Desc = "Collect 5,000 food in total.", Stat = "food", Need = 5000, Food = 200 },
+	{ id = "Weather", Display = "Storm Survivor", Desc = "Live through a thunderstorm.", Stat = "storms", Need = 1, Food = 30 },
+	{ id = "Legend", Display = "Legendary Empire", Desc = "Reach 30 Legacy.", Stat = "legacy", Need = 30, Food = 500 },
+}
 
 return Config

@@ -22,6 +22,8 @@ G.Mound = require(folder.Mound)
 G.Enemies = require(folder.Enemies)
 G.Data = require(folder.Data)
 G.Shop = require(folder.Shop)
+G.Weather = require(folder.Weather)
+G.Discoveries = require(folder.Discoveries)
 G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -134,7 +136,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -476,7 +478,13 @@ task.spawn(function()
 				end
 				local pop = Colony.population(c)
 				if pop > 0 then
-					c.food = math.max(0, c.food - pop * 0.004 * 0.5)
+					c.food = math.max(0, c.food - pop * 0.004 * 0.5 * G.Weather.upkeep())
+				end
+				c.stats.time += 0.5
+				c.achT = (c.achT or 0) + 0.5
+				if c.achT >= 2 then
+					c.achT = 0
+					Colony.checkAchievements(c)
 				end
 				c.dirty = c.dirty or #c.brood > 0
 				Colony.flush(c)
@@ -499,6 +507,10 @@ task.spawn(function()
 		ok, err = pcall(G.Flight.schedule)
 		if not ok then
 			warn("[Empire] flight: ", err)
+		end
+		ok, err = pcall(G.Weather.tick)
+		if not ok then
+			warn("[Empire] weather: ", err)
 		end
 	end
 end)
@@ -550,5 +562,28 @@ task.spawn(function()
 		Lighting.ClockTime = (Lighting.ClockTime + 24 / (24 * 60)) % 24
 	end
 end)
+
+-- Studio-only test hooks: set workspace attribute ForceWeather (e.g. "Storm")
+-- or ForceDiscovery (e.g. "Crystal") from the command bar to try them out
+if RunService:IsStudio() then
+	workspace:GetAttributeChangedSignal("ForceWeather"):Connect(function()
+		local key = workspace:GetAttribute("ForceWeather")
+		if key and key ~= "" then
+			G.Weather.set(key)
+		end
+	end)
+	workspace:GetAttributeChangedSignal("ForceDiscovery"):Connect(function()
+		local key = workspace:GetAttribute("ForceDiscovery")
+		if not key or key == "" or not Config.DISCOVERIES[key] then
+			return
+		end
+		for _, c in Colony.colonies do
+			local root = c.owner.Character and c.owner.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				G.Discoveries.reveal(c, key, root.Position + root.CFrame.LookVector * 6)
+			end
+		end
+	end)
+end
 
 print("[Empire of Ants] server ready")

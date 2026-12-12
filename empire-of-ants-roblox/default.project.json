@@ -87,6 +87,12 @@
         },
         "Shop": {
           "$path": "src/server/Shop.lua"
+        },
+        "Weather": {
+          "$path": "src/server/Weather.lua"
+        },
+        "Discoveries": {
+          "$path": "src/server/Discoveries.lua"
         }
       }
     },

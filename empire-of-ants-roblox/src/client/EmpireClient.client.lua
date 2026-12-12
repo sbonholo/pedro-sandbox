@@ -27,6 +27,7 @@ Renderer.start({ AntRig = AntRig, Config = Config, Animator = Animator, Net = Ne
 Effects.start(Cam)
 Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI, Renderer = Renderer })
 Effects.startAudio(Cam, Controls.isDigging)
+Effects.startWeather(Cam)
 
 -- Roblox's default footstep and jump sounds are for humans, not ants
 local function silenceHumanSounds(char: Model)
@@ -59,6 +60,8 @@ Net.get("Event").OnClientEvent:Connect(function(kind, pos, who)
 		Effects.puff(pos, 6)
 	elseif kind == "join" or kind == "dewing" then
 		Effects.puff(pos, 1.5)
+	elseif kind == "discovery" then
+		Effects.sparkle(pos)
 	end
 end)
 

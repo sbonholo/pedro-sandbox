@@ -42,7 +42,9 @@ end
 
 local function speedOf(ant): number
 	local boost = (ant.fleeT and ant.fleeT > 0) and 1.4 or 1
-	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost * (sp(ant.colony).Speed or 1)
+	-- weather (rain, cold, puddles) only slows ants walking outside
+	local sky = ant.node and 1 or G.Weather.speedAt(ant.pos)
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost * (sp(ant.colony).Speed or 1) * sky
 end
 
 -- ---------------------------------------------------------------- spawn / remove
@@ -482,9 +484,9 @@ local function decide(ant)
 	if ant.cfg.Fighter then
 		return decideSoldier(ant)
 	end
-	-- hurt ants rest in a chamber until they heal
+	-- hurt ants rest in a chamber until they heal (a Healing Chamber if there is one)
 	if ant.hp < (ant.maxHp or ant.hp) * Config.SMART.HealBelow then
-		local ch = randomChamber(c)
+		local ch = randomChamber(c, "Healing") or randomChamber(c)
 		if ch and Ants.goChamber(ant, ch, true) then
 			ant.task = "Heal"
 			return
@@ -544,7 +546,16 @@ local function decide(ant)
 			return
 		end
 	end
-	-- 3) food raid: carry food out of a rival nest while the soldiers fight
+	-- 3) carry home food piles found underground
+	if ant.caste == "Worker" and c.deposits and #c.deposits > 0 then
+		local dep = c.deposits[1]
+		if countTask(c, "ToDeposit") < math.min(8, math.max(2, math.floor(c.counts.Worker * 0.2))) and Ants.goNode(ant, dep.node) then
+			ant.task = "ToDeposit"
+			ant.depositId = dep.id
+			return
+		end
+	end
+	-- 3b) food raid: carry food out of a rival nest while the soldiers fight
 	if ant.caste == "Worker" and c.lootNest then
 		local rc = G.Rivals.getNest(c.lootNest)
 		local busy = countTask(c, "Loot") + countTask(c, "LootHome")
@@ -576,7 +587,7 @@ local function decide(ant)
 		if #list > 0 then
 			-- smart: more foragers when food is low, more nurses and diggers when it is plenty
 			local fill = c.food / math.max(1, c.foodCap)
-			local share = fill < 0.3 and 0.9 or fill < 0.7 and 0.7 or 0.45
+			local share = (fill < 0.3 and 0.9 or fill < 0.7 and 0.7 or 0.45) * G.Weather.forage()
 			if countTask(c, "ToFood") + countTask(c, "ReturnFood") < math.max(1, math.ceil(workers * share)) then
 				table.sort(list, function(x, y)
 					return (x.pos - c.origin).Magnitude < (y.pos - c.origin).Magnitude
@@ -592,10 +603,13 @@ local function decide(ant)
 			end
 		end
 	end
-	-- 5) nurse brood or rest in a chamber
+	-- 5) nurse brood, tend the mushroom gardens, or rest in a chamber
 	local target
-	if #c.brood > 0 and rng:NextNumber() < 0.6 then
-		target = randomChamber(c, "Nursery") or randomChamber(c, "Queen")
+	local roll = rng:NextNumber()
+	if #c.brood > 0 and roll < 0.55 then
+		target = randomChamber(c, "Nursery") or randomChamber(c, "RoyalNursery") or randomChamber(c, "Queen")
+	elseif roll < 0.75 then
+		target = randomChamber(c, "Mushroom")
 	end
 	target = target or randomChamber(c)
 	if target and Ants.goChamber(ant, target, true) then
@@ -634,6 +648,31 @@ local function onArrive(ant)
 				Colony.addFood(c, value)
 				ant.carry = 0
 			end
+		end
+		ant.task = "Idle"
+	elseif t == "ToDeposit" then
+		-- a food pile found underground: grab a load and carry it to storage
+		local dep
+		for _, d in c.deposits or {} do
+			if d.id == ant.depositId then
+				dep = d
+			end
+		end
+		ant.depositId = nil
+		local take = dep and math.min(dep.left, 4 * (sp(c).Carry or 1)) or 0
+		if take > 0 then
+			Ants.takeDeposit(c, dep, take)
+			ant.carry = 3
+			ant.carryValue = take
+			ant.wait = 0.6
+			local store = randomChamber(c, "Food") or Colony.findChamber(c, "Queen")
+			if store and Ants.goChamber(ant, store, true) then
+				ant.task = "LootHome"
+				return
+			end
+			Colony.addFood(c, take)
+			ant.carry = 0
+			ant.carryValue = nil
 		end
 		ant.task = "Idle"
 	elseif t == "ReturnFood" or t == "LootHome" then
@@ -847,7 +886,7 @@ local function scan(ant)
 			return
 		end
 	end
-	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS)
+	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS * G.Weather.sight())
 	if f then
 		c.known[f.id] = true
 		c.dirty = true
@@ -964,7 +1003,8 @@ local function step(ant, dt: number)
 	end
 	-- wounds heal slowly inside the nest
 	if ant.node and ant.maxHp and ant.hp < ant.maxHp then
-		ant.hp = math.min(ant.maxHp, ant.hp + ant.maxHp * Config.SMART.RegenPerSec * dt)
+		local heal = ant.task == "Heal" and ant.colony.hasHealing and Config.HEALING_BOOST or 1
+		ant.hp = math.min(ant.maxHp, ant.hp + ant.maxHp * Config.SMART.RegenPerSec * heal * dt)
 	end
 	if ant.task == "Flying" then
 		-- a princess on her mating flight: up, up and away
@@ -976,6 +1016,7 @@ local function step(ant, dt: number)
 		if ant.flyT > 16 then
 			local c = ant.colony
 			c.legacy = (c.legacy or 0) + 1
+			c.stats.princesses = (c.stats.princesses or 0) + 1
 			G.toast(c.owner, "Your princess flew away to start a new colony! Legacy +1.", "good")
 			Ants.retire(ant)
 		end
@@ -1050,6 +1091,63 @@ function Ants.sendClearer(c, entranceId: number): boolean
 		return true
 	end
 	return false
+end
+
+-- ---------------------------------------------------------------- food piles found underground
+function Ants.addDeposit(c, pos: Vector3, amount: number, model: Model?)
+	local n = Colony.nearestNode(c, pos, 24)
+	if not n then
+		Colony.addFood(c, amount)
+		if model then
+			model:Destroy()
+		end
+		return
+	end
+	c.deposits = c.deposits or {}
+	c.nextDeposit = (c.nextDeposit or 0) + 1
+	table.insert(c.deposits, { id = c.nextDeposit, node = n.id, left = amount, total = amount, model = model })
+end
+
+function Ants.takeDeposit(c, dep, amount: number)
+	dep.left -= amount
+	if dep.model then
+		local k = math.clamp(dep.left / dep.total, 0, 1)
+		for i, p in dep.model:GetChildren() do
+			if p:IsA("BasePart") then
+				p.Transparency = (i / 8) > k and 1 or 0
+			end
+		end
+	end
+	if dep.left <= 0.01 then
+		if dep.model then
+			dep.model:Destroy()
+		end
+		local i = table.find(c.deposits, dep)
+		if i then
+			table.remove(c.deposits, i)
+		end
+	end
+end
+
+-- food still lying in deposits (saved as food so nothing is lost)
+function Ants.depositFood(c): number
+	local n = 0
+	for _, d in c.deposits or {} do
+		n += d.left
+	end
+	return n
+end
+
+-- thunderstorm: ants outside run home for shelter
+function Ants.shelter(c)
+	for _, ant in c.ants do
+		if not ant.node and not ant.cfg.Fighter and ant.caste ~= "Queen" and ant.task ~= "Flying" and ant.task ~= "ReturnFood" and ant.task ~= "LootHome" and ant.task ~= "Fight" then
+			ant.fleeT = 3
+			if not goHome(ant) then
+				ant.task = "Idle"
+			end
+		end
+	end
 end
 
 -- ---------------------------------------------------------------- snapshots

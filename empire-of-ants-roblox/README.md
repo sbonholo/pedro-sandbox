@@ -42,11 +42,18 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Easier biting: E or mouse click (BITE button on phones), longer reach, hold to keep biting, the queen turns to face the target.
 - Smarter ants: hurt ants rest and heal in the nest, workers avoid places where a nestmate died, scouts lay scent trails to big food, soldiers call nearby soldiers to a fight, more foragers when food is low, workers dig blocked entrances open.
 
+## Expansion Phase 1 (Dec 2026)
+- Weather every few minutes: Sunny, Rain, Thunderstorm, Windy, Heat wave, Cold snap, Fog. Each changes ant speed outside, how many workers forage, brood speed and food upkeep. Rain and storms leave puddles that slow ants; in a storm ants run home for shelter. Client: rain streaks, fog, clouds, lightning, thunder and rain sounds, stronger grass sway in wind. HUD shows the weather and time left.
+- Underground discoveries while digging (deeper = rarer): Buried Seeds, Old Insect Remains, Giant Root System, Insect Den, Hidden Food Chamber, Rare Crystal, Ancient Ant Nest. Each has its own look; food piles are carried home by workers; crystals and ancient nests give Legacy.
+- New rooms: Mushroom Garden (5 food per minute, workers tend it), Healing Chamber (hurt ants heal 3x faster), Royal Nursery (princesses and super soldiers grow 50% faster, +8 brood).
+- Tab > Stats: colony history (ants born, food collected, rooms, enemies defeated, discoveries, storms, time played), 24 achievements with food rewards, underground journal. All saved.
+- Studio test hooks: set workspace attribute ForceWeather ("Storm") or ForceDiscovery ("Crystal") during a playtest.
+
 ## Next stages
-8: humans, weather and rain, seasons. 9: polish.
+Phase 2: backyard events and rival personalities. Phase 3: colony stages, ant personalities, encyclopedia. Phase 4: performance for giant colonies, sound, UI polish. Phase 5: multiplayer extras and game modes.
 
 ## For the next session
-- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
+- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop, Weather, Discoveries), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
 - Snapshot record ids: ants 1-39999, rival ants 40001-49999, bugs 50001-57999, wild queens 58001-59999, raiders 60001+. Creature codes in `Config.SNAP`.
 - A smaller Studio place is grown in Edit mode with `WorldGen.expandStep` (terrain in chunk batches, then edges, landmarks, grass, extras, done); dug tunnels in the middle are untouched.
 - Studio test saves live in `ServerStorage.StudioSaves` (copy the Server value back to Edit before stopping a playtest).

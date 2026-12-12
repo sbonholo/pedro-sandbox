@@ -1,5 +1,7 @@
--- Effects: soil dust and falling dirt crumbs where ants dig, and a gentle
--- wind sway for the giant grass blades near the camera.
+-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
+-- sway for the giant grass blades near the camera, sparkles for underground
+-- discoveries, and the weather (rain, storms with thunder and lightning,
+-- wind, heat, cold and fog) read from the server's workspace attributes.
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 
@@ -11,6 +13,7 @@ local dust: ParticleEmitter
 local liveCrumbs = 0
 local MAX_CRUMBS = 60
 local rng = Random.new()
+local windMul = 1 -- grass sways harder in wind and storms
 
 local function materialColor(mat: Enum.Material): Color3
 	local ok, c = pcall(function()
@@ -229,7 +232,7 @@ function Effects.start(cam)
 			return
 		end
 		t += dt
-		local gust = 0.5 + 0.5 * math.sin(t * 0.35) * math.sin(t * 0.13 + 1)
+		local gust = (0.5 + 0.5 * math.sin(t * 0.35) * math.sin(t * 0.13 + 1)) * windMul
 		local parts, cfs = {}, {}
 		for _, b in active do
 			local sway = (math.sin(t * 1.6 + b.phase) * 0.025 + gust * 0.03) * b.flex
@@ -241,6 +244,168 @@ function Effects.start(cam)
 		end
 		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end)
+end
+
+-- ---------------------------------------------------------------- discoveries
+function Effects.sparkle(pos: Vector3)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.Transparency = 1
+	p.Size = Vector3.new(4, 4, 4)
+	p.Position = pos
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Rate = 0
+	e.Lifetime = NumberRange.new(0.8, 1.6)
+	e.Speed = NumberRange.new(3, 9)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
+	e.Color = ColorSequence.new(Color3.fromRGB(255, 236, 170), Color3.fromRGB(255, 200, 110))
+	e.LightEmission = 0.6
+	e.Drag = 2
+	e.Parent = p
+	p.Parent = fxFolder
+	e:Emit(40)
+	local s = Instance.new("Sound")
+	s.SoundId = "rbxassetid://4612374393"
+	s.Volume = 0.6
+	s.Parent = p
+	s:Play()
+	Debris:AddItem(p, 3)
+end
+
+-- ---------------------------------------------------------------- weather
+local LOOK = {
+	-- atmosphere density, haze, sky brightness, cloud cover, color tint, rain rate
+	Clear = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242), 0 },
+	Rain = { 0.42, 2.6, 2.1, 0.85, Color3.fromRGB(232, 238, 245), 700 },
+	Storm = { 0.5, 3.2, 1.5, 0.95, Color3.fromRGB(215, 224, 238), 1500 },
+	Wind = { 0.36, 2.2, 2.7, 0.65, Color3.fromRGB(250, 248, 240), 0 },
+	Heat = { 0.3, 2.4, 3.4, 0.2, Color3.fromRGB(255, 236, 205), 0 },
+	Cold = { 0.38, 1.8, 2.4, 0.6, Color3.fromRGB(224, 236, 255), 0 },
+	Fog = { 0.68, 4.5, 2.3, 0.75, Color3.fromRGB(236, 240, 244), 0 },
+}
+
+function Effects.startWeather(cam)
+	local Lighting = game:GetService("Lighting")
+	local ok, err = pcall(function()
+		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+		local grade = Lighting:FindFirstChild("ColorGrade")
+		local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+		if not clouds then
+			clouds = Instance.new("Clouds")
+			clouds.Parent = workspace.Terrain
+		end
+		local flash = Instance.new("ColorCorrectionEffect")
+		flash.Name = "Lightning"
+		flash.Parent = Lighting
+
+		-- rain: a pool of thin falling streaks around the camera, moved in one
+		-- batch every frame (works on every graphics setting, off underground)
+		local MAX_DROPS = 260
+		local rainFolder = Instance.new("Folder")
+		rainFolder.Name = "Rain"
+		rainFolder.Parent = fxFolder
+		local drops, dropPos = {}, {}
+		local HIDE = CFrame.new(0, -5000, 0)
+		for i = 1, MAX_DROPS do
+			local d = Instance.new("Part")
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Material = Enum.Material.Glass
+			d.Color = Color3.fromRGB(196, 210, 226)
+			d.Transparency = 0.45
+			d.Size = Vector3.new(0.09, 2.8, 0.09)
+			d.CFrame = HIDE
+			d.Parent = rainFolder
+			drops[i] = d
+			dropPos[i] = nil
+		end
+		local dropCF = table.create(MAX_DROPS, HIDE)
+
+		-- rain and thunder sounds
+		local rainSound = Instance.new("Sound")
+		rainSound.SoundId = "rbxassetid://9112856553"
+		rainSound.Looped = true
+		rainSound.Volume = 0
+		rainSound.Parent = fxFolder
+		rainSound:Play()
+		local thunder = Instance.new("Sound")
+		thunder.SoundId = "rbxassetid://9113169432"
+		thunder.Volume = 0.8
+		thunder.Parent = fxFolder
+
+		local cur = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242) }
+		local nextBolt = os.clock() + 10
+		RunService.RenderStepped:Connect(function(dt)
+			local kind = workspace:GetAttribute("Weather") or "Clear"
+			local look = LOOK[kind] or LOOK.Clear
+			local under = cam.isUnderground()
+			local k = math.min(1, dt * 0.6)
+			for i = 1, 4 do
+				cur[i] += (look[i] - cur[i]) * k
+			end
+			cur[5] = cur[5]:Lerp(look[5], k)
+			if atm then
+				atm.Density = cur[1]
+				atm.Haze = cur[2]
+			end
+			Lighting.Brightness = cur[3]
+			clouds.Cover = cur[4]
+			clouds.Density = 0.4 + cur[4] * 0.4
+			if grade then
+				grade.TintColor = cur[5]
+			end
+			windMul = (kind == "Wind" or kind == "Storm") and 2.6 or 1
+			local camPos = workspace.CurrentCamera.CFrame.Position
+			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS)
+			local slant = kind == "Storm" and 0.25 or 0.08
+			local dir = Vector3.new(slant * 70, -70, slant * 20)
+			local fall = dir * dt
+			local turn = CFrame.lookAt(Vector3.zero, dir.Unit) * CFrame.Angles(math.rad(90), 0, 0)
+			for i = 1, MAX_DROPS do
+				local p = dropPos[i]
+				if i > want then
+					if p then
+						dropPos[i] = nil
+						dropCF[i] = HIDE
+					end
+				else
+					if not p or p.Y < camPos.Y - 25 or math.abs(p.X - camPos.X) > 70 or math.abs(p.Z - camPos.Z) > 70 then
+						p = camPos + Vector3.new(rng:NextNumber(-60, 60), rng:NextNumber(15, 55), rng:NextNumber(-60, 60))
+					else
+						p += fall
+					end
+					dropPos[i] = p
+					dropCF[i] = turn + p
+				end
+			end
+			workspace:BulkMoveTo(drops, dropCF, Enum.BulkMoveMode.FireCFrameChanged)
+			local wantVol = look[6] > 0 and (under and 0.08 or (kind == "Storm" and 0.55 or 0.35)) or 0
+			rainSound.Volume += (wantVol - rainSound.Volume) * math.min(1, dt * 1.5)
+			-- lightning and thunder in a storm
+			if kind == "Storm" and os.clock() > nextBolt then
+				nextBolt = os.clock() + rng:NextNumber(7, 18)
+				if not under then
+					flash.Brightness = 0.55
+				end
+				task.delay(rng:NextNumber(0.4, 1.6), function()
+					thunder.Volume = under and 0.3 or 0.8
+					thunder.PlaybackSpeed = rng:NextNumber(0.8, 1)
+					thunder:Play()
+				end)
+			end
+			flash.Brightness = math.max(0, flash.Brightness - dt * 3)
+		end)
+	end)
+	if not ok then
+		warn("[Empire] weather fx off: ", err)
+	end
 end
 
 return Effects

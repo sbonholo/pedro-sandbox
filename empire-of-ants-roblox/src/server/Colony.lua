@@ -84,6 +84,11 @@ function Colony.new(player: Player, plotIndex: number)
 		boostUntil = 0, -- Egg Boost (os.time)
 		stolenTotal = 0,
 		dangerSpots = {},
+		-- lifetime numbers for Tab > Stats and achievements
+		stats = { born = 0, food = 0, rooms = 0, kills = 0, princesses = 0, discoveries = 0, storms = 0, time = 0 },
+		achievements = {}, -- [id] = true
+		journal = {}, -- [discovery kind] = times found
+		deposits = {}, -- food piles found underground
 		nextCaste = "Worker",
 		soldierCmd = "Entrance",
 		upgrades = { Digging = 0, Brood = 0, Foraging = 0, Armor = 0, Jaws = 0, Carry = 0, QueenHealth = 0, QueenBite = 0, QueenSpeed = 0, Fertility = 0 },
@@ -368,6 +373,9 @@ function Colony.recalc(c)
 	-- honeypot ants store much more food
 	foodCap = math.floor(foodCap * ((Config.SPECIES[c.species] or Config.SPECIES.Garden).Storage or 1))
 	c.housing, c.broodCap, c.foodCap = housing, brood, foodCap
+	c.hasHealing = Colony.findChamber(c, "Healing") ~= nil
+	c.hasRoyal = Colony.findChamber(c, "RoyalNursery") ~= nil
+	c.mushrooms = #Colony.chambersOf(c, "Mushroom")
 	c.food = math.min(c.food, foodCap)
 end
 
@@ -410,8 +418,54 @@ function Colony.buildChamberVisual(c, ch)
 	tl.TextScaled = true
 	tl.Parent = bb
 	bb.Parent = holder
+	Colony.decorateChamber(ch, holder)
 	holder.Parent = c.folder
 	ch.visual = holder
+end
+
+-- special rooms look different: mushrooms, glowing moss, a golden cradle
+local DECOR_RNG = Random.new()
+local function decor(holder: Instance, props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		p[k] = v
+	end
+	p.Parent = holder
+	return p
+end
+
+function Colony.decorateChamber(ch, holder: Instance)
+	local floor = ch.floor
+	local rng = DECOR_RNG
+	if ch.type == "Mushroom" then
+		for _ = 1, 9 do
+			local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(1.5, 6)
+			local base = floor + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+			local h = rng:NextNumber(0.8, 2.2)
+			decor(holder, { Size = Vector3.new(0.35, h, 0.35), CFrame = CFrame.new(base + Vector3.new(0, h / 2, 0)), Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(236, 228, 206) })
+			local capR = rng:NextNumber(0.9, 1.8)
+			decor(holder, { Shape = Enum.PartType.Ball, Size = Vector3.new(capR * 1.6, capR * 0.7, capR * 1.6), CFrame = CFrame.new(base + Vector3.new(0, h, 0)), Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(236, 226, 200):Lerp(Color3.fromRGB(196, 168, 120), rng:NextNumber()) })
+		end
+		decor(holder, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.3, 12, 12), CFrame = CFrame.new(floor + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Material = Enum.Material.Grass, Color = Color3.fromRGB(96, 110, 70) })
+	elseif ch.type == "Healing" then
+		for _ = 1, 7 do
+			local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(1, 6)
+			decor(holder, { Shape = Enum.PartType.Ball, Size = Vector3.new(2.2, 0.6, 2.2) * rng:NextNumber(0.7, 1.3), CFrame = CFrame.new(floor + Vector3.new(math.cos(a) * d, 0.15, math.sin(a) * d)), Material = Enum.Material.Neon, Color = Color3.fromRGB(110, 190, 170), Transparency = 0.35 })
+		end
+	elseif ch.type == "RoyalNursery" then
+		decor(holder, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 9, 9), CFrame = CFrame.new(floor + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Material = Enum.Material.Fabric, Color = Color3.fromRGB(150, 40, 60) })
+		for i = 1, 8 do
+			local a = i / 8 * math.pi * 2
+			decor(holder, { Size = Vector3.new(0.5, 1.6, 0.5), CFrame = CFrame.new(floor + Vector3.new(math.cos(a) * 4.8, 0.8, math.sin(a) * 4.8)), Material = Enum.Material.Foil, Color = Color3.fromRGB(230, 180, 70) })
+		end
+	end
 end
 
 function Colony.addChamber(c, ctype: string, center: Vector3, nodeId: number, forceId: number?)
@@ -420,6 +474,9 @@ function Colony.addChamber(c, ctype: string, center: Vector3, nodeId: number, fo
 	local ch = { id = id, type = ctype, center = center, node = nodeId, floor = chamberFloor(center) }
 	Colony.buildChamberVisual(c, ch)
 	c.chambers[id] = ch
+	if not forceId then
+		c.stats.rooms += 1
+	end
 	Colony.recalc(c)
 	c.dirty = true
 	return ch
@@ -600,7 +657,11 @@ end
 
 function Colony.tickBrood(c, dt: number)
 	local boosted = os.time() < (c.boostUntil or 0)
-	local mult = (1 + 0.2 * c.upgrades.Brood) * ((Config.SPECIES[c.species] or Config.SPECIES.Garden).Brood or 1) * (boosted and 2 or 1)
+	local mult = (1 + 0.2 * c.upgrades.Brood) * ((Config.SPECIES[c.species] or Config.SPECIES.Garden).Brood or 1) * (boosted and 2 or 1) * G.Weather.brood()
+	-- mushroom gardens make food all the time
+	if (c.mushrooms or 0) > 0 then
+		Colony.addFood(c, c.mushrooms * Config.CHAMBERS.Mushroom.FoodPerMin / 60 * dt)
+	end
 	-- claustral founding: until the first workers hatch, the queen feeds the
 	-- larvae from her own body reserves, so a new colony can never starve
 	local founding = Colony.population(c) == 0
@@ -637,6 +698,10 @@ function Colony.tickBrood(c, dt: number)
 	for i = #c.brood, 1, -1 do
 		local b = c.brood[i]
 		local cdef = Config.CASTES[b.caste]
+		local mult = mult
+		if c.hasRoyal and (b.caste == "Princess" or b.caste == "SuperSoldier") then
+			mult *= Config.ROYAL_BROOD_BOOST
+		end
 		if b.stage == "Egg" then
 			b.t += dt * mult
 			if b.t >= Config.BROOD.EggTime then
@@ -665,6 +730,7 @@ function Colony.tickBrood(c, dt: number)
 				local nodeId = ch and ch.node or nil
 				Colony.removeBrood(c, b)
 				G.Ants.spawn(c, b.caste, at, nodeId)
+				c.stats.born += 1
 				if Colony.population(c) == 1 then
 					G.toast(c.owner, "Your first worker hatched! She will look for food.", "good")
 				end
@@ -676,6 +742,9 @@ end
 
 -- ---------------------------------------------------------------- food, levels, upgrades
 function Colony.addFood(c, amount: number)
+	if amount > 0 then
+		c.stats.food += math.min(amount, math.max(0, c.foodCap - c.food))
+	end
 	c.food = math.clamp(c.food + amount, 0, c.foodCap)
 	c.dirty = true
 end
@@ -753,6 +822,54 @@ function Colony.checkObjectives(c)
 		c.dirty = true
 	end
 	Colony.updateLevel(c)
+end
+
+-- ---------------------------------------------------------------- achievements
+function Colony.statValues(c)
+	local allies = 0
+	for _ in c.allies or {} do
+		allies += 1
+	end
+	local kinds = 0
+	for _ in c.journal or {} do
+		kinds += 1
+	end
+	local rooms = 0
+	for _ in c.chambers do
+		rooms += 1
+	end
+	return {
+		eggs = c.eggsLaid,
+		born = c.stats.born,
+		pop = Colony.population(c),
+		soldiers = c.counts.Soldier,
+		supers = c.counts.SuperSoldier or 0,
+		princesses = c.stats.princesses,
+		queens = c.counts.Queen or 0,
+		conquests = c.conquests or 0,
+		allies = allies,
+		kills = c.stats.kills,
+		rooms = rooms,
+		depth = c.maxDepth,
+		discoveries = c.stats.discoveries,
+		findKinds = kinds,
+		food = c.stats.food,
+		storms = c.stats.storms,
+		legacy = c.legacy or 0,
+	}
+end
+
+function Colony.checkAchievements(c)
+	local v = Colony.statValues(c)
+	for _, a in Config.ACHIEVEMENTS do
+		if not c.achievements[a.id] and (v[a.Stat] or 0) >= a.Need then
+			c.achievements[a.id] = true
+			Colony.addFood(c, a.Food)
+			G.event("achievement", c.origin, a.id)
+			G.toast(c.owner, "ACHIEVEMENT: " .. a.Display .. "! " .. a.Desc .. " +" .. a.Food .. " food.", "good")
+			c.dirty = true
+		end
+	end
 end
 
 -- ---------------------------------------------------------------- species
@@ -912,6 +1029,12 @@ function Colony.snapshot(c)
 		attackNest = c.attackNest,
 		orderQueue = c.orderQueue and #c.orderQueue or 0,
 		projectOrdered = c.project and c.project.ordered or false,
+		stats = c.stats,
+		statValues = Colony.statValues(c),
+		achievements = c.achievements,
+		journal = c.journal,
+		deposits = c.deposits and #c.deposits or 0,
+		excavated = c.excavated or 0,
 	}
 end
 

@@ -29,7 +29,7 @@ client = Node("Folder", "EmpireClient").add(*[script("ModuleScript", n, read(f"c
                                               ("CameraController", "Animator", "AntRenderer", "Effects", "Controls", "UI")])
 server = Node("Folder", "EmpireServer").add(
     script("Script", "Main", read("server/Main.server.lua")),
-    *[script("ModuleScript", n, read(f"server/{n}.lua")) for n in ("Soil", "WorldGen", "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop")])
+    *[script("ModuleScript", n, read(f"server/{n}.lua")) for n in ("Soil", "WorldGen", "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries")])
 
 services = [
     Node("Workspace", "Workspace", [p_bool("StreamingEnabled", True), p_float("StreamingTargetRadius", 900.0),

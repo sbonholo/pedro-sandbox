@@ -150,6 +150,8 @@ local function bite(player: Player, c, st, root: BasePart, target: Vector3, r: n
 	if st.bites % 12 == 0 then
 		c.excavated = (c.excavated or 0) + 1
 		G.Mound.update(c)
+		-- something buried in the soil?
+		G.Discoveries.roll(c, target, Soil.surfaceHeight(target.X, target.Z) - target.Y)
 	end
 
 	local feet = root.Position.Y - 1.4

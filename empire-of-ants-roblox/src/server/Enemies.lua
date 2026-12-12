@@ -27,6 +27,11 @@ end
 function Enemies.damage(e, amount: number, by)
 	if e and e.mod and e.hp > 0 then
 		e.mod.damage(e, amount, by)
+		-- count the kill for the colony that landed the last bite
+		local c = by and (by.colony or by.raidFor)
+		if e.hp <= 0 and c and c.stats then
+			c.stats.kills += 1
+		end
 	end
 end
 
