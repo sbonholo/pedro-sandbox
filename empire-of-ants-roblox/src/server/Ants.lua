@@ -34,6 +34,8 @@ local function maxHpOf(c, caste: string): number
 	return Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)) * (sp(c).HP or 1)
 end
 
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
+
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
 	local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -60, 0), terrainOnly)
@@ -217,7 +219,7 @@ local function pushGraph(c, fromId: number, toId: number, pts, nodes): boolean
 	return true
 end
 
-local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+local function pushStraight(a: Vector3, b: Vector3, pts, nodes, endNode)
 	local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
 	local n = math.max(1, math.floor(flat.Magnitude / 6))
 	for i = 1, n - 1 do
@@ -227,6 +229,21 @@ local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
 	end
 	table.insert(pts, b)
 	table.insert(nodes, endNode or false)
+end
+
+-- walk across the forest floor, going around tree trunks, logs and the pond
+local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+	if not endNode and Forest.blocked(b.X, b.Z) then
+		local bx, bz = Forest.pushOut(b.X, b.Z, 2)
+		b = groundAt(bx, bz)
+	end
+	local from = a
+	for _, w in Forest.detour(a.X, a.Z, b.X, b.Z) do
+		local wp = groundAt(w.X, w.Y)
+		pushStraight(from, wp, pts, nodes)
+		from = wp
+	end
+	pushStraight(from, b, pts, nodes, endNode)
 end
 
 function Ants.goNode(ant, targetId: number): boolean

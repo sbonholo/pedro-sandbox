@@ -110,6 +110,13 @@ function Data.serialize(c)
 		maxDepth = r1(c.maxDepth),
 		tutorial = c.tutorial,
 		tutR = c.tutRewarded or 0,
+		regions = (function()
+			local list = {}
+			for name in c.regions or {} do
+				table.insert(list, name)
+			end
+			return list
+		end)(),
 		settings = c.settings,
 		receipts = c.receipts,
 		savedAt = os.time(),
@@ -246,6 +253,12 @@ function Data.restore(c, d)
 	c.stolenTotal = tonumber(d.stolen) or 0
 	if type(d.settings) == "table" then
 		c.settings = d.settings
+	end
+	c.regions = { Woodland = true }
+	for _, name in (type(d.regions) == "table" and d.regions or {}) do
+		if type(name) == "string" and Config.FOREST.Regions[name] then
+			c.regions[name] = true
+		end
 	end
 	c.receipts = {}
 	for _, id in (type(d.receipts) == "table" and d.receipts or {}) do

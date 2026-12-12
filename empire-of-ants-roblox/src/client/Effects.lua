@@ -84,6 +84,21 @@ local SOUNDS = {
 }
 
 function Effects.startAudio(cam, isDigging)
+	-- forest water sounds follow the volume setting
+	task.spawn(function()
+		while true do
+			local w = workspace:FindFirstChild("World")
+			local water = w and w:FindFirstChild("Forest") and w.Forest:FindFirstChild("Water")
+			if water then
+				for _, snd in water:GetDescendants() do
+					if snd:IsA("Sound") then
+						snd.Volume = (snd:GetAttribute("BaseVolume") or 0.5) * Settings.volume
+					end
+				end
+			end
+			task.wait(1.5)
+		end
+	end)
 	local ok, err = pcall(function()
 		local out = Instance.new("AudioDeviceOutput")
 		out.Name = "EmpireOutput"
@@ -284,13 +299,14 @@ end
 -- ---------------------------------------------------------------- weather
 local LOOK = {
 	-- atmosphere density, haze, sky brightness, cloud cover, color tint, rain rate
-	Clear = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242), 0 },
-	Rain = { 0.42, 2.6, 2.1, 0.85, Color3.fromRGB(232, 238, 245), 700 },
-	Storm = { 0.5, 3.2, 1.5, 0.95, Color3.fromRGB(215, 224, 238), 1500 },
-	Wind = { 0.36, 2.2, 2.7, 0.65, Color3.fromRGB(250, 248, 240), 0 },
-	Heat = { 0.3, 2.4, 3.4, 0.2, Color3.fromRGB(255, 236, 205), 0 },
-	Cold = { 0.38, 1.8, 2.4, 0.6, Color3.fromRGB(224, 236, 255), 0 },
-	Fog = { 0.68, 4.5, 2.3, 0.75, Color3.fromRGB(236, 240, 244), 0 },
+	-- (forest: a soft green haze between the trunks)
+	Clear = { 0.36, 1.9, 2.9, 0.45, Color3.fromRGB(248, 252, 234), 0 },
+	Rain = { 0.45, 2.8, 2.0, 0.85, Color3.fromRGB(226, 238, 232), 700 },
+	Storm = { 0.52, 3.3, 1.4, 0.95, Color3.fromRGB(210, 224, 226), 1500 },
+	Wind = { 0.38, 2.3, 2.6, 0.65, Color3.fromRGB(246, 250, 236), 0 },
+	Heat = { 0.32, 2.4, 3.3, 0.2, Color3.fromRGB(255, 240, 210), 0 },
+	Cold = { 0.4, 2.0, 2.3, 0.6, Color3.fromRGB(224, 236, 250), 0 },
+	Fog = { 0.7, 4.6, 2.2, 0.75, Color3.fromRGB(230, 240, 232), 0 },
 }
 
 function Effects.startWeather(cam)
@@ -345,7 +361,7 @@ function Effects.startWeather(cam)
 		thunder.Volume = 0.8
 		thunder.Parent = fxFolder
 
-		local cur = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242) }
+		local cur = { 0.36, 1.9, 2.9, 0.45, Color3.fromRGB(248, 252, 234) }
 		local rainShown = false
 		local nextBolt = os.clock() + 10
 		RunService.RenderStepped:Connect(function(dt)

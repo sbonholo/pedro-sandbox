@@ -24,6 +24,8 @@ function Raiders.init(g)
 	Food = g.Food
 end
 
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
+
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
 	local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -60, 0), terrainOnly)
@@ -138,6 +140,7 @@ local function moveToward(e, target: Vector3, dt: number)
 	end
 	local stepLen = math.min(e.cfg.Speed * dt, d)
 	local nx, nz = e.pos.X + flat.X / d * stepLen, e.pos.Z + flat.Z / d * stepLen
+	nx, nz = Forest.pushOut(nx, nz, 2) -- slide around tree trunks and logs
 	e.pos = groundAt(nx, nz)
 	e.yaw = math.atan2(-flat.X, -flat.Z)
 end

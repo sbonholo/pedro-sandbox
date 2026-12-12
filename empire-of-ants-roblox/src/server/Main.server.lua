@@ -25,6 +25,7 @@ G.Shop = require(folder.Shop)
 G.Weather = require(folder.Weather)
 G.Discoveries = require(folder.Discoveries)
 G.Tutorial = require(folder.Tutorial)
+G.Regions = require(folder.Regions)
 G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -139,7 +140,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial", "Regions" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -232,7 +233,7 @@ end
 local function onPlayerAdded(player: Player)
 	local plot = freePlot()
 	if not plot then
-		player:Kick("This backyard is full (4 colonies). Please join another server!")
+		player:Kick("This part of the forest is full (4 colonies). Please join another server!")
 		return
 	end
 	plotOwner[plot] = player.UserId
@@ -488,6 +489,11 @@ task.spawn(function()
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
 				G.Tutorial.tick(c)
+				c.regionT = (c.regionT or 0) + 0.5
+				if c.regionT >= 2 then
+					c.regionT = 0
+					G.Regions.tick(c)
+				end
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then

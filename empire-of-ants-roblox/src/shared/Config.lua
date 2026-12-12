@@ -22,6 +22,113 @@ Config.PLOTS = {
 }
 Config.PLOT_RADIUS = 240
 
+-- ---------------------------------------------------------------- the forest
+-- The whole game takes place on a forest floor seen by an ant. Colonies live
+-- in the Woodland Floor around the Mother Oak; eight regions surround it.
+-- Rects = { x1, z1, x2, z2 } areas (first match wins). Ground = top soil mix,
+-- Grass = share of grass blades kept, Plants = how many ferns / mushrooms /
+-- leaves to scatter, Food = what workers find there.
+Config.FOREST = {
+	RegionOrder = { "Woodland", "Dense", "Ancient", "Rocky", "LogValley", "Stream", "Mushroom", "Clearing" },
+	Regions = {
+		Woodland = {
+			Display = "Woodland Floor", Color = Color3.fromRGB(92, 120, 66),
+			Desc = "Home. Soft soil under the Mother Oak, with seeds, acorns and berries.",
+			Rects = { { -640, -640, 640, 640 } },
+			Ground = { Moss = 0.3, Mud = 0.15 }, Grass = 0.85,
+			Plants = { Fern = 40, Mushroom = 14, Leaf = 140, Acorn = 30, Stump = 2, Flower = 0 },
+			Food = { Seed = 4, Acorn = 2, Berry = 2, Mushroom = 1.5, Sugar = 1 },
+		},
+		Dense = {
+			Display = "Dense Forest", Color = Color3.fromRGB(50, 88, 46),
+			Desc = "Thick ferns and moss between huge trunks. More acorns and berries.",
+			Rects = { { -500, -1500, 500, -640 } },
+			Ground = { Moss = 0.5, Mud = 0.2 }, Grass = 0.25,
+			Plants = { Fern = 70, Mushroom = 18, Leaf = 90, Acorn = 24, Stump = 2, Flower = 0 },
+			Food = { Acorn = 3, Berry = 3, Mushroom = 2, Seed = 1 },
+		},
+		Ancient = {
+			Display = "Ancient Forest", Color = Color3.fromRGB(64, 78, 52),
+			Desc = "Gigantic old trees with enormous roots. Rare glowing mushrooms grow here.",
+			Rects = { { -1500, -1500, -500, -640 } },
+			Ground = { Moss = 0.7, Mud = 0.15 }, Grass = 0.08,
+			Plants = { Fern = 45, Mushroom = 22, Glow = 12, Leaf = 60, Acorn = 30, Stump = 1, Flower = 0 },
+			Food = { Acorn = 4, Mushroom = 3, Berry = 1 },
+		},
+		Rocky = {
+			Display = "Rocky Forest", Color = Color3.fromRGB(120, 116, 108),
+			Desc = "Boulders, hard stony soil and a hidden cave full of crystals.",
+			Rects = { { 500, -1500, 1500, -640 } },
+			Ground = { Rock = 0.35, Moss = 0.15 }, Grass = 0.2,
+			Plants = { Fern = 18, Mushroom = 6, Leaf = 30, Cone = 40, Stump = 1, Flower = 0 },
+			Food = { Seed = 3, Berry = 1 },
+		},
+		LogValley = {
+			Display = "Fallen Log Valley", Color = Color3.fromRGB(112, 84, 58),
+			Desc = "Enormous fallen trees, shelf fungus and bugs hiding in the rotting wood.",
+			Rects = { { -1500, -640, -640, 640 } },
+			Ground = { Moss = 0.35, Mud = 0.25 }, Grass = 0.3,
+			Plants = { Fern = 35, Mushroom = 20, Leaf = 80, Acorn = 10, Stump = 2, Flower = 0 },
+			Food = { Mushroom = 2, Berry = 2, Seed = 1, Acorn = 1 },
+		},
+		Stream = {
+			Display = "Forest Stream", Color = Color3.fromRGB(70, 120, 140),
+			Desc = "A cool stream runs into a pond. Wet soil, smooth stones, berries on the banks.",
+			Rects = { { 640, -640, 1500, 640 }, { 500, 640, 1500, 1500 } },
+			Ground = { Mud = 0.45, Moss = 0.2 }, Grass = 0.45,
+			Plants = { Fern = 40, Mushroom = 8, Leaf = 50, Acorn = 6, Stump = 1, Flower = 6 },
+			Food = { Berry = 3, Seed = 2, Sugar = 1 },
+		},
+		Mushroom = {
+			Display = "Mushroom Grove", Color = Color3.fromRGB(150, 96, 70),
+			Desc = "A damp, misty grove full of mushrooms of every kind.",
+			Rects = { { -1500, 640, -500, 1500 } },
+			Ground = { Mud = 0.5, Moss = 0.35 }, Grass = 0.12,
+			Plants = { Fern = 30, Mushroom = 90, Glow = 6, Leaf = 50, Acorn = 6, Stump = 2, Flower = 0 },
+			Food = { Mushroom = 6, Berry = 1 },
+		},
+		Clearing = {
+			Display = "Forest Clearing", Color = Color3.fromRGB(150, 178, 82),
+			Desc = "Open sunny ground with tall grass, wildflowers, nectar and seeds.",
+			Rects = { { -500, 640, 500, 1500 } },
+			Ground = { Grass = 0.6, Moss = 0.1 }, Grass = 1,
+			Plants = { Fern = 10, Mushroom = 4, Leaf = 40, Acorn = 4, Stump = 0, Flower = 40 },
+			Food = { Seed = 4, Sugar = 4, Berry = 2, Apple = 1 },
+		},
+	},
+	-- giant trees: x, z, trunk radius, kind (Oak, Pine, Birch, Ancient). The first is the Mother Oak.
+	Trees = {
+		{ 0, 25, 95, "Mother" },
+		{ 0, -560, 70, "Birch" }, { 0, 600, 72, "Oak" }, { -600, 25, 62, "Pine" }, { 600, 25, 60, "Birch" },
+		{ -330, -820, 90, "Oak" }, { 10, -930, 110, "Oak" }, { 300, -800, 80, "Birch" }, { -150, -1180, 120, "Pine" },
+		{ 220, -1210, 100, "Oak" }, { -380, -1380, 90, "Birch" }, { 420, -1380, 105, "Pine" }, { 0, -1420, 70, "Birch" },
+		{ -1050, -1060, 300, "Ancient" }, { -700, -1270, 200, "Ancient" }, { -1300, -650, 170, "Ancient" },
+		{ 650, -1200, 80, "Pine" }, { 880, -1380, 70, "Pine" }, { 1360, -1200, 90, "Pine" },
+		{ 800, -320, 80, "Birch" }, { 830, 260, 90, "Oak" }, { 1360, 280, 70, "Birch" }, { 1370, -460, 80, "Oak" },
+		{ 0, 1380, 90, "Oak" },
+		{ -1250, 820, 110, "Oak" }, { -850, 1310, 90, "Oak" }, { -1330, 1330, 80, "Birch" },
+		{ -1380, -120, 75, "Pine" }, { 780, 1300, 85, "Birch" },
+	},
+	-- fallen logs: x1, z1, x2, z2, radius
+	Logs = {
+		{ -1440, -330, -920, -180, 85 },
+		{ -1350, 180, -880, 380, 110 },
+		{ -1060, -80, -780, -20, 60 },
+		{ 300, -1000, 560, -1080, 45 },
+	},
+	-- old stumps: x, z, radius
+	Stumps = {
+		{ -560, -560, 60 }, { 560, -560, 55 }, { 560, 560, 55 }, { -150, -760, 70 }, { 600, -950, 55 },
+		{ -800, -450, 60 }, { -1100, 1050, 60 }, { -700, 1000, 50 }, { 1300, 800, 55 },
+	},
+	-- the stream (a line of points from the north edge) and the pond it fills
+	Stream = { { 1250, -1520 }, { 1160, -1120 }, { 1080, -720 }, { 1130, -300 }, { 1030, 100 }, { 1080, 500 }, { 1100, 880 } },
+	StreamWidth = 64,
+	Pond = { 1100, 1110, 230 },
+	-- a stone outcrop with a crystal cave inside
+	Cave = { 960, -1060, 150 },
+}
+
 Config.QUEEN = {
 	Scale = 0.85,
 	WalkSpeed = 12,
@@ -56,6 +163,8 @@ Config.SOIL = {
 	[Enum.Material.Sand] = { Name = "Sand", Rate = 1.6, Unstable = true },
 	[Enum.Material.Sandstone] = { Name = "Clay", Rate = 0.4 },
 	[Enum.Material.Rock] = { Name = "Rocky ground", Rate = 0.2 },
+	[Enum.Material.Slate] = { Name = "Stone", Rate = 0.2 },
+	[Enum.Material.WoodPlanks] = { Name = "Tree root", Rate = 0.35 },
 	[Enum.Material.Basalt] = { Name = "Bedrock", Rate = 0 },
 	[Enum.Material.Concrete] = { Name = "Concrete", Rate = 0 },
 	[Enum.Material.Pavement] = { Name = "Concrete", Rate = 0 },
@@ -129,11 +238,12 @@ Config.UPGRADE_ORDER = { "Digging", "Brood", "Foraging", "Armor", "Jaws", "Carry
 Config.UPGRADE_GROUPS = { "Colony", "Ants", "Queen" }
 
 Config.FOOD = {
-	Crumb = { Display = "Bread crumb", Value = 2, Pieces = 14 },
-	Sugar = { Display = "Sugar crystal", Value = 3, Pieces = 5 },
+	Crumb = { Display = "Plant bits", Value = 2, Pieces = 14 },
+	Sugar = { Display = "Nectar drop", Value = 3, Pieces = 5 },
 	Seed = { Display = "Seed", Value = 4, Pieces = 6 },
-	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
-	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
+	Apple = { Display = "Fallen fruit", Value = 3, Pieces = 30 },
+	Cookie = { Display = "Giant crabapple", Value = 3, Pieces = 90 },
+	Mushroom = { Display = "Mushroom", Value = 4, Pieces = 16 },
 	Insect = { Display = "Dead insect", Value = 5, Pieces = 14 },
 	Acorn = { Display = "Acorn", Value = 4, Pieces = 24 },
 	Berry = { Display = "Fallen berry", Value = 3, Pieces = 12 },
@@ -158,7 +268,7 @@ Config.RAIDS = {
 	QueenBiteCooldown = 0.45,
 	QueenBiteRange = 14, -- how far away the queen can reach with a bite
 }
-Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the lawn
+Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the forest floor
 Config.FOOD_DISCOVER_RADIUS = 28
 
 -- Ant species. Players pick one when the game starts (switching keeps the
@@ -170,7 +280,7 @@ Config.SPECIES = {
 		Display = "Black Garden Ant", Latin = "Lasius niger",
 		Body = Color3.fromRGB(46, 35, 30), Gaster = Color3.fromRGB(38, 30, 27), Leg = Color3.fromRGB(70, 53, 42), Mandible = Color3.fromRGB(96, 56, 32),
 		Speed = 1.0, Bite = 1.0, HP = 1.0, Dig = 1.15, Brood = 1.2, Carry = 1.0,
-		Fact = "The everyday backyard ant. Tough, busy and grows its colony fast.",
+		Fact = "The everyday forest-floor ant. Tough, busy and grows its colony fast.",
 	},
 	Fire = {
 		Display = "Red Fire Ant", Latin = "Solenopsis invicta",
@@ -348,14 +458,14 @@ Config.TUTORIAL = {
 	FinalLegacy = 1,
 	Steps = {
 		{ Title = "Meet your queen", Text = "You are the queen ant. Your whole empire starts with you. Walk to the arrow.", Keys = "WASD to walk, move the mouse to look", Touch = "Left thumb to walk, drag the screen to look", Label = "Walk here" },
-		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the lawn.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
+		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the forest floor.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
 		{ Title = "Make the Queen Chamber", Text = "Switch to Chamber size and dig out a big round room at the end of your tunnel. Then press E inside it and pick Queen Chamber.", Keys = "R for Chamber size, hold F, then E inside the room", Touch = "Tap TUNNEL until it says CHAMBER, hold DIG, then E", Button = "Size", Label = "Dig your room here" },
 		{ Title = "Lay eggs", Text = "Stand in your Queen Chamber and lay 3 eggs. Each egg costs a little food.", Keys = "Press E 3 times in the Queen Chamber", Touch = "Tap E 3 times in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
 		{ Title = "Egg, larva, pupa, ant", Text = "Eggs hatch into larvae. Larvae eat food and grow into pupae. Pupae turn into adult ants. Watch your first egg hatch.", Label = "Your brood" },
 		{ Title = "Your first worker", Text = "Wait for your first worker to come out of its pupa. Workers feed the brood, find food and dig for you.", Label = "Your brood" },
-		{ Title = "Collect food", Text = "Workers search the lawn and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
+		{ Title = "Collect food", Text = "Workers search the forest floor and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
 		{ Title = "Build a Nursery", Text = "Dig another big room and make it a Nursery. Workers move the eggs and larvae there.", Keys = "R for Chamber size, hold F, then E inside", Touch = "TUNNEL until CHAMBER, hold DIG, then E", Button = "Size" },
-		{ Title = "Explore the backyard", Text = "Go up to the surface and walk to the arrow. The backyard is full of food, bugs and rival ants.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the yard", Button = "Run", Label = "Explore here" },
+		{ Title = "Explore the forest", Text = "Go up to the surface and walk to the arrow. The forest is full of food, bugs and rival ants, and new regions to discover.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the forest", Button = "Run", Label = "Explore here" },
 		{ Title = "Grow to 5 ants", Text = "Lay more eggs in the Queen Chamber and grow to 5 ants. That reaches colony level 2 and unlocks Scouts.", Keys = "E in the Queen Chamber", Touch = "E in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
 	},
 }
@@ -510,6 +620,8 @@ Config.ACHIEVEMENTS = {
 	{ id = "Rooms50", Display = "Master Architect", Desc = "Have 50 rooms.", Stat = "rooms", Need = 50, Food = 200 },
 	{ id = "DeepDigger", Display = "Deep Digger", Desc = "Dig 60 deep.", Stat = "depth", Need = 60, Food = 60 },
 	{ id = "FirstDiscovery", Display = "Explorer", Desc = "Find something buried underground.", Stat = "discoveries", Need = 1, Food = 20 },
+	{ id = "Regions4", Display = "Pathfinder", Desc = "Discover 4 forest regions.", Stat = "regions", Need = 4, Food = 60 },
+	{ id = "Regions8", Display = "Forest Explorer", Desc = "Discover all 8 forest regions.", Stat = "regions", Need = 8, Food = 200 },
 	{ id = "Treasure", Display = "Treasure Hunter", Desc = "Make 20 underground discoveries.", Stat = "discoveries", Need = 20, Food = 150 },
 	{ id = "AllFinds", Display = "Archaeologist", Desc = "Find every kind of underground discovery.", Stat = "findKinds", Need = 7, Food = 300 },
 	{ id = "Hoarder", Display = "Food Hoarder", Desc = "Collect 5,000 food in total.", Stat = "food", Need = 5000, Food = 200 },

@@ -1,4 +1,6 @@
--- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
+-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
+-- forest itself is built by ForestGen. Older notes: it used to build the giant
+-- backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots,
 -- puddle, sandbox, vegetable patch, fallen log, hose, toys, mushrooms, boulders).
 -- The middle of the lawn (where colonies live) has deep soil to dig in; the
@@ -595,7 +597,16 @@ function WorldGen.edges(half: number?)
 			cyl("Rootlet", p, q, d * 0.45, { Color = Color3.fromRGB(128, 98, 70), Material = Enum.Material.Wood }, roots)
 		end
 	end
-	-- invisible boundary
+	WorldGen.boundary(half)
+end
+
+-- invisible walls at the edge of the map
+function WorldGen.boundary(half: number)
+	local W = workspace.World
+	local old = W:FindFirstChild("Boundary")
+	if old then
+		old:Destroy()
+	end
 	local bd = Instance.new("Folder")
 	bd.Name = "Boundary"
 	bd.Parent = W
@@ -651,15 +662,22 @@ function WorldGen.expand(Soil, Config)
 	end
 end
 
--- builds everything once; the Studio place ships with World.Built = true
+-- builds everything once; the Studio place ships with World.Built = true and
+-- World.Forest = true. An older backyard place is turned into the forest here.
 function WorldGen.ensure(Soil, Config)
+	local ForestGen = require(script.Parent.ForestGen)
 	local world = workspace:FindFirstChild("World")
 	if world and world:GetAttribute("Built") then
+		local changed = false
 		if (world:GetAttribute("HalfSize") or Config.WORLD.OldHalfSize) < Config.WORLD.HalfSize then
 			WorldGen.expand(Soil, Config)
-			return true
+			changed = true
 		end
-		return false
+		if not world:GetAttribute("Forest") then
+			ForestGen.build(WorldGen, Soil, Config)
+			changed = true
+		end
+		return changed
 	end
 	if not world then
 		world = Instance.new("Folder")
@@ -669,13 +687,10 @@ function WorldGen.ensure(Soil, Config)
 	world:ClearAllChildren()
 	local half = Config.WORLD.HalfSize
 	WorldGen.lighting()
-	WorldGen.terrain(Soil, half)
-	WorldGen.edges(half)
-	WorldGen.landmarks(Soil, 600)
-	WorldGen.landmarks(Soil, half, 600)
+	WorldGen.boundary(half)
 	WorldGen.grass(Soil, Config.PLOTS, 600)
 	WorldGen.grass(Soil, Config.PLOTS, half, 600, math.floor(1900 * (half * half - 360000) / 360000 * 0.55), 4343)
-	WorldGen.extras(Soil, half)
+	ForestGen.build(WorldGen, Soil, Config) -- terrain, water, rocks, trees, logs, plants
 	world:SetAttribute("Built", true)
 	world:SetAttribute("HalfSize", half)
 	return true

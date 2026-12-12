@@ -104,4 +104,4 @@ ScriptContext.Error:Connect(function(message, trace, src)
 	end
 end)
 
-UI.toast("Welcome, Queen! Find a spot in your patch of the lawn and hold F to dig.", "goal")
+UI.toast("Welcome, Queen! Find a spot in your patch of the forest floor and hold F to dig.", "goal")

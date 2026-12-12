@@ -11,15 +11,18 @@ local nextId = 1
 local folder: Folder
 local rng = Random.new()
 
-Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10, Acorn = 3, Berry = 12 }
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 4, Insect = 10, Acorn = 3, Berry = 12, Mushroom = 1 }
 
+-- AI-made meshes in ServerStorage.Templates (a place built from source uses simple shapes)
 local TEMPLATE = {
 	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
 	Seed = { name = "Seed", scale = 4.5, solid = false },
 	Apple = { name = "Apple", scale = 1.3, solid = true },
-	Cookie = { name = "Cookie", scale = 1.8, solid = true },
+	Cookie = { name = "Apple", scale = 4.2, solid = true }, -- a giant crabapple fallen from the trees
+	Acorn = { name = "Acorn", scale = 4.4, solid = true },
+	Mushroom = { name = "MushroomCluster", scale = 5.5, solid = false },
 }
-local SPAWN_WEIGHTS = { { "Crumb", 5 }, { "Seed", 4 }, { "Sugar", 3 }, { "Apple", 1 }, { "Acorn", 1.5 }, { "Berry", 2 } }
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
 local terrainOnly = RaycastParams.new()
 terrainOnly.FilterType = Enum.RaycastFilterType.Include
@@ -71,6 +74,7 @@ local function buildModel(kind: string, pos: Vector3)
 			Acorn = { Vector3.new(9, 12, 9), Color3.fromRGB(150, 104, 52), Enum.Material.SmoothPlastic },
 			Insect = { Vector3.new(3.2, 1.8, 6.5), Color3.fromRGB(74, 34, 24), Enum.Material.SmoothPlastic },
 			Berry = { Vector3.new(7, 7, 7), Color3.fromRGB(110, 30, 70), Enum.Material.SmoothPlastic },
+			Mushroom = { Vector3.new(11, 8, 11), Color3.fromRGB(196, 150, 104), Enum.Material.SmoothPlastic },
 		}
 		local l = looks[kind] or looks.Crumb
 		local p = Instance.new("Part")
@@ -185,19 +189,30 @@ function Food.all()
 	return foods
 end
 
-local function pickKind(): string
+-- each forest region has its own food (acorns in the old forest, nectar in the clearing...)
+local function pickKind(pos: Vector3?): string
+	local region = Config.FOREST.Regions[pos and Forest.regionAt(pos.X, pos.Z) or "Woodland"]
 	local total = 0
-	for _, w in SPAWN_WEIGHTS do
-		total += w[2]
+	for _, w in region.Food do
+		total += w
 	end
 	local r = rng:NextNumber(0, total)
-	for _, w in SPAWN_WEIGHTS do
-		r -= w[2]
+	for kind, w in region.Food do
+		r -= w
 		if r <= 0 then
-			return w[1]
+			return kind
 		end
 	end
-	return "Crumb"
+	return "Seed"
+end
+
+-- food never lands inside a tree trunk, a log or the water
+local function freeSpot(x: number, z: number): (number, number)
+	x, z = Forest.pushOut(x, z, 10)
+	if Forest.isWater(x, z, 12) then
+		return nil, nil
+	end
+	return x, z
 end
 
 local function randomLawnPoint(): Vector3
@@ -214,8 +229,9 @@ local function randomLawnPoint(): Vector3
 			x = math.clamp(o.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 			z = math.clamp(o.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 		end
-		local ok = true
-		for _, pc in Config.PLOTS do
+		x, z = freeSpot(x, z)
+		local ok = x ~= nil
+		for _, pc in ok and Config.PLOTS or {} do
 			if (Vector3.new(x, 0, z) - Vector3.new(pc.X, 0, pc.Z)).Magnitude < 45 then
 				ok = false
 			end
@@ -233,7 +249,8 @@ function Food.ensureCount()
 		n += 1
 	end
 	for _ = n + 1, Config.FOOD_TARGET_COUNT do
-		Food.spawn(pickKind(), randomLawnPoint())
+		local p = randomLawnPoint()
+		Food.spawn(pickKind(p), p)
 	end
 end
 
@@ -280,7 +297,9 @@ function Food.seedNear(origin: Vector3)
 		local d = rng:NextNumber(60, i <= 3 and 130 or 260)
 		local x = math.clamp(origin.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 		local z = math.clamp(origin.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
-		Food.spawn(i == 1 and "Crumb" or pickKind(), Food.groundAt(x, z))
+		x, z = Forest.pushOut(x, z, 10)
+		local p = Food.groundAt(x, z)
+		Food.spawn(i == 1 and "Seed" or pickKind(p), p)
 	end
 end
 
@@ -296,7 +315,7 @@ function Food.findUndiscovered(c, pos: Vector3, radius: number)
 	return nil
 end
 
--- world event: a human drops a cookie near a colony
+-- forest event: a giant crabapple falls from the trees near a colony
 function Food.dropCookieNear(c)
 	local e = G.Colony.nearestEntrance(c, c.origin)
 	local base = e and e.pos or c.origin
@@ -305,6 +324,7 @@ function Food.dropCookieNear(c)
 	local x, z = base.X + math.cos(a) * d, base.Z + math.sin(a) * d
 	x = math.clamp(x, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 	z = math.clamp(z, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+	x, z = Forest.pushOut(x, z, 20)
 	local ground = Food.groundAt(x, z)
 	local f = Food.spawn("Cookie", ground)
 	local p = f.model.PrimaryPart
@@ -317,7 +337,7 @@ function Food.dropCookieNear(c)
 		G.fxAll(ground, Enum.Material.Ground, 14)
 	end)
 	for _, other in G.Colony.colonies do
-		G.toast(other.owner, "A giant human dropped a cookie! Your ants will smell it if they find it.", "event")
+		G.toast(other.owner, "A giant crabapple fell from the trees! Your ants will smell it if they find it.", "event")
 	end
 	return f
 end

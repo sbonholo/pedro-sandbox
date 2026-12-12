@@ -31,7 +31,7 @@ local OBJECTIVES = {
 	{ text = "Dig a Worker Chamber for more room", done = function(c) return Colony.findChamber(c, "Worker") ~= nil end },
 	{ text = "Grow to 12 ants to unlock Soldiers and upgrades", done = function(c) return Colony.population(c) >= 12 end },
 	{ text = "Grow to 25 ants", done = function(c) return Colony.population(c) >= 25 end },
-	{ text = "Grow to 50 ants and rule the backyard", done = function(c) return Colony.population(c) >= 50 end },
+	{ text = "Grow to 50 ants and rule the forest floor", done = function(c) return Colony.population(c) >= 50 end },
 	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Raise a princess and send her on the mating flight (Q in the Queen Chamber)", done = function(c) return (c.legacy or 0) >= 1 end },
 	{ text = "Welcome a young queen into your colony during a mating flight", done = function(c) return (c.counts.Queen or 0) >= 1 end },
@@ -107,6 +107,7 @@ function Colony.new(player: Player, plotIndex: number)
 		lastSent = 0,
 		loaded = false,
 		tutorial = 1, -- tutorial step (11 = done, -1 = skipped)
+		regions = { Woodland = true }, -- forest regions this colony has discovered
 		tutRewarded = 0, -- last tutorial step that paid its reward
 		receipts = {}, -- Robux purchase ids already granted (never twice)
 		settings = nil, -- the player's graphics / camera / sound choices
@@ -878,6 +879,7 @@ function Colony.statValues(c)
 		rooms += 1
 	end
 	return {
+		regions = G.Regions.count(c),
 		eggs = c.eggsLaid,
 		born = c.stats.born,
 		pop = Colony.population(c),
@@ -1075,6 +1077,7 @@ function Colony.snapshot(c)
 		deposits = c.deposits and #c.deposits or 0,
 		excavated = c.excavated or 0,
 		tutorial = G.Tutorial.snapshot(c),
+		regions = G.Regions.snapshot(c),
 		settings = c.settings,
 	}
 end

@@ -678,7 +678,7 @@ local function renderColonyTab()
 			text({ Parent = body, LayoutOrder = 9, Text = "Soldiers unlock at colony level 3. Then pick Soldier in the Eggs tab.", TextColor3 = WARN, ZIndex = 11 })
 		end
 	elseif colonyTab == "Rivals" then
-		text({ Parent = body, LayoutOrder = 1, Text = "Other ant colonies live in the backyard. Steal their food, conquer them, or make them your allies.", TextColor3 = SUB, ZIndex = 11 })
+		text({ Parent = body, LayoutOrder = 1, Text = "Other ant colonies live in the forest. Steal their food, conquer them, or make them your allies.", TextColor3 = SUB, ZIndex = 11 })
 		local order = 2
 		local rivals = state.rivals or {}
 		local function nameOf(id)
@@ -731,7 +731,7 @@ local function renderColonyTab()
 			end
 		end
 		if #rivals == 0 then
-			text({ Parent = body, LayoutOrder = order, Text = "No rival colonies right now. New ones will move into the backyard soon.", TextColor3 = WARN, ZIndex = 11 })
+			text({ Parent = body, LayoutOrder = order, Text = "No rival colonies right now. New ones will move into the forest soon.", TextColor3 = WARN, ZIndex = 11 })
 			order += 1
 		end
 		local h = card(body, order + 1)
@@ -1095,11 +1095,63 @@ local function renderMap()
 			end
 		end
 	end
-	-- landmarks
-	text({ Parent = canvas, Text = "HOUSE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -30, 0, 2), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
-	text({ Parent = canvas, Text = "FENCE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(1, -44, 0.5, -7), Size = UDim2.fromOffset(42, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
-	text({ Parent = canvas, Text = "SIDEWALK", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -36, 1, -16), Size = UDim2.fromOffset(72, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
-	text({ Parent = canvas, Text = "GARDEN", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0, 4, 0.5, -7), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
+	-- forest regions: discovered ones in colour with their name, the others unknown
+	local F = Config.FOREST
+	local known = {}
+	for _, n in (state and state.regions) or {} do
+		known[n] = true
+	end
+	for _, name in F.RegionOrder do
+		local reg = F.Regions[name]
+		for i, rc in reg.Rects do
+			local p1 = worldToMap(Vector3.new(rc[1], 0, rc[2]))
+			local p2 = worldToMap(Vector3.new(rc[3], 0, rc[4]))
+			new("Frame", {
+				Parent = canvas,
+				Position = p1,
+				Size = UDim2.fromScale(p2.X.Scale - p1.X.Scale, p2.Y.Scale - p1.Y.Scale),
+				BackgroundColor3 = known[name] and reg.Color or Color3.fromRGB(30, 36, 28),
+				BackgroundTransparency = known[name] and 0.45 or 0.1,
+				BorderSizePixel = 0,
+				ZIndex = 11,
+			})
+			if i == 1 then
+				text({
+					Parent = canvas,
+					Text = known[name] and string.upper(reg.Display) or "???",
+					TextSize = 11,
+					FontFace = F_BOLD,
+					TextColor3 = known[name] and TEXT or SUB,
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromScale((p1.X.Scale + p2.X.Scale) / 2, p1.Y.Scale + 0.012),
+					Size = UDim2.fromOffset(120, 14),
+					AutomaticSize = Enum.AutomaticSize.None,
+					TextXAlignment = Enum.TextXAlignment.Center,
+					ZIndex = 13,
+					TextStrokeTransparency = 0.4,
+				})
+			end
+		end
+	end
+	-- the stream, the pond, the giant trees and logs
+	for i = 1, #F.Stream - 1 do
+		local a, b = F.Stream[i], F.Stream[i + 1]
+		for t = 0, 1, 0.12 do
+			dot(canvas, worldToMap(Vector3.new(a[1] + (b[1] - a[1]) * t, 0, a[2] + (b[2] - a[2]) * t)), 5, Color3.fromRGB(90, 160, 210), true)
+		end
+	end
+	new("Frame", { Parent = canvas, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(F.Pond[1], 0, F.Pond[2])), Size = UDim2.fromScale(F.Pond[3] / half, F.Pond[3] / half), BackgroundColor3 = Color3.fromRGB(80, 150, 200), BackgroundTransparency = 0.2, ZIndex = 12 }, { corner(1000) })
+	for i, t in F.Trees do
+		new("Frame", { Parent = canvas, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(t[1], 0, t[2])), Size = UDim2.fromScale(t[3] / half, t[3] / half), BackgroundColor3 = Color3.fromRGB(70, 52, 36), BackgroundTransparency = 0.15, ZIndex = 12 }, { corner(1000) })
+		if i == 1 then
+			text({ Parent = canvas, Text = "MOTHER OAK", TextSize = 10, FontFace = F_BOLD, TextColor3 = AMBER, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(t[1], 0, t[2] + t[3] + 60)), Size = UDim2.fromOffset(90, 12), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13, TextStrokeTransparency = 0.4 })
+		end
+	end
+	for _, l in F.Logs do
+		for t = 0, 1, 0.1 do
+			dot(canvas, worldToMap(Vector3.new(l[1] + (l[3] - l[1]) * t, 0, l[2] + (l[4] - l[2]) * t)), math.max(4, l[5] / half * 190), Color3.fromRGB(110, 80, 52), true)
+		end
+	end
 	if state then
 		for _, f in state.knownFood do
 			dot(canvas, worldToMap(f.pos), 8, FOOD_COLORS[f.kind] or AMBER, true)
@@ -1151,7 +1203,7 @@ local function buildPanels()
 	refs.chamberPanel, refs.chamberBody = chp, chb
 	local sp, sb = panel("SpeciesPanel", "Choose your ant species", 720, 640)
 	refs.speciesPanel, refs.speciesBody = sp, sb
-	local mp, mb = panel("MapPanel", "Backyard Map", 440, 520)
+	local mp, mb = panel("MapPanel", "Forest Map", 440, 520)
 	refs.mapPanel = mp
 	refs.mapCanvas = new("Frame", {
 		Parent = mb,

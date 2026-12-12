@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXC2BB57C473044D72AF4FE2DFD971E042"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXADA6D359ACAB4DC4B9C1DE68520C3F9A"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX4E47307EC2DB44AFBDD8A028DBFA056D"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX4003574AF3BA4BFD8BB1E242B959FB18"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBX26D5ED7A51C64700A44E98CCF02D3855"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXFEFD55B91F9F44EDB5B466BDB4FA3953"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX108614EED8664CA4889C6961FCB2C07D"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX024839EC408547C69C67E242907B3F5B"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXBE5832112F6B492FB2624B8F58151522"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBX9ED32EC8D1B249838CFCA71A499ECD8C"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBXAEF98256FFCC45239DA2365DF858CF62"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBXB5884C76BF6744AD84F3C6DF4EB2ECE1"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXC88379A74BA3432D84A75EA7447B822F"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXD8B14D34EB5D4462895CF2D3C115A8F5"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX324F607989F54734AADBA15AD590E34B"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX4B57461F9F914315AE66EFA297939D6A"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
 local Config = {}
 
@@ -21,6 +21,113 @@ Config.PLOTS = {
 	Vector3.new(290, 0, 300),
 }
 Config.PLOT_RADIUS = 240
+
+-- ---------------------------------------------------------------- the forest
+-- The whole game takes place on a forest floor seen by an ant. Colonies live
+-- in the Woodland Floor around the Mother Oak; eight regions surround it.
+-- Rects = { x1, z1, x2, z2 } areas (first match wins). Ground = top soil mix,
+-- Grass = share of grass blades kept, Plants = how many ferns / mushrooms /
+-- leaves to scatter, Food = what workers find there.
+Config.FOREST = {
+	RegionOrder = { "Woodland", "Dense", "Ancient", "Rocky", "LogValley", "Stream", "Mushroom", "Clearing" },
+	Regions = {
+		Woodland = {
+			Display = "Woodland Floor", Color = Color3.fromRGB(92, 120, 66),
+			Desc = "Home. Soft soil under the Mother Oak, with seeds, acorns and berries.",
+			Rects = { { -640, -640, 640, 640 } },
+			Ground = { Moss = 0.3, Mud = 0.15 }, Grass = 0.85,
+			Plants = { Fern = 40, Mushroom = 14, Leaf = 140, Acorn = 30, Stump = 2, Flower = 0 },
+			Food = { Seed = 4, Acorn = 2, Berry = 2, Mushroom = 1.5, Sugar = 1 },
+		},
+		Dense = {
+			Display = "Dense Forest", Color = Color3.fromRGB(50, 88, 46),
+			Desc = "Thick ferns and moss between huge trunks. More acorns and berries.",
+			Rects = { { -500, -1500, 500, -640 } },
+			Ground = { Moss = 0.5, Mud = 0.2 }, Grass = 0.25,
+			Plants = { Fern = 70, Mushroom = 18, Leaf = 90, Acorn = 24, Stump = 2, Flower = 0 },
+			Food = { Acorn = 3, Berry = 3, Mushroom = 2, Seed = 1 },
+		},
+		Ancient = {
+			Display = "Ancient Forest", Color = Color3.fromRGB(64, 78, 52),
+			Desc = "Gigantic old trees with enormous roots. Rare glowing mushrooms grow here.",
+			Rects = { { -1500, -1500, -500, -640 } },
+			Ground = { Moss = 0.7, Mud = 0.15 }, Grass = 0.08,
+			Plants = { Fern = 45, Mushroom = 22, Glow = 12, Leaf = 60, Acorn = 30, Stump = 1, Flower = 0 },
+			Food = { Acorn = 4, Mushroom = 3, Berry = 1 },
+		},
+		Rocky = {
+			Display = "Rocky Forest", Color = Color3.fromRGB(120, 116, 108),
+			Desc = "Boulders, hard stony soil and a hidden cave full of crystals.",
+			Rects = { { 500, -1500, 1500, -640 } },
+			Ground = { Rock = 0.35, Moss = 0.15 }, Grass = 0.2,
+			Plants = { Fern = 18, Mushroom = 6, Leaf = 30, Cone = 40, Stump = 1, Flower = 0 },
+			Food = { Seed = 3, Berry = 1 },
+		},
+		LogValley = {
+			Display = "Fallen Log Valley", Color = Color3.fromRGB(112, 84, 58),
+			Desc = "Enormous fallen trees, shelf fungus and bugs hiding in the rotting wood.",
+			Rects = { { -1500, -640, -640, 640 } },
+			Ground = { Moss = 0.35, Mud = 0.25 }, Grass = 0.3,
+			Plants = { Fern = 35, Mushroom = 20, Leaf = 80, Acorn = 10, Stump = 2, Flower = 0 },
+			Food = { Mushroom = 2, Berry = 2, Seed = 1, Acorn = 1 },
+		},
+		Stream = {
+			Display = "Forest Stream", Color = Color3.fromRGB(70, 120, 140),
+			Desc = "A cool stream runs into a pond. Wet soil, smooth stones, berries on the banks.",
+			Rects = { { 640, -640, 1500, 640 }, { 500, 640, 1500, 1500 } },
+			Ground = { Mud = 0.45, Moss = 0.2 }, Grass = 0.45,
+			Plants = { Fern = 40, Mushroom = 8, Leaf = 50, Acorn = 6, Stump = 1, Flower = 6 },
+			Food = { Berry = 3, Seed = 2, Sugar = 1 },
+		},
+		Mushroom = {
+			Display = "Mushroom Grove", Color = Color3.fromRGB(150, 96, 70),
+			Desc = "A damp, misty grove full of mushrooms of every kind.",
+			Rects = { { -1500, 640, -500, 1500 } },
+			Ground = { Mud = 0.5, Moss = 0.35 }, Grass = 0.12,
+			Plants = { Fern = 30, Mushroom = 90, Glow = 6, Leaf = 50, Acorn = 6, Stump = 2, Flower = 0 },
+			Food = { Mushroom = 6, Berry = 1 },
+		},
+		Clearing = {
+			Display = "Forest Clearing", Color = Color3.fromRGB(150, 178, 82),
+			Desc = "Open sunny ground with tall grass, wildflowers, nectar and seeds.",
+			Rects = { { -500, 640, 500, 1500 } },
+			Ground = { Grass = 0.6, Moss = 0.1 }, Grass = 1,
+			Plants = { Fern = 10, Mushroom = 4, Leaf = 40, Acorn = 4, Stump = 0, Flower = 40 },
+			Food = { Seed = 4, Sugar = 4, Berry = 2, Apple = 1 },
+		},
+	},
+	-- giant trees: x, z, trunk radius, kind (Oak, Pine, Birch, Ancient). The first is the Mother Oak.
+	Trees = {
+		{ 0, 25, 95, "Mother" },
+		{ 0, -560, 70, "Birch" }, { 0, 600, 72, "Oak" }, { -600, 25, 62, "Pine" }, { 600, 25, 60, "Birch" },
+		{ -330, -820, 90, "Oak" }, { 10, -930, 110, "Oak" }, { 300, -800, 80, "Birch" }, { -150, -1180, 120, "Pine" },
+		{ 220, -1210, 100, "Oak" }, { -380, -1380, 90, "Birch" }, { 420, -1380, 105, "Pine" }, { 0, -1420, 70, "Birch" },
+		{ -1050, -1060, 300, "Ancient" }, { -700, -1270, 200, "Ancient" }, { -1300, -650, 170, "Ancient" },
+		{ 650, -1200, 80, "Pine" }, { 880, -1380, 70, "Pine" }, { 1360, -1200, 90, "Pine" },
+		{ 800, -320, 80, "Birch" }, { 830, 260, 90, "Oak" }, { 1360, 280, 70, "Birch" }, { 1370, -460, 80, "Oak" },
+		{ 0, 1380, 90, "Oak" },
+		{ -1250, 820, 110, "Oak" }, { -850, 1310, 90, "Oak" }, { -1330, 1330, 80, "Birch" },
+		{ -1380, -120, 75, "Pine" }, { 780, 1300, 85, "Birch" },
+	},
+	-- fallen logs: x1, z1, x2, z2, radius
+	Logs = {
+		{ -1440, -330, -920, -180, 85 },
+		{ -1350, 180, -880, 380, 110 },
+		{ -1060, -80, -780, -20, 60 },
+		{ 300, -1000, 560, -1080, 45 },
+	},
+	-- old stumps: x, z, radius
+	Stumps = {
+		{ -560, -560, 60 }, { 560, -560, 55 }, { 560, 560, 55 }, { -150, -760, 70 }, { 600, -950, 55 },
+		{ -800, -450, 60 }, { -1100, 1050, 60 }, { -700, 1000, 50 }, { 1300, 800, 55 },
+	},
+	-- the stream (a line of points from the north edge) and the pond it fills
+	Stream = { { 1250, -1520 }, { 1160, -1120 }, { 1080, -720 }, { 1130, -300 }, { 1030, 100 }, { 1080, 500 }, { 1100, 880 } },
+	StreamWidth = 64,
+	Pond = { 1100, 1110, 230 },
+	-- a stone outcrop with a crystal cave inside
+	Cave = { 960, -1060, 150 },
+}
 
 Config.QUEEN = {
 	Scale = 0.85,
@@ -56,6 +163,8 @@ Config.SOIL = {
 	[Enum.Material.Sand] = { Name = "Sand", Rate = 1.6, Unstable = true },
 	[Enum.Material.Sandstone] = { Name = "Clay", Rate = 0.4 },
 	[Enum.Material.Rock] = { Name = "Rocky ground", Rate = 0.2 },
+	[Enum.Material.Slate] = { Name = "Stone", Rate = 0.2 },
+	[Enum.Material.WoodPlanks] = { Name = "Tree root", Rate = 0.35 },
 	[Enum.Material.Basalt] = { Name = "Bedrock", Rate = 0 },
 	[Enum.Material.Concrete] = { Name = "Concrete", Rate = 0 },
 	[Enum.Material.Pavement] = { Name = "Concrete", Rate = 0 },
@@ -129,11 +238,12 @@ Config.UPGRADE_ORDER = { "Digging", "Brood", "Foraging", "Armor", "Jaws", "Carry
 Config.UPGRADE_GROUPS = { "Colony", "Ants", "Queen" }
 
 Config.FOOD = {
-	Crumb = { Display = "Bread crumb", Value = 2, Pieces = 14 },
-	Sugar = { Display = "Sugar crystal", Value = 3, Pieces = 5 },
+	Crumb = { Display = "Plant bits", Value = 2, Pieces = 14 },
+	Sugar = { Display = "Nectar drop", Value = 3, Pieces = 5 },
 	Seed = { Display = "Seed", Value = 4, Pieces = 6 },
-	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
-	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
+	Apple = { Display = "Fallen fruit", Value = 3, Pieces = 30 },
+	Cookie = { Display = "Giant crabapple", Value = 3, Pieces = 90 },
+	Mushroom = { Display = "Mushroom", Value = 4, Pieces = 16 },
 	Insect = { Display = "Dead insect", Value = 5, Pieces = 14 },
 	Acorn = { Display = "Acorn", Value = 4, Pieces = 24 },
 	Berry = { Display = "Fallen berry", Value = 3, Pieces = 12 },
@@ -158,7 +268,7 @@ Config.RAIDS = {
 	QueenBiteCooldown = 0.45,
 	QueenBiteRange = 14, -- how far away the queen can reach with a bite
 }
-Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the lawn
+Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the forest floor
 Config.FOOD_DISCOVER_RADIUS = 28
 
 -- Ant species. Players pick one when the game starts (switching keeps the
@@ -170,7 +280,7 @@ Config.SPECIES = {
 		Display = "Black Garden Ant", Latin = "Lasius niger",
 		Body = Color3.fromRGB(46, 35, 30), Gaster = Color3.fromRGB(38, 30, 27), Leg = Color3.fromRGB(70, 53, 42), Mandible = Color3.fromRGB(96, 56, 32),
 		Speed = 1.0, Bite = 1.0, HP = 1.0, Dig = 1.15, Brood = 1.2, Carry = 1.0,
-		Fact = "The everyday backyard ant. Tough, busy and grows its colony fast.",
+		Fact = "The everyday forest-floor ant. Tough, busy and grows its colony fast.",
 	},
 	Fire = {
 		Display = "Red Fire Ant", Latin = "Solenopsis invicta",
@@ -348,14 +458,14 @@ Config.TUTORIAL = {
 	FinalLegacy = 1,
 	Steps = {
 		{ Title = "Meet your queen", Text = "You are the queen ant. Your whole empire starts with you. Walk to the arrow.", Keys = "WASD to walk, move the mouse to look", Touch = "Left thumb to walk, drag the screen to look", Label = "Walk here" },
-		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the lawn.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
+		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the forest floor.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
 		{ Title = "Make the Queen Chamber", Text = "Switch to Chamber size and dig out a big round room at the end of your tunnel. Then press E inside it and pick Queen Chamber.", Keys = "R for Chamber size, hold F, then E inside the room", Touch = "Tap TUNNEL until it says CHAMBER, hold DIG, then E", Button = "Size", Label = "Dig your room here" },
 		{ Title = "Lay eggs", Text = "Stand in your Queen Chamber and lay 3 eggs. Each egg costs a little food.", Keys = "Press E 3 times in the Queen Chamber", Touch = "Tap E 3 times in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
 		{ Title = "Egg, larva, pupa, ant", Text = "Eggs hatch into larvae. Larvae eat food and grow into pupae. Pupae turn into adult ants. Watch your first egg hatch.", Label = "Your brood" },
 		{ Title = "Your first worker", Text = "Wait for your first worker to come out of its pupa. Workers feed the brood, find food and dig for you.", Label = "Your brood" },
-		{ Title = "Collect food", Text = "Workers search the lawn and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
+		{ Title = "Collect food", Text = "Workers search the forest floor and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
 		{ Title = "Build a Nursery", Text = "Dig another big room and make it a Nursery. Workers move the eggs and larvae there.", Keys = "R for Chamber size, hold F, then E inside", Touch = "TUNNEL until CHAMBER, hold DIG, then E", Button = "Size" },
-		{ Title = "Explore the backyard", Text = "Go up to the surface and walk to the arrow. The backyard is full of food, bugs and rival ants.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the yard", Button = "Run", Label = "Explore here" },
+		{ Title = "Explore the forest", Text = "Go up to the surface and walk to the arrow. The forest is full of food, bugs and rival ants, and new regions to discover.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the forest", Button = "Run", Label = "Explore here" },
 		{ Title = "Grow to 5 ants", Text = "Lay more eggs in the Queen Chamber and grow to 5 ants. That reaches colony level 2 and unlocks Scouts.", Keys = "E in the Queen Chamber", Touch = "E in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
 	},
 }
@@ -510,6 +620,8 @@ Config.ACHIEVEMENTS = {
 	{ id = "Rooms50", Display = "Master Architect", Desc = "Have 50 rooms.", Stat = "rooms", Need = 50, Food = 200 },
 	{ id = "DeepDigger", Display = "Deep Digger", Desc = "Dig 60 deep.", Stat = "depth", Need = 60, Food = 60 },
 	{ id = "FirstDiscovery", Display = "Explorer", Desc = "Find something buried underground.", Stat = "discoveries", Need = 1, Food = 20 },
+	{ id = "Regions4", Display = "Pathfinder", Desc = "Discover 4 forest regions.", Stat = "regions", Need = 4, Food = 60 },
+	{ id = "Regions8", Display = "Forest Explorer", Desc = "Discover all 8 forest regions.", Stat = "regions", Need = 8, Food = 200 },
 	{ id = "Treasure", Display = "Treasure Hunter", Desc = "Make 20 underground discoveries.", Stat = "discoveries", Need = 20, Food = 150 },
 	{ id = "AllFinds", Display = "Archaeologist", Desc = "Find every kind of underground discovery.", Stat = "findKinds", Need = 7, Food = 300 },
 	{ id = "Hoarder", Display = "Food Hoarder", Desc = "Collect 5,000 food in total.", Stat = "food", Need = 5000, Food = 200 },
@@ -518,7 +630,7 @@ Config.ACHIEVEMENTS = {
 }
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC57D159EE28F4A0CB99B9B69E4C25C14"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXADC417705365499FB5B72F32EFDA35F7"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -559,7 +671,7 @@ function Net.get(name: string): RemoteEvent
 end
 
 return Net
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE3BC1EE2B5D846B2ADF9D6D940DFEF61"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC688B558519F4552A6B8CE1F10C3B0C0"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
 -- head, thorax, petiole, segmented gaster). Used for the player queen and for
 -- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
 local CollectionService = game:GetService("CollectionService")
@@ -1318,7 +1430,173 @@ function AntRig.groundOffset(scale: number): number
 end
 
 return AntRig
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX396BE9A75CFA4E0EAF066A5AEC461FFA"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBXADA2EA79E2F94544B2F4907222BA99FC"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX87795B3BF7934005A5F575BD09E8DFB9"><Properties><string name="Name">Forest</string><ProtectedString name="Source"><![CDATA[-- Forest: which forest region a spot is in, and the giant obstacles (tree
+-- trunks, fallen logs, the pond) that ants and bugs walk around.
+-- Shared by the server (ants, food, discovery) and the client (the map).
+local Config = require(script.Parent:WaitForChild("Config"))
+
+local Forest = {}
+local F = Config.FOREST
+
+function Forest.regionAt(x: number, z: number): string
+	for _, name in F.RegionOrder do
+		for _, r in F.Regions[name].Rects do
+			if x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4] then
+				return name
+			end
+		end
+	end
+	return "Woodland"
+end
+
+-- ---------------------------------------------------------------- obstacles
+-- circles { x, z, radius } for trunks, logs (a row of circles) and the pond
+local circles = {}
+for _, t in F.Trees do
+	table.insert(circles, { t[1], t[2], t[3] + 6 })
+end
+for _, l in F.Logs do
+	local a, b, r = Vector2.new(l[1], l[2]), Vector2.new(l[3], l[4]), l[5]
+	local n = math.max(1, math.ceil((b - a).Magnitude / r))
+	for i = 0, n do
+		local p = a:Lerp(b, i / n)
+		table.insert(circles, { p.X, p.Y, r + 6 })
+	end
+end
+for _, st in F.Stumps do
+	table.insert(circles, { st[1], st[2], st[3] + 4 })
+end
+table.insert(circles, { F.Pond[1], F.Pond[2], F.Pond[3] + 4 })
+table.insert(circles, { F.Cave[1], F.Cave[2], F.Cave[3] * 0.8 })
+Forest.circles = circles
+
+-- a coarse grid so each lookup only checks the obstacles nearby
+local CELL = 200
+local grid = {}
+local function cellKey(cx: number, cz: number): number
+	return cx * 1000 + cz
+end
+for i, c in circles do
+	for cx = math.floor((c[1] - c[3]) / CELL), math.floor((c[1] + c[3]) / CELL) do
+		for cz = math.floor((c[2] - c[3]) / CELL), math.floor((c[2] + c[3]) / CELL) do
+			local k = cellKey(cx, cz)
+			grid[k] = grid[k] or {}
+			table.insert(grid[k], i)
+		end
+	end
+end
+
+local function near(x0: number, z0: number, x1: number, z1: number)
+	local seen, list = {}, {}
+	for cx = math.floor(math.min(x0, x1) / CELL), math.floor(math.max(x0, x1) / CELL) do
+		for cz = math.floor(math.min(z0, z1) / CELL), math.floor(math.max(z0, z1) / CELL) do
+			for _, i in grid[cellKey(cx, cz)] or {} do
+				if not seen[i] then
+					seen[i] = true
+					table.insert(list, circles[i])
+				end
+			end
+		end
+	end
+	return list
+end
+
+-- the obstacle a spot is inside (with an extra margin), or nil
+function Forest.blocked(x: number, z: number, margin: number?)
+	margin = margin or 0
+	for _, c in near(x, z, x, z) do
+		local dx, dz = x - c[1], z - c[2]
+		if dx * dx + dz * dz < (c[3] + margin) ^ 2 then
+			return c
+		end
+	end
+	return nil
+end
+
+-- moves a spot that is inside an obstacle to just outside its edge
+function Forest.pushOut(x: number, z: number, margin: number?): (number, number)
+	local c = Forest.blocked(x, z, margin)
+	if not c then
+		return x, z
+	end
+	local dx, dz = x - c[1], z - c[2]
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d < 0.01 then
+		dx, dz, d = 1, 0, 1
+	end
+	local r = c[3] + (margin or 0) + 2
+	return c[1] + dx / d * r, c[2] + dz / d * r
+end
+
+local function segDist(px: number, pz: number, ax: number, az: number, bx: number, bz: number): (number, number)
+	local dx, dz = bx - ax, bz - az
+	local l2 = dx * dx + dz * dz
+	local t = l2 > 0 and math.clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) or 0
+	local qx, qz = ax + dx * t - px, az + dz * t - pz
+	return math.sqrt(qx * qx + qz * qz), t
+end
+
+-- how far a spot is from the middle of the stream
+function Forest.streamDistance(x: number, z: number): number
+	local best = math.huge
+	local s = F.Stream
+	for i = 1, #s - 1 do
+		local d = segDist(x, z, s[i][1], s[i][2], s[i + 1][1], s[i + 1][2])
+		if d < best then
+			best = d
+		end
+	end
+	return best
+end
+
+function Forest.isWater(x: number, z: number, margin: number?): boolean
+	margin = margin or 0
+	local p = F.Pond
+	if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < (p[3] + margin) ^ 2 then
+		return true
+	end
+	return Forest.streamDistance(x, z) < F.StreamWidth / 2 + margin
+end
+
+-- corner points that lead a straight walk from a to b around trunks and logs
+function Forest.detour(ax: number, az: number, bx: number, bz: number, depth: number?): { Vector2 }
+	depth = depth or 0
+	if depth > 4 then
+		return {}
+	end
+	local hit, hitT = nil, math.huge
+	for _, c in near(ax, az, bx, bz) do
+		local insideA = (ax - c[1]) ^ 2 + (az - c[2]) ^ 2 < c[3] * c[3]
+		local insideB = (bx - c[1]) ^ 2 + (bz - c[2]) ^ 2 < c[3] * c[3]
+		if not insideA and not insideB then
+			local d, t = segDist(c[1], c[2], ax, az, bx, bz)
+			if d < c[3] and t > 0 and t < 1 and t < hitT then
+				hit, hitT = c, t
+			end
+		end
+	end
+	if not hit then
+		return {}
+	end
+	local px, pz = ax + (bx - ax) * hitT, az + (bz - az) * hitT
+	local ox, oz = px - hit[1], pz - hit[2]
+	local len = math.sqrt(ox * ox + oz * oz)
+	if len < 0.01 then
+		ox, oz = -(bz - az), bx - ax
+		len = math.sqrt(ox * ox + oz * oz)
+	end
+	local R = hit[3] * 1.2 + 4
+	local wx, wz = hit[1] + ox / len * R, hit[2] + oz / len * R
+	local out = Forest.detour(ax, az, wx, wz, depth + 1)
+	table.insert(out, Vector2.new(wx, wz))
+	for _, p in Forest.detour(wx, wz, bx, bz, depth + 1) do
+		table.insert(out, p)
+	end
+	return out
+end
+
+return Forest
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXBF2D1527B0E44158A5A08FE0F48C3544"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX4B52F55DEC5E4F11A216B176E626FF9D"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
 -- queen from behind, over the shoulder. Works above ground and inside
 -- tunnels (pulls in when walls are close so the queen stays visible).
 local Players = game:GetService("Players")
@@ -1495,7 +1773,7 @@ function Cam.snapBehind(char: Model)
 end
 
 return Cam
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1984F995380E4D38BF8B76523E0BD7A6"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8FD781601FF844FF82BC80B83765AA7A"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
 -- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
 -- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
 local RunService = game:GetService("RunService")
@@ -1749,7 +2027,7 @@ function Animator.start()
 end
 
 return Animator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX36A3861444FF46989AB46FD427A0D3CC"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF1A14EB80AEA4FC4A85D490F41D8080F"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
 -- queens, princesses, rival ants, raiders, backyard bugs and flying queens.
 -- Near ones get a full jointed, animated rig; far ones a cheap single shape.
 -- Rigs are pooled so thousands of hatch/despawn events stay cheap.
@@ -2174,7 +2452,7 @@ function Renderer.start(deps)
 end
 
 return Renderer
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD8417AB280894B2C9E128EEB64B9CD9C"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE6A677C4294E4185BFF6911DBD83891D"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
 -- sway for the giant grass blades near the camera, sparkles for underground
 -- discoveries, and the weather (rain, storms with thunder and lightning,
 -- wind, heat, cold and fog) read from the server's workspace attributes.
@@ -2260,6 +2538,21 @@ local SOUNDS = {
 }
 
 function Effects.startAudio(cam, isDigging)
+	-- forest water sounds follow the volume setting
+	task.spawn(function()
+		while true do
+			local w = workspace:FindFirstChild("World")
+			local water = w and w:FindFirstChild("Forest") and w.Forest:FindFirstChild("Water")
+			if water then
+				for _, snd in water:GetDescendants() do
+					if snd:IsA("Sound") then
+						snd.Volume = (snd:GetAttribute("BaseVolume") or 0.5) * Settings.volume
+					end
+				end
+			end
+			task.wait(1.5)
+		end
+	end)
 	local ok, err = pcall(function()
 		local out = Instance.new("AudioDeviceOutput")
 		out.Name = "EmpireOutput"
@@ -2460,13 +2753,14 @@ end
 -- ---------------------------------------------------------------- weather
 local LOOK = {
 	-- atmosphere density, haze, sky brightness, cloud cover, color tint, rain rate
-	Clear = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242), 0 },
-	Rain = { 0.42, 2.6, 2.1, 0.85, Color3.fromRGB(232, 238, 245), 700 },
-	Storm = { 0.5, 3.2, 1.5, 0.95, Color3.fromRGB(215, 224, 238), 1500 },
-	Wind = { 0.36, 2.2, 2.7, 0.65, Color3.fromRGB(250, 248, 240), 0 },
-	Heat = { 0.3, 2.4, 3.4, 0.2, Color3.fromRGB(255, 236, 205), 0 },
-	Cold = { 0.38, 1.8, 2.4, 0.6, Color3.fromRGB(224, 236, 255), 0 },
-	Fog = { 0.68, 4.5, 2.3, 0.75, Color3.fromRGB(236, 240, 244), 0 },
+	-- (forest: a soft green haze between the trunks)
+	Clear = { 0.36, 1.9, 2.9, 0.45, Color3.fromRGB(248, 252, 234), 0 },
+	Rain = { 0.45, 2.8, 2.0, 0.85, Color3.fromRGB(226, 238, 232), 700 },
+	Storm = { 0.52, 3.3, 1.4, 0.95, Color3.fromRGB(210, 224, 226), 1500 },
+	Wind = { 0.38, 2.3, 2.6, 0.65, Color3.fromRGB(246, 250, 236), 0 },
+	Heat = { 0.32, 2.4, 3.3, 0.2, Color3.fromRGB(255, 240, 210), 0 },
+	Cold = { 0.4, 2.0, 2.3, 0.6, Color3.fromRGB(224, 236, 250), 0 },
+	Fog = { 0.7, 4.6, 2.2, 0.75, Color3.fromRGB(230, 240, 232), 0 },
 }
 
 function Effects.startWeather(cam)
@@ -2521,7 +2815,7 @@ function Effects.startWeather(cam)
 		thunder.Volume = 0.8
 		thunder.Parent = fxFolder
 
-		local cur = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242) }
+		local cur = { 0.36, 1.9, 2.9, 0.45, Color3.fromRGB(248, 252, 234) }
 		local rainShown = false
 		local nextBolt = os.clock() + 10
 		RunService.RenderStepped:Connect(function(dt)
@@ -2596,7 +2890,7 @@ function Effects.startWeather(cam)
 end
 
 return Effects
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX40B01EAB4DC545A88BCFFCEF927BC9B8"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX507AD83AA8744B03BAE795A81F2B0CF5"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
@@ -3003,7 +3297,7 @@ function Controls.start(d)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3369510676134D1EA18FD65B82F7A4CC"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXAB8045ED4DC84DEB9F4C1EAB2BD6B1EE"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
 -- and touch buttons. Built in code so every value is live.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -3683,7 +3977,7 @@ local function renderColonyTab()
 			text({ Parent = body, LayoutOrder = 9, Text = "Soldiers unlock at colony level 3. Then pick Soldier in the Eggs tab.", TextColor3 = WARN, ZIndex = 11 })
 		end
 	elseif colonyTab == "Rivals" then
-		text({ Parent = body, LayoutOrder = 1, Text = "Other ant colonies live in the backyard. Steal their food, conquer them, or make them your allies.", TextColor3 = SUB, ZIndex = 11 })
+		text({ Parent = body, LayoutOrder = 1, Text = "Other ant colonies live in the forest. Steal their food, conquer them, or make them your allies.", TextColor3 = SUB, ZIndex = 11 })
 		local order = 2
 		local rivals = state.rivals or {}
 		local function nameOf(id)
@@ -3736,7 +4030,7 @@ local function renderColonyTab()
 			end
 		end
 		if #rivals == 0 then
-			text({ Parent = body, LayoutOrder = order, Text = "No rival colonies right now. New ones will move into the backyard soon.", TextColor3 = WARN, ZIndex = 11 })
+			text({ Parent = body, LayoutOrder = order, Text = "No rival colonies right now. New ones will move into the forest soon.", TextColor3 = WARN, ZIndex = 11 })
 			order += 1
 		end
 		local h = card(body, order + 1)
@@ -4100,11 +4394,63 @@ local function renderMap()
 			end
 		end
 	end
-	-- landmarks
-	text({ Parent = canvas, Text = "HOUSE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -30, 0, 2), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
-	text({ Parent = canvas, Text = "FENCE", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(1, -44, 0.5, -7), Size = UDim2.fromOffset(42, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
-	text({ Parent = canvas, Text = "SIDEWALK", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0.5, -36, 1, -16), Size = UDim2.fromOffset(72, 14), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13 })
-	text({ Parent = canvas, Text = "GARDEN", TextSize = 12, FontFace = F_BOLD, TextColor3 = SUB, Position = UDim2.new(0, 4, 0.5, -7), Size = UDim2.fromOffset(60, 14), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 13 })
+	-- forest regions: discovered ones in colour with their name, the others unknown
+	local F = Config.FOREST
+	local known = {}
+	for _, n in (state and state.regions) or {} do
+		known[n] = true
+	end
+	for _, name in F.RegionOrder do
+		local reg = F.Regions[name]
+		for i, rc in reg.Rects do
+			local p1 = worldToMap(Vector3.new(rc[1], 0, rc[2]))
+			local p2 = worldToMap(Vector3.new(rc[3], 0, rc[4]))
+			new("Frame", {
+				Parent = canvas,
+				Position = p1,
+				Size = UDim2.fromScale(p2.X.Scale - p1.X.Scale, p2.Y.Scale - p1.Y.Scale),
+				BackgroundColor3 = known[name] and reg.Color or Color3.fromRGB(30, 36, 28),
+				BackgroundTransparency = known[name] and 0.45 or 0.1,
+				BorderSizePixel = 0,
+				ZIndex = 11,
+			})
+			if i == 1 then
+				text({
+					Parent = canvas,
+					Text = known[name] and string.upper(reg.Display) or "???",
+					TextSize = 11,
+					FontFace = F_BOLD,
+					TextColor3 = known[name] and TEXT or SUB,
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromScale((p1.X.Scale + p2.X.Scale) / 2, p1.Y.Scale + 0.012),
+					Size = UDim2.fromOffset(120, 14),
+					AutomaticSize = Enum.AutomaticSize.None,
+					TextXAlignment = Enum.TextXAlignment.Center,
+					ZIndex = 13,
+					TextStrokeTransparency = 0.4,
+				})
+			end
+		end
+	end
+	-- the stream, the pond, the giant trees and logs
+	for i = 1, #F.Stream - 1 do
+		local a, b = F.Stream[i], F.Stream[i + 1]
+		for t = 0, 1, 0.12 do
+			dot(canvas, worldToMap(Vector3.new(a[1] + (b[1] - a[1]) * t, 0, a[2] + (b[2] - a[2]) * t)), 5, Color3.fromRGB(90, 160, 210), true)
+		end
+	end
+	new("Frame", { Parent = canvas, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(F.Pond[1], 0, F.Pond[2])), Size = UDim2.fromScale(F.Pond[3] / half, F.Pond[3] / half), BackgroundColor3 = Color3.fromRGB(80, 150, 200), BackgroundTransparency = 0.2, ZIndex = 12 }, { corner(1000) })
+	for i, t in F.Trees do
+		new("Frame", { Parent = canvas, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(t[1], 0, t[2])), Size = UDim2.fromScale(t[3] / half, t[3] / half), BackgroundColor3 = Color3.fromRGB(70, 52, 36), BackgroundTransparency = 0.15, ZIndex = 12 }, { corner(1000) })
+		if i == 1 then
+			text({ Parent = canvas, Text = "MOTHER OAK", TextSize = 10, FontFace = F_BOLD, TextColor3 = AMBER, AnchorPoint = Vector2.new(0.5, 0.5), Position = worldToMap(Vector3.new(t[1], 0, t[2] + t[3] + 60)), Size = UDim2.fromOffset(90, 12), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 13, TextStrokeTransparency = 0.4 })
+		end
+	end
+	for _, l in F.Logs do
+		for t = 0, 1, 0.1 do
+			dot(canvas, worldToMap(Vector3.new(l[1] + (l[3] - l[1]) * t, 0, l[2] + (l[4] - l[2]) * t)), math.max(4, l[5] / half * 190), Color3.fromRGB(110, 80, 52), true)
+		end
+	end
 	if state then
 		for _, f in state.knownFood do
 			dot(canvas, worldToMap(f.pos), 8, FOOD_COLORS[f.kind] or AMBER, true)
@@ -4156,7 +4502,7 @@ local function buildPanels()
 	refs.chamberPanel, refs.chamberBody = chp, chb
 	local sp, sb = panel("SpeciesPanel", "Choose your ant species", 720, 640)
 	refs.speciesPanel, refs.speciesBody = sp, sb
-	local mp, mb = panel("MapPanel", "Backyard Map", 440, 520)
+	local mp, mb = panel("MapPanel", "Forest Map", 440, 520)
 	refs.mapPanel = mp
 	refs.mapCanvas = new("Frame", {
 		Parent = mb,
@@ -4484,7 +4830,7 @@ function UI.start(deps)
 end
 
 return UI
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXAD3239EC027C4441A3BAB91263C4D796"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB46DD45675FF44E387EE84BF708063D8"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
 -- volume). Every client module reads them from here; they are saved with
 -- the colony so they come back next time.
 local UserInputService = game:GetService("UserInputService")
@@ -4553,7 +4899,7 @@ function Settings.load(saved, netModule)
 end
 
 return Settings
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX365DC387D8934CA692E3F4414FB89147"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBXF42BCC419B8747A79DE50662FC13FB23"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX7800251A5A9E40A786F0FD41A2E83D76"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXDECF82A2651B4D759FA8C2E45D4346AA"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX09914F583377439492EF6C305876342D"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX99B3E1293277406992BB62471431CD65"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
 -- the simulation loops.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -4580,6 +4926,7 @@ G.Shop = require(folder.Shop)
 G.Weather = require(folder.Weather)
 G.Discoveries = require(folder.Discoveries)
 G.Tutorial = require(folder.Tutorial)
+G.Regions = require(folder.Regions)
 G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -4694,7 +5041,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial", "Regions" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -4787,7 +5134,7 @@ end
 local function onPlayerAdded(player: Player)
 	local plot = freePlot()
 	if not plot then
-		player:Kick("This backyard is full (4 colonies). Please join another server!")
+		player:Kick("This part of the forest is full (4 colonies). Please join another server!")
 		return
 	end
 	plotOwner[plot] = player.UserId
@@ -5043,6 +5390,11 @@ task.spawn(function()
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
 				G.Tutorial.tick(c)
+				c.regionT = (c.regionT or 0) + 0.5
+				if c.regionT >= 2 then
+					c.regionT = 0
+					G.Regions.tick(c)
+				end
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
@@ -5173,11 +5525,61 @@ if RunService:IsStudio() then
 end
 
 print("[Empire of Ants] server ready")
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX11BFF997CEE24B75B8DE268C03CB3632"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
--- a colony's tunnels when its player leaves the server.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEE81C685FD95488B9DBDA38902B559BB"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the forest ground model. Used to build the world and to refill
+-- a colony's tunnels when its player leaves the server. The top layer
+-- changes with the forest region (moss, leaf litter, mud, stone, grass) and
+-- tree roots wind through the upper soil, thickest near the big trees.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Config"))
+local Forest = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Forest"))
+
 local Soil = {}
 
 local BEDROCK = -200
+
+-- per column: region ground mix and how close the nearest big tree is
+-- (cached for the last column, because the world is built column by column)
+local lastX, lastZ, lastInfo = nil, nil, nil
+local function column(x: number, z: number)
+	if x == lastX and z == lastZ then
+		return lastInfo
+	end
+	local region = Config.FOREST.Regions[Forest.regionAt(x, z)]
+	local near = 0
+	for _, t in Config.FOREST.Trees do
+		local d = math.sqrt((x - t[1]) ^ 2 + (z - t[2]) ^ 2)
+		local reach = t[3] * 3.2
+		if d < reach then
+			near = math.max(near, 1 - d / reach)
+		end
+	end
+	lastX, lastZ = x, z
+	lastInfo = { ground = region.Ground, near = near, wet = Forest.isWater(x, z, 46) }
+	return lastInfo
+end
+
+-- top layer of the forest floor for this column
+local function topMaterial(x: number, z: number, info): Enum.Material
+	local g = info.ground
+	local n = (math.noise(x / 70, z / 70, 21.7) + 1) / 2 -- 0..1 patches
+	local n2 = (math.noise(x / 33, z / 33, 5.3) + 1) / 2
+	if info.wet then
+		return Enum.Material.Mud
+	end
+	if g.Rock and n2 > 1 - g.Rock then
+		return n > 0.5 and Enum.Material.Slate or Enum.Material.Rock
+	end
+	if g.Grass and n > 1 - g.Grass then
+		return Enum.Material.Grass
+	end
+	if g.Moss and n < g.Moss then
+		return Enum.Material.LeafyGrass -- moss
+	end
+	if g.Mud and n2 < g.Mud then
+		return Enum.Material.Mud
+	end
+	return Enum.Material.Ground -- leaf litter
+end
 
 function Soil.surfaceHeight(x: number, z: number): number
 	return math.noise(x / 140, z / 140, 1.3) * 4 + math.noise(x / 45, z / 45, 7.1) * 1.6 + math.noise(x / 15, z / 15, 3.3) * 0.4
@@ -5189,11 +5591,16 @@ function Soil.materialAt(x: number, y: number, z: number, h: number): Enum.Mater
 		return Enum.Material.Basalt
 	end
 	local d = h - y
+	local info = column(x, z)
 	if d < 3 then
-		if math.noise(x / 60, z / 60, 21.7) > 0.32 then
-			return Enum.Material.Mud
+		return topMaterial(x, z, info)
+	end
+	-- tree roots: winding tubes in the upper soil, thicker near big trees
+	if d < 70 and info.near > 0 then
+		local tube = math.abs(math.noise(x / 46, y / 26, z / 46 + 311))
+		if tube < 0.018 + 0.06 * info.near * (1 - d / 70) then
+			return Enum.Material.WoodPlanks -- (terrain has no plain Wood)
 		end
-		return Enum.Material.Ground
 	end
 	if d > 4 and math.noise(x / 13, y / 11, z / 13 + 77) > 0.55 then
 		return Enum.Material.Rock -- buried pebbles
@@ -5278,7 +5685,9 @@ function Soil.fillBall(terrain: Terrain, center: Vector3, radius: number): numbe
 end
 
 return Soil
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE9F273543F6B4F76B79C4D76FCADFB62"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8096C38B8C0D46739E34FDCF5B4B6343"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
+-- forest itself is built by ForestGen. Older notes: it used to build the giant
+-- backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots,
 -- puddle, sandbox, vegetable patch, fallen log, hose, toys, mushrooms, boulders).
 -- The middle of the lawn (where colonies live) has deep soil to dig in; the
@@ -5875,7 +6284,16 @@ function WorldGen.edges(half: number?)
 			cyl("Rootlet", p, q, d * 0.45, { Color = Color3.fromRGB(128, 98, 70), Material = Enum.Material.Wood }, roots)
 		end
 	end
-	-- invisible boundary
+	WorldGen.boundary(half)
+end
+
+-- invisible walls at the edge of the map
+function WorldGen.boundary(half: number)
+	local W = workspace.World
+	local old = W:FindFirstChild("Boundary")
+	if old then
+		old:Destroy()
+	end
 	local bd = Instance.new("Folder")
 	bd.Name = "Boundary"
 	bd.Parent = W
@@ -5931,15 +6349,22 @@ function WorldGen.expand(Soil, Config)
 	end
 end
 
--- builds everything once; the Studio place ships with World.Built = true
+-- builds everything once; the Studio place ships with World.Built = true and
+-- World.Forest = true. An older backyard place is turned into the forest here.
 function WorldGen.ensure(Soil, Config)
+	local ForestGen = require(script.Parent.ForestGen)
 	local world = workspace:FindFirstChild("World")
 	if world and world:GetAttribute("Built") then
+		local changed = false
 		if (world:GetAttribute("HalfSize") or Config.WORLD.OldHalfSize) < Config.WORLD.HalfSize then
 			WorldGen.expand(Soil, Config)
-			return true
+			changed = true
 		end
-		return false
+		if not world:GetAttribute("Forest") then
+			ForestGen.build(WorldGen, Soil, Config)
+			changed = true
+		end
+		return changed
 	end
 	if not world then
 		world = Instance.new("Folder")
@@ -5949,20 +6374,17 @@ function WorldGen.ensure(Soil, Config)
 	world:ClearAllChildren()
 	local half = Config.WORLD.HalfSize
 	WorldGen.lighting()
-	WorldGen.terrain(Soil, half)
-	WorldGen.edges(half)
-	WorldGen.landmarks(Soil, 600)
-	WorldGen.landmarks(Soil, half, 600)
+	WorldGen.boundary(half)
 	WorldGen.grass(Soil, Config.PLOTS, 600)
 	WorldGen.grass(Soil, Config.PLOTS, half, 600, math.floor(1900 * (half * half - 360000) / 360000 * 0.55), 4343)
-	WorldGen.extras(Soil, half)
+	ForestGen.build(WorldGen, Soil, Config) -- terrain, water, rocks, trees, logs, plants
 	world:SetAttribute("Built", true)
 	world:SetAttribute("HalfSize", half)
 	return true
 end
 
 return WorldGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD943693BB0ED4F02974D96959A29123F"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7F8EA01ED66A4A20BAB4B0B52AB6B47D"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
 -- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
 local Players = game:GetService("Players")
 
@@ -5995,7 +6417,7 @@ local OBJECTIVES = {
 	{ text = "Dig a Worker Chamber for more room", done = function(c) return Colony.findChamber(c, "Worker") ~= nil end },
 	{ text = "Grow to 12 ants to unlock Soldiers and upgrades", done = function(c) return Colony.population(c) >= 12 end },
 	{ text = "Grow to 25 ants", done = function(c) return Colony.population(c) >= 25 end },
-	{ text = "Grow to 50 ants and rule the backyard", done = function(c) return Colony.population(c) >= 50 end },
+	{ text = "Grow to 50 ants and rule the forest floor", done = function(c) return Colony.population(c) >= 50 end },
 	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Raise a princess and send her on the mating flight (Q in the Queen Chamber)", done = function(c) return (c.legacy or 0) >= 1 end },
 	{ text = "Welcome a young queen into your colony during a mating flight", done = function(c) return (c.counts.Queen or 0) >= 1 end },
@@ -6071,6 +6493,7 @@ function Colony.new(player: Player, plotIndex: number)
 		lastSent = 0,
 		loaded = false,
 		tutorial = 1, -- tutorial step (11 = done, -1 = skipped)
+		regions = { Woodland = true }, -- forest regions this colony has discovered
 		tutRewarded = 0, -- last tutorial step that paid its reward
 		receipts = {}, -- Robux purchase ids already granted (never twice)
 		settings = nil, -- the player's graphics / camera / sound choices
@@ -6842,6 +7265,7 @@ function Colony.statValues(c)
 		rooms += 1
 	end
 	return {
+		regions = G.Regions.count(c),
 		eggs = c.eggsLaid,
 		born = c.stats.born,
 		pop = Colony.population(c),
@@ -7039,6 +7463,7 @@ function Colony.snapshot(c)
 		deposits = c.deposits and #c.deposits or 0,
 		excavated = c.excavated or 0,
 		tutorial = G.Tutorial.snapshot(c),
+		regions = G.Regions.snapshot(c),
 		settings = c.settings,
 	}
 end
@@ -7083,7 +7508,7 @@ function Colony.destroy(c)
 end
 
 return Colony
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB3C10CCB9B2A423BB4909B4F4DDE604E"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6BE240EFD54C4EBAA69A7D72D3D64E47"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
 -- Mistakes can be fixed two ways: hold G to put soil back in front of the
@@ -7456,7 +7881,7 @@ function Digging.stop(player: Player)
 end
 
 return Digging
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX17136646D7F249AA856EA1E49920C78A"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX095092A2E0464CAD992734B27BE2DA85"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
 -- Ants discover them, take pieces home, and they shrink until gone.
 local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -7469,15 +7894,18 @@ local nextId = 1
 local folder: Folder
 local rng = Random.new()
 
-Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10, Acorn = 3, Berry = 12 }
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 4, Insect = 10, Acorn = 3, Berry = 12, Mushroom = 1 }
 
+-- AI-made meshes in ServerStorage.Templates (a place built from source uses simple shapes)
 local TEMPLATE = {
 	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
 	Seed = { name = "Seed", scale = 4.5, solid = false },
 	Apple = { name = "Apple", scale = 1.3, solid = true },
-	Cookie = { name = "Cookie", scale = 1.8, solid = true },
+	Cookie = { name = "Apple", scale = 4.2, solid = true }, -- a giant crabapple fallen from the trees
+	Acorn = { name = "Acorn", scale = 4.4, solid = true },
+	Mushroom = { name = "MushroomCluster", scale = 5.5, solid = false },
 }
-local SPAWN_WEIGHTS = { { "Crumb", 5 }, { "Seed", 4 }, { "Sugar", 3 }, { "Apple", 1 }, { "Acorn", 1.5 }, { "Berry", 2 } }
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
 local terrainOnly = RaycastParams.new()
 terrainOnly.FilterType = Enum.RaycastFilterType.Include
@@ -7529,6 +7957,7 @@ local function buildModel(kind: string, pos: Vector3)
 			Acorn = { Vector3.new(9, 12, 9), Color3.fromRGB(150, 104, 52), Enum.Material.SmoothPlastic },
 			Insect = { Vector3.new(3.2, 1.8, 6.5), Color3.fromRGB(74, 34, 24), Enum.Material.SmoothPlastic },
 			Berry = { Vector3.new(7, 7, 7), Color3.fromRGB(110, 30, 70), Enum.Material.SmoothPlastic },
+			Mushroom = { Vector3.new(11, 8, 11), Color3.fromRGB(196, 150, 104), Enum.Material.SmoothPlastic },
 		}
 		local l = looks[kind] or looks.Crumb
 		local p = Instance.new("Part")
@@ -7643,19 +8072,30 @@ function Food.all()
 	return foods
 end
 
-local function pickKind(): string
+-- each forest region has its own food (acorns in the old forest, nectar in the clearing...)
+local function pickKind(pos: Vector3?): string
+	local region = Config.FOREST.Regions[pos and Forest.regionAt(pos.X, pos.Z) or "Woodland"]
 	local total = 0
-	for _, w in SPAWN_WEIGHTS do
-		total += w[2]
+	for _, w in region.Food do
+		total += w
 	end
 	local r = rng:NextNumber(0, total)
-	for _, w in SPAWN_WEIGHTS do
-		r -= w[2]
+	for kind, w in region.Food do
+		r -= w
 		if r <= 0 then
-			return w[1]
+			return kind
 		end
 	end
-	return "Crumb"
+	return "Seed"
+end
+
+-- food never lands inside a tree trunk, a log or the water
+local function freeSpot(x: number, z: number): (number, number)
+	x, z = Forest.pushOut(x, z, 10)
+	if Forest.isWater(x, z, 12) then
+		return nil, nil
+	end
+	return x, z
 end
 
 local function randomLawnPoint(): Vector3
@@ -7672,8 +8112,9 @@ local function randomLawnPoint(): Vector3
 			x = math.clamp(o.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 			z = math.clamp(o.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 		end
-		local ok = true
-		for _, pc in Config.PLOTS do
+		x, z = freeSpot(x, z)
+		local ok = x ~= nil
+		for _, pc in ok and Config.PLOTS or {} do
 			if (Vector3.new(x, 0, z) - Vector3.new(pc.X, 0, pc.Z)).Magnitude < 45 then
 				ok = false
 			end
@@ -7691,7 +8132,8 @@ function Food.ensureCount()
 		n += 1
 	end
 	for _ = n + 1, Config.FOOD_TARGET_COUNT do
-		Food.spawn(pickKind(), randomLawnPoint())
+		local p = randomLawnPoint()
+		Food.spawn(pickKind(p), p)
 	end
 end
 
@@ -7738,7 +8180,9 @@ function Food.seedNear(origin: Vector3)
 		local d = rng:NextNumber(60, i <= 3 and 130 or 260)
 		local x = math.clamp(origin.X + math.cos(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 		local z = math.clamp(origin.Z + math.sin(a) * d, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
-		Food.spawn(i == 1 and "Crumb" or pickKind(), Food.groundAt(x, z))
+		x, z = Forest.pushOut(x, z, 10)
+		local p = Food.groundAt(x, z)
+		Food.spawn(i == 1 and "Seed" or pickKind(p), p)
 	end
 end
 
@@ -7754,7 +8198,7 @@ function Food.findUndiscovered(c, pos: Vector3, radius: number)
 	return nil
 end
 
--- world event: a human drops a cookie near a colony
+-- forest event: a giant crabapple falls from the trees near a colony
 function Food.dropCookieNear(c)
 	local e = G.Colony.nearestEntrance(c, c.origin)
 	local base = e and e.pos or c.origin
@@ -7763,6 +8207,7 @@ function Food.dropCookieNear(c)
 	local x, z = base.X + math.cos(a) * d, base.Z + math.sin(a) * d
 	x = math.clamp(x, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
 	z = math.clamp(z, -Config.WORLD.HalfSize + 40, Config.WORLD.HalfSize - 40)
+	x, z = Forest.pushOut(x, z, 20)
 	local ground = Food.groundAt(x, z)
 	local f = Food.spawn("Cookie", ground)
 	local p = f.model.PrimaryPart
@@ -7775,13 +8220,13 @@ function Food.dropCookieNear(c)
 		G.fxAll(ground, Enum.Material.Ground, 14)
 	end)
 	for _, other in G.Colony.colonies do
-		G.toast(other.owner, "A giant human dropped a cookie! Your ants will smell it if they find it.", "event")
+		G.toast(other.owner, "A giant crabapple fell from the trees! Your ants will smell it if they find it.", "event")
 	end
 	return f
 end
 
 return Food
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE04D335AA252465AA8BDFBD9C01EF233"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA33B72C1D346473D93068F902AE6C74E"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
 -- Ants are data, not physics objects: they walk the tunnel graph underground
 -- and sampled ground lines on the surface. Clients get packed snapshots and
 -- draw/animate the ants themselves (distance-based detail).
@@ -7816,6 +8261,8 @@ Ants.speciesOf = sp
 local function maxHpOf(c, caste: string): number
 	return Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)) * (sp(c).HP or 1)
 end
+
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
@@ -8000,7 +8447,7 @@ local function pushGraph(c, fromId: number, toId: number, pts, nodes): boolean
 	return true
 end
 
-local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+local function pushStraight(a: Vector3, b: Vector3, pts, nodes, endNode)
 	local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
 	local n = math.max(1, math.floor(flat.Magnitude / 6))
 	for i = 1, n - 1 do
@@ -8010,6 +8457,21 @@ local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
 	end
 	table.insert(pts, b)
 	table.insert(nodes, endNode or false)
+end
+
+-- walk across the forest floor, going around tree trunks, logs and the pond
+local function pushSurface(a: Vector3, b: Vector3, pts, nodes, endNode)
+	if not endNode and Forest.blocked(b.X, b.Z) then
+		local bx, bz = Forest.pushOut(b.X, b.Z, 2)
+		b = groundAt(bx, bz)
+	end
+	local from = a
+	for _, w in Forest.detour(a.X, a.Z, b.X, b.Z) do
+		local wp = groundAt(w.X, w.Y)
+		pushStraight(from, wp, pts, nodes)
+		from = wp
+	end
+	pushStraight(from, b, pts, nodes, endNode)
 end
 
 function Ants.goNode(ant, targetId: number): boolean
@@ -9005,7 +9467,7 @@ function Ants.sendSnapshots()
 end
 
 return Ants
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXDCA40A522C2B428A9FB869CA2FA8D925"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFADCBF01A4BE41AB9811F9CAF0E12015"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
 -- a colony. They bite ants (and the queen) above ground, steal a little food at
 -- the entrance, and run off when badly hurt. Soldier ants hunt them down.
 -- Raiders never go into tunnels, so a colony can lose food or a few ants, but
@@ -9030,6 +9492,8 @@ function Raiders.init(g)
 	Colony = g.Colony
 	Food = g.Food
 end
+
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
@@ -9145,6 +9609,7 @@ local function moveToward(e, target: Vector3, dt: number)
 	end
 	local stepLen = math.min(e.cfg.Speed * dt, d)
 	local nx, nz = e.pos.X + flat.X / d * stepLen, e.pos.Z + flat.Z / d * stepLen
+	nx, nz = Forest.pushOut(nx, nz, 2) -- slide around tree trunks and logs
 	e.pos = groundAt(nx, nz)
 	e.yaw = math.atan2(-flat.X, -flat.Z)
 end
@@ -9341,7 +9806,7 @@ function Raiders.removeColony(c)
 end
 
 return Raiders
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX79E8B4C11E9943858A5BC7BE5FB93867"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX28891123CEBC4B2282E62303B7DD3522"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
 -- bugs and butterflies living in the backyard. They wander, hop, fly, roll up
 -- or burrow. Ants hunt them: soldiers chase anything close, groups of workers
 -- catch the slow ones, the queen bites with E. A caught bug becomes food.
@@ -9364,6 +9829,8 @@ function Critters.init(g)
 	Soil = g.Soil
 	Food = g.Food
 end
+
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
@@ -9503,6 +9970,7 @@ local function stepToward(b, target: Vector3, speed: number, dt: number): boolea
 	local step = math.min(speed * dt, dist)
 	local nx, nz = b.pos.X + d.X / dist * step, b.pos.Z + d.Z / dist * step
 	nx, nz = math.clamp(nx, -lim(), lim()), math.clamp(nz, -lim(), lim())
+	nx, nz = Forest.pushOut(nx, nz, 2) -- slide around tree trunks and logs
 	local g = groundAt(nx, nz)
 	b.ground = g.Y
 	b.pos = Vector3.new(nx, g.Y + b.altitude, nz)
@@ -9800,7 +10268,7 @@ function Critters.damage(b, amount: number, by)
 end
 
 return Critters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD72C94B2F0794DED80E1E5E7223996FC"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX82D9630B8D0444DD87BE5D9270F03B6F"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
 -- living in the outer lawn. Their foragers compete for the same food, their
 -- guards defend the nest, and from time to time a war party marches on a
 -- player colony. Players can send their soldiers to storm a rival nest: kill
@@ -10841,7 +11309,7 @@ function Rivals.summary()
 end
 
 return Rivals
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXABBF69E44068421688653D5706401C05"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2D8A7765E14A45E790CFBE4522A1963E"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
 -- with winged queens. Princesses raised in your colony climb the ant hill and
 -- fly away to start new colonies (+Legacy). Young queens from other nests
 -- flutter down, drop their wings and dig in somewhere; sometimes one lands
@@ -11077,7 +11545,7 @@ function Flight.status()
 end
 
 return Flight
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4EDA4A37FB2C4A76865E703CB5A5F450"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2CD3D78C02AA451BAA13DBD6112F3EBA"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
 -- space (housing, brood or food). They plan a tunnel from the nest to a spot
 -- with good soil, scrape it out bite by bite, carry each soil pellet up to the
 -- ant hill (which grows), and finish with a big, roomy chamber.
@@ -11406,7 +11874,7 @@ function Builder.tick(c)
 end
 
 return Builder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX94E49990A00247FCB026A64AA8FCF362"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0D89E0B33F7B436794CBFC6FD02C84AA"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
 -- every entrance as a crater-topped mound that keeps growing with the colony
 -- (more ants and more dug soil = a bigger hill). Rival nests use it too.
 local Mound = {}
@@ -11525,7 +11993,7 @@ function Mound.update(c, force: boolean?)
 end
 
 return Mound
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7461ABD0842144DA81FE9124C39BE4D4"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2356D9DC04EA4E5FB1DC453F9C67E317"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
 -- Ids: ants 1-39999, rival ants 40001-49999, backyard bugs 50001-57999,
 -- wild queens 58001-59999, raiders 60001-65000. Every enemy entity has
 -- pos, hp, maxHp, radius and mod (its module, which has damage()).
@@ -11638,7 +12106,7 @@ function Enemies.forget(player: Player)
 end
 
 return Enemies
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE07E62900FB4424BAC324B8115BEE882"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX276ED7464EB1400C94D8C396AB7EDE34"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
 -- upgrades, goals) with DataStores. Positions are stored relative to the
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
@@ -11750,6 +12218,13 @@ function Data.serialize(c)
 		maxDepth = r1(c.maxDepth),
 		tutorial = c.tutorial,
 		tutR = c.tutRewarded or 0,
+		regions = (function()
+			local list = {}
+			for name in c.regions or {} do
+				table.insert(list, name)
+			end
+			return list
+		end)(),
 		settings = c.settings,
 		receipts = c.receipts,
 		savedAt = os.time(),
@@ -11887,6 +12362,12 @@ function Data.restore(c, d)
 	if type(d.settings) == "table" then
 		c.settings = d.settings
 	end
+	c.regions = { Woodland = true }
+	for _, name in (type(d.regions) == "table" and d.regions or {}) do
+		if type(name) == "string" and Config.FOREST.Regions[name] then
+			c.regions[name] = true
+		end
+	end
 	c.receipts = {}
 	for _, id in (type(d.receipts) == "table" and d.receipts or {}) do
 		if type(id) == "string" then
@@ -12019,7 +12500,7 @@ function Data.restore(c, d)
 end
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9C898CD2827947E4878AFA3DF68C7509"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX695A995373A0478197FFE49511529CE4"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
 -- products (Order a Room, Helper Queen, Egg Boost). Everything is free for
 -- the players in Config.FREE_USERS (Pedro) and for the game's creator.
 -- Ids come from the Creator Dashboard; an id of 0 means "not for sale yet".
@@ -12255,7 +12736,7 @@ function Shop.processReceipt(info)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5F62C68CA63647BC8955EAA53DC32948"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6EC25569339B47509BB29CE0C62EA10E"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
 -- thunderstorm, wind, heat wave, cold snap, fog). Each kind changes the game
 -- (see Config.WEATHER): ants walk slower outside, fewer workers forage, brood
 -- grows faster or slower, and the colony eats more or less food. Rain and
@@ -12438,7 +12919,7 @@ function Weather.status()
 end
 
 return Weather
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX885151361CC6464FAB808857BADCF294"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6FA3221D4E5046E0A0F15E3A2EA43891"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
 -- of soil has a small chance to break into something: buried seeds, old
 -- insect remains, a giant root system, an insect den, a hidden food chamber,
 -- a rare glowing crystal or (very deep and very rare) an ancient ant nest.
@@ -12629,7 +13110,7 @@ function Discoveries.roll(c, at: Vector3, depth: number)
 end
 
 return Discoveries
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX95FCA3D38EDB4FFFB99454E52B32E86D"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4648C5DF9C0244E1B4A41B34BF62D585"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
 -- here on the server so progress saves and rewards are never given twice.
 -- The client shows the step card, the world arrow and the glowing button.
 local Tutorial = {}
@@ -12973,7 +13454,849 @@ function Tutorial.snapshot(c)
 end
 
 return Tutorial
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBX55B2E800966A4E269F7D5563309F61C4"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBX3E4A3C79B7294A6A817364A691E2573C"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBXBCDF6A723A474854A9F62C8B16DE6F2B"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX16893794F6FF463F897674ECDC1DC160"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBXAC7C3E33D187468CBB3550853E1036FD"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX966BD92A3549414885430AF1971E5174"><Properties><string name="Name">ForestGen</string><ProtectedString name="Source"><![CDATA[-- ForestGen: builds the giant forest floor the colonies live in. The layout
+-- (trees, logs, stream, pond, cave, stumps) comes from Config.FOREST so the
+-- server knows where the obstacles are; plants are scattered per region.
+-- Studio runs the steps one by one in Edit mode (see ForestGen.STEPS); a
+-- fresh server runs them all once. Colony tunnels are carved again from the
+-- save when a player joins, so rebuilding the terrain never loses them.
+local ServerStorage = game:GetService("ServerStorage")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Forest = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Forest"))
+
+local ForestGen = {}
+
+ForestGen.STEPS = { "clear", "terrain", "water", "rocks", "trees", "logs", "plants", "grass", "lighting", "done" }
+
+local M = Enum.Material
+local STREAM_SOUND = "rbxassetid://111062329661761" -- bubbling creek
+
+-- the Config table is handed in by ForestGen.step
+local CFG = nil
+local function Config_FOREST()
+	return CFG.FOREST
+end
+local function Config_PLOTS()
+	return CFG.PLOTS
+end
+local function Config_RIVALS()
+	return CFG.RIVALS.Sites
+end
+
+local function mk(class: string, props, parent: Instance?)
+	local p = Instance.new(class)
+	p.Anchored = true
+	p.CanTouch = false
+	for k, v in props do
+		p[k] = v
+	end
+	p.Parent = parent
+	return p
+end
+
+local function ball(p: BasePart): BasePart
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	return p
+end
+
+-- a cylinder part from a to b
+local function cyl(name: string, a: Vector3, b: Vector3, d: number, props, parent: Instance)
+	local len = (b - a).Magnitude
+	local p = mk("Part", props, nil)
+	p.Name = name
+	p.Shape = Enum.PartType.Cylinder
+	p.Size = Vector3.new(len, d, d)
+	p.CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
+	p.Parent = parent
+	return p
+end
+
+local function folder(name: string): Folder
+	local root = workspace.World:FindFirstChild("Forest")
+	if not root then
+		root = Instance.new("Folder")
+		root.Name = "Forest"
+		root.Parent = workspace.World
+	end
+	local f = root:FindFirstChild(name)
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = name
+		f.Parent = root
+	end
+	return f
+end
+
+local function template(name: string): MeshPart?
+	local t = ServerStorage:FindFirstChild("Templates")
+	return t and t:FindFirstChild(name) :: MeshPart?
+end
+
+-- place a copy of a mesh template so it sits on the ground at (x, y, z)
+local function placeMesh(name: string, scale: number, x: number, y: number, z: number, rot: CFrame?, parent: Instance, solid: boolean?): MeshPart?
+	local t = template(name)
+	if not t then
+		return nil
+	end
+	local p = t:Clone()
+	p.Size = t.Size * scale
+	p.Anchored = true
+	p.CanCollide = solid == true
+	p.CanQuery = solid == true
+	p.CanTouch = false
+	local r = rot or CFrame.identity
+	local half = p.Size / 2
+	local up = math.abs(r.XVector.Y) * half.X + math.abs(r.YVector.Y) * half.Y + math.abs(r.ZVector.Y) * half.Z
+	p.CFrame = CFrame.new(x, y + up * 0.9, z) * r
+	p.Parent = parent
+	return p
+end
+
+-- ---------------------------------------------------------------- terrain colors
+function ForestGen.terrainColors()
+	local T = workspace.Terrain
+	pcall(function()
+		T.Decoration = false
+	end)
+	T:SetMaterialColor(M.Ground, Color3.fromRGB(86, 64, 44)) -- leaf litter
+	T:SetMaterialColor(M.LeafyGrass, Color3.fromRGB(78, 110, 50)) -- moss
+	T:SetMaterialColor(M.Grass, Color3.fromRGB(102, 138, 60)) -- clearing grass
+	T:SetMaterialColor(M.Mud, Color3.fromRGB(62, 48, 36))
+	T:SetMaterialColor(M.Sandstone, Color3.fromRGB(146, 90, 60))
+	T:SetMaterialColor(M.Sand, Color3.fromRGB(176, 156, 116))
+	T:SetMaterialColor(M.Rock, Color3.fromRGB(110, 106, 100))
+	T:SetMaterialColor(M.Slate, Color3.fromRGB(92, 94, 92))
+	T:SetMaterialColor(M.WoodPlanks, Color3.fromRGB(104, 78, 56)) -- roots
+	T:SetMaterialColor(M.Basalt, Color3.fromRGB(52, 50, 48))
+end
+
+-- ---------------------------------------------------------------- clear the old backyard
+function ForestGen.clear()
+	local w = workspace.World
+	for _, name in { "House", "Fence", "Sidewalk", "Garden", "Tree", "Roots", "Landmarks", "Extras", "Forest" } do
+		local m = w:FindFirstChild(name)
+		if m then
+			m:Destroy()
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- water
+local function streamSamples(step: number)
+	local out = {}
+	local s = Config_FOREST().Stream
+	for i = 1, #s - 1 do
+		local a, b = Vector2.new(s[i][1], s[i][2]), Vector2.new(s[i + 1][1], s[i + 1][2])
+		local n = math.max(1, math.ceil((b - a).Magnitude / step))
+		for k = 0, n - 1 do
+			table.insert(out, a:Lerp(b, k / n))
+		end
+	end
+	local last = s[#s]
+	table.insert(out, Vector2.new(last[1], last[2]))
+	return out
+end
+
+function ForestGen.water(Soil)
+	local F = Config_FOREST()
+	local T = workspace.Terrain
+	local W = F.StreamWidth
+	local pts = streamSamples(10)
+	-- wet mud banks, then the channel, then the water
+	for i, p in pts do
+		local y = Soil.surfaceHeight(p.X, p.Y)
+		T:FillCylinder(CFrame.new(p.X, y - 3, p.Y), 6, W / 2 + 16, M.Mud)
+		if i % 40 == 0 then
+			task.wait()
+		end
+	end
+	for i, p in pts do
+		local y = Soil.surfaceHeight(p.X, p.Y)
+		T:FillBall(Vector3.new(p.X, y + 10, p.Y), W / 2 + 6, M.Air)
+		if i % 40 == 0 then
+			task.wait()
+		end
+	end
+	-- the pond: a stepped bowl that the terrain smooths into a basin
+	local px, pz, R = F.Pond[1], F.Pond[2], F.Pond[3]
+	local py = Soil.surfaceHeight(px, pz)
+	T:FillCylinder(CFrame.new(px, py - 3, pz), 6, R + 34, M.Mud)
+	for k = 0, 5 do
+		T:FillCylinder(CFrame.new(px, py + 2 - k * 5, pz), 10, R - k * 24, M.Air)
+	end
+	task.wait()
+	for i, p in pts do
+		local y = Soil.surfaceHeight(p.X, p.Y)
+		T:FillCylinder(CFrame.new(p.X, y - 16.5, p.Y), 27, W / 2 - 4, M.Water)
+		if i % 40 == 0 then
+			task.wait()
+		end
+	end
+	T:FillCylinder(CFrame.new(px, py - 15, pz), 24, R - 2, M.Water)
+	-- smooth stones along the banks and a few in the water
+	local rng = Random.new(5150)
+	for i, p in pts do
+		if i % 5 == 0 then
+			local y = Soil.surfaceHeight(p.X, p.Y)
+			local side = rng:NextNumber() < 0.5 and -1 or 1
+			local s = F.Stream
+			local dir = Vector2.new(s[#s][1] - s[1][1], s[#s][2] - s[1][2]).Unit
+			local perp = Vector2.new(-dir.Y, dir.X) * side
+			local off = rng:NextNumber() < 0.25 and rng:NextNumber(0, W * 0.3) or (W / 2 + rng:NextNumber(2, 14))
+			local q = p + perp * off
+			local r = rng:NextNumber(5, 13)
+			T:FillBall(Vector3.new(q.X, y - r * 0.4, q.Y), r, rng:NextNumber() < 0.6 and M.Rock or M.Slate)
+		end
+	end
+	-- lily pads and reeds around the pond
+	local P = folder("Water")
+	for i = 1, 22 do
+		local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(30, R - 20)
+		local x, z = px + math.cos(a) * d, pz + math.sin(a) * d
+		local r = rng:NextNumber(14, 26)
+		local pad = mk("Part", { Name = "LilyPad", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, r * 2, r * 2), CFrame = CFrame.new(x, py - 2.7, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.pi / 2), Color = Color3.fromRGB(70 + rng:NextInteger(-8, 8), 126, 54), Material = M.SmoothPlastic, CanCollide = true }, P)
+		if i % 4 == 0 then
+			ball(mk("Part", { Name = "LilyFlower", Size = Vector3.new(r * 0.5, r * 0.35, r * 0.5), CFrame = pad.CFrame * CFrame.new(1.5, 0, 0), Color = Color3.fromRGB(250, 226, 236), Material = M.SmoothPlastic, CanCollide = false }, P))
+		end
+	end
+	for _ = 1, 34 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = R + rng:NextNumber(-6, 22)
+		local x, z = px + math.cos(a) * d, pz + math.sin(a) * d
+		local y = Soil.surfaceHeight(x, z) - 6
+		local h = rng:NextNumber(110, 210)
+		local top = Vector3.new(x + rng:NextNumber(-8, 8), y + h, z + rng:NextNumber(-8, 8))
+		cyl("Reed", Vector3.new(x, y, z), top, 3.2, { Color = Color3.fromRGB(96, 124, 60), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, P)
+		if rng:NextNumber() < 0.6 then
+			cyl("Cattail", top - (top - Vector3.new(x, y, z)).Unit * 34, top - (top - Vector3.new(x, y, z)).Unit * 4, 8, { Color = Color3.fromRGB(92, 62, 40), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, P)
+		end
+	end
+	-- the sound of running water (the client scales it with the volume setting)
+	for _, pt in { F.Stream[2], F.Stream[4], F.Stream[6], { px, pz } } do
+		local y = Soil.surfaceHeight(pt[1], pt[2])
+		local holder = mk("Part", { Name = "WaterSound", Size = Vector3.one, Transparency = 1, CanCollide = false, CanQuery = false, Position = Vector3.new(pt[1], y, pt[2]) }, P)
+		local snd = Instance.new("Sound")
+		snd.SoundId = STREAM_SOUND
+		snd.Looped = true
+		snd.Volume = 0.5
+		snd.RollOffMode = Enum.RollOffMode.InverseTapered
+		snd.RollOffMinDistance = 40
+		snd.RollOffMaxDistance = 380
+		snd:SetAttribute("BaseVolume", 0.5)
+		snd.Playing = true
+		snd.Parent = holder
+	end
+end
+
+-- ---------------------------------------------------------------- rocks and the crystal cave
+function ForestGen.rocks(Soil)
+	local F = Config_FOREST()
+	local T = workspace.Terrain
+	local rng = Random.new(808)
+	local R = F.Regions.Rocky.Rects[1]
+	local placed = 0
+	for _ = 1, 400 do
+		if placed >= 16 then
+			break
+		end
+		local x, z = rng:NextNumber(R[1] + 60, R[3] - 60), rng:NextNumber(R[2] + 60, R[4] - 30)
+		local r = rng:NextNumber(26, 72)
+		local cave = F.Cave
+		if not Forest.blocked(x, z, r + 20) and not Forest.isWater(x, z, r + 20) and (Vector2.new(x - cave[1], z - cave[2])).Magnitude > cave[3] + r + 20 and (Vector2.new(x - 740, z + 700)).Magnitude > 200 then
+			local y = Soil.surfaceHeight(x, z)
+			T:FillBall(Vector3.new(x, y - r * 0.45, z), r, M.Rock)
+			for _ = 1, rng:NextInteger(1, 3) do
+				local a = rng:NextNumber(0, math.pi * 2)
+				T:FillBall(Vector3.new(x + math.cos(a) * r * 0.8, y - r * 0.6, z + math.sin(a) * r * 0.8), r * rng:NextNumber(0.45, 0.7), rng:NextNumber() < 0.5 and M.Slate or M.Rock)
+			end
+			if rng:NextNumber() < 0.5 then
+				T:FillBall(Vector3.new(x, y + r * 0.42, z), r * 0.45, M.LeafyGrass) -- moss cap
+				T:FillBall(Vector3.new(x, y - r * 0.45, z), r, M.Rock)
+			end
+			placed += 1
+		end
+		task.wait()
+	end
+	-- the cave: a big stone dome with a hollow and a tunnel entrance facing west
+	local cx, cz, cr = F.Cave[1], F.Cave[2], F.Cave[3]
+	local cy = Soil.surfaceHeight(cx, cz)
+	T:FillBall(Vector3.new(cx, cy + 10, cz), cr * 0.78, M.Rock)
+	T:FillBall(Vector3.new(cx + 50, cy, cz - 46), cr * 0.55, M.Slate)
+	T:FillBall(Vector3.new(cx - 30, cy - 4, cz + 60), cr * 0.5, M.Rock)
+	T:FillBall(Vector3.new(cx, cy + 4, cz), cr * 0.44, M.Air)
+	for t = 0, 1, 0.08 do
+		local p = Vector3.new(cx - cr * 1.0, cy + 8, cz + 10):Lerp(Vector3.new(cx - 20, cy + 6, cz), t)
+		T:FillBall(p, 20, M.Air)
+	end
+	T:FillCylinder(CFrame.new(cx, cy - 28, cz), 8, cr * 0.42, M.Slate) -- cave floor
+	local C = folder("Cave")
+	for i = 1, 14 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(18, cr * 0.36)
+		local h = rng:NextNumber(10, 26)
+		local col = i % 3 == 0 and Color3.fromRGB(190, 120, 255) or Color3.fromRGB(110, 210, 255)
+		local base = Vector3.new(cx + math.cos(a) * d, cy - 24, cz + math.sin(a) * d)
+		local cr2 = mk("Part", { Name = "Crystal", Size = Vector3.new(h * 0.35, h, h * 0.35), CFrame = CFrame.new(base + Vector3.new(0, h * 0.4, 0)) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(0, 6.28), rng:NextNumber(-0.4, 0.4)), Color = col, Material = M.Neon, Transparency = 0.15, CanCollide = false }, C)
+		if i % 4 == 0 then
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness = col, 28, 1.4
+			l.Parent = cr2
+		end
+	end
+	-- boulders and pebbles around the rest of the forest
+	for _ = 1, 22 do
+		local x, z = rng:NextNumber(-1440, 1440), rng:NextNumber(-1440, 1440)
+		local region = Forest.regionAt(x, z)
+		if region ~= "Woodland" and region ~= "Clearing" and not Forest.blocked(x, z, 60) and not Forest.isWater(x, z, 40) then
+			local r = rng:NextNumber(18, 44)
+			local y = Soil.surfaceHeight(x, z)
+			T:FillBall(Vector3.new(x, y - r * 0.5, z), r, M.Rock)
+			T:FillBall(Vector3.new(x, y + r * 0.35, z), r * 0.5, M.LeafyGrass)
+			T:FillBall(Vector3.new(x, y - r * 0.5, z), r, M.Rock)
+		end
+	end
+	for _ = 1, 90 do
+		local x, z = rng:NextNumber(-1460, 1460), rng:NextNumber(-1460, 1460)
+		if not Forest.blocked(x, z, 10) and not Forest.isWater(x, z, 10) then
+			local r = rng:NextNumber(3, 10)
+			T:FillBall(Vector3.new(x, Soil.surfaceHeight(x, z) - r * 0.35, z), r, M.Rock)
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- trees
+local KINDS = {
+	Mother = { Bark = Color3.fromRGB(80, 64, 50), Ridge = Color3.fromRGB(58, 46, 36), Canopy = Color3.fromRGB(48, 84, 38), Moss = true, Branches = 3 },
+	Oak = { Bark = Color3.fromRGB(94, 76, 60), Ridge = Color3.fromRGB(68, 54, 42), Canopy = Color3.fromRGB(56, 92, 42), Moss = true, Branches = 2 },
+	Pine = { Bark = Color3.fromRGB(116, 74, 50), Ridge = Color3.fromRGB(84, 52, 36), Canopy = Color3.fromRGB(36, 70, 44), Moss = false, Branches = 1 },
+	Birch = { Bark = Color3.fromRGB(224, 220, 210), Ridge = Color3.fromRGB(44, 42, 40), Canopy = Color3.fromRGB(96, 130, 56), Moss = false, Branches = 1, Marks = true },
+	Ancient = { Bark = Color3.fromRGB(72, 62, 52), Ridge = Color3.fromRGB(50, 42, 34), Canopy = Color3.fromRGB(42, 74, 36), Moss = true, Branches = 4 },
+}
+
+local function root(a: Vector3, dir: Vector3, r: number, L: number, d: number, color: Color3, parent: Instance)
+	local up = Vector3.new(0, 1, 0)
+	local p0 = a + dir * (r * 0.72) + up * (r * 0.42)
+	local p1 = a + dir * (r + L * 0.45) + up * (d * 0.15)
+	local p2 = a + dir * (r + L) - up * (d * 0.35)
+	cyl("Root", p0, p1, d, { Color = color, Material = M.Wood, CanCollide = true }, parent)
+	ball(mk("Part", { Name = "RootBend", Size = Vector3.new(d * 0.95, d * 0.95, d * 0.95), CFrame = CFrame.new(p1), Color = color, Material = M.Wood, CanCollide = true }, parent))
+	cyl("Root", p1, p2, d * 0.62, { Color = color, Material = M.Wood, CanCollide = true }, parent)
+end
+
+local function buildTree(Soil, spec, parent: Instance, rng, outer: boolean?)
+	local x, z, r, kind = spec[1], spec[2], spec[3], spec[4]
+	local K = KINDS[kind] or KINDS.Oak
+	local y = Soil.surfaceHeight(x, z)
+	local m = Instance.new("Model")
+	m.Name = kind == "Mother" and "MotherOak" or (kind .. "Tree")
+	local center = Vector3.new(x, y, z)
+	local H = 2700
+	mk("Part", { Name = "Trunk", Shape = Enum.PartType.Cylinder, Size = Vector3.new(H, r * 2, r * 2), CFrame = CFrame.new(x, y - 30 + H / 2, z) * CFrame.Angles(0, 0, math.pi / 2), Color = K.Bark, Material = M.Wood }, m)
+	-- bark: deep ridges near the ground, or the dark marks of a birch
+	if K.Marks then
+		for _ = 1, 16 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local h = rng:NextNumber(10, 520)
+			mk("Part", { Name = "BarkMark", Size = Vector3.new(r * rng:NextNumber(0.35, 0.7), r * rng:NextNumber(0.04, 0.1), 2), CFrame = CFrame.new(x, y + h, z) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r + 0.6), Color = K.Ridge, Material = M.SmoothPlastic, CanCollide = false }, m)
+		end
+	elseif not outer then
+		local n = math.clamp(math.floor(r / 9), 8, 18)
+		for i = 1, n do
+			local a = (i / n) * math.pi * 2 + rng:NextNumber(-0.12, 0.12)
+			local h = rng:NextNumber(260, 720)
+			local w = r * rng:NextNumber(0.12, 0.2)
+			mk("Part", { Name = "BarkRidge", Size = Vector3.new(w, h, w * 0.7), CFrame = CFrame.new(x, y - 10 + h / 2, z) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -(r - w * 0.12)), Color = K.Ridge:Lerp(K.Bark, rng:NextNumber(0, 0.4)), Material = M.Wood, CanCollide = false }, m)
+		end
+	end
+	-- roots spreading out of the trunk
+	local rootColor = K.Bark:Lerp(Color3.fromRGB(120, 92, 66), 0.25)
+	if kind == "Mother" then
+		-- long roots run along the paths between the four colony plots
+		for _, deg in { 0, 90, 180, 270 } do
+			local a = math.rad(deg)
+			root(center, Vector3.new(math.cos(a), 0, math.sin(a)), r, 230, r * 0.44, rootColor, m)
+		end
+		for _, deg in { 45, 135, 225, 315 } do
+			local a = math.rad(deg)
+			root(center, Vector3.new(math.cos(a), 0, math.sin(a)), r, 52, r * 0.5, rootColor, m)
+		end
+	else
+		local n = outer and 3 or (kind == "Ancient" and 11 or (kind == "Birch" and 5 or 7))
+		for i = 1, n do
+			local a = (i / n) * math.pi * 2 + rng:NextNumber(-0.25, 0.25)
+			local L = r * (kind == "Ancient" and rng:NextNumber(1.6, 2.6) or rng:NextNumber(1.0, 1.9))
+			root(center, Vector3.new(math.cos(a), 0, math.sin(a)), r, L, r * rng:NextNumber(0.32, 0.46), rootColor, m)
+		end
+	end
+	if not outer then
+		-- moss hugging the base on the shady side
+		if K.Moss then
+			for _ = 1, 3 do
+				local a = rng:NextNumber(math.pi * 0.9, math.pi * 1.6)
+				local p = center + Vector3.new(math.cos(a), 0, math.sin(a)) * (r * 0.92)
+				ball(mk("Part", { Name = "Moss", Size = Vector3.new(r * 0.5, r * rng:NextNumber(0.5, 0.9), r * 0.8), CFrame = CFrame.lookAt(p, center) + Vector3.new(0, r * 0.2, 0), Color = Color3.fromRGB(78 + rng:NextInteger(-8, 8), 112, 48), Material = M.LeafyGrass, CanCollide = false }, m))
+			end
+		end
+		-- big low branches
+		for _ = 1, K.Branches do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local h = rng:NextNumber(520, 1100)
+			local dir = Vector3.new(math.cos(a), rng:NextNumber(0.25, 0.6), math.sin(a)).Unit
+			local s = Vector3.new(x, y + h, z) + Vector3.new(math.cos(a), 0, math.sin(a)) * r * 0.8
+			cyl("Branch", s, s + dir * r * rng:NextNumber(2.5, 4), r * rng:NextNumber(0.22, 0.32), { Color = K.Bark, Material = M.Wood, CanCollide = false }, m)
+		end
+	end
+	-- the canopy far above (mostly lost in the haze, but it casts shade)
+	for _ = 1, outer and 1 or 2 do
+		ball(mk("Part", { Name = "Canopy", Size = Vector3.new(r * rng:NextNumber(4, 6), r * rng:NextNumber(2, 3), r * rng:NextNumber(4, 6)), Position = Vector3.new(x + rng:NextNumber(-r, r), y + H - 300 + rng:NextNumber(-150, 150), z + rng:NextNumber(-r, r)), Color = K.Canopy, Material = M.LeafyGrass, CanCollide = false, CanQuery = false }, m))
+	end
+	m.Parent = parent
+	return m
+end
+
+function ForestGen.trees(Soil)
+	local F = Config_FOREST()
+	local rng = Random.new(31337)
+	local P = folder("Trees")
+	for i, spec in F.Trees do
+		buildTree(Soil, spec, P, rng)
+		if i % 3 == 0 then
+			task.wait()
+		end
+	end
+	-- the forest goes on past the edge of the map
+	local E = folder("EdgeTrees")
+	local half = 1500
+	local kinds = { "Oak", "Pine", "Birch", "Ancient", "Oak", "Pine" }
+	local n = 28
+	for i = 1, n do
+		local a = (i / n) * math.pi * 2 + rng:NextNumber(-0.06, 0.06)
+		-- a square ring just outside the boundary
+		local dx, dz = math.cos(a), math.sin(a)
+		local s = (half + rng:NextNumber(160, 420)) / math.max(math.abs(dx), math.abs(dz))
+		local x, z = dx * s, dz * s
+		buildTree(Soil, { x, z, rng:NextNumber(140, 320), kinds[rng:NextInteger(1, #kinds)] }, E, rng, true)
+		if i % 4 == 0 then
+			task.wait()
+		end
+	end
+	-- stumps of old trees
+	local S = folder("Stumps")
+	for _, st in F.Stumps do
+		local y = Soil.surfaceHeight(st[1], st[2])
+		local t = template("Stump")
+		if t then
+			placeMesh("Stump", st[3] * 2 / math.max(t.Size.X, t.Size.Z), st[1], y - 4, st[2], CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), S, true)
+		else
+			mk("Part", { Name = "Stump", Shape = Enum.PartType.Cylinder, Size = Vector3.new(st[3] * 1.6, st[3] * 2, st[3] * 2), CFrame = CFrame.new(st[1], y + st[3] * 0.7, st[2]) * CFrame.Angles(0, 0, math.pi / 2), Color = Color3.fromRGB(96, 74, 54), Material = M.Wood }, S)
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- fallen logs
+function ForestGen.logs(Soil)
+	local F = Config_FOREST()
+	local rng = Random.new(4040)
+	local P = folder("Logs")
+	for _, l in F.Logs do
+		local R = l[5]
+		local ya, yb = Soil.surfaceHeight(l[1], l[2]), Soil.surfaceHeight(l[3], l[4])
+		local a = Vector3.new(l[1], ya + R * 0.72, l[2])
+		local b = Vector3.new(l[3], yb + R * 0.72, l[4])
+		local m = Instance.new("Model")
+		m.Name = "FallenLog"
+		local bark = Color3.fromRGB(98 + rng:NextInteger(-8, 8), 76, 56)
+		local log = cyl("Log", a, b, R * 2, { Color = bark, Material = M.Wood, CanCollide = true }, m)
+		local axis = (b - a).Unit
+		local side = axis:Cross(Vector3.new(0, 1, 0)).Unit
+		-- bark strips along the top and sides
+		for k = 1, 6 do
+			local ang = (k / 6) * math.pi * 1.2 - math.pi * 0.1
+			local off = side * math.cos(ang) * R * 0.97 + Vector3.new(0, math.sin(ang) * R * 0.97, 0)
+			cyl("BarkStrip", a + axis * 20 + off, b - axis * 20 + off, R * 0.16, { Color = bark:Lerp(Color3.fromRGB(60, 46, 34), 0.5), Material = M.Wood, CanCollide = false }, m)
+		end
+		-- one end is a clean cut, the other is hollow and dark
+		local disc = mk("Part", { Name = "CutEnd", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, R * 1.92, R * 1.92), CFrame = log.CFrame * CFrame.new(log.Size.X / 2 + 0.2, 0, 0), Color = Color3.fromRGB(196, 160, 112), Material = M.Wood, CanCollide = false }, m)
+		mk("Part", { Name = "Ring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.4, R * 1.1, R * 1.1), CFrame = disc.CFrame, Color = Color3.fromRGB(170, 132, 90), Material = M.Wood, CanCollide = false }, m)
+		mk("Part", { Name = "Hollow", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, R * 1.5, R * 1.5), CFrame = log.CFrame * CFrame.new(-log.Size.X / 2 - 0.2, 0, 0), Color = Color3.fromRGB(28, 22, 18), Material = M.SmoothPlastic, CanCollide = false }, m)
+		-- moss on top, shelf fungus on the sides, a few mushrooms
+		local len = (b - a).Magnitude
+		for _ = 1, math.floor(len / 140) + 2 do
+			local p = a + axis * rng:NextNumber(len * 0.1, len * 0.9) + Vector3.new(0, R * 0.92, 0)
+			ball(mk("Part", { Name = "Moss", Size = Vector3.new(rng:NextNumber(R * 0.6, R * 1.2), R * 0.35, rng:NextNumber(R * 0.8, R * 1.5)), CFrame = CFrame.lookAt(p, p + axis), Color = Color3.fromRGB(80 + rng:NextInteger(-8, 8), 118, 50), Material = M.LeafyGrass, CanCollide = false }, m))
+		end
+		for _ = 1, 5 do
+			local t = rng:NextNumber(0.15, 0.85)
+			local sgn = rng:NextNumber() < 0.5 and -1 or 1
+			local p = a:Lerp(b, t) + side * sgn * R * 0.95 + Vector3.new(0, rng:NextNumber(-R * 0.2, R * 0.4), 0)
+			ball(mk("Part", { Name = "ShelfFungus", Size = Vector3.new(R * 0.55, R * 0.12, R * 0.4), CFrame = CFrame.lookAt(p, p + side * sgn), Color = Color3.fromRGB(214, 170, 110), Material = M.SmoothPlastic, CanCollide = false }, m))
+		end
+		for _ = 1, 3 do
+			local p = a:Lerp(b, rng:NextNumber(0.2, 0.8)) + Vector3.new(0, R * 0.95, 0)
+			placeMesh(rng:NextNumber() < 0.5 and "MushroomCluster" or "FlyAgaric", rng:NextNumber(3, 5), p.X, p.Y, p.Z, CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), m)
+		end
+		m.Parent = P
+		task.wait()
+	end
+end
+
+-- ---------------------------------------------------------------- plants
+local FLOWER_COLORS = {
+	Color3.fromRGB(150, 96, 206), Color3.fromRGB(250, 210, 64), Color3.fromRGB(246, 246, 240),
+	Color3.fromRGB(96, 136, 232), Color3.fromRGB(242, 146, 186),
+}
+
+local function flower(Soil, rng, x: number, z: number, parent: Instance)
+	local m = Instance.new("Model")
+	m.Name = "Wildflower"
+	local y = Soil.surfaceHeight(x, z) - 1
+	local h = rng:NextNumber(80, 170)
+	local top = Vector3.new(x + rng:NextNumber(-10, 10), y + h, z + rng:NextNumber(-10, 10))
+	cyl("Stem", Vector3.new(x, y, z), top, 4, { Color = Color3.fromRGB(86, 128, 58), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, m)
+	local col = FLOWER_COLORS[rng:NextInteger(1, #FLOWER_COLORS)]
+	local n = rng:NextInteger(5, 7)
+	local pr = rng:NextNumber(10, 18)
+	for i = 1, n do
+		local cf = CFrame.new(top) * CFrame.Angles(0, (i / n) * math.pi * 2, 0) * CFrame.new(0, 0, -pr * 0.55) * CFrame.Angles(0.35, 0, 0)
+		ball(mk("Part", { Name = "Petal", Size = Vector3.new(pr * 0.55, 1.2, pr), CFrame = cf, Color = col, Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, m))
+	end
+	ball(mk("Part", { Name = "Center", Size = Vector3.new(pr * 0.45, pr * 0.3, pr * 0.45), CFrame = CFrame.new(top + Vector3.new(0, 1, 0)), Color = Color3.fromRGB(250, 186, 40), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, m))
+	ball(mk("Part", { Name = "Leaf", Size = Vector3.new(10, 1, h * 0.45), CFrame = CFrame.new(x, y + h * 0.25, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * CFrame.new(0, 0, -h * 0.2) * CFrame.Angles(0.5, 0, 0), Color = Color3.fromRGB(80, 126, 54), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, m))
+	m.Parent = parent
+end
+
+local function glowMushroom(Soil, rng, x: number, z: number, parent: Instance, light: boolean)
+	local m = Instance.new("Model")
+	m.Name = "GlowMushroom"
+	local y = Soil.surfaceHeight(x, z) - 1
+	for k = 1, rng:NextInteger(2, 4) do
+		local ox, oz = rng:NextNumber(-10, 10), rng:NextNumber(-10, 10)
+		local h = rng:NextNumber(10, 26)
+		local w = h * rng:NextNumber(0.7, 1.0)
+		cyl("Stem", Vector3.new(x + ox, y, z + oz), Vector3.new(x + ox, y + h, z + oz), w * 0.22, { Color = Color3.fromRGB(200, 236, 255), Material = M.Neon, CanCollide = false, CanQuery = false }, m)
+		local cap = ball(mk("Part", { Name = "Cap", Size = Vector3.new(w, w * 0.42, w), CFrame = CFrame.new(x + ox, y + h, z + oz), Color = Color3.fromRGB(80, 200, 255), Material = M.Neon, CanCollide = false, CanQuery = false }, m))
+		if light and k == 1 then
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness = Color3.fromRGB(90, 200, 255), 26, 1.2
+			l.Parent = cap
+		end
+	end
+	m.Parent = parent
+end
+
+-- a spot in a region away from trunks, water, colony spawns, rival nests and the cave
+local function freeSpot(rng, rects, margin: number, plotGap: number?): (number?, number?)
+	local F = Config_FOREST()
+	for _ = 1, 30 do
+		local rc = rects[rng:NextInteger(1, #rects)]
+		local x, z = rng:NextNumber(rc[1] + 20, rc[3] - 20), rng:NextNumber(rc[2] + 20, rc[4] - 20)
+		local ok = math.abs(x) < 1470 and math.abs(z) < 1470 and not Forest.blocked(x, z, margin) and not Forest.isWater(x, z, margin + 8)
+		if ok then
+			for _, pc in Config_PLOTS() do
+				if (Vector2.new(x - pc.X, z - pc.Z)).Magnitude < (plotGap or 60) then
+					ok = false
+				end
+			end
+		end
+		if ok and (Vector2.new(x - F.Cave[1], z - F.Cave[2])).Magnitude < F.Cave[3] + margin then
+			ok = false
+		end
+		if ok then
+			for _, s in Config_RIVALS() do
+				if (Vector2.new(x - s.Pos.X, z - s.Pos.Z)).Magnitude < 90 then
+					ok = false
+				end
+			end
+		end
+		if ok then
+			return x, z
+		end
+	end
+	return nil, nil
+end
+
+function ForestGen.plants(Soil)
+	local F = Config_FOREST()
+	local rng = Random.new(9090)
+	local P = folder("Plants")
+	for _, name in F.RegionOrder do
+		local reg = F.Regions[name]
+		local rects = reg.Rects
+		local pl = reg.Plants
+		local G = Instance.new("Folder")
+		G.Name = name
+		G.Parent = P
+		-- ferns
+		for i = 1, pl.Fern or 0 do
+			-- big ferns stay out of the colony plots so they never hide a nest
+			local x, z = freeSpot(rng, rects, 30, 280)
+			if x then
+				local y = Soil.surfaceHeight(x, z)
+				if not placeMesh("Fern", rng:NextNumber(12, 24), x, y - 2, z, CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), G) then
+					for k = 1, 6 do
+						local a = k / 6 * math.pi * 2
+						ball(mk("Part", { Name = "Frond", Size = Vector3.new(16, 2, 110), CFrame = CFrame.new(x, y + 30, z) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -50) * CFrame.Angles(0.35, 0, 0), Color = Color3.fromRGB(66, 120, 48), Material = M.SmoothPlastic, CanCollide = false, CanQuery = false }, G))
+					end
+				end
+			end
+			if i % 15 == 0 then
+				task.wait()
+			end
+		end
+		-- mushrooms (red fly agarics and brown clusters)
+		for i = 1, pl.Mushroom or 0 do
+			local x, z = freeSpot(rng, rects, 12)
+			if x then
+				local y = Soil.surfaceHeight(x, z)
+				local red = rng:NextNumber() < 0.3
+				placeMesh(red and "FlyAgaric" or "MushroomCluster", red and rng:NextNumber(4, 9) or rng:NextNumber(5, 12), x, y - 1, z, CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), G)
+			end
+			if i % 20 == 0 then
+				task.wait()
+			end
+		end
+		-- rare glowing mushrooms
+		for i = 1, pl.Glow or 0 do
+			local x, z = freeSpot(rng, rects, 20)
+			if x then
+				glowMushroom(Soil, rng, x, z, G, i % 2 == 0)
+			end
+		end
+		-- fallen leaves
+		for i = 1, pl.Leaf or 0 do
+			local x, z = freeSpot(rng, rects, 6)
+			if x then
+				local y = Soil.surfaceHeight(x, z)
+				local p = placeMesh("Leaf", rng:NextNumber(12, 22), x, y, z, CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * CFrame.Angles(math.pi / 2 + rng:NextNumber(-0.12, 0.12), 0, rng:NextNumber(-0.1, 0.1)), G)
+				if p then
+					p.CFrame = CFrame.new(x, y + 0.4, z) * p.CFrame.Rotation
+				end
+			end
+			if i % 40 == 0 then
+				task.wait()
+			end
+		end
+		-- acorns under the oaks, pine cones under the pines
+		for _ = 1, pl.Acorn or 0 do
+			local x, z = freeSpot(rng, rects, 8)
+			if x then
+				local y = Soil.surfaceHeight(x, z)
+				placeMesh("Acorn", rng:NextNumber(4, 5.5), x, y - 1, z, CFrame.Angles(0, rng:NextNumber(0, 6.28), 0) * CFrame.Angles(rng:NextNumber() < 0.6 and math.pi / 2 or 0, 0, 0), G)
+			end
+		end
+		for _ = 1, pl.Cone or 0 do
+			local x, z = freeSpot(rng, rects, 8)
+			if x then
+				local y = Soil.surfaceHeight(x, z)
+				local yaw = CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+				if not placeMesh("PineCone", rng:NextNumber(7, 11), x, y - 1, z, yaw, G) then
+					-- a simple pine cone: stacked woody scales lying on its side
+					local len = rng:NextNumber(30, 46)
+					local base = CFrame.new(x, y + len * 0.18, z) * yaw
+					for k = 0, 4 do
+						local w = len * (0.42 - math.abs(k - 1.6) * 0.07)
+						ball(mk("Part", { Name = "ConeScale", Size = Vector3.new(len * 0.24, w, w), CFrame = base * CFrame.new(-len * 0.4 + k * len * 0.2, 0, 0), Color = Color3.fromRGB(122 - k * 6, 82, 52), Material = M.Wood, CanCollide = false, CanQuery = false }, G))
+					end
+				end
+			end
+		end
+		-- wildflowers
+		for _ = 1, pl.Flower or 0 do
+			local x, z = freeSpot(rng, rects, 10)
+			if x then
+				flower(Soil, rng, x, z, G)
+			end
+		end
+		task.wait()
+	end
+	-- fallen twigs and branches on the forest floor
+	local T = folder("Twigs")
+	for _ = 1, 46 do
+		local x, z = freeSpot(rng, { { -1450, -1450, 1450, 1450 } }, 20)
+		if x then
+			local len, d = rng:NextNumber(60, 220), rng:NextNumber(5, 12)
+			local y = Soil.surfaceHeight(x, z) + d * 0.3
+			local cf = CFrame.new(x, y, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+			local col = Color3.fromRGB(96 + rng:NextInteger(-12, 12), 76, 58)
+			mk("Part", { Name = "Twig", Shape = Enum.PartType.Cylinder, Size = Vector3.new(len, d, d), CFrame = cf, Color = col, Material = M.Wood, CanCollide = true }, T)
+			local s = cf * CFrame.new(rng:NextNumber(-len * 0.3, len * 0.3), 0, 0)
+			mk("Part", { Name = "Twig", Shape = Enum.PartType.Cylinder, Size = Vector3.new(len * 0.35, d * 0.55, d * 0.55), CFrame = s * CFrame.Angles(0, rng:NextNumber(0.5, 1.0), 0) * CFrame.new(len * 0.17, 0, 0), Color = col, Material = M.Wood, CanCollide = false }, T)
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- grass
+-- keep grass where the region has it (thick in the clearing, sparse under the
+-- big trees), recolour it to deep forest greens, clear it from trunks and water
+function ForestGen.grass(from: number?, to: number?)
+	local F = Config_FOREST()
+	local grass = workspace.World:FindFirstChild("Grass")
+	if not grass then
+		return 0
+	end
+	local list = grass:GetDescendants()
+	local count = 0
+	for i = from or 1, math.min(to or #list, #list) do
+		local p = list[i]
+		if p:IsA("BasePart") and p.Parent then
+			local pos = p.Position
+			local cx, cz = math.floor(pos.X / 16), math.floor(pos.Z / 16)
+			local h = (math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453) % 1 -- the same for a whole clump
+			local region = F.Regions[Forest.regionAt(pos.X, pos.Z)]
+			if h > region.Grass or Forest.blocked(pos.X, pos.Z, 4) or Forest.isWater(pos.X, pos.Z, 4) then
+				p:Destroy()
+				count += 1
+			else
+				local c = p.Color
+				local sunny = region == F.Regions.Clearing
+				local k = sunny and 0.15 or 0.35
+				p.Color = c:Lerp(sunny and Color3.fromRGB(110, 150, 58) or Color3.fromRGB(58, 96, 40), k)
+			end
+		end
+		if i % 2000 == 0 then
+			task.wait()
+		end
+	end
+	return #list
+end
+
+-- ---------------------------------------------------------------- light and air
+function ForestGen.lighting()
+	Lighting.ClockTime = 10.2
+	Lighting.GeographicLatitude = 38
+	Lighting.Ambient = Color3.fromRGB(50, 56, 42)
+	Lighting.OutdoorAmbient = Color3.fromRGB(104, 118, 94)
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 0.5
+	Lighting.ShadowSoftness = 0.18
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+	atm.Density, atm.Offset, atm.Glare, atm.Haze = 0.36, 0.08, 0.35, 1.9
+	atm.Color, atm.Decay = Color3.fromRGB(190, 208, 182), Color3.fromRGB(88, 108, 80)
+	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect", Lighting)
+	rays.Intensity, rays.Spread = 0.1, 0.75
+	local cc = Lighting:FindFirstChild("ColorGrade") or Instance.new("ColorCorrectionEffect")
+	cc.Name = "ColorGrade"
+	cc.Saturation, cc.Contrast, cc.TintColor = 0.12, 0.08, Color3.fromRGB(248, 252, 236)
+	cc.Parent = Lighting
+end
+
+-- ---------------------------------------------------------------- steps
+
+-- runs one step; "terrain" takes chunk indices (from, to) and returns the chunk count
+function ForestGen.step(WorldGen, Soil, Config, step: string, from: number?, to: number?): number
+	CFG = Config
+	if step == "clear" then
+		ForestGen.clear()
+	elseif step == "terrain" then
+		ForestGen.terrainColors()
+		local list = WorldGen.chunkList(Config.WORLD.HalfSize)
+		for i = from or 1, math.min(to or #list, #list) do
+			WorldGen.terrainChunk(Soil, list[i][1], list[i][2])
+			if i % 3 == 0 then
+				task.wait()
+			end
+		end
+		return #list
+	elseif step == "water" then
+		ForestGen.water(Soil)
+	elseif step == "rocks" then
+		ForestGen.rocks(Soil)
+	elseif step == "trees" then
+		ForestGen.trees(Soil)
+	elseif step == "logs" then
+		ForestGen.logs(Soil)
+	elseif step == "plants" then
+		ForestGen.plants(Soil)
+	elseif step == "grass" then
+		return ForestGen.grass(from, to)
+	elseif step == "lighting" then
+		ForestGen.lighting()
+	elseif step == "done" then
+		workspace.World:SetAttribute("Forest", true)
+	end
+	return 0
+end
+
+function ForestGen.build(WorldGen, Soil, Config)
+	for _, s in ForestGen.STEPS do
+		ForestGen.step(WorldGen, Soil, Config, s)
+	end
+end
+
+return ForestGen
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX832B2992BD1C4CCBA2C63F34A35696E0"><Properties><string name="Name">Regions</string><ProtectedString name="Source"><![CDATA[-- Regions: exploring the forest. When the queen or one of her scouts first
+-- walks into a forest region, the colony discovers it: a message, a little
+-- food, and the region appears with its name on the map (saved).
+local Regions = {}
+local G, Config, Forest
+
+function Regions.init(g)
+	G = g
+	Config = g.Config
+	Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
+end
+
+function Regions.count(c): number
+	local n = 0
+	for _ in c.regions or {} do
+		n += 1
+	end
+	return n
+end
+
+local function discover(c, name: string, pos: Vector3, by: string)
+	c.regions = c.regions or {}
+	if c.regions[name] then
+		return
+	end
+	c.regions[name] = true
+	c.dirty = true
+	local r = Config.FOREST.Regions[name]
+	if name == "Woodland" then
+		return -- home: known from the start, no fanfare
+	end
+	c.food = math.min(c.foodCap, c.food + 15)
+	local n, total = Regions.count(c), #Config.FOREST.RegionOrder
+	G.toast(c.owner, string.format("New region found by %s: %s! %s (%d of %d regions, +15 food)", by, r.Display, r.Desc, n, total), "good")
+	G.event("discovery", pos, r.Display)
+	if G.Colony.checkAchievements then
+		G.Colony.checkAchievements(c)
+	end
+end
+
+-- every 2 seconds: where are the queen and the scouts?
+function Regions.tick(c)
+	c.regions = c.regions or {}
+	local char = c.owner and c.owner.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if root then
+		local p = root.Position
+		discover(c, Forest.regionAt(p.X, p.Z), p, "your queen")
+	end
+	for _, ant in c.ants do
+		if ant.caste == "Scout" and not ant.node then
+			local name = Forest.regionAt(ant.pos.X, ant.pos.Z)
+			if not c.regions[name] then
+				discover(c, name, ant.pos, "a scout")
+			end
+		end
+	end
+end
+
+function Regions.snapshot(c)
+	local list = {}
+	for name in c.regions or {} do
+		table.insert(list, name)
+	end
+	return list
+end
+
+return Regions
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXC09D67904C274D729F8CEFDF15251FC9"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBX5A4D2F5B28DE4301869FB5407838D3A4"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX9173E789A7A44EBBB3E72D5E05530028"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX255E6E04861A4B2A804263C948E16083"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBXEC72B8C2AEE94DE6936420C689325CC5"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptContext = game:GetService("ScriptContext")
@@ -13079,6 +14402,6 @@ ScriptContext.Error:Connect(function(message, trace, src)
 	end
 end)
 
-UI.toast("Welcome, Queen! Find a spot in your patch of the lawn and hold F to dig.", "goal")
-]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX8BA96258FD5E41469BBF548A7F487DF3"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBXB332EE6D0E87497D8AEE11B464A9CBAE"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+UI.toast("Welcome, Queen! Find a spot in your patch of the forest floor and hold F to dig.", "goal")
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBXF13CCFC97C834899A05A2792EEA3B4B1"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX32E039D9F53A40239A0B16F95663E0A3"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

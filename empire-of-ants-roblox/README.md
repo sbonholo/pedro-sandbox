@@ -57,11 +57,22 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Robux shop: purchase ids are saved with the colony and checked before granting, so a purchase is never granted twice, even after a crash or rejoin. A purchase is saved right away before Roblox is told it was granted. If an ordered room cannot be dug, you get an Expansion room or an Egg Boost instead. Config.lua explains where to paste the Pass and Product ids.
 - UI: deep green accents (selected tabs and cards), soft gradients on panels and bars, accent line under panel titles.
 
+## The Forest (Dec 2026)
+The backyard is gone: the game now takes place on a giant forest floor (Config.FOREST, built by `server/ForestGen.lua`).
+- Colonies live in the Woodland Floor around the Mother Oak (trunk 190 wide; its long roots run along the paths between the four plots). Eight regions: Woodland Floor, Dense Forest, Ancient Forest (300-wide ancient trees, glowing mushrooms), Rocky Forest (boulders, crystal cave), Fallen Log Valley (giant fallen logs with moss and shelf fungus), Forest Stream (stream into a pond with lily pads, reeds and creek sounds), Mushroom Grove, Forest Clearing (tall grass, wildflowers).
+- 29 giant trees (oak, pine, birch, ancient) with bark ridges, roots, moss and branches; a ring of trees past the map edge; 9 old stumps; AI-made meshes for ferns, mushrooms, acorns and stumps.
+- Soil: the top layer changes by region (moss, leaf litter, mud, stone, grass) and tree roots (Tree root, digs at 0.35 speed) wind through the upper soil near big trees.
+- Food by region (acorns, berries, mushrooms, seeds, nectar, fallen fruit); the cookie event is now a giant crabapple falling from the trees.
+- Ants route around trunks, logs, stumps, the pond and the cave (`shared/Forest.lua` detour); bugs and raiders slide around them.
+- Exploring: the queen or a scout entering a new region discovers it (+15 food, saved, achievements Pathfinder and Forest Explorer). The map (M) shows discovered regions, the stream, pond, trees and logs.
+- Forest light: green haze, sun rays, softer shadows. Old backyard models are kept in `ServerStorage.BackyardBackup`.
+- Not built yet: Tropical and Mountain regions, new wildlife (centipedes, snails, mantises, wasps...), seasons, leaves covering entrances, region unlocks by progression.
+
 ## Next stages
 Phase B: backyard events (humans, mower, floods), rival personalities, colony stages, ant personalities, encyclopedia, seasons, day/night behavior, aphid farming, music, player alliances/trading/wars, game modes, endgame, daily rewards. Phase C: more species, deeper architecture, more wildlife, research tree, new backyard areas, server events, customization, advanced stats.
 
 ## For the next session
-- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop, Weather, Discoveries, Tutorial), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI, Settings).
+- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop, Weather, Discoveries, Tutorial, ForestGen, Regions), `src/shared` also has Forest (regions + obstacles), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI, Settings).
 - Snapshot record ids: ants 1-39999, rival ants 40001-49999, bugs 50001-57999, wild queens 58001-59999, raiders 60001+. Creature codes in `Config.SNAP`.
 - A smaller Studio place is grown in Edit mode with `WorldGen.expandStep` (terrain in chunk batches, then edges, landmarks, grass, extras, done); dug tunnels in the middle are untouched.
 - Studio test saves live in `ServerStorage.StudioSaves` (copy the Server value back to Edit before stopping a playtest).

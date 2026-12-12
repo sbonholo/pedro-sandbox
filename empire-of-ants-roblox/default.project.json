@@ -13,6 +13,9 @@
         },
         "AntRig": {
           "$path": "src/shared/AntRig.lua"
+        },
+        "Forest": {
+          "$path": "src/shared/Forest.lua"
         }
       },
       "EmpireClient": {
@@ -99,6 +102,12 @@
         },
         "Tutorial": {
           "$path": "src/server/Tutorial.lua"
+        },
+        "ForestGen": {
+          "$path": "src/server/ForestGen.lua"
+        },
+        "Regions": {
+          "$path": "src/server/Regions.lua"
         }
       }
     },

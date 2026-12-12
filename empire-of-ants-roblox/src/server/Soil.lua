@@ -1,8 +1,58 @@
--- Soil: the backyard ground model. Used to build the world and to refill
--- a colony's tunnels when its player leaves the server.
+-- Soil: the forest ground model. Used to build the world and to refill
+-- a colony's tunnels when its player leaves the server. The top layer
+-- changes with the forest region (moss, leaf litter, mud, stone, grass) and
+-- tree roots wind through the upper soil, thickest near the big trees.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Config"))
+local Forest = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Forest"))
+
 local Soil = {}
 
 local BEDROCK = -200
+
+-- per column: region ground mix and how close the nearest big tree is
+-- (cached for the last column, because the world is built column by column)
+local lastX, lastZ, lastInfo = nil, nil, nil
+local function column(x: number, z: number)
+	if x == lastX and z == lastZ then
+		return lastInfo
+	end
+	local region = Config.FOREST.Regions[Forest.regionAt(x, z)]
+	local near = 0
+	for _, t in Config.FOREST.Trees do
+		local d = math.sqrt((x - t[1]) ^ 2 + (z - t[2]) ^ 2)
+		local reach = t[3] * 3.2
+		if d < reach then
+			near = math.max(near, 1 - d / reach)
+		end
+	end
+	lastX, lastZ = x, z
+	lastInfo = { ground = region.Ground, near = near, wet = Forest.isWater(x, z, 46) }
+	return lastInfo
+end
+
+-- top layer of the forest floor for this column
+local function topMaterial(x: number, z: number, info): Enum.Material
+	local g = info.ground
+	local n = (math.noise(x / 70, z / 70, 21.7) + 1) / 2 -- 0..1 patches
+	local n2 = (math.noise(x / 33, z / 33, 5.3) + 1) / 2
+	if info.wet then
+		return Enum.Material.Mud
+	end
+	if g.Rock and n2 > 1 - g.Rock then
+		return n > 0.5 and Enum.Material.Slate or Enum.Material.Rock
+	end
+	if g.Grass and n > 1 - g.Grass then
+		return Enum.Material.Grass
+	end
+	if g.Moss and n < g.Moss then
+		return Enum.Material.LeafyGrass -- moss
+	end
+	if g.Mud and n2 < g.Mud then
+		return Enum.Material.Mud
+	end
+	return Enum.Material.Ground -- leaf litter
+end
 
 function Soil.surfaceHeight(x: number, z: number): number
 	return math.noise(x / 140, z / 140, 1.3) * 4 + math.noise(x / 45, z / 45, 7.1) * 1.6 + math.noise(x / 15, z / 15, 3.3) * 0.4
@@ -14,11 +64,16 @@ function Soil.materialAt(x: number, y: number, z: number, h: number): Enum.Mater
 		return Enum.Material.Basalt
 	end
 	local d = h - y
+	local info = column(x, z)
 	if d < 3 then
-		if math.noise(x / 60, z / 60, 21.7) > 0.32 then
-			return Enum.Material.Mud
+		return topMaterial(x, z, info)
+	end
+	-- tree roots: winding tubes in the upper soil, thicker near big trees
+	if d < 70 and info.near > 0 then
+		local tube = math.abs(math.noise(x / 46, y / 26, z / 46 + 311))
+		if tube < 0.018 + 0.06 * info.near * (1 - d / 70) then
+			return Enum.Material.WoodPlanks -- (terrain has no plain Wood)
 		end
-		return Enum.Material.Ground
 	end
 	if d > 4 and math.noise(x / 13, y / 11, z / 13 + 77) > 0.55 then
 		return Enum.Material.Rock -- buried pebbles

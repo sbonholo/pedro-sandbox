@@ -22,6 +22,8 @@ function Critters.init(g)
 	Food = g.Food
 end
 
+local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
+
 local function groundAt(x: number, z: number): Vector3
 	local y0 = Soil.surfaceHeight(x, z)
 	local hit = workspace:Raycast(Vector3.new(x, y0 + 40, z), Vector3.new(0, -80, 0), terrainOnly)
@@ -160,6 +162,7 @@ local function stepToward(b, target: Vector3, speed: number, dt: number): boolea
 	local step = math.min(speed * dt, dist)
 	local nx, nz = b.pos.X + d.X / dist * step, b.pos.Z + d.Z / dist * step
 	nx, nz = math.clamp(nx, -lim(), lim()), math.clamp(nz, -lim(), lim())
+	nx, nz = Forest.pushOut(nx, nz, 2) -- slide around tree trunks and logs
 	local g = groundAt(nx, nz)
 	b.ground = g.Y
 	b.pos = Vector3.new(nx, g.Y + b.altitude, nz)
