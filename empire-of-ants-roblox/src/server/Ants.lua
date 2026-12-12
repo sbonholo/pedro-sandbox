@@ -11,7 +11,6 @@ local all = {} -- [id] = ant
 local nextId = 1
 local rng = Random.new()
 
-local CASTE_CODE -- filled from Config.SNAP_CODE in init
 
 local terrainOnly = RaycastParams.new()
 terrainOnly.FilterType = Enum.RaycastFilterType.Include
@@ -23,7 +22,16 @@ function Ants.init(g)
 	Soil = g.Soil
 	Colony = g.Colony
 	Food = g.Food
-	CASTE_CODE = Config.SNAP_CODE
+end
+
+-- the colony's species stats (speed, bite, health, digging, breeding, carrying)
+local function sp(c)
+	return Config.SPECIES[c.species] or Config.SPECIES.Garden
+end
+Ants.speciesOf = sp
+
+local function maxHpOf(c, caste: string): number
+	return Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)) * (sp(c).HP or 1)
 end
 
 local function groundAt(x: number, z: number): Vector3
@@ -34,7 +42,7 @@ end
 
 local function speedOf(ant): number
 	local boost = (ant.fleeT and ant.fleeT > 0) and 1.4 or 1
-	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost * (sp(ant.colony).Speed or 1)
 end
 
 -- ---------------------------------------------------------------- spawn / remove
@@ -56,8 +64,9 @@ function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
 		wait = rng:NextNumber(0.5, 2),
 		pi = 1,
 		scanT = 0,
-		hp = Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)),
+		hp = maxHpOf(c, caste),
 	}
+	ant.maxHp = ant.hp
 	all[id] = ant
 	table.insert(c.ants, ant)
 	c.counts[caste] = (c.counts[caste] or 0) + 1
@@ -90,6 +99,14 @@ function Ants.kill(ant, killer: string?)
 	c.dirty = true
 	G.event("death", ant.pos, ant.caste)
 	local now = os.clock()
+	-- nestmates remember where one of them was killed and avoid it for a while
+	if not ant.node then
+		c.dangerSpots = c.dangerSpots or {}
+		table.insert(c.dangerSpots, { pos = ant.pos, untilT = now + Config.SMART.DangerMemory })
+		if #c.dangerSpots > 12 then
+			table.remove(c.dangerSpots, 1)
+		end
+	end
 	if ant.caste == "Queen" then
 		G.toast(c.owner, "A helper queen was killed" .. (killer and (" by a " .. killer) or "") .. "!", "warn")
 	elseif now - (c.lastDeathToast or 0) > 6 then
@@ -119,7 +136,29 @@ function Ants.applyArmor(c, oldLevel: number, newLevel: number)
 	local k = (1 + 0.25 * newLevel) / (1 + 0.25 * oldLevel)
 	for _, ant in c.ants do
 		ant.hp *= k
+		ant.maxHp = (ant.maxHp or ant.hp) * k
 	end
+end
+
+-- the colony switched species: health follows the new species
+function Ants.applySpecies(c, oldKey: string, newKey: string)
+	local old = Config.SPECIES[oldKey] or Config.SPECIES.Garden
+	local new = Config.SPECIES[newKey] or Config.SPECIES.Garden
+	local k = (new.HP or 1) / (old.HP or 1)
+	for _, ant in c.ants do
+		ant.hp *= k
+		ant.maxHp = (ant.maxHp or ant.hp) * k
+	end
+end
+
+local function inDanger(c, pos: Vector3): boolean
+	local now = os.clock()
+	for _, d in c.dangerSpots or {} do
+		if d.untilT > now and Vector3.new(d.pos.X - pos.X, 0, d.pos.Z - pos.Z).Magnitude < Config.SMART.DangerRadius then
+			return true
+		end
+	end
+	return false
 end
 
 -- tunnels were filled in: ants standing in or walking through them move on
@@ -367,13 +406,13 @@ local function decideSoldier(ant)
 			ant.task = "Guard"
 			return
 		end
-	elseif cmd == "Attack" then
-		local rc = G.Rivals.nearestNest(c.origin)
+	elseif cmd == "Attack" or cmd == "Steal" then
+		local rc = cmd == "Steal" and G.Rivals.getNest(c.lootNest) or G.Rivals.getNest(c.attackNest) or (cmd == "Attack" and G.Rivals.nearestEnemyNest(c))
 		if rc then
 			local a = (ant.id % 12) / 12 * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
-			local d = rng:NextNumber(3, 8)
+			local d = cmd == "Steal" and rng:NextNumber(8, 16) or rng:NextNumber(3, 8)
 			if Ants.goSurface(ant, groundAt(rc.pos.X + math.cos(a) * d, rc.pos.Z + math.sin(a) * d)) then
-				ant.task = "Storm"
+				ant.task = cmd == "Steal" and "Escort" or "Storm"
 				ant.stormNest = rc.id
 				return
 			end
@@ -440,8 +479,16 @@ end
 
 local function decide(ant)
 	local c = ant.colony
-	if ant.caste == "Soldier" then
+	if ant.cfg.Fighter then
 		return decideSoldier(ant)
+	end
+	-- hurt ants rest in a chamber until they heal
+	if ant.hp < (ant.maxHp or ant.hp) * Config.SMART.HealBelow then
+		local ch = randomChamber(c)
+		if ch and Ants.goChamber(ant, ch, true) then
+			ant.task = "Heal"
+			return
+		end
 	end
 	if ant.caste == "Queen" then
 		-- helper queens stay in the Queen Chamber and lay eggs
@@ -497,9 +544,28 @@ local function decide(ant)
 			return
 		end
 	end
-	-- 3) forage known food, or explore to find some
+	-- 3) food raid: carry food out of a rival nest while the soldiers fight
+	if ant.caste == "Worker" and c.lootNest then
+		local rc = G.Rivals.getNest(c.lootNest)
+		local busy = countTask(c, "Loot") + countTask(c, "LootHome")
+		if rc and busy < math.min(14, math.max(2, math.floor(c.counts.Worker * 0.2))) and rng:NextNumber() < 0.7 then
+			local a = rng:NextNumber(0, math.pi * 2)
+			local d = rng:NextNumber(3, 6)
+			if Ants.goSurface(ant, groundAt(rc.pos.X + math.cos(a) * d, rc.pos.Z + math.sin(a) * d)) then
+				ant.task = "Loot"
+				return
+			end
+		end
+	end
+	-- 4) forage known food, or explore to find some
 	if c.food < c.foodCap - 1 then
-		local list = knownFoods(c)
+		local list = {}
+		for _, f in knownFoods(c) do
+			-- smart: skip food where a nestmate was just killed
+			if not inDanger(c, f.pos) then
+				table.insert(list, f)
+			end
+		end
 		local workers = c.counts.Worker
 		-- a few workers keep exploring so the colony's territory keeps growing
 		if #list > 0 and workers >= 4 and countTask(c, "Explore") < math.floor(workers / 5) and rng:NextNumber() < 0.3 then
@@ -508,7 +574,10 @@ local function decide(ant)
 			end
 		end
 		if #list > 0 then
-			if countTask(c, "ToFood") + countTask(c, "ReturnFood") < math.max(1, math.ceil(workers * 0.75)) then
+			-- smart: more foragers when food is low, more nurses and diggers when it is plenty
+			local fill = c.food / math.max(1, c.foodCap)
+			local share = fill < 0.3 and 0.9 or fill < 0.7 and 0.7 or 0.45
+			if countTask(c, "ToFood") + countTask(c, "ReturnFood") < math.max(1, math.ceil(workers * share)) then
 				table.sort(list, function(x, y)
 					return (x.pos - c.origin).Magnitude < (y.pos - c.origin).Magnitude
 				end)
@@ -523,7 +592,7 @@ local function decide(ant)
 			end
 		end
 	end
-	-- 4) nurse brood or rest in a chamber
+	-- 5) nurse brood or rest in a chamber
 	local target
 	if #c.brood > 0 and rng:NextNumber() < 0.6 then
 		target = randomChamber(c, "Nursery") or randomChamber(c, "Queen")
@@ -567,9 +636,10 @@ local function onArrive(ant)
 			end
 		end
 		ant.task = "Idle"
-	elseif t == "ReturnFood" then
+	elseif t == "ReturnFood" or t == "LootHome" then
 		if ant.carry > 0 then
-			Colony.addFood(c, (ant.carryValue or 1) * (1 + 0.3 * (c.upgrades.Carry or 0)))
+			local stolen = t == "LootHome"
+			Colony.addFood(c, (ant.carryValue or 1) * (stolen and 1 or (1 + 0.3 * (c.upgrades.Carry or 0)) * (sp(c).Carry or 1)))
 			ant.carry = 0
 			ant.carryValue = nil
 			ant.wait = 0.6
@@ -651,8 +721,53 @@ local function onArrive(ant)
 		ant.carry = Config.FLAG.Fly
 		ant.flyDir = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
 		G.event("flight", ant.pos, "Princess")
-	elseif t == "Storm" then
+	elseif t == "Storm" or t == "Escort" then
 		ant.wait = rng:NextNumber(0.5, 1.5)
+		if t == "Escort" and not G.Rivals.getNest(c.lootNest) then
+			ant.task = "Idle"
+		end
+	elseif t == "Loot" then
+		local rc = G.Rivals.getNest(c.lootNest)
+		local take = rc and G.Rivals.steal(rc, Config.RIVALS.LootPerTrip * (sp(c).Carry or 1) * (1 + 0.3 * (c.upgrades.Carry or 0))) or 0
+		if take > 0 then
+			ant.carry = 3
+			ant.carryValue = take
+			ant.wait = 0.8
+			c.lootTaken = (c.lootTaken or 0) + take
+			local store = randomChamber(c, "Food") or Colony.findChamber(c, "Queen")
+			if store and Ants.goChamber(ant, store, true) then
+				ant.task = "LootHome"
+				return
+			end
+			Colony.addFood(c, take)
+			ant.carry = 0
+		elseif rc and c.lootNest == rc.id then
+			G.Colony.endLoot(c, "The " .. rc.display:lower() .. " nest has no food left.")
+		end
+		if not goHome(ant) then
+			ant.task = "Idle"
+		end
+	elseif t == "Heal" then
+		ant.task = ant.hp >= (ant.maxHp or ant.hp) * 0.95 and "Idle" or "Heal"
+		ant.wait = 2
+		if ant.task == "Heal" then
+			-- stay put while healing (re-check in a moment)
+			ant.path = { ant.pos }
+			ant.pathNodes = { ant.node or false }
+			ant.pi = 1
+		end
+	elseif t == "ClearHole" then
+		local e = ant.clearNode and c.nodes[ant.clearNode]
+		if e then
+			G.Colony.openEntrance(c, e)
+			if os.clock() - (c.lastClearToast or 0) > 30 then
+				c.lastClearToast = os.clock()
+				G.toast(c.owner, "Your workers dug a blocked entrance open again.", "info")
+			end
+		end
+		ant.clearNode = nil
+		ant.task = "Idle"
+		ant.wait = 1
 	elseif t == "Hunt" then
 		ant.legs = (ant.legs or 1) - 1
 		if ant.legs > 0 and Ants.goSurface(ant, exploreTarget(c, Config.PLOT_RADIUS * 1.3)) then
@@ -679,13 +794,29 @@ local function scan(ant)
 		return
 	end
 	-- soldiers go after raiders, rival ants and bugs to hunt
-	if ant.caste == "Soldier" and ant.task ~= "Fight" then
+	if ant.cfg.Fighter and ant.task ~= "Fight" then
 		local e = G.Enemies.threatFor(c, ant)
 		if e then
 			ant.task = "Fight"
 			ant.enemyId = e.id
 			ant.path = nil
 			ant.repathT = 0
+			-- smart: alarm scent calls nearby soldiers to the fight (not for small prey)
+			if not e.mod or e.mod ~= G.Critters then
+				local called = 0
+				for _, o in c.ants do
+					if called >= Config.SMART.AlarmRecruit then
+						break
+					end
+					if o ~= ant and o.cfg.Fighter and o.task ~= "Fight" and not o.node and (o.pos - ant.pos).Magnitude < Config.SMART.AlarmRange then
+						o.task = "Fight"
+						o.enemyId = e.id
+						o.path = nil
+						o.repathT = 0
+						called += 1
+					end
+				end
+			end
 			return
 		end
 	end
@@ -694,12 +825,12 @@ local function scan(ant)
 		return
 	end
 	-- workers and scouts run home when a raider or rival soldier is close
-	if ant.caste ~= "Soldier" and ant.task ~= "Fight" and (not ant.fleeT or ant.fleeT <= 0) then
-		local e = G.Enemies.nearestDanger(ant.pos, Config.RAIDS.WorkerFlee)
+	if not ant.cfg.Fighter and ant.task ~= "Fight" and ant.task ~= "Loot" and (not ant.fleeT or ant.fleeT <= 0) then
+		local e = G.Enemies.nearestDanger(ant.pos, Config.RAIDS.WorkerFlee, c)
 		if e then
 			ant.fleeT = 5
-			if ant.task == "DeliverBrood" or ant.task == "FetchBrood" then
-				-- keep the brood job, just hurry
+			if ant.task == "DeliverBrood" or ant.task == "FetchBrood" or ant.task == "ReturnFood" or ant.task == "LootHome" or ant.task == "Return" then
+				-- already heading home with something: keep the job, just hurry
 			elseif goHome(ant) then
 				return
 			end
@@ -720,7 +851,22 @@ local function scan(ant)
 	if f then
 		c.known[f.id] = true
 		c.dirty = true
-		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found " .. G.article(Config.FOOD[f.kind].Display:lower()) .. "! Workers will carry it home.", "good")
+		-- smart: big food gets a scent trail and the finder recruits helpers
+		local recruited = 0
+		if f.pieces >= Config.SMART.RecruitMinPieces then
+			local want = math.min(Config.SMART.RecruitMax, math.floor(f.pieces / 5))
+			for _, o in c.ants do
+				if recruited >= want then
+					break
+				end
+				if o.caste == "Worker" and o ~= ant and o.carry == 0 and (o.task == "Nurse" or o.task == "Wander" or o.task == "Idle") and not o.brood then
+					if goFood(o, f) then
+						recruited += 1
+					end
+				end
+			end
+		end
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found " .. G.article(Config.FOOD[f.kind].Display:lower()) .. "!" .. (recruited > 0 and (" She laid a scent trail and " .. recruited .. " workers are on their way.") or " Workers will carry it home."), "good")
 		if ant.caste == "Worker" and ant.task == "Explore" and ant.carry == 0 then
 			goFood(ant, f)
 		end
@@ -763,7 +909,17 @@ end
 local function fightStep(ant, dt: number)
 	local e = G.Enemies.get(ant.enemyId)
 	local c = ant.colony
-	local maxChase = ant.caste == "Soldier" and 220 or 40
+	local maxChase = ant.cfg.Fighter and 220 or 40
+	-- smart: a badly hurt worker gives up the fight and runs home
+	if not ant.cfg.Fighter and ant.hp < (ant.maxHp or ant.hp) * 0.3 then
+		ant.enemyId = nil
+		ant.carry = 0
+		ant.fleeT = 4
+		if not goHome(ant) then
+			ant.task = "Idle"
+		end
+		return
+	end
 	local gone = e and (e.flag == Config.FLAG.Fly or e.flag == Config.FLAG.Hidden)
 	if not e or e.hp <= 0 or gone or (e.pos - ant.pos).Magnitude > maxChase then
 		ant.task = "Idle"
@@ -781,7 +937,7 @@ local function fightStep(ant, dt: number)
 		if flat.Magnitude > 0.01 then
 			ant.yaw = math.atan2(-flat.X, -flat.Z)
 		end
-		G.Enemies.damage(e, ant.cfg.Damage * (1 + 0.25 * (c.upgrades.Jaws or 0)) * dt, ant)
+		G.Enemies.damage(e, ant.cfg.Damage * (1 + 0.25 * (c.upgrades.Jaws or 0)) * (sp(c).Bite or 1) * dt, ant)
 		return
 	end
 	ant.carry = 0
@@ -805,6 +961,10 @@ end
 local function step(ant, dt: number)
 	if ant.fleeT and ant.fleeT > 0 then
 		ant.fleeT -= dt
+	end
+	-- wounds heal slowly inside the nest
+	if ant.node and ant.maxHp and ant.hp < ant.maxHp then
+		ant.hp = math.min(ant.maxHp, ant.hp + ant.maxHp * Config.SMART.RegenPerSec * dt)
 	end
 	if ant.task == "Flying" then
 		-- a princess on her mating flight: up, up and away
@@ -864,6 +1024,34 @@ function Ants.tick(dt: number)
 	end
 end
 
+-- smart: send the nearest free worker to dig a blocked entrance open
+function Ants.sendClearer(c, entranceId: number): boolean
+	for _, ant in c.ants do
+		if ant.clearNode == entranceId then
+			return true
+		end
+	end
+	local best, bd = nil, math.huge
+	local e = c.nodes[entranceId]
+	if not e then
+		return false
+	end
+	for _, ant in c.ants do
+		if ant.caste == "Worker" and ant.node and ant.carry == 0 and not ant.brood and (ant.task == "Nurse" or ant.task == "Wander" or ant.task == "Idle") then
+			local d = (ant.pos - e.pos).Magnitude
+			if d < bd then
+				best, bd = ant, d
+			end
+		end
+	end
+	if best and Ants.goNode(best, entranceId) then
+		best.task = "ClearHole"
+		best.clearNode = entranceId
+		return true
+	end
+	return false
+end
+
 -- ---------------------------------------------------------------- snapshots
 local RECORD = 12
 local RANGE = 280
@@ -920,8 +1108,8 @@ function Ants.sendSnapshots()
 		end
 		for _, ant in all do
 			if near(ant.pos) then
-				local hp = ant.cfg.HP * (1 + 0.25 * (ant.colony.upgrades.Armor or 0))
-				table.insert(recs, { ant.id, CASTE_CODE[ant.caste] or 1, ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
+				local hp = ant.maxHp or maxHpOf(ant.colony, ant.caste)
+				table.insert(recs, { ant.id, Config.antCode(ant.colony.species, ant.caste), ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
 			end
 		end
 		local buf = buffer.create(2 + #recs * RECORD)

@@ -88,12 +88,13 @@ Config.BASE = {
 Config.CASTES = {
 	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, HP = 40, Damage = 3, Desc = "Collects food, raises brood, digs new rooms, carries soil to the ant hill." },
 	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, HP = 35, Damage = 3, Desc = "Explores far away and finds new food and prey." },
-	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 160, Damage = 20, Desc = "Huge head and jaws. Fights raiders and rival ants, hunts bugs for food." },
+	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 160, Damage = 20, Fighter = true, Desc = "Huge head and jaws. Fights raiders and rival ants, hunts bugs for food." },
+	SuperSoldier = { Display = "Super soldier", Scale = 0.85, Speed = 7.5, EggCost = 22, LarvaFood = 12, Level = 5, HP = 480, Damage = 55, Fighter = true, Pass = "SuperSoldiers", Desc = "A giant with a huge armored head. It plugs tunnels like a door and crushes raiders. Three soldiers in one." },
 	Princess = { Display = "Princess", Scale = 0.78, Speed = 7, EggCost = 30, LarvaFood = 12, Level = 4, HP = 70, Damage = 5, Winged = true, Desc = "Young winged queen. Flies away in the mating flight to start a new colony (+Legacy)." },
 	-- helper queens that joined your colony (not laid as eggs)
 	Queen = { Display = "Helper queen", Scale = 0.8, Speed = 5, EggCost = 0, LarvaFood = 0, Level = 99, HP = 300, Damage = 10, Desc = "A queen that joined your colony. She lays eggs by herself." },
 }
-Config.CASTE_ORDER = { "Worker", "Scout", "Soldier", "Princess" }
+Config.CASTE_ORDER = { "Worker", "Scout", "Soldier", "SuperSoldier", "Princess" }
 
 Config.BROOD = {
 	EggTime = 25,
@@ -154,28 +155,88 @@ Config.RAIDS = {
 Config.FOOD_TARGET_COUNT = 80 -- food sources kept on the lawn
 Config.FOOD_DISCOVER_RADIUS = 28
 
+-- Ant species. Players pick one when the game starts (switching keeps the
+-- colony). Stats are multipliers: 1 = normal. Size changes how big the ants
+-- look, Shape changes head/jaws/legs/gaster. Rival colonies use Fire and
+-- Carpenter.
 Config.SPECIES = {
 	Garden = {
-		Display = "Black Garden Ant",
-		Body = Color3.fromRGB(46, 35, 30),
-		Gaster = Color3.fromRGB(38, 30, 27),
-		Leg = Color3.fromRGB(70, 53, 42),
-		Mandible = Color3.fromRGB(96, 56, 32),
+		Display = "Black Garden Ant", Latin = "Lasius niger",
+		Body = Color3.fromRGB(46, 35, 30), Gaster = Color3.fromRGB(38, 30, 27), Leg = Color3.fromRGB(70, 53, 42), Mandible = Color3.fromRGB(96, 56, 32),
+		Speed = 1.0, Bite = 1.0, HP = 1.0, Dig = 1.15, Brood = 1.2, Carry = 1.0,
+		Fact = "The everyday backyard ant. Tough, busy and grows its colony fast.",
 	},
 	Fire = {
-		Display = "Red Fire Ant",
-		Body = Color3.fromRGB(150, 58, 30),
-		Gaster = Color3.fromRGB(70, 30, 22),
-		Leg = Color3.fromRGB(160, 76, 40),
-		Mandible = Color3.fromRGB(110, 40, 20),
+		Display = "Red Fire Ant", Latin = "Solenopsis invicta",
+		Body = Color3.fromRGB(150, 58, 30), Gaster = Color3.fromRGB(70, 30, 22), Leg = Color3.fromRGB(160, 76, 40), Mandible = Color3.fromRGB(110, 40, 20),
+		Speed = 1.05, Bite = 1.35, HP = 0.85, Dig = 1.0, Brood = 1.15, Carry = 0.9,
+		Fact = "A burning sting and huge colonies. Weak alone, scary in a crowd.",
 	},
 	Carpenter = {
-		Display = "Carpenter Ant",
-		Body = Color3.fromRGB(26, 24, 26),
-		Gaster = Color3.fromRGB(34, 30, 32),
-		Leg = Color3.fromRGB(110, 60, 36),
-		Mandible = Color3.fromRGB(70, 36, 22),
+		Display = "Carpenter Ant", Latin = "Camponotus pennsylvanicus",
+		Body = Color3.fromRGB(26, 24, 26), Gaster = Color3.fromRGB(34, 30, 32), Leg = Color3.fromRGB(110, 60, 36), Mandible = Color3.fromRGB(70, 36, 22),
+		Size = 1.15, Shape = { head = 1.08, mand = 1.1 },
+		Speed = 0.95, Bite = 1.15, HP = 1.3, Dig = 1.3, Brood = 0.85, Carry = 1.1,
+		Fact = "Big black ants that chew tunnels through wood. Strong but slow to grow.",
 	},
+	Leafcutter = {
+		Display = "Leafcutter Ant", Latin = "Atta cephalotes",
+		Body = Color3.fromRGB(150, 82, 40), Gaster = Color3.fromRGB(128, 66, 34), Leg = Color3.fromRGB(170, 98, 52), Mandible = Color3.fromRGB(90, 44, 20),
+		Size = 1.05, Shape = { head = 1.15, legs = 1.12, gaster = 0.85 },
+		Speed = 0.95, Bite = 0.9, HP = 0.95, Dig = 1.35, Brood = 1.1, Carry = 1.45,
+		Fact = "Farmers! They cut leaves to grow fungus and carry loads 20 times their weight.",
+	},
+	Army = {
+		Display = "Army Ant", Latin = "Eciton burchellii",
+		Body = Color3.fromRGB(122, 64, 38), Gaster = Color3.fromRGB(96, 50, 30), Leg = Color3.fromRGB(140, 80, 50), Mandible = Color3.fromRGB(60, 30, 18),
+		Shape = { mand = 1.55, legs = 1.12 },
+		Speed = 1.25, Bite = 1.3, HP = 1.0, Dig = 0.8, Brood = 1.25, Carry = 0.9,
+		Fact = "Fearless hunters that march in giant swarms and eat everything in their path.",
+	},
+	Bullet = {
+		Display = "Bullet Ant", Latin = "Paraponera clavata",
+		Body = Color3.fromRGB(58, 34, 26), Gaster = Color3.fromRGB(44, 26, 22), Leg = Color3.fromRGB(96, 56, 36), Mandible = Color3.fromRGB(40, 22, 16),
+		Size = 1.35, Shape = { thorax = 1.1 },
+		Speed = 0.95, Bite = 1.65, HP = 1.5, Dig = 0.9, Brood = 0.7, Carry = 1.0,
+		Fact = "The most painful sting of any insect. Few ants, but each one is a tank.",
+	},
+	Weaver = {
+		Display = "Weaver Ant", Latin = "Oecophylla smaragdina",
+		Body = Color3.fromRGB(214, 120, 40), Gaster = Color3.fromRGB(196, 132, 60), Leg = Color3.fromRGB(226, 146, 70), Mandible = Color3.fromRGB(120, 60, 20),
+		Size = 1.05, Shape = { legs = 1.22, gaster = 0.85 },
+		Speed = 1.25, Bite = 1.1, HP = 0.9, Dig = 0.85, Brood = 1.05, Carry = 1.1,
+		Fact = "Fast, agile acrobats that sew leaves together with silk to build nests.",
+	},
+	Harvester = {
+		Display = "Harvester Ant", Latin = "Pogonomyrmex barbatus",
+		Body = Color3.fromRGB(130, 46, 30), Gaster = Color3.fromRGB(110, 40, 28), Leg = Color3.fromRGB(150, 66, 44), Mandible = Color3.fromRGB(70, 26, 16),
+		Size = 1.1, Shape = { head = 1.12 },
+		Speed = 1.0, Bite = 1.05, HP = 1.15, Dig = 1.2, Brood = 0.95, Carry = 1.3,
+		Fact = "Seed collectors that stock huge food stores deep underground.",
+	},
+	Honeypot = {
+		Display = "Honeypot Ant", Latin = "Myrmecocystus mimicus",
+		Body = Color3.fromRGB(170, 120, 70), Gaster = Color3.fromRGB(230, 170, 60), Leg = Color3.fromRGB(186, 136, 84), Mandible = Color3.fromRGB(110, 70, 36),
+		Shape = { gaster = 1.3 },
+		Speed = 0.95, Bite = 0.9, HP = 1.0, Dig = 1.0, Brood = 1.0, Carry = 1.1, Storage = 1.6,
+		Fact = "Some workers become living honey jars, so the colony stores much more food.",
+	},
+	TrapJaw = {
+		Display = "Trap-jaw Ant", Latin = "Odontomachus bauri",
+		Body = Color3.fromRGB(110, 62, 34), Gaster = Color3.fromRGB(90, 50, 28), Leg = Color3.fromRGB(140, 86, 50), Mandible = Color3.fromRGB(150, 90, 40),
+		Size = 1.1, Shape = { head = 1.1, mand = 2.0 },
+		Speed = 1.15, Bite = 1.45, HP = 0.95, Dig = 0.95, Brood = 0.9, Carry = 1.0,
+		Fact = "The fastest jaws on Earth: they snap shut in less than a millisecond.",
+	},
+}
+Config.SPECIES_ORDER = { "Garden", "Fire", "Carpenter", "Leafcutter", "Army", "Bullet", "Weaver", "Harvester", "Honeypot", "TrapJaw" }
+Config.SPECIES_STATS = {
+	{ "Speed", "Speed" },
+	{ "Bite", "Strength" },
+	{ "HP", "Toughness" },
+	{ "Dig", "Digging" },
+	{ "Brood", "Breeding" },
+	{ "Carry", "Carrying" },
 }
 
 -- ---------------------------------------------------------------- wildlife
@@ -222,6 +283,46 @@ Config.RIVALS = {
 	RaidInterval = { 360, 560 },
 	RaidSize = { 4, 7 },
 	StormDamageEvery = 2.5, -- one rival ant dies per soldier this often while storming
+	StartFood = { 60, 140 }, -- food stored in a rival nest (you can steal it)
+	MaxFood = 400,
+	LootPerTrip = 5, -- food one worker steals per trip
+	LootTime = 180, -- a food raid lasts at most this long
+	AllyCostBase = 60, -- food gift to make a colony your ally
+	AllyCostPerAnt = 2,
+	AllyHelpers = 4, -- ally soldiers that come to help when you are attacked
+	AllyGiftEvery = { 150, 240 },
+	AllyGift = 12,
+	JointRaidSoldiers = 3, -- each ally sends this many soldiers to your raids
+}
+
+-- ---------------------------------------------------------------- smarter ants
+Config.SMART = {
+	HealBelow = 0.4, -- hurt ants go home to rest below this much health
+	RegenPerSec = 0.03, -- share of max health regained per second underground
+	RecruitMinPieces = 10, -- big food: the finder lays a scent trail and recruits helpers
+	RecruitMax = 6,
+	AlarmRange = 80, -- a fighting soldier calls nearby soldiers to help
+	AlarmRecruit = 3,
+	DangerMemory = 60, -- seconds workers avoid a spot where a nestmate was killed
+	DangerRadius = 26,
+	EntranceCheckEvery = 10,
+}
+
+-- ---------------------------------------------------------------- Robux shop
+-- Id = the Game Pass / Developer Product id from the Creator Dashboard
+-- (0 = not created yet). Price is what the shop shows; the real price is the
+-- one set on the dashboard. Everything is free for FREE_USERS.
+Config.SHOP = {
+	SuperSoldiers = { Kind = "Pass", Id = 0, Price = 149, Display = "Super Soldiers", Desc = "Unlock the giant super soldier egg type forever." },
+	OrderRoom = { Kind = "Product", Id = 0, Price = 49, Display = "Order a Room", Desc = "Pick a room. Up to 16 workers dig it for you right away, twice as fast." },
+	HelperQueen = { Kind = "Product", Id = 0, Price = 99, Display = "Helper Queen", Desc = "A young queen joins your colony now and lays eggs with you." },
+	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
+}
+Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
+Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion" }
+Config.EGG_BOOST_SECONDS = 600
+Config.FREE_USERS = {
+	[4873216920] = true, -- Pedro (the game's creator)
 }
 
 -- ---------------------------------------------------------------- mating flight
@@ -286,9 +387,27 @@ Config.SNAP = {
 	[18] = { Name = "CarpenterWorker", Kind = "Ant", Caste = "Worker", Species = "Carpenter", Scale = 0.48, Rival = true },
 	[19] = { Name = "CarpenterSoldier", Kind = "Ant", Caste = "Soldier", Species = "Carpenter", Scale = 0.69, Rival = true },
 }
+-- player ants: one code per species and caste (100 + species * 8 + caste)
+Config.PLAYER_CASTES = { "Worker", "Scout", "Soldier", "SuperSoldier", "Queen", "Princess" }
+for i, sp in Config.SPECIES_ORDER do
+	for j, caste in Config.PLAYER_CASTES do
+		local size = Config.SPECIES[sp].Size or 1
+		Config.SNAP[100 + (i - 1) * 8 + (j - 1)] = {
+			Name = "P_" .. sp .. "_" .. caste,
+			Kind = "Ant",
+			Caste = caste == "Princess" and "Queen" or caste,
+			Species = sp,
+			Scale = Config.CASTES[caste].Scale * size,
+			Wings = caste == "Princess" or nil,
+		}
+	end
+end
 Config.SNAP_CODE = {}
 for code, d in Config.SNAP do
 	Config.SNAP_CODE[d.Name] = code
+end
+function Config.antCode(species: string, caste: string): number
+	return Config.SNAP_CODE["P_" .. species .. "_" .. caste] or Config.SNAP_CODE["P_Garden_" .. caste] or 1
 end
 -- snapshot flags (byte 3): 1-5, 10, 12 food carried, 6-8 brood carried,
 -- 9 fighting, 11 soil pellet, 13 digging, 20 flying, 21 rolled up, 22 hidden

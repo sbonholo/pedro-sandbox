@@ -78,7 +78,16 @@ function Data.serialize(c)
 		nodes = nodes,
 		chambers = chambers,
 		brood = brood,
-		counts = { W = c.counts.Worker, S = c.counts.Scout, D = c.counts.Soldier, P = c.counts.Princess or 0, Q = c.counts.Queen or 0 },
+		counts = { W = c.counts.Worker, S = c.counts.Scout, D = c.counts.Soldier, X = c.counts.SuperSoldier or 0, P = c.counts.Princess or 0, Q = c.counts.Queen or 0 },
+		allies = (function()
+			local list = {}
+			for site in c.allies or {} do
+				table.insert(list, site)
+			end
+			return list
+		end)(),
+		boostUntil = c.boostUntil or 0,
+		stolen = math.floor(c.stolenTotal or 0),
 		legacy = c.legacy or 0,
 		conquests = c.conquests or 0,
 		excavated = c.excavated or 0,
@@ -169,6 +178,17 @@ function Data.restore(c, d)
 	c.conquests = tonumber(d.conquests) or 0
 	c.excavated = tonumber(d.excavated) or 0
 	c.autoBuild = d.autoBuild ~= false
+	c.allies = {}
+	for _, site in (type(d.allies) == "table" and d.allies or {}) do
+		if type(site) == "number" and Config.RIVALS.Sites[site] then
+			c.allies[site] = true
+		end
+	end
+	c.boostUntil = tonumber(d.boostUntil) or 0
+	if c.boostUntil < os.time() then
+		c.boostUntil = 0
+	end
+	c.stolenTotal = tonumber(d.stolen) or 0
 	-- tunnels: carve them back out of the soil
 	local terrain = workspace.Terrain
 	for i, n in d.nodes or {} do
@@ -245,7 +265,7 @@ function Data.restore(c, d)
 		end
 	end
 	local counts = d.counts or {}
-	local spawnList = { { "Worker", counts.W or 0 }, { "Scout", counts.S or 0 }, { "Soldier", counts.D or 0 }, { "Princess", counts.P or 0 } }
+	local spawnList = { { "Worker", counts.W or 0 }, { "Scout", counts.S or 0 }, { "Soldier", counts.D or 0 }, { "SuperSoldier", counts.X or 0 }, { "Princess", counts.P or 0 } }
 	local rng = Random.new()
 	for _, pair in spawnList do
 		for _ = 1, pair[2] do

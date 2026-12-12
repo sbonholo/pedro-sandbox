@@ -84,6 +84,9 @@
         },
         "Data": {
           "$path": "src/server/Data.lua"
+        },
+        "Shop": {
+          "$path": "src/server/Shop.lua"
         }
       }
     },

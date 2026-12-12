@@ -47,7 +47,7 @@ function Enemies.threatFor(c, ant)
 	if e then
 		return e
 	end
-	if c.soldierCmd ~= "Queen" and c.soldierCmd ~= "Attack" then
+	if c.soldierCmd ~= "Queen" and c.soldierCmd ~= "Attack" and c.soldierCmd ~= "Steal" then
 		local range = c.soldierCmd == "Hunt" and Config.WILDLIFE.SoldierHuntRange * 2 or Config.WILDLIFE.SoldierHuntRange
 		return G.Critters.findPrey(pos, range, false)
 	end
@@ -55,16 +55,16 @@ function Enemies.threatFor(c, ant)
 end
 
 -- the closest thing a worker should run from
-function Enemies.nearestDanger(pos: Vector3, range: number)
+function Enemies.nearestDanger(pos: Vector3, range: number, c)
 	local e = G.Raiders.nearest(pos, range)
 	if e then
 		return e
 	end
-	return G.Rivals.nearestSoldier(pos, range)
+	return G.Rivals.nearestSoldier(pos, range, c)
 end
 
 -- the closest thing the queen can bite with E
-function Enemies.nearestBiteable(pos: Vector3, range: number)
+function Enemies.nearestBiteable(pos: Vector3, range: number, c)
 	local best, bd = nil, range
 	local function consider(e)
 		if e and e.hp > 0 then
@@ -75,7 +75,7 @@ function Enemies.nearestBiteable(pos: Vector3, range: number)
 		end
 	end
 	consider(G.Raiders.nearest(pos, range))
-	consider(G.Rivals.nearestAnt(pos, range))
+	consider(G.Rivals.nearestAnt(pos, range, c))
 	consider(G.Critters.findPrey(pos, range, true))
 	return best
 end
@@ -91,10 +91,10 @@ function Enemies.queenBite(player: Player)
 	if not root then
 		return
 	end
-	local e = Enemies.nearestBiteable(root.Position, 7)
+	local c = G.Colony.get(player)
+	local e = Enemies.nearestBiteable(root.Position, 7, c)
 	if e then
 		lastBite[player] = now
-		local c = G.Colony.get(player)
 		local mult = 1 + 0.4 * (c and c.upgrades.QueenBite or 0)
 		Enemies.damage(e, Config.RAIDS.QueenBite * mult, { colony = c, queen = true })
 		char:SetAttribute("BiteUntil", workspace:GetServerTimeNow() + 0.4)

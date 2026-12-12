@@ -4,6 +4,10 @@
 -- player colony. Players can send their soldiers to storm a rival nest: kill
 -- the guards, then fight inside until the colony falls. The winner carries
 -- home the loot and the pupae, which hatch as new workers.
+-- Diplomacy: a colony can also be raided just for its food (workers carry it
+-- home while soldiers fight the guards), or made an ally with a gift of food.
+-- Allies never attack you, help fight raiders at your nest, send food gifts
+-- and join your raids on other nests.
 local Rivals = {}
 local G, Config, Soil, Colony, Food
 
@@ -42,6 +46,11 @@ end
 
 function Rivals.getAnt(id: number)
 	return ants[id]
+end
+
+-- alliances are kept per nest site, so they last while that colony lives
+function Rivals.isAlly(rc, c): boolean
+	return rc ~= nil and c ~= nil and c.allies ~= nil and c.allies[rc.site] == true
 end
 
 function Rivals.ants()
@@ -84,7 +93,7 @@ end
 
 local function refreshLabel(rc)
 	if rc.labelText then
-		rc.labelText.Text = string.format("%s nest  (%d ants)", rc.display, math.max(0, math.floor(rc.pop)))
+		rc.labelText.Text = string.format("%s nest  (%d ants, %d food)", rc.display, math.max(0, math.floor(rc.pop)), math.floor(rc.food))
 	end
 end
 
@@ -98,7 +107,7 @@ function Rivals.found(siteIndex: number)
 		display = Config.SPECIES[site.Species].Display,
 		pos = pos,
 		pop = rng:NextInteger(Config.RIVALS.StartPop[1], Config.RIVALS.StartPop[2]),
-		food = 20,
+		food = rng:NextInteger(Config.RIVALS.StartFood[1], Config.RIVALS.StartFood[2]),
 		growT = 0,
 		alive = true,
 		nextRaid = os.clock() + rng:NextNumber(Config.RIVALS.RaidInterval[1], Config.RIVALS.RaidInterval[2]),
@@ -153,7 +162,22 @@ function Rivals.nearestNest(pos: Vector3)
 end
 
 function Rivals.getNest(id: number?)
-	return id and nests[id] or nil
+	local rc = id and nests[id] or nil
+	return rc and rc.alive and rc or nil
+end
+
+-- the closest colony that is not your ally
+function Rivals.nearestEnemyNest(c)
+	local best, bd = nil, math.huge
+	for _, rc in nests do
+		if rc.alive and not Rivals.isAlly(rc, c) then
+			local d = flat(rc.pos, c.origin)
+			if d < bd then
+				best, bd = rc, d
+			end
+		end
+	end
+	return best
 end
 
 -- ---------------------------------------------------------------- ants
@@ -220,6 +244,9 @@ local function findTarget(a, range: number, around: Vector3?)
 	local best, bd, isQueen = nil, range, false
 	local center = around or a.pos
 	for _, c in Colony.colonies do
+		if Rivals.isAlly(a.nest, c) then
+			continue
+		end
 		for _, ant in c.ants do
 			if not ant.node and not ant.dead and ant.task ~= "Flying" then
 				local d = flat(ant.pos, a.pos)
@@ -249,6 +276,13 @@ local function targetPos(t, isQueen: boolean): Vector3?
 		local root = t.Parent and t.Parent:FindFirstChild("HumanoidRootPart")
 		return root and t.Health > 0 and root.Position or nil
 	end
+	if t.mod then
+		-- a raider or another rival ant (allies fighting for you)
+		if t.hp <= 0 or (t.mod == Rivals and ants[t.id] ~= t) then
+			return nil
+		end
+		return t.pos
+	end
 	if t.dead or t.node then
 		return nil -- gone, or safe inside the tunnels
 	end
@@ -275,6 +309,10 @@ local function bite(a, t, isQueen: boolean)
 		end
 		return
 	end
+	if t.mod then
+		t.mod.damage(t, a.damage, a)
+		return
+	end
 	t.hp -= a.damage
 	if t.hp <= 0 then
 		G.Ants.kill(t, a.nest.display:lower())
@@ -294,13 +332,57 @@ local function nearestFood(rc)
 	return best
 end
 
-local function nearestEnemySoldier(pos: Vector3, range: number)
+local function nearestEnemySoldier(rc, pos: Vector3, range: number)
 	for _, c in Colony.colonies do
+		if Rivals.isAlly(rc, c) then
+			continue
+		end
 		for _, ant in c.ants do
-			if ant.caste == "Soldier" and not ant.node and flat(ant.pos, pos) < range then
+			if ant.cfg.Fighter and not ant.node and flat(ant.pos, pos) < range then
 				return ant
 			end
 		end
+	end
+	return nil
+end
+
+-- what an ally soldier helping a player should bite
+local function enemyForHelper(a)
+	if a.task == "Help" then
+		local c = a.helpColony
+		if not c then
+			return nil
+		end
+		local best, bd = nil, 70
+		for _, e in G.Raiders.list() do
+			if e.colony == c and e.hp > 0 then
+				local d = flat(e.pos, a.pos)
+				if d < bd then
+					best, bd = e, d
+				end
+			end
+		end
+		for _, o in ants do
+			if o.nest ~= a.nest and o.hp > 0 and o.raidColony == c then
+				local d = flat(o.pos, a.pos)
+				if d < bd then
+					best, bd = o, d
+				end
+			end
+		end
+		return best
+	elseif a.task == "AllyRaid" then
+		local tn = a.raidNest
+		local best, bd = nil, 40
+		for _, o in ants do
+			if o.nest == tn and o.hp > 0 then
+				local d = flat(o.pos, a.pos)
+				if d < bd then
+					best, bd = o, d
+				end
+			end
+		end
+		return best
 	end
 	return nil
 end
@@ -319,7 +401,16 @@ local function stepAnt(a, dt: number)
 	-- look around
 	if a.thinkT <= 0 and a.task ~= "Fight" then
 		a.thinkT = 0.4
-		if a.role == "Soldier" then
+		if a.task == "Help" or a.task == "AllyRaid" then
+			local t = enemyForHelper(a)
+			if t then
+				a.backTask = a.task
+				a.task = "Fight"
+				a.target, a.targetQueen = t, false
+			end
+		elseif a.task == "Gift" then
+			-- gift bearers just walk
+		elseif a.role == "Soldier" then
 			local range = a.task == "Guard" and 30 or 22
 			local t, isQueen = findTarget(a, range, a.task == "Guard" and rc.pos or nil)
 			if t then
@@ -328,7 +419,7 @@ local function stepAnt(a, dt: number)
 				a.target, a.targetQueen = t, isQueen
 			end
 		else
-			local s = nearestEnemySoldier(a.pos, 12)
+			local s = nearestEnemySoldier(rc, a.pos, 12)
 			if s and a.task ~= "Return" then
 				a.task = "Return"
 				a.wait = 0
@@ -406,6 +497,48 @@ local function stepAnt(a, dt: number)
 			a.goal = rc.pos + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
 			a.wait = rng:NextNumber(1, 4)
 		end
+	elseif a.task == "Help" then
+		-- an ally soldier guarding a player's nest until the danger is gone
+		local c = a.helpColony
+		local e = c and c.owner.Parent and Colony.nearestEntrance(c, a.pos)
+		a.calmT = (a.calmT or 0) + dt
+		if not e or a.calmT > 30 then
+			a.task = "Return"
+			return
+		end
+		if enemyForHelper(a) then
+			a.calmT = 0
+		end
+		if not a.goal or moveToward(a, a.goal, dt) then
+			local ang, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(6, 16)
+			a.goal = e.pos + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
+			a.wait = rng:NextNumber(0.5, 1.5)
+		end
+	elseif a.task == "AllyRaid" then
+		local tn = a.raidNest
+		if not tn or not tn.alive or os.clock() > (a.giveUpAt or 0) then
+			a.task = "Return"
+			return
+		end
+		if not a.goal or moveToward(a, a.goal, dt) then
+			local ang, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(4, 14)
+			a.goal = tn.pos + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
+			a.wait = rng:NextNumber(0.3, 1)
+		end
+	elseif a.task == "Gift" then
+		local c = a.giftColony
+		local e = c and c.owner.Parent and Colony.nearestEntrance(c, a.pos)
+		if not e then
+			a.task = "Return"
+			return
+		end
+		if moveToward(a, e.pos, dt) or flat(a.pos, e.pos) < 6 then
+			Colony.addFood(c, a.giftValue or 0)
+			G.toast(c.owner, string.format("Your %s allies brought you %d food as a gift!", rc.display:lower(), a.giftValue or 0), "good")
+			a.carry, a.giftValue = 0, nil
+			a.task = "Return"
+			a.wait = 1
+		end
 	elseif a.task == "Raid" then
 		local c = a.raidColony
 		if not c or not c.owner.Parent then
@@ -453,6 +586,16 @@ local function conquer(rc, c)
 		rc.label:Destroy()
 	end
 	nests[rc.id] = nil
+	for _, col in Colony.colonies do
+		if col.allies then
+			col.allies[rc.site] = nil
+		end
+		if col.lootNest == rc.id or col.attackNest == rc.id then
+			col.lootNest, col.attackNest = nil, nil
+			col.soldierCmd = "Entrance"
+			col.dirty = true
+		end
+	end
 	if not c then
 		return
 	end
@@ -494,7 +637,7 @@ end
 local function raid(rc)
 	local best, bd = nil, math.huge
 	for _, c in Colony.colonies do
-		if c.level >= Config.RIVALS.RaidMinLevel and Colony.entranceCount(c) > 0 and c.loaded then
+		if c.level >= Config.RIVALS.RaidMinLevel and Colony.entranceCount(c) > 0 and c.loaded and not Rivals.isAlly(rc, c) then
 			local d = flat(c.origin, rc.pos)
 			if d < bd then
 				best, bd = c, d
@@ -516,7 +659,7 @@ end
 local function tickNest(rc, dt: number)
 	local R = Config.RIVALS
 	-- the colony grows when it has food; it also finds some food we never see
-	rc.food += 0.12 * dt
+	rc.food = math.min(R.MaxFood, rc.food + 0.12 * dt)
 	rc.growT += dt
 	if rc.growT >= R.GrowEvery then
 		rc.growT = 0
@@ -560,6 +703,53 @@ local function tickNest(rc, dt: number)
 		end
 	end
 	rc.alarmT -= dt
+	-- allies: help when a friend is attacked, and send food gifts
+	rc.allyT = (rc.allyT or 0) - dt
+	if rc.allyT <= 0 then
+		rc.allyT = 2
+		rc.giftAt = rc.giftAt or {}
+		for _, c in Colony.colonies do
+			if Rivals.isAlly(rc, c) and c.loaded then
+				local threatened = false
+				for _, e in G.Raiders.list() do
+					if e.colony == c and e.hp > 0 then
+						threatened = true
+					end
+				end
+				for _, o in ants do
+					if o.raidColony == c and o.nest ~= rc then
+						threatened = true
+					end
+				end
+				if threatened and rc.pop > 6 then
+					local helping = 0
+					for _, o in ants do
+						if o.nest == rc and o.helpColony == c then
+							helping += 1
+						end
+					end
+					if helping < R.AllyHelpers then
+						local h = spawnAnt(rc, "Soldier", "Help")
+						h.helpColony = c
+						if helping == 0 then
+							G.toast(c.owner, "Your " .. rc.display:lower() .. " allies are sending soldiers to help you!", "event")
+						end
+					end
+				end
+				local at = rc.giftAt[c.userId]
+				if not at then
+					rc.giftAt[c.userId] = os.clock() + rng:NextNumber(R.AllyGiftEvery[1], R.AllyGiftEvery[2])
+				elseif os.clock() > at and rc.food > 30 then
+					rc.giftAt[c.userId] = os.clock() + rng:NextNumber(R.AllyGiftEvery[1], R.AllyGiftEvery[2])
+					rc.food -= R.AllyGift
+					local g = spawnAnt(rc, "Worker", "Gift")
+					g.giftColony = c
+					g.giftValue = R.AllyGift
+					g.carry = 1
+				end
+			end
+		end
+	end
 	-- ants on the surface come from the colony's population
 	rc.spawnT = (rc.spawnT or 0) - dt
 	if rc.spawnT <= 0 then
@@ -568,7 +758,7 @@ local function tickNest(rc, dt: number)
 		local foragers = surfaceCount(rc, "Worker")
 		local guards = 0
 		for _, a in ants do
-			if a.nest == rc and a.role == "Soldier" and a.task ~= "Raid" and a.backTask ~= "Raid" then
+			if a.nest == rc and a.role == "Soldier" and (a.task == "Guard" or a.backTask == "Guard") then
 				guards += 1
 			end
 		end
@@ -639,7 +829,7 @@ function Rivals.damage(a, amount: number, by)
 		local rc = a.nest
 		rc.pop = math.max(0, rc.pop - 1)
 		G.event("death", a.pos, a.code)
-		local c = by and by.colony
+		local c = by and (by.colony or by.raidFor)
 		local f = Food.spawn("Insect", a.pos, a.role == "Soldier" and 5 or 3)
 		if c and f then
 			c.known[f.id] = true
@@ -660,7 +850,7 @@ end
 function Rivals.findThreat(c, pos: Vector3, sight: number)
 	local best, bd = nil, math.huge
 	for _, a in ants do
-		if a.hp > 0 then
+		if a.hp > 0 and not Rivals.isAlly(a.nest, c) and a.task ~= "Gift" and a.helpColony ~= c and a.raidFor ~= c then
 			local d = flat(a.pos, pos)
 			local near = d < sight
 			if not near and (a.task == "Raid" or a.backTask == "Raid") and a.raidColony == c then
@@ -675,10 +865,10 @@ function Rivals.findThreat(c, pos: Vector3, sight: number)
 	return best
 end
 
-function Rivals.nearestSoldier(pos: Vector3, range: number)
+function Rivals.nearestSoldier(pos: Vector3, range: number, c)
 	local best, bd = nil, range
 	for _, a in ants do
-		if a.role == "Soldier" then
+		if a.role == "Soldier" and not Rivals.isAlly(a.nest, c) and a.helpColony ~= c and a.raidFor ~= c then
 			local d = flat(a.pos, pos) - a.radius
 			if d < bd and math.abs(a.pos.Y - pos.Y) < 10 then
 				best, bd = a, d
@@ -688,12 +878,14 @@ function Rivals.nearestSoldier(pos: Vector3, range: number)
 	return best
 end
 
-function Rivals.nearestAnt(pos: Vector3, range: number)
+function Rivals.nearestAnt(pos: Vector3, range: number, c)
 	local best, bd = nil, range
 	for _, a in ants do
-		local d = flat(a.pos, pos) - a.radius
-		if d < bd and math.abs(a.pos.Y - pos.Y) < 10 then
-			best, bd = a, d
+		if not Rivals.isAlly(a.nest, c) and a.helpColony ~= c and a.raidFor ~= c then
+			local d = flat(a.pos, pos) - a.radius
+			if d < bd and math.abs(a.pos.Y - pos.Y) < 10 then
+				best, bd = a, d
+			end
 		end
 	end
 	return best
@@ -701,8 +893,8 @@ end
 
 function Rivals.removeColony(c)
 	for _, a in ants do
-		if a.raidColony == c then
-			a.raidColony = nil
+		if a.raidColony == c or a.helpColony == c or a.giftColony == c or a.raidFor == c then
+			a.raidColony, a.helpColony, a.giftColony, a.raidFor = nil, nil, nil, nil
 			a.task = "Return"
 		end
 		if a.target and not a.targetQueen and a.target.colony == c then
@@ -710,6 +902,127 @@ function Rivals.removeColony(c)
 			a.task = a.backTask or "Return"
 		end
 	end
+end
+
+-- ---------------------------------------------------------------- diplomacy and raids
+function Rivals.allyCost(rc): number
+	return math.floor(Config.RIVALS.AllyCostBase + rc.pop * Config.RIVALS.AllyCostPerAnt)
+end
+
+function Rivals.makeAlly(c, id: number)
+	local rc = Rivals.getNest(id)
+	if not rc then
+		return G.toast(c.owner, "That colony is gone.", "warn")
+	end
+	if Rivals.isAlly(rc, c) then
+		return G.toast(c.owner, "They are already your allies.", "info")
+	end
+	if c.lootNest == id or c.attackNest == id then
+		return G.toast(c.owner, "They won't trust you while your soldiers attack them. Stop the raid first.", "warn")
+	end
+	local cost = Rivals.allyCost(rc)
+	if c.food < cost then
+		return G.toast(c.owner, string.format("You need %d food as a gift to make the %s colony your ally.", cost, rc.display), "warn")
+	end
+	c.food -= cost
+	c.allies = c.allies or {}
+	c.allies[rc.site] = true
+	-- call off their war parties and fights against you
+	for _, a in ants do
+		if a.nest == rc then
+			if a.raidColony == c then
+				a.raidColony = nil
+				a.task = "Return"
+			elseif a.task == "Fight" and (a.targetQueen or (a.target and a.target.colony == c)) then
+				a.target = nil
+				a.task = a.backTask == "Raid" and "Return" or (a.backTask or "Guard")
+			end
+		end
+	end
+	c.dirty = true
+	G.event("join", rc.pos, rc.species)
+	G.toast(c.owner, string.format("The %s colony is now your ally! They won't attack you, they help fight raiders at your nest, send food gifts and join your raids.", rc.display), "good")
+	Colony.checkObjectives(c)
+end
+
+function Rivals.breakAlly(c, id: number)
+	local rc = Rivals.getNest(id)
+	if rc and c.allies then
+		c.allies[rc.site] = nil
+		for _, a in ants do
+			if a.nest == rc and (a.helpColony == c or a.giftColony == c or a.raidFor == c) then
+				a.helpColony, a.giftColony, a.raidFor = nil, nil, nil
+				a.task = "Return"
+			end
+		end
+		c.dirty = true
+		G.toast(c.owner, "You ended the alliance with the " .. rc.display .. " colony.", "info")
+	end
+end
+
+-- workers stealing from a nest during a food raid
+function Rivals.steal(rc, amount: number): number
+	local take = math.min(rc.food, amount)
+	if take <= 0 then
+		return 0
+	end
+	rc.food -= take
+	rc.alarmT = math.max(rc.alarmT, 20)
+	-- they will want revenge
+	rc.nextRaid = math.min(rc.nextRaid, os.clock() + 150)
+	return take
+end
+
+-- allies send soldiers to help with your raid on another nest
+function Rivals.jointRaid(c, target)
+	local sent, names = 0, {}
+	for _, rc in nests do
+		if rc.alive and rc ~= target and Rivals.isAlly(rc, c) and rc.pop > 8 then
+			for _ = 1, Config.RIVALS.JointRaidSoldiers do
+				local a = spawnAnt(rc, "Soldier", "AllyRaid")
+				a.raidNest = target
+				a.raidFor = c
+				a.giveUpAt = os.clock() + 150
+				sent += 1
+			end
+			table.insert(names, rc.display:lower() .. "s")
+		end
+	end
+	if sent > 0 then
+		G.toast(c.owner, string.format("Your allies join the raid! %d %s are marching with your soldiers.", sent, table.concat(names, " and ")), "event")
+	end
+end
+
+-- the list in the Rivals tab
+function Rivals.listFor(c)
+	local out = {}
+	for _, rc in nests do
+		if rc.alive then
+			local raidingYou = false
+			for _, a in ants do
+				if a.nest == rc and a.raidColony == c then
+					raidingYou = true
+				end
+			end
+			table.insert(out, {
+				id = rc.id,
+				name = rc.display,
+				species = rc.species,
+				pop = math.floor(rc.pop),
+				food = math.floor(rc.food),
+				dist = math.floor(flat(rc.pos, c.origin)),
+				ally = Rivals.isAlly(rc, c),
+				cost = Rivals.allyCost(rc),
+				raidingYou = raidingYou,
+				x = rc.pos.X,
+				z = rc.pos.Z,
+			})
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.dist < b.dist
+	end)
+	return out
 end
 
 -- for the map

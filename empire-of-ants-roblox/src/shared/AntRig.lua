@@ -10,6 +10,8 @@ local CASTE_SHAPE = {
 	Worker = { head = 1.1, gaster = 0.72, thorax = 0.85, legs = 1.05, mand = 1.0 },
 	Scout = { head = 1.05, gaster = 0.66, thorax = 0.82, legs = 1.15, mand = 0.95 },
 	Soldier = { head = 1.6, gaster = 0.8, thorax = 0.95, legs = 1.05, mand = 1.7 },
+	-- super soldier: an enormous armored head that plugs a tunnel like a door
+	SuperSoldier = { head = 2.25, gaster = 0.85, thorax = 1.08, legs = 1.0, mand = 2.0 },
 }
 
 local GROUND = -1.6 -- feet height in design units (root at y = 0)
@@ -77,12 +79,25 @@ end
 		caste = "Queen" | "Worker" | "Scout" | "Soldier",
 		scale = number,
 		colors = { Body, Gaster, Leg, Mandible },
+		shape = { head, mand, legs, gaster, thorax } species multipliers (optional),
 		character = true -> HumanoidRootPart + Humanoid (player queen)
 	}
 ]]
 function AntRig.build(params)
 	local caste = params.caste or "Worker"
-	local shape = CASTE_SHAPE[caste] or CASTE_SHAPE.Worker
+	local base = CASTE_SHAPE[caste] or CASTE_SHAPE.Worker
+	local shape = base
+	if params.shape then
+		local m = params.shape
+		shape = {
+			head = base.head * (m.head or 1),
+			gaster = base.gaster * (m.gaster or 1),
+			thorax = base.thorax * (m.thorax or 1),
+			legs = base.legs * (m.legs or 1),
+			mand = base.mand * (m.mand or 1),
+			queen = base.queen,
+		}
+	end
 	local s = params.scale or 1
 	local colors = params.colors
 	local cBody: Color3 = colors.Body
@@ -293,6 +308,41 @@ function AntRig.build(params)
 	model:SetAttribute("AntScale", s)
 	CollectionService:AddTag(model, "AntRig")
 	return model
+end
+
+-- repaint an ant (the player queen after picking another species)
+local BODY_PARTS = { Mesosoma = true, Pronotum = true, Propodeum = true, Scutellum = true, Head = true, Clypeus = true, Petiole = true }
+local LEG_WORDS = { "Coxa", "Femur", "KneeBall", "Tibia", "Tarsus", "Scape", "Funiculus", "Club" }
+function AntRig.recolor(model: Model, colors)
+	local band = colors.Gaster:Lerp(Color3.new(0.45, 0.38, 0.3), 0.12)
+	for _, p in model:GetDescendants() do
+		if not p:IsA("BasePart") or p.Name == "HumanoidRootPart" or p.Name == "Root" then
+			continue
+		end
+		local n = p.Name
+		if BODY_PARTS[n] then
+			p.Color = colors.Body
+		elseif n == "Scutum" then
+			p.Color = colors.Body:Lerp(Color3.new(0.35, 0.2, 0.12), 0.18)
+		elseif n == "WingScar" then
+			p.Color = colors.Body:Lerp(Color3.new(0.5, 0.42, 0.3), 0.25)
+		elseif n == "Gaster" or n == "GasterTip" then
+			p.Color = colors.Gaster
+		elseif n == "GasterSeg1" or n == "GasterSeg3" then
+			p.Color = band
+		elseif n:sub(1, 8) == "Mandible" then
+			p.Color = colors.Mandible
+		elseif n:find("Claw") then
+			p.Color = colors.Leg:Lerp(Color3.new(), 0.3)
+		else
+			for _, w in LEG_WORDS do
+				if n:find(w) then
+					p.Color = colors.Leg
+					break
+				end
+			end
+		end
+	end
 end
 
 -- Raider insects: ground beetle (6 legs, armoured wing cases) and wolf spider

@@ -15,6 +15,9 @@ local world = nil
 local gui: ScreenGui
 local refs = {}
 local STAT_LABEL = { Population = "Ants", Territory = "Food sites" }
+local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
+local boostEnd = 0 -- os.clock() when the Egg Boost ends
+local pickedSpecies = false -- the species picker shows once when you join
 local openPanel = nil -- "Colony" | "Chamber" | "Map" | nil
 local colonyTab = "Colony"
 local currentRoom = nil
@@ -196,15 +199,16 @@ local function buildHUD()
 		new("UIGridLayout", { CellSize = UDim2.new(0.5, -4, 0, 20), CellPadding = UDim2.fromOffset(8, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	refs.stats = {}
-	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Princesses", "Eggs", "Larvae", "Pupae", "Queens", "Territory", "Legacy" } do
+	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Supers", "Princesses", "Queens", "Eggs", "Larvae", "Pupae", "Allies", "Territory", "Legacy" } do
 		refs.stats[key] = text({ Parent = grid, LayoutOrder = i, Text = (STAT_LABEL[key] or key) .. ": 0", TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
 	end
 	refs.health = text({ Parent = card, LayoutOrder = 6, Text = "Queen health", TextSize = 13, TextColor3 = SUB })
 	refs.healthBar = bar(card, Color3.fromRGB(230, 90, 80), 7)
+	refs.boost = text({ Parent = card, LayoutOrder = 8, Text = "", TextSize = 13, FontFace = F_BOLD, TextColor3 = GOOD, Visible = false })
 	-- keyboard help (inside the card so it never covers the bottom prompts)
 	refs.help = text({
 		Parent = card,
-		LayoutOrder = 8,
+		LayoutOrder = 9,
 		Text = "F dig   G fill   R size   E use / bite\nQ egg type   Space climb   Shift run\nTab colony   M map   WASD move",
 		TextSize = 12,
 		TextColor3 = SUB,
@@ -297,6 +301,14 @@ local function refreshHUD()
 	setStat("Food", state.food .. "/" .. state.foodCap)
 	setStat("Workers", tostring(state.counts.Worker))
 	setStat("Soldiers", tostring(state.counts.Soldier))
+	setStat("Supers", tostring(state.counts.SuperSoldier or 0))
+	local allies = 0
+	for _, r in state.rivals or {} do
+		if r.ally then
+			allies += 1
+		end
+	end
+	setStat("Allies", tostring(allies))
 	setStat("Scouts", tostring(state.counts.Scout))
 	setStat("Eggs", tostring(state.brood.Egg))
 	setStat("Larvae", tostring(state.brood.Larva) .. (state.brood.Hungry > 0 and " (hungry)" or ""))
@@ -376,7 +388,7 @@ end
 
 -- ---------------------------------------------------------------- panels
 local function closePanels()
-	for _, name in { "colonyPanel", "chamberPanel", "mapPanel" } do
+	for _, name in { "colonyPanel", "chamberPanel", "mapPanel", "speciesPanel" } do
 		if refs[name] then
 			refs[name].Visible = false
 		end
@@ -438,9 +450,11 @@ local function renderColonyTab()
 	local body = refs.colonyBody
 	clear(body)
 	-- tab row
-	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 46), BackgroundTransparency = 1, ZIndex = 11 }, { list(8, true) })
-	for i, name in { "Colony", "Eggs", "Soldiers", "Upgrades" } do
-		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, Size = UDim2.new(0.25, -6, 0, 44), ZIndex = 12 }, function()
+	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 96), BackgroundTransparency = 1, ZIndex = 11 }, {
+		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop" } do
+		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, ZIndex = 12 }, function()
 			colonyTab = name
 			renderColonyTab()
 		end)
@@ -453,6 +467,13 @@ local function renderColonyTab()
 		return
 	end
 	if colonyTab == "Colony" then
+		local cs = card(body, 1)
+		local spd = Config.SPECIES[state.speciesKey or "Garden"] or Config.SPECIES.Garden
+		text({ Parent = cs, Text = "SPECIES: " .. string.upper(spd.Display), TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = cs, Text = spd.Fact, TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		button({ Parent = cs, Text = "Change species", Size = UDim2.fromOffset(180, 44), ZIndex = 12 }, function()
+			UI.openSpecies()
+		end)
 		local c1 = card(body, 1)
 		text({ Parent = c1, Text = string.format("%s colony   Level %d", state.species, state.level), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
 		text({ Parent = c1, Text = string.format("Ants %d (room for %d)   Workers %d   Scouts %d   Soldiers %d", state.population, state.housing, state.counts.Worker, state.counts.Scout, state.counts.Soldier), TextColor3 = SUB, ZIndex = 12 })
@@ -461,7 +482,7 @@ local function renderColonyTab()
 		local cb = card(body, 2, state.project ~= nil)
 		text({ Parent = cb, Text = "WORKERS DIG NEW ROOMS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
 		if state.project then
-			text({ Parent = cb, Text = string.format("Digging a new %s: %d%% done. Workers carry the soil up to the ant hill.", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100)), ZIndex = 12 })
+			text({ Parent = cb, Text = string.format("%s a new %s: %d%% done. Workers carry the soil up to the ant hill.", state.projectOrdered and "Ordered room! Digging" or "Digging", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100)), ZIndex = 12 })
 		elseif state.autoBuild then
 			text({ Parent = cb, Text = "When your colony runs out of room, food storage or nursery space, workers dig a big new room by themselves.", TextColor3 = SUB, ZIndex = 12 })
 		else
@@ -490,7 +511,8 @@ local function renderColonyTab()
 		text({ Parent = body, LayoutOrder = 1, Text = "Choose what the queen's next eggs become:", TextColor3 = SUB, ZIndex = 11 })
 		for i, key in Config.CASTE_ORDER do
 			local d = Config.CASTES[key]
-			local unlocked = state.level >= d.Level
+			local needsPass = d.Pass and not (state.passes and state.passes[d.Pass])
+			local unlocked = state.level >= d.Level and not needsPass
 			local c = card(body, i + 1, state.nextCaste == key)
 			text({ Parent = c, Text = d.Display .. (state.nextCaste == key and "   (selected)" or ""), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
 			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
@@ -499,19 +521,25 @@ local function renderColonyTab()
 				button({ Parent = c, Text = state.nextCaste == key and "Selected" or "Choose", Size = UDim2.fromOffset(140, 44), ZIndex = 12 }, function()
 					Net.get("Interact"):FireServer("SetCaste", key)
 				end)
+			elseif needsPass then
+				text({ Parent = c, Text = "Needs the " .. Config.SHOP[d.Pass].Display .. " pass.", TextColor3 = WARN, ZIndex = 12 })
+				button({ Parent = c, Text = "Open shop", Size = UDim2.fromOffset(140, 44), ZIndex = 12 }, function()
+					colonyTab = "Shop"
+					renderColonyTab()
+				end)
 			else
 				text({ Parent = c, Text = "Unlocks at colony level " .. d.Level .. " (" .. Config.LEVELS[d.Level] .. " ants)", TextColor3 = WARN, ZIndex = 12 })
 			end
 		end
 	elseif colonyTab == "Soldiers" then
-		text({ Parent = body, LayoutOrder = 1, Text = string.format("You have %d soldiers. Give them an order:", state.counts.Soldier), TextColor3 = SUB, ZIndex = 11 })
+		text({ Parent = body, LayoutOrder = 1, Text = string.format("You have %d soldiers and %d super soldiers. Give them an order (raids on a nest you pick are in the Rivals tab):", state.counts.Soldier, state.counts.SuperSoldier or 0), TextColor3 = SUB, ZIndex = 11 })
 		local cmds = {
 			{ "Entrance", "Guard the entrance", "Stand watch around your nest entrances." },
 			{ "Queen", "Protect the queen", "Follow you wherever you go." },
 			{ "Patrol", "Patrol the tunnels", "Walk the tunnels and chambers." },
 			{ "Food", "Guard food sources", "Watch over the food your ants found." },
 			{ "Hunt", "Hunt bugs", "Roam your land and catch crickets, caterpillars, worms and more for food." },
-			{ "Attack", "Raid a rival nest", "March on the nearest rival ant colony. Kill the guards, then storm the nest to conquer it and bring home food and pupae." },
+			{ "Attack", "Conquer the nearest enemy nest", "March on the nearest rival colony that is not your ally. Kill the guards, then storm the nest to conquer it and bring home food and pupae." },
 		}
 		for i, cmd in cmds do
 			local c = card(body, i + 1, state.soldierCmd == cmd[1])
@@ -523,6 +551,129 @@ local function renderColonyTab()
 		end
 		if state.counts.Soldier == 0 then
 			text({ Parent = body, LayoutOrder = 9, Text = "Soldiers unlock at colony level 3. Then pick Soldier in the Eggs tab.", TextColor3 = WARN, ZIndex = 11 })
+		end
+	elseif colonyTab == "Rivals" then
+		text({ Parent = body, LayoutOrder = 1, Text = "Other ant colonies live in the backyard. Steal their food, conquer them, or make them your allies.", TextColor3 = SUB, ZIndex = 11 })
+		local order = 2
+		local rivals = state.rivals or {}
+		local function nameOf(id)
+			for _, r in rivals do
+				if r.id == id then
+					return r.name
+				end
+			end
+			return "rival"
+		end
+		if state.loot then
+			local c = card(body, order, true)
+			order += 1
+			text({ Parent = c, Text = "FOOD RAID", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+			text({ Parent = c, Text = string.format("Stealing from the %s nest: %d food so far, %d seconds left.", nameOf(state.loot.id), state.loot.taken, state.loot.left), ZIndex = 12 })
+			button({ Parent = c, Text = "Stop raid", Size = UDim2.fromOffset(160, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("StopRaid")
+			end)
+		elseif state.soldierCmd == "Attack" then
+			local c = card(body, order, true)
+			order += 1
+			text({ Parent = c, Text = "ATTACK", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+			text({ Parent = c, Text = "Your soldiers are attacking the " .. (state.attackNest and nameOf(state.attackNest) or "nearest enemy") .. " nest. Kill the guards, then they storm inside.", ZIndex = 12 })
+			button({ Parent = c, Text = "Call soldiers home", Size = UDim2.fromOffset(200, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("StopRaid")
+			end)
+		end
+		for _, r in rivals do
+			local c = card(body, order, r.ally)
+			order += 1
+			local tag = r.ally and "   ALLY" or (r.raidingYou and "   ATTACKING YOU!" or "")
+			text({ Parent = c, Text = r.name .. " colony" .. tag, TextSize = 18, FontFace = F_BOLD, TextColor3 = r.ally and GOOD or (r.raidingYou and WARN or TEXT), ZIndex = 12 })
+			text({ Parent = c, Text = string.format("%d ants   %d food stored   %d steps away", r.pop, r.food, r.dist), TextColor3 = SUB, ZIndex = 12 })
+			if r.ally then
+				text({ Parent = c, Text = "Your allies help fight raiders at your nest, send food gifts and join your raids.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+				button({ Parent = c, Text = "End alliance", Size = UDim2.fromOffset(160, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("EndAlly", r.id)
+				end)
+			else
+				local row = new("Frame", { Parent = c, Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, ZIndex = 12 }, { list(8, true) })
+				button({ Parent = row, LayoutOrder = 1, Text = "Steal food", Size = UDim2.fromOffset(130, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("RaidNest", { id = r.id, mode = "Steal" })
+				end)
+				button({ Parent = row, LayoutOrder = 2, Text = "Conquer", Size = UDim2.fromOffset(120, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("RaidNest", { id = r.id, mode = "Conquer" })
+				end)
+				button({ Parent = row, LayoutOrder = 3, Text = "Make allies: " .. r.cost .. " food", Size = UDim2.fromOffset(200, 44), ZIndex = 12 }, function()
+					Net.get("Interact"):FireServer("Ally", r.id)
+				end)
+			end
+		end
+		if #rivals == 0 then
+			text({ Parent = body, LayoutOrder = order, Text = "No rival colonies right now. New ones will move into the backyard soon.", TextColor3 = WARN, ZIndex = 11 })
+			order += 1
+		end
+		local h = card(body, order + 1)
+		text({ Parent = h, Text = "HOW IT WORKS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = h, Text = "Steal food: your soldiers fight the guards while some workers sneak in and carry food home. The nest will want revenge!", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		text({ Parent = h, Text = "Conquer: your soldiers kill the guards and storm the nest. You win its food, pupae and Legacy +3.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		text({ Parent = h, Text = "Make allies: give them food. Allies never attack you, help fight raiders, bring food gifts and send soldiers on your raids.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+	elseif colonyTab == "Shop" then
+		text({ Parent = body, LayoutOrder = 1, Text = state.free and "Everything in the shop is FREE for you!" or "Grow your empire faster with Robux.", TextColor3 = state.free and GOOD or SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
+		local function price(d)
+			return state.free and "FREE" or ("R$ " .. d.Price)
+		end
+		local function buy(key, room)
+			Net.get("Interact"):FireServer("ShopBuy", { key = key, room = room })
+		end
+		for i, key in Config.SHOP_ORDER do
+			local d = Config.SHOP[key]
+			local c = card(body, i + 1, key == "SuperSoldiers" and not (state.passes and state.passes.SuperSoldiers))
+			text({ Parent = c, Text = d.Display .. "   " .. price(d), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
+			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
+			local label = state.free and "Get it free" or ("Buy  R$ " .. d.Price)
+			if key == "SuperSoldiers" then
+				if state.passes and state.passes.SuperSoldiers then
+					text({ Parent = c, Text = "Unlocked! Pick Super soldier in the Eggs tab (colony level " .. Config.CASTES.SuperSoldier.Level .. ").", TextColor3 = GOOD, ZIndex = 12 })
+				else
+					button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+						buy(key)
+					end)
+				end
+			elseif key == "OrderRoom" then
+				if state.project and state.projectOrdered then
+					text({ Parent = c, Text = string.format("Digging your %s: %d%% done.%s", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100), (state.orderQueue or 0) > 0 and (" " .. state.orderQueue .. " more ordered.") or ""), TextColor3 = GOOD, ZIndex = 12 })
+				end
+				local counts = {}
+				for _, ch in state.chambers do
+					counts[ch.type] = (counts[ch.type] or 0) + 1
+				end
+				local grid = new("Frame", { Parent = c, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
+					new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+				})
+				for j, room in Config.SHOP_ROOMS do
+					local rd = Config.CHAMBERS[room]
+					local full = (counts[room] or 0) >= rd.Max
+					local b = button({ Parent = grid, LayoutOrder = j, Text = string.format("%s  %d/%d", rd.Display, counts[room] or 0, rd.Max), TextSize = 14, ZIndex = 13 }, function()
+						if not full then
+							buy(key, room)
+						end
+					end)
+					if full then
+						b.TextTransparency = 0.5
+						b.AutoButtonColor = false
+					end
+				end
+			elseif key == "HelperQueen" then
+				text({ Parent = c, Text = string.format("Helper queens: %d / %d", state.helperQueens or 0, Config.FLIGHT.MaxHelperQueens), TextColor3 = SUB, ZIndex = 12 })
+				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+					buy(key)
+				end)
+			elseif key == "EggBoost" then
+				local left = boostEnd - os.clock()
+				if left > 0 then
+					text({ Parent = c, Text = string.format("Active: %d:%02d left. Buying again adds 10 more minutes.", math.floor(left / 60), math.floor(left % 60)), TextColor3 = GOOD, ZIndex = 12 })
+				end
+				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+					buy(key)
+				end)
+			end
 		end
 	elseif colonyTab == "Upgrades" then
 		text({ Parent = body, LayoutOrder = 1, Text = state.level >= 3 and "Spend food to make your colony stronger:" or "Upgrades unlock at colony level 3 (12 ants).", TextColor3 = state.level >= 3 and SUB or WARN, ZIndex = 11 })
@@ -576,6 +727,74 @@ local function renderChamberPicker()
 				closePanels()
 			end)
 		end
+	end
+end
+
+-- ---------------------------------------------------------------- species picker
+local previews = {} -- [species] = ViewportFrame (built once)
+
+local function speciesPreview(key: string)
+	local d = Config.SPECIES[key]
+	local vp = new("ViewportFrame", {
+		Size = UDim2.fromOffset(110, 110),
+		BackgroundColor3 = Color3.fromRGB(58, 74, 44),
+		Ambient = Color3.fromRGB(150, 140, 130),
+		LightColor = Color3.fromRGB(255, 244, 226),
+		LightDirection = Vector3.new(-0.4, -1, -0.3),
+		ZIndex = 12,
+	}, { corner(10) })
+	local ok, model = pcall(AntRig.build, { caste = "Worker", scale = 1, colors = d, shape = d.Shape })
+	if ok and model then
+		model.Parent = vp
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 40
+		cam.CFrame = CFrame.lookAt(Vector3.new(9, 5.5, -11), Vector3.new(0, -0.2, -1.6))
+		cam.Parent = vp
+		vp.CurrentCamera = cam
+	end
+	return vp
+end
+
+local function renderSpeciesPicker()
+	local body = refs.speciesBody
+	for _, c in body:GetChildren() do
+		if not c:IsA("UIListLayout") then
+			c.Parent = nil
+		end
+	end
+	local mine = state and state.speciesKey or "Garden"
+	text({ Parent = body, LayoutOrder = 0, Text = "Pick the ant you want to be. Each species is good at different things. Your rooms and ants stay: they just turn into the new species. You can change it any time in Tab > Colony.", TextColor3 = SUB, ZIndex = 11 })
+	for i, key in Config.SPECIES_ORDER do
+		local d = Config.SPECIES[key]
+		local isMine = key == mine
+		local c = card(body, i, isMine)
+		local top = new("Frame", { Parent = c, LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 110), BackgroundTransparency = 1, ZIndex = 12 })
+		previews[key] = previews[key] or speciesPreview(key)
+		previews[key].Parent = top
+		local info = new("Frame", { Parent = top, Position = UDim2.fromOffset(122, 0), Size = UDim2.new(1, -122, 1, 0), BackgroundTransparency = 1, ZIndex = 12 }, { list(2) })
+		text({ Parent = info, LayoutOrder = 1, Text = d.Display .. (isMine and "   (your colony)" or ""), TextSize = 19, FontFace = F_BOLD, TextColor3 = isMine and AMBER or TEXT, ZIndex = 12 })
+		text({ Parent = info, LayoutOrder = 2, Text = d.Latin or "", TextSize = 12, TextColor3 = SUB, ZIndex = 12 })
+		text({ Parent = info, LayoutOrder = 3, Text = d.Fact, TextSize = 14, TextColor3 = SUB, ZIndex = 12 })
+		local stats = new("Frame", { Parent = c, LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
+			new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 20), CellPadding = UDim2.fromOffset(8, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
+		})
+		for j, st in Config.SPECIES_STATS do
+			local v = d[st[1]] or 1
+			local cell = new("Frame", { Parent = stats, LayoutOrder = j, BackgroundTransparency = 1, ZIndex = 12 })
+			text({ Parent = cell, Text = st[2], TextSize = 13, Size = UDim2.new(0.48, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, ZIndex = 12 })
+			local back = new("Frame", { Parent = cell, Position = UDim2.new(0.5, 0, 0.5, -4), Size = UDim2.new(0.5, 0, 0, 8), BackgroundColor3 = Color3.fromRGB(60, 50, 40), ZIndex = 12 }, { corner(4) })
+			local fill = math.clamp((v - 0.55) / 1.15, 0.06, 1)
+			new("Frame", { Parent = back, Size = UDim2.fromScale(fill, 1), BackgroundColor3 = v > 1.05 and GOOD or (v < 0.95 and WARN or AMBER), ZIndex = 13 }, { corner(4) })
+		end
+		button({ Parent = c, LayoutOrder = 3, Text = isMine and "Keep playing" or ("Play as " .. d.Display), Size = UDim2.new(1, 0, 0, 44), ZIndex = 12 }, function()
+			if not isMine then
+				Net.get("Interact"):FireServer("SetSpecies", key)
+				if state then
+					state.speciesKey = key
+				end
+			end
+			closePanels()
+		end)
 	end
 end
 
@@ -649,10 +868,10 @@ local function renderMap()
 			dot(canvas, worldToMap(state.joinQueen), 10, Color3.fromRGB(255, 230, 120), true, "Young queen")
 		end
 	end
-	if world and world.rivals then
-		for _, r in world.rivals do
-			dot(canvas, worldToMap(Vector3.new(r.x, 0, r.z)), 11, r.species == "Fire" and Color3.fromRGB(220, 70, 40) or Color3.fromRGB(30, 28, 34), true, r.name .. " (" .. r.pop .. ")")
-		end
+	local rivals = (state and state.rivals) or (world and world.rivals) or {}
+	for _, r in rivals do
+		local color = r.ally and Color3.fromRGB(110, 220, 120) or (r.species == "Fire" and Color3.fromRGB(220, 70, 40) or Color3.fromRGB(30, 28, 34))
+		dot(canvas, worldToMap(Vector3.new(r.x, 0, r.z)), 11, color, true, r.name .. (r.ally and " ALLY" or "") .. " (" .. r.pop .. ")")
 	end
 	for _, p in Players:GetPlayers() do
 		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
@@ -684,6 +903,8 @@ local function buildPanels()
 	refs.colonyPanel, refs.colonyBody = cp, cb
 	local chp, chb = panel("ChamberPanel", "Make a Chamber", 600, 540)
 	refs.chamberPanel, refs.chamberBody = chp, chb
+	local sp, sb = panel("SpeciesPanel", "Choose your ant species", 720, 640)
+	refs.speciesPanel, refs.speciesBody = sp, sb
 	local mp, mb = panel("MapPanel", "Backyard Map", 440, 520)
 	refs.mapPanel = mp
 	refs.mapCanvas = new("Frame", {
@@ -693,7 +914,7 @@ local function buildPanels()
 		BackgroundColor3 = Color3.fromRGB(62, 92, 46),
 		ZIndex = 12,
 	}, { corner(8), stroke(0.5), new("UIAspectRatioConstraint", { AspectRatio = 1 }) })
-	text({ Parent = mb, LayoutOrder = 2, Text = "^ you   o other queens   brown dots: your nest   red/black dots: rival ant colonies   small squares: chambers   round dots: food your ants found", TextSize = 13, TextColor3 = SUB, ZIndex = 12 })
+	text({ Parent = mb, LayoutOrder = 2, Text = "^ you   o other queens   brown dots: your nest   red/black dots: rival ant colonies   green: your allies   small squares: chambers   round dots: food your ants found", TextSize = 13, TextColor3 = SUB, ZIndex = 12 })
 end
 
 local function open(name: string)
@@ -712,7 +933,14 @@ local function open(name: string)
 	elseif name == "Map" then
 		renderMap()
 		refs.mapPanel.Visible = true
+	elseif name == "Species" then
+		renderSpeciesPicker()
+		refs.speciesPanel.Visible = true
 	end
+end
+
+function UI.openSpecies()
+	open("Species")
 end
 
 function UI.toggleColony()
@@ -883,9 +1111,15 @@ function UI.start(deps)
 
 	Net.get("ColonyState").OnClientEvent:Connect(function(s)
 		state = s
+		boostEnd = os.clock() + (s.boostLeft or 0)
 		refreshHUD()
 		if openPanel == "Colony" then
 			renderColonyTab()
+		end
+		if not pickedSpecies then
+			-- pick your ant species when the game starts
+			pickedSpecies = true
+			task.defer(open, "Species")
 		end
 	end)
 	Net.get("WorldInfo").OnClientEvent:Connect(function(w)
@@ -908,6 +1142,11 @@ function UI.start(deps)
 				if hum then
 					refs.healthBar.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
 					refs.health.Text = string.format("Queen health %d / %d", math.floor(hum.Health), hum.MaxHealth)
+				end
+				local left = boostEnd - os.clock()
+				refs.boost.Visible = left > 0
+				if left > 0 then
+					refs.boost.Text = string.format("EGG BOOST  %d:%02d left (brood grows 2x)", math.floor(left / 60), math.floor(left % 60))
 				end
 				if openPanel == "Map" then
 					renderMap()

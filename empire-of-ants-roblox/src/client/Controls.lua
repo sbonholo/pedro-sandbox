@@ -113,7 +113,8 @@ function Controls.cycleEgg()
 	local i = table.find(order, state.nextCaste) or 1
 	for step = 1, #order do
 		local key = order[(i - 1 + step) % #order + 1]
-		if state.level >= Config.CASTES[key].Level then
+		local pass = Config.CASTES[key].Pass
+		if state.level >= Config.CASTES[key].Level and (not pass or (state.passes and state.passes[pass])) then
 			if key ~= state.nextCaste then
 				Net.get("Interact"):FireServer("SetCaste", key)
 				state.nextCaste = key
@@ -279,7 +280,7 @@ function Controls.start(d)
 		end
 		local v = root.AssemblyLinearVelocity
 		local state = UI.getState()
-		local speedMul = 1 + 0.12 * (state and state.upgrades and state.upgrades.QueenSpeed or 0)
+		local speedMul = (1 + 0.12 * (state and state.upgrades and state.upgrades.QueenSpeed or 0)) * (state and state.speciesSpeed or 1)
 		if filling then
 			sendDig(false)
 			local dir = Controls.digDirection()

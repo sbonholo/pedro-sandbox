@@ -159,6 +159,45 @@ local function plan(c, ctype: string)
 	return nil
 end
 
+-- ---------------------------------------------------------------- ordered rooms (shop)
+-- check there is a good spot before anyone pays
+function Builder.canOrder(c, ctype: string): (boolean, string?)
+	local p = plan(c, ctype)
+	if not p then
+		return false, "Your workers found no good soil for a new room. Dig a deeper tunnel first."
+	end
+	c.orderPlan = { type = ctype, plan = p, t = os.clock() }
+	return true
+end
+
+local function startOrder(c, ctype: string): boolean
+	local cached = c.orderPlan
+	local p = cached and cached.type == ctype and os.clock() - cached.t < 60 and cached.plan or plan(c, ctype)
+	c.orderPlan = nil
+	if not p then
+		return false
+	end
+	p.ordered = true
+	c.project = p
+	c.dirty = true
+	G.toast(c.owner, "Order received! Your workers are digging a new " .. Config.CHAMBERS[ctype].Display .. " twice as fast.", "event")
+	return true
+end
+
+-- workers dig the room the player picked (queued behind another ordered room)
+function Builder.order(c, ctype: string): (boolean, string?)
+	if c.project and c.project.ordered then
+		c.orderQueue = c.orderQueue or {}
+		table.insert(c.orderQueue, ctype)
+		G.toast(c.owner, Config.CHAMBERS[ctype].Display .. " ordered. Workers start it right after the room they are digging now.", "event")
+		return true
+	end
+	if startOrder(c, ctype) then
+		return true
+	end
+	return false, "Your workers found no good soil for a new room. Dig a deeper tunnel first."
+end
+
 function Builder.progress(c): number
 	local p = c.project
 	if not p then
@@ -173,7 +212,8 @@ function Builder.addWork(c, amount: number)
 	if not p then
 		return
 	end
-	p.work += amount * (1 + 0.25 * c.upgrades.Digging)
+	local sp = Config.SPECIES[c.species] or Config.SPECIES.Garden
+	p.work += amount * (1 + 0.25 * c.upgrades.Digging) * (sp.Dig or 1) * (p.ordered and 2 or 1)
 	while p.i <= #p.balls do
 		local ball = p.balls[p.i]
 		local need = ball.need / math.max(0.25, soilRate(ball.pos))
@@ -202,6 +242,13 @@ function Builder.addWork(c, amount: number)
 			Colony.checkObjectives(c)
 		end
 		c.nextPlanAt = os.clock() + 8
+		-- next ordered room, if any
+		while c.orderQueue and #c.orderQueue > 0 do
+			local nextType = table.remove(c.orderQueue, 1)
+			if #Colony.chambersOf(c, nextType) < Config.CHAMBERS[nextType].Max and startOrder(c, nextType) then
+				break
+			end
+		end
 	end
 end
 
@@ -224,14 +271,29 @@ function Builder.diggersWanted(c): number
 	if not c.project then
 		return 0
 	end
+	if c.project.ordered then
+		return math.min(16, math.floor(c.counts.Worker / 3) + 2)
+	end
 	return math.min(Config.BUILD.MaxDiggers, math.floor(c.counts.Worker / 4) + 1)
 end
 
 function Builder.tick(c)
-	if c.autoBuild == false or not c.loaded then
+	if not c.loaded then
 		return
 	end
 	local now = os.clock()
+	if c.project and c.project.ordered then
+		if not c.nodes[c.project.lastNode] then
+			-- the tunnel was filled in: start the order again somewhere else
+			local t = c.project.type
+			c.project = nil
+			startOrder(c, t)
+		end
+		return
+	end
+	if c.autoBuild == false then
+		return
+	end
 	if c.project then
 		-- the tunnel it started from was filled in: plan again
 		if not c.nodes[c.project.lastNode] then

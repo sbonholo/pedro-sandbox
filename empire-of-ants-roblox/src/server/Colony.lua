@@ -35,7 +35,15 @@ local OBJECTIVES = {
 	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Raise a princess and send her on the mating flight (Q in the Queen Chamber)", done = function(c) return (c.legacy or 0) >= 1 end },
 	{ text = "Welcome a young queen into your colony during a mating flight", done = function(c) return (c.counts.Queen or 0) >= 1 end },
-	{ text = "Conquer a rival ant colony (Tab, Soldiers, Raid a rival nest)", done = function(c) return (c.conquests or 0) >= 1 end },
+	{ text = "Conquer a rival ant colony (Tab, Rivals, Conquer)", done = function(c) return (c.conquests or 0) >= 1 end },
+	{ text = "Steal 30 food from a rival nest (Tab, Rivals, Steal food)", done = function(c) return (c.stolenTotal or 0) >= 30 end },
+	{ text = "Make a rival colony your ally (Tab, Rivals, Make allies)", done = function(c)
+		for _ in c.allies or {} do
+			return true
+		end
+		return false
+	end },
+	{ text = "Raise a super soldier (Tab, Eggs)", done = function(c) return (c.counts.SuperSoldier or 0) >= 1 end },
 	{ text = "Keep growing your empire!", done = function() return false end },
 }
 Colony.OBJECTIVE_COUNT = #OBJECTIVES
@@ -71,7 +79,11 @@ function Colony.new(player: Player, plotIndex: number)
 		brood = {},
 		nextBrood = 1,
 		ants = {},
-		counts = { Worker = 0, Scout = 0, Soldier = 0, Princess = 0, Queen = 0 },
+		counts = { Worker = 0, Scout = 0, Soldier = 0, SuperSoldier = 0, Princess = 0, Queen = 0 },
+		allies = {}, -- [rival site index] = true
+		boostUntil = 0, -- Egg Boost (os.time)
+		stolenTotal = 0,
+		dangerSpots = {},
 		nextCaste = "Worker",
 		soldierCmd = "Entrance",
 		upgrades = { Digging = 0, Brood = 0, Foraging = 0, Armor = 0, Jaws = 0, Carry = 0, QueenHealth = 0, QueenBite = 0, QueenSpeed = 0, Fertility = 0 },
@@ -99,7 +111,7 @@ function Colony.get(player: Player)
 end
 
 function Colony.population(c): number
-	return c.counts.Worker + c.counts.Scout + c.counts.Soldier + (c.counts.Princess or 0)
+	return c.counts.Worker + c.counts.Scout + c.counts.Soldier + (c.counts.SuperSoldier or 0) + (c.counts.Princess or 0)
 end
 
 function Colony.broodCount(c): number
@@ -353,6 +365,8 @@ function Colony.recalc(c)
 		brood += d.Brood or 0
 		foodCap += d.FoodCap or 0
 	end
+	-- honeypot ants store much more food
+	foodCap = math.floor(foodCap * ((Config.SPECIES[c.species] or Config.SPECIES.Garden).Storage or 1))
 	c.housing, c.broodCap, c.foodCap = housing, brood, foodCap
 	c.food = math.min(c.food, foodCap)
 end
@@ -469,7 +483,7 @@ local function broodPart(c, b)
 		p.Parent = c.folder
 		b.part = p
 	end
-	local mult = b.caste == "Soldier" and 1.3 or b.caste == "Princess" and 1.7 or 1
+	local mult = b.caste == "Soldier" and 1.3 or b.caste == "SuperSoldier" and 1.65 or b.caste == "Princess" and 1.7 or 1
 	p.Size = look.size * mult
 	p.Color = look.color
 	return p
@@ -519,6 +533,9 @@ function Colony.layEgg(c, player: Player)
 	if not cdef or c.level < cdef.Level then
 		caste = "Worker"
 		cdef = Config.CASTES.Worker
+	end
+	if cdef.Pass and not G.Shop.owns(player, cdef.Pass) then
+		return G.toast(player, cdef.Display .. "s need the " .. Config.SHOP[cdef.Pass].Display .. " pass (Tab > Shop).", "warn")
 	end
 	if #c.brood >= c.broodCap then
 		return G.toast(player, "Brood is full (" .. c.broodCap .. "). Dig a Nursery for more room.", "warn")
@@ -582,7 +599,8 @@ function Colony.broodNeedingMove(c)
 end
 
 function Colony.tickBrood(c, dt: number)
-	local mult = 1 + 0.2 * c.upgrades.Brood
+	local boosted = os.time() < (c.boostUntil or 0)
+	local mult = (1 + 0.2 * c.upgrades.Brood) * ((Config.SPECIES[c.species] or Config.SPECIES.Garden).Brood or 1) * (boosted and 2 or 1)
 	-- claustral founding: until the first workers hatch, the queen feeds the
 	-- larvae from her own body reserves, so a new colony can never starve
 	local founding = Colony.population(c) == 0
@@ -599,6 +617,9 @@ function Colony.tickBrood(c, dt: number)
 			c.helperLayT = 0
 			local caste = c.nextCaste
 			if caste == "Princess" or not Config.CASTES[caste] or c.level < Config.CASTES[caste].Level then
+				caste = "Worker"
+			end
+			if Config.CASTES[caste].Pass and not G.Shop.owns(c.owner, Config.CASTES[caste].Pass) then
 				caste = "Worker"
 			end
 			local cdef = Config.CASTES[caste]
@@ -734,6 +755,90 @@ function Colony.checkObjectives(c)
 	Colony.updateLevel(c)
 end
 
+-- ---------------------------------------------------------------- species
+function Colony.setSpecies(c, key: string)
+	if not Config.SPECIES[key] or c.species == key then
+		return
+	end
+	local old = c.species
+	c.species = key
+	G.Ants.applySpecies(c, old, key)
+	Colony.recalc(c)
+	local char = c.owner.Character
+	if char then
+		G.AntRig.recolor(char, Config.SPECIES[key])
+	end
+	c.dirty = true
+	G.toast(c.owner, "Your colony are now " .. Config.SPECIES[key].Display .. "s! " .. Config.SPECIES[key].Fact, "good")
+end
+
+-- ---------------------------------------------------------------- food raids
+function Colony.startLoot(c, rc)
+	c.lootNest = rc.id
+	c.attackNest = nil
+	c.lootUntil = os.clock() + Config.RIVALS.LootTime
+	c.lootTaken = 0
+	c.soldierCmd = "Steal"
+	c.dirty = true
+end
+
+function Colony.endLoot(c, why: string?)
+	if not c.lootNest then
+		return
+	end
+	local taken = math.floor(c.lootTaken or 0)
+	c.stolenTotal = (c.stolenTotal or 0) + taken
+	c.lootNest = nil
+	c.lootTaken = 0
+	if c.soldierCmd == "Steal" then
+		c.soldierCmd = "Entrance"
+	end
+	for _, ant in c.ants do
+		if ant.task == "Escort" or ant.task == "Loot" then
+			ant.task = "Idle"
+			ant.path = nil
+			ant.wait = 0.3
+		end
+	end
+	c.dirty = true
+	G.toast(c.owner, (why and (why .. " ") or "") .. "Raid over: your workers stole " .. taken .. " food.", taken > 0 and "good" or "info")
+	Colony.checkObjectives(c)
+end
+
+-- ---------------------------------------------------------------- entrances
+-- is an entrance plugged (by soil, a cave-in or a growing ant hill)?
+function Colony.entranceBlocked(c, e): boolean
+	local base = Soil.surfaceHeight(e.pos.X, e.pos.Z)
+	local p = Vector3.new(e.pos.X, math.max(e.pos.Y, base) + 1, e.pos.Z)
+	local hit = workspace:Raycast(p - Vector3.new(0, 4, 0), Vector3.new(0, 40, 0), terrainOnly)
+	return hit ~= nil
+end
+
+function Colony.openEntrance(c, e)
+	local base = Soil.surfaceHeight(e.pos.X, e.pos.Z)
+	local top = base + 30
+	local bottom = math.min(e.pos.Y, base) - 4
+	workspace.Terrain:FillCylinder(CFrame.new(e.pos.X, (top + bottom) / 2, e.pos.Z), top - bottom, Config.MOUND.HoleRadius, Enum.Material.Air)
+	G.fx(Vector3.new(e.pos.X, base, e.pos.Z), Enum.Material.Ground, 3)
+end
+
+-- smart: workers notice a blocked way out and dig it open again
+function Colony.checkEntrances(c)
+	local now = os.clock()
+	if now < (c.nextEntranceCheck or 0) then
+		return
+	end
+	c.nextEntranceCheck = now + Config.SMART.EntranceCheckEvery
+	for id, n in c.nodes do
+		if n.entrance and next(n.links) ~= nil and Colony.entranceBlocked(c, n) then
+			if not G.Ants.sendClearer(c, id) then
+				-- nobody free: open it anyway so the colony is never trapped
+				Colony.openEntrance(c, n)
+			end
+		end
+	end
+end
+
 -- ---------------------------------------------------------------- state for the owner's HUD
 function Colony.snapshot(c)
 	local broodCounts = { Egg = 0, Larva = 0, Pupa = 0, Hungry = 0 }
@@ -793,6 +898,16 @@ function Colony.snapshot(c)
 		flightActive = G.Flight.active(),
 		helperQueens = c.counts.Queen or 0,
 		moundRadius = math.floor(G.Mound.target(c)),
+		speciesKey = c.species,
+		speciesSpeed = 1 + (((Config.SPECIES[c.species] or Config.SPECIES.Garden).Speed or 1) - 1) * 0.6,
+		free = G.Shop.isFree(c.owner),
+		passes = G.Shop.passesFor(c.owner),
+		boostLeft = math.max(0, (c.boostUntil or 0) - os.time()),
+		rivals = G.Rivals.listFor(c),
+		loot = c.lootNest and { id = c.lootNest, taken = math.floor(c.lootTaken or 0), left = math.max(0, math.floor((c.lootUntil or 0) - os.clock())) } or nil,
+		attackNest = c.attackNest,
+		orderQueue = c.orderQueue and #c.orderQueue or 0,
+		projectOrdered = c.project and c.project.ordered or false,
 	}
 end
 

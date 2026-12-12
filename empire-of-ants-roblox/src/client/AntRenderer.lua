@@ -88,7 +88,8 @@ local function buildRig(code: number): Model
 		m = AntRig.buildCritter(d.Name, d.Scale)
 		healthBar(m, 4 * d.Scale).Enabled = false
 	else
-		m = AntRig.build({ caste = d.Caste, scale = d.Scale, colors = Config.SPECIES[d.Species], wings = d.Wings })
+		local sp = Config.SPECIES[d.Species] or Config.SPECIES.Garden
+		m = AntRig.build({ caste = d.Caste, scale = d.Scale, colors = sp, shape = sp.Shape, wings = d.Wings })
 		if d.Rival then
 			healthBar(m, 3.2 * d.Scale / 0.42).Enabled = false
 		end
@@ -149,7 +150,7 @@ end
 
 local function lodColor(d): Color3
 	if d.Species then
-		return Config.SPECIES[d.Species].Body
+		return (Config.SPECIES[d.Species] or Config.SPECIES.Garden).Body
 	elseif d.Name == "Grasshopper" or d.Name == "Caterpillar" then
 		return Color3.fromRGB(110, 160, 64)
 	elseif d.Name == "Ladybug" then

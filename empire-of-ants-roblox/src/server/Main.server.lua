@@ -21,6 +21,8 @@ G.Builder = require(folder.Builder)
 G.Mound = require(folder.Mound)
 G.Enemies = require(folder.Enemies)
 G.Data = require(folder.Data)
+G.Shop = require(folder.Shop)
+G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
 
@@ -132,7 +134,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -192,6 +194,9 @@ local function setupCharacter(player: Player, char: Model)
 	hum.WalkSpeed = Config.QUEEN.WalkSpeed
 	hum.MaxHealth = Config.QUEEN.MaxHealth + 40 * (c and c.upgrades.QueenHealth or 0)
 	hum.Health = hum.MaxHealth
+	if c and c.species ~= "Garden" then
+		G.AntRig.recolor(char, Config.SPECIES[c.species] or Config.SPECIES.Garden)
+	end
 	if c then
 		local pos = spawnPoint(c)
 		char:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0))
@@ -300,7 +305,10 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 	elseif action == "LayEgg" then
 		Colony.layEgg(c, player)
 	elseif action == "SetCaste" and typeof(arg) == "string" and Config.CASTES[arg] then
-		if c.level >= Config.CASTES[arg].Level then
+		local pass = Config.CASTES[arg].Pass
+		if pass and not G.Shop.owns(player, pass) then
+			G.toast(player, Config.CASTES[arg].Display .. "s need the " .. Config.SHOP[pass].Display .. " pass. Open Tab > Shop.", "warn")
+		elseif c.level >= Config.CASTES[arg].Level then
 			c.nextCaste = arg
 			c.dirty = true
 		else
@@ -308,24 +316,92 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		end
 	elseif action == "SoldierCmd" and (arg == "Entrance" or arg == "Queen" or arg == "Patrol" or arg == "Food" or arg == "Hunt" or arg == "Attack") then
 		if arg == "Attack" then
-			local rc = G.Rivals.nearestNest(c.origin)
+			local rc = G.Rivals.nearestEnemyNest(c)
 			if not rc then
-				return G.toast(player, "There is no rival nest to raid right now.", "warn")
+				return G.toast(player, "There is no enemy nest to raid right now.", "warn")
 			end
-			if c.counts.Soldier < 4 then
-				G.toast(player, "Only " .. c.counts.Soldier .. " soldiers. A raid works best with 8 or more!", "warn")
+			if c.counts.Soldier + (c.counts.SuperSoldier or 0) < 4 then
+				G.toast(player, "Only " .. (c.counts.Soldier + (c.counts.SuperSoldier or 0)) .. " soldiers. A raid works best with 8 or more!", "warn")
 			end
 			G.toast(player, "Your soldiers march on the " .. rc.display .. " nest! Kill the guards, then they storm inside.", "event")
+			G.Rivals.jointRaid(c, rc)
 		end
+		if c.lootNest then
+			Colony.endLoot(c)
+		end
+		c.attackNest = nil
 		c.soldierCmd = arg
 		for _, ant in c.ants do
-			if ant.caste == "Soldier" then
+			if ant.cfg.Fighter then
 				ant.path = nil
 				ant.task = "Idle"
 				ant.wait = 0
 			end
 		end
 		c.dirty = true
+	elseif action == "SetSpecies" and typeof(arg) == "string" and Config.SPECIES[arg] then
+		Colony.setSpecies(c, arg)
+	elseif action == "RaidNest" and typeof(arg) == "table" and typeof(arg.id) == "number" then
+		local rc = G.Rivals.getNest(arg.id)
+		if not rc then
+			return G.toast(player, "That colony is gone.", "warn")
+		end
+		if G.Rivals.isAlly(rc, c) then
+			return G.toast(player, "They are your allies! End the alliance first if you really want to attack them.", "warn")
+		end
+		local fighters = c.counts.Soldier + (c.counts.SuperSoldier or 0)
+		if fighters == 0 then
+			return G.toast(player, "You need soldiers to raid. Lay soldier eggs first (Tab > Eggs).", "warn")
+		end
+		if c.lootNest then
+			Colony.endLoot(c)
+		end
+		if arg.mode == "Steal" then
+			if rc.food < 5 then
+				return G.toast(player, "That nest has almost no food to steal.", "warn")
+			end
+			Colony.startLoot(c, rc)
+			G.toast(player, string.format("Food raid on the %s nest! Your soldiers fight the guards while workers carry their food home.", rc.display), "event")
+		else
+			c.attackNest = rc.id
+			c.soldierCmd = "Attack"
+			G.toast(player, "Your soldiers march on the " .. rc.display .. " nest! Kill the guards, then they storm inside.", "event")
+		end
+		for _, ant in c.ants do
+			if ant.cfg.Fighter then
+				ant.path = nil
+				ant.task = "Idle"
+				ant.wait = 0
+			end
+		end
+		if fighters < 6 then
+			G.toast(player, "Only " .. fighters .. " soldiers. Raids work best with 8 or more!", "warn")
+		end
+		G.Rivals.jointRaid(c, rc)
+		c.dirty = true
+	elseif action == "StopRaid" then
+		if c.lootNest then
+			Colony.endLoot(c)
+		end
+		if c.attackNest or c.soldierCmd == "Attack" then
+			c.attackNest = nil
+			c.soldierCmd = "Entrance"
+			for _, ant in c.ants do
+				if ant.cfg.Fighter then
+					ant.path = nil
+					ant.task = "Idle"
+					ant.wait = 0
+				end
+			end
+			G.toast(player, "Your soldiers are coming home.", "info")
+		end
+		c.dirty = true
+	elseif action == "Ally" and typeof(arg) == "number" then
+		G.Rivals.makeAlly(c, arg)
+	elseif action == "EndAlly" and typeof(arg) == "number" then
+		G.Rivals.breakAlly(c, arg)
+	elseif action == "ShopBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
+		G.Shop.buy(player, arg.key, arg.room)
 	elseif action == "Bite" then
 		G.Enemies.queenBite(player)
 	elseif action == "Welcome" then
@@ -385,6 +461,17 @@ task.spawn(function()
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
 				G.Builder.tick(c)
+				Colony.checkEntrances(c)
+				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
+					Colony.endLoot(c)
+				end
+				if c.attackNest and not G.Rivals.getNest(c.attackNest) then
+					c.attackNest = nil
+				end
+				if (c.boostUntil or 0) > 0 and os.time() >= c.boostUntil then
+					c.boostUntil = 0
+					G.toast(c.owner, "Your Egg Boost is over.", "info")
+				end
 				local pop = Colony.population(c)
 				if pop > 0 then
 					c.food = math.max(0, c.food - pop * 0.004 * 0.5)
