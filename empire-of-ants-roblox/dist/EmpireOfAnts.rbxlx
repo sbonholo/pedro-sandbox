@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXD54180A1651B45BEAD5CCAB1A507FE88"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXBD8E30E21A3D4007B5A9ADAC4344AE74"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX2B0058E5DCA041B1BE2CE56C580F7D25"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX7A8C3B61DAD440D38832B2D2C23CE8EC"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBX42DE630B8A43484ABCB70EF5A599777E"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXF7F1B997545B479380528FCFB9B228DF"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX4B20C06E38A74208A9BE187038299DAC"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX58F7F3F2B1B443FD81F921F1CCAE0783"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXE9609F001C454431AF9291796157392F"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXBFE3E5EBB02C4AF098E24ECB60479338"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX48AE8BF712814506B48D092C18B8347F"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBXB430B51782544865AAFFAA1C3B7D1393"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBX2DE11CDAB9B14746A1E1A8883266DE50"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX67612DFC128C4964B2FF1A00DFD470C6"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX27183257D4E8418BBF08CACDCE4E43E3"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX0888E71A50074E0B9FFE3709011D2CA2"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
 local Config = {}
 
@@ -84,9 +84,9 @@ Config.BASE = {
 }
 
 Config.CASTES = {
-	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, Desc = "Collects food, raises brood, keeps tunnels clean." },
-	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, Desc = "Explores far away and finds new food." },
-	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8, EggCost = 9, LarvaFood = 5, Level = 3, Desc = "Big head and jaws. Guards the colony." },
+	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, HP = 40, Damage = 3, Desc = "Collects food, raises brood, keeps tunnels clean." },
+	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, HP = 35, Damage = 3, Desc = "Explores far away and finds new food." },
+	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 120, Damage = 14, Desc = "Huge head and jaws. Hunts down beetles and spiders that raid your nest." },
 }
 Config.CASTE_ORDER = { "Worker", "Scout", "Soldier" }
 
@@ -112,6 +112,26 @@ Config.FOOD = {
 	Seed = { Display = "Seed", Value = 4, Pieces = 6 },
 	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
 	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
+	Insect = { Display = "Dead insect", Value = 5, Pieces = 14 },
+}
+
+-- Raiders: insects that attack colonies above ground. Soldiers fight them.
+-- They never enter tunnels, and at worst steal a little food: never a wipe-out.
+Config.ENEMIES = {
+	Beetle = { Display = "ground beetle", Scale = 1.45, Speed = 7, HP = 220, Damage = 16, BiteEvery = 1.0, Steal = 14, Weight = 6 },
+	Spider = { Display = "wolf spider", Scale = 1.5, Speed = 12, HP = 140, Damage = 24, BiteEvery = 0.9, Steal = 10, Weight = 4 },
+}
+Config.RAIDS = {
+	MinPopulation = 12, -- raids start once soldiers are unlocked (colony level 3)
+	FirstDelay = 150, -- seconds after a colony first qualifies
+	Interval = { 150, 260 },
+	MaxActive = 2,
+	SpawnDistance = { 190, 260 },
+	SoldierSight = 70,
+	WorkerFlee = 16,
+	QueenDamage = 9,
+	QueenBite = 22,
+	QueenBiteCooldown = 0.7,
 }
 Config.FOOD_TARGET_COUNT = 36 -- food sources kept on the lawn
 Config.FOOD_DISCOVER_RADIUS = 28
@@ -129,7 +149,7 @@ Config.SPECIES = {
 Config.SAVE_INTERVAL = 90
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2A42599CCC8A49C99C727E302CD75588"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFFF0FAC0890A498C97A4E3208394E74B"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -141,6 +161,7 @@ local NAMES = {
 	"Toast", -- server -> client: (message, kind)
 	"DigFX", -- server -> nearby clients: (position, material, radius)
 	"WorldInfo", -- server -> all: plots and owners
+	"Event", -- server -> nearby clients: (kind, position, who) e.g. a death puff
 }
 
 local Net = {}
@@ -169,7 +190,7 @@ function Net.get(name: string): RemoteEvent
 end
 
 return Net
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX392D4726FB1E48B2A45BBA859AE692C9"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCAF5CA995393499CA7C4120FDD42F267"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
 -- head, thorax, petiole, segmented gaster). Used for the player queen and for
 -- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
 local CollectionService = game:GetService("CollectionService")
@@ -445,12 +466,137 @@ function AntRig.build(params)
 	return model
 end
 
+-- Raider insects: ground beetle (6 legs, armoured wing cases) and wolf spider
+-- (8 legs, eye cluster, fangs, palps). Same joint names as the ants so the
+-- client Animator walks them with the same gait code.
+local BUGS = {
+	Beetle = {
+		body = Color3.fromRGB(22, 26, 24),
+		shell = Color3.fromRGB(28, 44, 38),
+		leg = Color3.fromRGB(30, 30, 30),
+		legs = {
+			{ "1", Vector3.new(0.9, -0.1, -1.9), Vector3.new(2.4, 0.6, -2.6), Vector3.new(3.0, -0.9, -3.4), Vector3.new(3.3, -1.6, -3.9) },
+			{ "2", Vector3.new(1.0, -0.1, -1.0), Vector3.new(2.7, 0.6, -1.0), Vector3.new(3.5, -0.9, -0.8), Vector3.new(3.9, -1.6, -0.6) },
+			{ "3", Vector3.new(1.0, -0.1, -0.2), Vector3.new(2.5, 0.6, 0.6), Vector3.new(3.2, -0.9, 1.9), Vector3.new(3.5, -1.6, 2.8) },
+		},
+		legD = { 0.4, 0.3, 0.18 },
+	},
+	Spider = {
+		body = Color3.fromRGB(92, 70, 50),
+		shell = Color3.fromRGB(110, 84, 58),
+		leg = Color3.fromRGB(86, 66, 48),
+		legs = {
+			{ "1", Vector3.new(1.0, 0, -2.0), Vector3.new(2.0, 1.7, -3.4), Vector3.new(2.9, 0.2, -4.6), Vector3.new(3.2, -1.6, -5.4) },
+			{ "2", Vector3.new(1.1, 0, -1.4), Vector3.new(2.6, 1.8, -2.0), Vector3.new(3.8, 0.1, -2.6), Vector3.new(4.3, -1.6, -2.9) },
+			{ "3", Vector3.new(1.1, 0, -0.8), Vector3.new(2.6, 1.7, -0.2), Vector3.new(3.7, 0.1, 0.4), Vector3.new(4.2, -1.6, 0.8) },
+			{ "4", Vector3.new(1.0, 0, -0.2), Vector3.new(2.2, 1.6, 1.4), Vector3.new(3.0, 0.1, 2.8), Vector3.new(3.3, -1.6, 3.7) },
+		},
+		legD = { 0.34, 0.28, 0.2 },
+	},
+}
+
+function AntRig.buildBug(kind: string, scale: number)
+	local def = BUGS[kind] or BUGS.Beetle
+	local s = scale
+	local function P(x: number, y: number, z: number): Vector3
+		return Vector3.new(x, y, z) * s
+	end
+	local model = Instance.new("Model")
+	model.Name = kind
+	local root = newPart(model, "Root", P(0.4, 0.4, 0.4), CFrame.new(), def.body)
+	root.Anchored = true
+	root.Transparency = 1
+	root.CastShadow = false
+	model.PrimaryPart = root
+	local dark = def.body:Lerp(Color3.new(0, 0, 0), 0.45)
+	local thorax, head, abdomen
+	if kind == "Spider" then
+		thorax = newPart(model, "Mesosoma", P(2.6, 1.4, 3.0), CFrame.new(P(0, 0.3, -1.0)), def.body, true)
+		joint("Body", root, thorax, CFrame.new(P(0, 0.3, -1.0)))
+		local stripe = newPart(model, "Stripe", P(0.6, 1.46, 2.7), CFrame.new(P(0, 0.32, -1.0)), dark, true)
+		joint("Fix", thorax, stripe, stripe.CFrame)
+		head = newPart(model, "Head", P(1.4, 0.95, 0.9), CFrame.new(P(0, 0.6, -2.45)), def.body, true)
+		joint("HeadJoint", thorax, head, CFrame.new(P(0, 0.4, -2.2)))
+		for _, e in { { -0.32, 0.95, -2.78, 0.38 }, { 0.32, 0.95, -2.78, 0.38 }, { -0.42, 0.6, -2.88, 0.2 }, { -0.14, 0.58, -2.92, 0.2 }, { 0.14, 0.58, -2.92, 0.2 }, { 0.42, 0.6, -2.88, 0.2 } } do
+			local eye = newPart(model, "Eye", P(e[4], e[4], e[4]), CFrame.new(P(e[1], e[2], e[3])), Color3.fromRGB(10, 10, 10), true)
+			eye.Reflectance = 0.2
+			joint("Fix", head, eye, eye.CFrame)
+		end
+		for _, side in { -1, 1 } do
+			local tag = side < 0 and "L" or "R"
+			local hinge = P(0.3 * side, 0.15, -2.75)
+			local fang = segment(model, "Mandible" .. tag, hinge, P(0.24 * side, -0.75, -3.15), 0.36 * s, Color3.fromRGB(30, 22, 18))
+			joint("Mand" .. tag, head, fang, CFrame.new(hinge))
+			-- pedipalps (animated like antennae)
+			local base, elbow, tip = P(0.55 * side, 0.1, -2.6), P(0.85 * side, 0.35, -3.3), P(0.75 * side, -0.9, -3.75)
+			local a = segment(model, "Scape" .. tag, base, elbow, 0.22 * s, def.leg)
+			joint("AntBase" .. tag, head, a, CFrame.new(base))
+			local b = segment(model, "Funiculus" .. tag, elbow, tip, 0.2 * s, def.leg)
+			joint("AntElbow" .. tag, a, b, CFrame.new(elbow))
+		end
+		abdomen = newPart(model, "Gaster", P(2.8, 2.3, 3.6), CFrame.new(P(0, 0.75, 2.3)), def.shell, true)
+		joint("GasterJoint", thorax, abdomen, CFrame.new(P(0, 0.45, 0.5)))
+		local band = newPart(model, "Band", P(0.9, 2.36, 3.1), CFrame.new(P(0, 0.78, 2.3)), dark, true)
+		joint("Fix", abdomen, band, band.CFrame)
+	else
+		thorax = newPart(model, "Mesosoma", P(2.6, 1.25, 2.0), CFrame.new(P(0, 0.45, -1.4)), def.body, true)
+		thorax.Reflectance = 0.1
+		joint("Body", root, thorax, CFrame.new(P(0, 0.45, -1.4)))
+		head = newPart(model, "Head", P(1.6, 1.0, 1.25), CFrame.new(P(0, 0.3, -2.9)), def.body, true)
+		joint("HeadJoint", thorax, head, CFrame.new(P(0, 0.3, -2.4)))
+		for _, side in { -1, 1 } do
+			local tag = side < 0 and "L" or "R"
+			local eye = newPart(model, "Eye", P(0.3, 0.35, 0.35), CFrame.new(P(0.72 * side, 0.45, -3.05)), Color3.fromRGB(12, 12, 12), true)
+			joint("Fix", head, eye, eye.CFrame)
+			local hinge = P(0.45 * side, 0.1, -3.4)
+			local mand = ellipsoidBetween(model, "Mandible" .. tag, hinge, P(0.12 * side, 0.05, -4.5), 0.28 * s, 0.4 * s, Color3.fromRGB(40, 30, 24))
+			joint("Mand" .. tag, head, mand, CFrame.new(hinge))
+			local base, elbow, tip = P(0.6 * side, 0.45, -3.3), P(1.1 * side, 0.75, -3.9), P(1.6 * side, 0.6, -5.0)
+			local a = segment(model, "Scape" .. tag, base, elbow, 0.14 * s, def.leg)
+			joint("AntBase" .. tag, head, a, CFrame.new(base))
+			local b = segment(model, "Funiculus" .. tag, elbow, tip, 0.12 * s, def.leg)
+			joint("AntElbow" .. tag, a, b, CFrame.new(elbow))
+		end
+		abdomen = newPart(model, "Gaster", P(2.6, 1.0, 4.2), CFrame.new(P(0, 0.2, 1.6)), def.body, true)
+		joint("GasterJoint", thorax, abdomen, CFrame.new(P(0, 0.4, -0.5)))
+		for _, side in { -1, 1 } do
+			local wing = newPart(model, "WingCase", P(1.5, 1.35, 4.6), CFrame.new(P(0.7 * side, 0.6, 1.6)), def.shell, true)
+			wing.Reflectance = 0.18
+			joint("Fix", abdomen, wing, wing.CFrame)
+		end
+	end
+	-- legs
+	for _, side in { -1, 1 } do
+		local tag = side < 0 and "L" or "R"
+		for _, d in def.legs do
+			local name = tag .. d[1]
+			local function m(v: Vector3): Vector3
+				return Vector3.new(v.X * side, v.Y, v.Z) * s
+			end
+			local hip, knee, ankle, foot = m(d[2]), m(d[3]), m(d[4]), m(d[5])
+			local flat = Vector3.new(foot.X - hip.X, 0, foot.Z - hip.Z).Unit
+			local femur = segment(model, name .. "Femur", hip, knee, def.legD[1] * s, def.leg)
+			joint(name .. "Hip", thorax, femur, CFrame.lookAt(hip, hip + flat))
+			local kb = newPart(model, name .. "KneeBall", Vector3.one * def.legD[1] * 1.15 * s, CFrame.new(knee), def.leg, true)
+			joint("Fix", femur, kb, kb.CFrame)
+			local tibia = segment(model, name .. "Tibia", knee, ankle, def.legD[2] * s, def.leg)
+			joint(name .. "Knee", femur, tibia, CFrame.lookAt(knee, knee + flat))
+			local tarsus = segment(model, name .. "Tarsus", ankle, foot, def.legD[3] * s, def.leg)
+			joint(name .. "Ankle", tibia, tarsus, CFrame.lookAt(ankle, ankle + flat))
+		end
+	end
+	model:SetAttribute("AntCaste", kind)
+	model:SetAttribute("AntScale", s)
+	CollectionService:AddTag(model, "AntRig")
+	return model
+end
+
 function AntRig.groundOffset(scale: number): number
 	return -GROUND * scale -- root height above the ground
 end
 
 return AntRig
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXB0B2BB48ED1D4CE0A621ABD30DBD03C2"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX2E638F0A843B4BBE8855353771D755A6"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX46FBC1C2185447D4B8757398E82746D9"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBXCB7F082BB1C641CDAD8C1F0EF511787F"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
 -- queen from behind, over the shoulder. Works above ground and inside
 -- tunnels (pulls in when walls are close so the queen stays visible).
 local Players = game:GetService("Players")
@@ -626,7 +772,7 @@ function Cam.snapBehind(char: Model)
 end
 
 return Cam
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5D427A76273341D49BD0FB31D30E42B3"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD46689AAF3DF4090B9E2BAF1E30B7370"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
 -- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
 -- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
 local RunService = game:GetService("RunService")
@@ -636,8 +782,8 @@ local Players = game:GetService("Players")
 local Animator = {}
 
 local rigs = {} -- [model] = data
-local LEGS = { "L1", "L2", "L3", "R1", "R2", "R3" }
-local PHASE = { L1 = 0, R2 = 0, L3 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5 }
+local LEGS = { "L1", "L2", "L3", "L4", "R1", "R2", "R3", "R4" } -- L4/R4: spiders
+local PHASE = { L1 = 0, R2 = 0, L3 = 0, R4 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5, L4 = 0.5 }
 local LOD_DIST = 110
 local TAU = math.pi * 2
 
@@ -682,11 +828,12 @@ function Animator.unregister(model: Model)
 	rigs[model] = nil
 end
 
-function Animator.setState(model: Model, speed: number, carrying: boolean)
+function Animator.setState(model: Model, speed: number, carrying: boolean, fighting: boolean?)
 	local d = rigs[model]
 	if d then
 		d.speed = speed
 		d.carrying = carrying
+		d.fighting = fighting == true
 	end
 end
 
@@ -695,6 +842,7 @@ local function animate(d, dt: number)
 	local j = d.j
 	local speed = d.speed
 	local digging, laying = false, false
+	local fighting = d.fighting
 	if d.isChar then
 		local root = model.PrimaryPart
 		if not root then
@@ -704,6 +852,7 @@ local function animate(d, dt: number)
 		speed = Vector3.new(v.X, 0, v.Z).Magnitude + math.abs(v.Y) * 0.3
 		digging = model:GetAttribute("Digging") == true
 		laying = (model:GetAttribute("LayingUntil") or 0) > workspace:GetServerTimeNow()
+		fighting = (model:GetAttribute("BiteUntil") or 0) > workspace:GetServerTimeNow()
 	end
 	d.t += dt
 	local t = d.t
@@ -757,7 +906,14 @@ local function animate(d, dt: number)
 		end
 	end
 	-- mandibles
-	local open = digging and (0.22 + 0.24 * math.sin(t * 18)) or (d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3))
+	local open
+	if fighting then
+		open = 0.3 + 0.32 * math.sin(t * 22) -- snapping jaws
+	elseif digging then
+		open = 0.22 + 0.24 * math.sin(t * 18)
+	else
+		open = d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3)
+	end
 	if j.MandL then
 		j.MandL.Transform = CFrame.Angles(0, open, 0)
 	end
@@ -766,7 +922,9 @@ local function animate(d, dt: number)
 	end
 	-- head
 	if j.HeadJoint then
-		if digging then
+		if fighting then
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 20) * 0.12 + 0.1, math.sin(t * 9) * 0.15, 0)
+		elseif digging then
 			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 15) * 0.08 + 0.12, 0, 0)
 		else
 			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 1.1) * 0.03, math.sin(t * 0.7) * 0.07, 0)
@@ -821,7 +979,7 @@ function Animator.start()
 end
 
 return Animator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFD5BA84AFC1444FABA165250770EE5C0"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws the colony's ants from server snapshots.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7CE99F70877B4AE68EA0D67366A67711"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws the colony's ants from server snapshots.
 -- Near ants get a full jointed, animated rig; far ants a cheap single shape.
 -- Rigs are pooled so thousands of hatch/despawn events stay cheap.
 local RunService = game:GetService("RunService")
@@ -830,13 +988,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Renderer = {}
 local AntRig, Config, Animator
 
-local CASTES = { "Worker", "Scout", "Soldier" }
+local CASTES = { "Worker", "Scout", "Soldier", "Beetle", "Spider" }
+local RAIDER = { Beetle = true, Spider = true }
+
+local function scaleOf(caste: string): number
+	local d = Config.CASTES[caste] or Config.ENEMIES[caste]
+	return d and d.Scale or 0.42
+end
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
 local INTERVAL = 0.2
 
 local folder: Folder
 local ants = {} -- [id] = entry
-local pools = { Worker = {}, Scout = {}, Soldier = {} }
+local pools = { Worker = {}, Scout = {}, Soldier = {}, Beetle = {}, Spider = {} }
 local lodPool = {}
 
 local CARRY_LOOK = {
@@ -848,6 +1012,7 @@ local CARRY_LOOK = {
 	[6] = { size = Vector3.new(0.95, 0.68, 0.68), color = Color3.fromRGB(246, 242, 228), mat = Enum.Material.SmoothPlastic },
 	[7] = { size = Vector3.new(1.6, 1.0, 1.0), color = Color3.fromRGB(242, 232, 204), mat = Enum.Material.SmoothPlastic },
 	[8] = { size = Vector3.new(2.1, 1.1, 1.1), color = Color3.fromRGB(212, 184, 138), mat = Enum.Material.SmoothPlastic },
+	[10] = { size = Vector3.new(1.3, 0.9, 1.4), color = Color3.fromRGB(58, 50, 40), mat = Enum.Material.SmoothPlastic },
 }
 
 local function makeCarry(flag: number): Part
@@ -876,7 +1041,30 @@ end
 local function acquireRig(caste: string): Model
 	local m = table.remove(pools[caste])
 	if not m then
-		m = AntRig.build({ caste = caste, scale = Config.CASTES[caste].Scale, colors = Config.SPECIES.Garden })
+		if RAIDER[caste] then
+			m = AntRig.buildBug(caste, scaleOf(caste))
+			-- health bar over raiders
+			local bb = Instance.new("BillboardGui")
+			bb.Name = "Health"
+			bb.Size = UDim2.fromOffset(70, 9)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, 5 * scaleOf(caste), 0)
+			bb.MaxDistance = 140
+			bb.LightInfluence = 0
+			local back = Instance.new("Frame")
+			back.Size = UDim2.fromScale(1, 1)
+			back.BackgroundColor3 = Color3.fromRGB(30, 20, 16)
+			back.BorderSizePixel = 0
+			back.Parent = bb
+			local fill = Instance.new("Frame")
+			fill.Name = "Fill"
+			fill.Size = UDim2.fromScale(1, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(230, 80, 60)
+			fill.BorderSizePixel = 0
+			fill.Parent = back
+			bb.Parent = m.PrimaryPart
+		else
+			m = AntRig.build({ caste = caste, scale = scaleOf(caste), colors = Config.SPECIES.Garden })
+		end
 		for _, p in m:GetDescendants() do
 			if p:IsA("BasePart") then
 				p.CastShadow = false
@@ -974,6 +1162,7 @@ function Renderer.onSnapshot(buf: buffer)
 		local carry = buffer.readu8(buf, o + 3)
 		local pos = Vector3.new(buffer.readi16(buf, o + 4) / 8, buffer.readi16(buf, o + 6) / 8, buffer.readi16(buf, o + 8) / 8)
 		local yaw = buffer.readu8(buf, o + 10) / 255 * math.pi * 2
+		local extra = buffer.readu8(buf, o + 11)
 		o += 12
 		seen[id] = true
 		local caste = CASTES[casteCode] or "Worker"
@@ -985,7 +1174,8 @@ function Renderer.onSnapshot(buf: buffer)
 		if not e then
 			e = {
 				caste = caste,
-				scale = Config.CASTES[caste].Scale,
+				scale = scaleOf(caste),
+				raider = RAIDER[caste] == true,
 				from = pos,
 				to = pos,
 				cur = pos,
@@ -994,6 +1184,7 @@ function Renderer.onSnapshot(buf: buffer)
 				yaw = yaw,
 				carryFlag = -1,
 				carry = carry,
+				extra = extra,
 			}
 			ants[id] = e
 		else
@@ -1005,6 +1196,7 @@ function Renderer.onSnapshot(buf: buffer)
 			e.start = now
 			e.yaw = yaw
 			e.carry = carry
+			e.extra = extra
 		end
 	end
 	for id in ants do
@@ -1049,8 +1241,16 @@ local function update(dt: number)
 				e.model = acquireRig(e.caste)
 				e.carryFlag = -1
 			end
-			setCarry(e, e.carry)
-			Animator.setState(e.model, speed, e.carry > 0)
+			if e.raider then
+				local bar = e.model.PrimaryPart:FindFirstChild("Health")
+				if bar then
+					bar.Frame.Fill.Size = UDim2.fromScale(math.clamp(e.extra / 100, 0, 1), 1)
+				end
+				Animator.setState(e.model, speed, false, e.carry == 9)
+			else
+				setCarry(e, e.carry == 9 and 0 or e.carry)
+				Animator.setState(e.model, speed, e.carry > 0 and e.carry ~= 9, e.carry == 9)
+			end
 			table.insert(parts, e.model.PrimaryPart)
 			table.insert(cfs, cf)
 		else
@@ -1068,6 +1268,20 @@ local function update(dt: number)
 	if #parts > 0 then
 		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
+end
+
+-- nearest raider to a point (for the queen's bite prompt)
+function Renderer.nearestRaider(pos: Vector3, range: number)
+	local best, bd = nil, range
+	for _, e in ants do
+		if e.raider then
+			local d = Vector3.new(e.cur.X - pos.X, 0, e.cur.Z - pos.Z).Magnitude - e.scale * 2.2
+			if d < bd and math.abs(e.cur.Y - pos.Y) < 10 then
+				best, bd = e, d
+			end
+		end
+	end
+	return best
 end
 
 function Renderer.count(): number
@@ -1090,7 +1304,7 @@ function Renderer.start(deps)
 end
 
 return Renderer
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7C695CBBAFA24524972C1D19025FFD67"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, and a gentle
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3A9B0DF44CA2425A852FA9A1CDF4CBD5"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, and a gentle
 -- wind sway for the giant grass blades near the camera.
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
@@ -1153,6 +1367,13 @@ function Effects.digBurst(pos: Vector3, mat: Enum.Material, radius: number, cam)
 			cam.addShake(0.012)
 		end
 	end
+end
+
+-- a soft dust puff where a fighter falls
+function Effects.puff(pos: Vector3, size: number)
+	emitterPart.Position = pos + Vector3.new(0, 1, 0)
+	dust.Color = ColorSequence.new(Color3.fromRGB(150, 130, 110), Color3.fromRGB(90, 75, 60))
+	dust:Emit(math.floor(8 * size))
 end
 
 -- ---------------------------------------------------------------- sound
@@ -1329,7 +1550,7 @@ function Effects.start(cam)
 end
 
 return Effects
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCF8928CF56D54CFAB52606E155048D1B"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA7251CC27E2E4998BF6415D3A911EF89"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers). Tab = colony. M = map.
@@ -1347,7 +1568,8 @@ local sprinting = false
 local climbHeld = false
 local lastSentDir = Vector3.zero
 local lastSendT = 0
-local context = nil -- "LayEgg" | "Designate" | nil
+local context = nil -- "Bite" | "LayEgg" | "Designate" | nil
+local deps = {}
 
 local wallParams = RaycastParams.new()
 wallParams.FilterType = Enum.RaycastFilterType.Include
@@ -1409,8 +1631,33 @@ function Controls.cycleSize()
 	end
 end
 
+-- Q: switch what the queen's next eggs become (only unlocked castes)
+function Controls.cycleEgg()
+	local state = UI.getState()
+	if not state then
+		return
+	end
+	local order = Config.CASTE_ORDER
+	local i = table.find(order, state.nextCaste) or 1
+	for step = 1, #order do
+		local key = order[(i - 1 + step) % #order + 1]
+		if state.level >= Config.CASTES[key].Level then
+			if key ~= state.nextCaste then
+				Net.get("Interact"):FireServer("SetCaste", key)
+				state.nextCaste = key
+				UI.toast("Next eggs: " .. Config.CASTES[key].Display .. ". " .. Config.CASTES[key].Desc, "info")
+			else
+				UI.toast("Only workers so far. Scouts unlock at 5 ants, soldiers at 12.", "info")
+			end
+			return
+		end
+	end
+end
+
 function Controls.interact()
-	if context == "LayEgg" then
+	if context == "Bite" then
+		Net.get("Interact"):FireServer("Bite")
+	elseif context == "LayEgg" then
 		Net.get("Interact"):FireServer("LayEgg")
 	elseif context == "Designate" then
 		UI.openChamberPicker()
@@ -1456,6 +1703,10 @@ local function updateContext()
 		return
 	end
 	local p = root.Position
+	if deps.Renderer and deps.Renderer.nearestRaider(p, 7) then
+		context = "Bite"
+		return
+	end
 	local inside = nil
 	for _, ch in state.chambers do
 		if (ch.pos - p).Magnitude < 14 then
@@ -1476,8 +1727,9 @@ local function updateContext()
 	end
 end
 
-function Controls.start(deps)
-	Config, Net, Cam, UI = deps.Config, deps.Net, deps.Cam, deps.UI
+function Controls.start(d)
+	deps = d
+	Config, Net, Cam, UI = d.Config, d.Net, d.Cam, d.UI
 	local ctx = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext")
 	local function act(name)
 		return ctx:WaitForChild(name) :: InputAction
@@ -1504,6 +1756,10 @@ function Controls.start(deps)
 		end
 	end)
 	act("DigSize").Pressed:Connect(Controls.cycleSize)
+	local egg = ctx:FindFirstChild("EggType")
+	if egg then
+		egg.Pressed:Connect(Controls.cycleEgg)
+	end
 	act("Colony").Pressed:Connect(function()
 		UI.toggleColony()
 	end)
@@ -1588,7 +1844,7 @@ function Controls.start(deps)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEBB836CA1D54415CBBA1EE6D77081127"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX207BA40D93F44107BC6040FF7943B4FB"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
 -- and touch buttons. Built in code so every value is live.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -1856,7 +2112,7 @@ local function buildHUD()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 14, 1, -12),
 		Size = UDim2.fromOffset(330, 0),
-		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Space climb   Shift run   Tab colony   M map",
+		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Q egg type   Space climb   Shift run   Tab colony   M map",
 		TextSize = 13,
 		TextColor3 = SUB,
 		TextTransparency = 0.15,
@@ -1935,9 +2191,13 @@ local function refreshPrompt(ctx: string?)
 		refs.dig.TextColor3 = SUB
 	end
 	local ekey = UI.isTouch() and "Tap E" or "Press E"
-	if ctx == "LayEgg" and state then
+	if ctx == "Bite" then
+		refs.prompt.Text = ekey .. ": bite the raider!"
+		refs.prompt.Visible = true
+	elseif ctx == "LayEgg" and state then
 		local c = Config.CASTES[state.nextCaste]
-		refs.prompt.Text = string.format("%s: lay a %s egg (%d food)", ekey, c.Display:lower(), c.EggCost)
+		local qkey = UI.isTouch() and "EGG button" or "Q"
+		refs.prompt.Text = string.format("%s: lay a %s egg (%d food)    %s: change egg type", ekey, c.Display:lower(), c.EggCost, qkey)
 		refs.prompt.Visible = true
 	elseif ctx == "Designate" then
 		refs.prompt.Text = ekey .. ": make this room a chamber"
@@ -2281,7 +2541,7 @@ local function buildTouch()
 		Name = "TouchButtons",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -16, 1, -170),
-		Size = UDim2.fromOffset(230, 230),
+		Size = UDim2.fromOffset(260, 230),
 		BackgroundTransparency = 1,
 		Visible = false,
 	})
@@ -2306,6 +2566,7 @@ local function buildTouch()
 	refs.useBtn = round("Use", "E", 72, UDim2.new(1, -170, 1, -40))
 	refs.sizeBtn = round("Size", "TUNNEL", 64, UDim2.new(1, -150, 1, -130))
 	refs.runBtn = round("Run", "RUN", 64, UDim2.new(1, -56, 1, -170))
+	refs.eggBtn = round("Egg", "EGG", 60, UDim2.new(1, -205, 1, -112))
 	local side = new("Frame", {
 		Parent = gui,
 		Name = "TouchMenu",
@@ -2329,6 +2590,7 @@ local function buildTouch()
 		{ "Sprint", refs.runBtn },
 		{ "Colony", refs.colonyBtn },
 		{ "Map", refs.mapBtn },
+		{ "EggType", refs.eggBtn },
 	}
 	local function setTouchBindings(on: boolean)
 		for _, pr in pairsList do
@@ -2457,7 +2719,7 @@ function UI.start(deps)
 end
 
 return UI
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX936F006AD17B407AB5CCC9C4A1CBC243"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX9020A9D488B74134BC0B39DCBF715124"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX4DD14E4768634CAC90947F7620B1C808"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXB72258CF245047BFA513552AC3414FFC"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX6F10ACE2231E4AC199A406E89A3CAE75"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBXB8EDEEAA976D49ECB45F0086B38849B0"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
 -- the simulation loops.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -2472,6 +2734,7 @@ G.Colony = require(folder.Colony)
 G.Digging = require(folder.Digging)
 G.Food = require(folder.Food)
 G.Ants = require(folder.Ants)
+G.Raiders = require(folder.Raiders)
 G.Data = require(folder.Data)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -2492,6 +2755,17 @@ function G.fx(pos: Vector3, mat: Enum.Material, radius: number)
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		if root and (root.Position - pos).Magnitude < 160 then
 			remote:FireClient(p, pos, mat, radius)
+		end
+	end
+end
+
+function G.event(kind: string, pos: Vector3, who: string?)
+	local remote = G.Net.get("Event")
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and (root.Position - pos).Magnitude < 250 then
+			remote:FireClient(p, kind, pos, who)
 		end
 	end
 end
@@ -2527,6 +2801,7 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 		{ "Colony", Enum.KeyCode.Tab, Enum.KeyCode.ButtonY },
 		{ "Map", Enum.KeyCode.M, Enum.KeyCode.DPadUp },
 		{ "Climb", Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
+		{ "EggType", Enum.KeyCode.Q, Enum.KeyCode.DPadRight },
 	}
 	for _, d in defs do
 		local a = Instance.new("InputAction")
@@ -2550,7 +2825,7 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 	inputs.Parent = ReplicatedStorage
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Data" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Data" } do
 	G[name].init(G)
 end
 G.Digging.start()
@@ -2717,6 +2992,8 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 			end
 		end
 		c.dirty = true
+	elseif action == "Bite" then
+		G.Raiders.queenBite(player)
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
 	elseif action == "RequestState" then
@@ -2735,7 +3012,9 @@ task.spawn(function()
 	while true do
 		task.wait(0.1)
 		local now = os.clock()
-		G.Ants.tick(math.min(now - last, 0.3))
+		local dt = math.min(now - last, 0.3)
+		G.Ants.tick(dt)
+		G.Raiders.tick(dt)
 		last = now
 	end
 end)
@@ -2768,6 +3047,17 @@ task.spawn(function()
 			if not ok then
 				warn("[Empire] colony tick: ", err)
 			end
+		end
+	end
+end)
+
+-- raids: beetles and spiders come for colonies that are big enough
+task.spawn(function()
+	while true do
+		task.wait(2)
+		local ok, err = pcall(G.Raiders.schedule)
+		if not ok then
+			warn("[Empire] raids: ", err)
 		end
 	end
 end)
@@ -2813,7 +3103,7 @@ task.spawn(function()
 end)
 
 print("[Empire of Ants] server ready")
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX40A24EEA5F934E73BD64CE8F46641647"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX577D566D40104C18ABD6D9C3AA959F66"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
 -- a colony's tunnels when its player leaves the server.
 local Soil = {}
 
@@ -2883,7 +3173,7 @@ function Soil.refillBall(terrain: Terrain, center: Vector3, radius: number)
 end
 
 return Soil
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5994598E5B2444008715F0F1B19C06F2"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7AE58018E6E34B22B0D06CAABF799220"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots).
 -- The Studio place already contains a pre-built world (World has attribute
 -- Built = true). A fresh place built from this repo builds it at server start.
@@ -3224,7 +3514,7 @@ function WorldGen.ensure(Soil, Config)
 end
 
 return WorldGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX651CEB07FF624593A6A09899FD8BBB70"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX813F6DDC6BDE4242A197CAFA6E013105"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
 -- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
 local Players = game:GetService("Players")
 
@@ -3819,7 +4109,7 @@ function Colony.updateLevel(c)
 		end
 		local msg = "Colony level " .. lvl .. "!"
 		if #unlocked > 0 then
-			msg ..= " Unlocked: " .. table.concat(unlocked, ", ") .. " (Tab)"
+			msg ..= " Unlocked: " .. table.concat(unlocked, ", ") .. ". Press Q in the Queen Chamber to switch egg type."
 		end
 		if lvl == 3 then
 			msg ..= " Upgrades unlocked."
@@ -3946,6 +4236,7 @@ end
 function Colony.destroy(c)
 	colonies[c.userId] = nil
 	G.Ants.removeColony(c)
+	G.Raiders.removeColony(c)
 	for _, b in c.brood do
 		if b.part then
 			b.part:Destroy()
@@ -3964,7 +4255,7 @@ function Colony.destroy(c)
 end
 
 return Colony
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX16BE27FEC867448FA48FD760395F39F6"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1076365B98A247D282DFE53C59B2171E"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
 local Players = game:GetService("Players")
@@ -4203,7 +4494,7 @@ function Digging.stop(player: Player)
 end
 
 return Digging
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6E9FBA0A96FE4687A18933C0022D706D"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB7B9EBCC76FB491EACE5E8E5DE712504"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
 -- Ants discover them, take pieces home, and they shrink until gone.
 local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -4216,7 +4507,7 @@ local nextId = 1
 local folder: Folder
 local rng = Random.new()
 
-Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5 }
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10 }
 
 local TEMPLATE = {
 	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
@@ -4316,6 +4607,9 @@ end
 function Food.spawn(kind: string, pos: Vector3, pieces: number?)
 	local def = Config.FOOD[kind]
 	local model, radius = buildModel(kind, pos)
+	if kind == "Insect" then
+		radius = 3
+	end
 	local f = {
 		id = nextId,
 		kind = kind,
@@ -4335,6 +4629,28 @@ function Food.spawn(kind: string, pos: Vector3, pieces: number?)
 	model:SetAttribute("FoodId", nextId)
 	foods[nextId] = f
 	nextId += 1
+	return f
+end
+
+-- a raider killed by ants: lies on its back and becomes food
+function Food.spawnInsect(bugKind: string, pos: Vector3)
+	local AntRig = require(game:GetService("ReplicatedStorage").Empire.AntRig)
+	local cfg = Config.ENEMIES[bugKind]
+	local f = Food.spawn("Insect", pos)
+	f.model:ClearAllChildren()
+	local bug = AntRig.buildBug(bugKind, cfg and cfg.Scale or 1.4)
+	for _, p in bug:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+		end
+	end
+	bug:PivotTo(CFrame.new(pos + Vector3.new(0, 1.1 * (cfg and cfg.Scale or 1.4), 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.pi))
+	bug.Parent = f.model
+	f.model.PrimaryPart = bug.PrimaryPart
+	f.radius = (cfg and cfg.Scale or 1.4) * 3
+	f.baseSizes = {} -- do not shrink a jointed body piece by piece
 	return f
 end
 
@@ -4473,7 +4789,7 @@ function Food.dropCookieNear(c)
 end
 
 return Food
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEAB0288305754AFC9A9FA6DE8C7B4F3A"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7F9C22CBC30C4C3ABFDC6A9A22FEDE74"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
 -- Ants are data, not physics objects: they walk the tunnel graph underground
 -- and sampled ground lines on the surface. Clients get packed snapshots and
 -- draw/animate the ants themselves (distance-based detail).
@@ -4508,13 +4824,14 @@ local function groundAt(x: number, z: number): Vector3
 end
 
 local function speedOf(ant): number
-	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging)
+	local boost = (ant.fleeT and ant.fleeT > 0) and 1.4 or 1
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost
 end
 
 -- ---------------------------------------------------------------- spawn / remove
 function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
 	local id = nextId
-	nextId = nextId % 65000 + 1
+	nextId = nextId % 60000 + 1 -- ids above 60000 belong to raiders
 	local ant = {
 		id = id,
 		colony = c,
@@ -4528,12 +4845,43 @@ function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
 		wait = rng:NextNumber(0.5, 2),
 		pi = 1,
 		scanT = 0,
+		hp = Config.CASTES[caste].HP,
 	}
 	all[id] = ant
 	table.insert(c.ants, ant)
 	c.counts[caste] += 1
 	c.dirty = true
 	return ant
+end
+
+-- an ant dies (bitten by a raider)
+function Ants.kill(ant, killer: string?)
+	local c = ant.colony
+	if not all[ant.id] then
+		return
+	end
+	all[ant.id] = nil
+	local i = table.find(c.ants, ant)
+	if i then
+		table.remove(c.ants, i)
+	end
+	c.counts[ant.caste] = math.max(0, c.counts[ant.caste] - 1)
+	local b = ant.brood
+	if b and table.find(c.brood, b) then
+		b.carrier = nil
+		b.reserved = nil
+		local ch = c.chambers[b.chamber] or Colony.findChamber(c, "Nursery") or Colony.findChamber(c, "Queen")
+		if ch then
+			Colony.placeBrood(c, b, ch)
+		end
+	end
+	c.dirty = true
+	G.event("death", ant.pos, ant.caste)
+	local now = os.clock()
+	if now - (c.lastDeathToast or 0) > 6 then
+		c.lastDeathToast = now
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " was killed" .. (killer and (" by a " .. killer) or "") .. ".", "warn")
+	end
 end
 
 function Ants.removeColony(c)
@@ -4945,11 +5293,34 @@ end
 
 -- ---------------------------------------------------------------- simulation step
 local function scan(ant)
+	local c = ant.colony
+	-- soldiers go after raiders near them or near the nest
+	if ant.caste == "Soldier" and ant.task ~= "Fight" then
+		local e = G.Raiders.findThreat(c, ant.pos, Config.RAIDS.SoldierSight)
+		if e then
+			ant.task = "Fight"
+			ant.enemyId = e.id
+			ant.path = nil
+			ant.repathT = 0
+			return
+		end
+	end
 	-- ants on the surface can discover food
 	if ant.node then
 		return
 	end
-	local c = ant.colony
+	-- workers and scouts run home when a raider is close
+	if ant.caste ~= "Soldier" and (not ant.fleeT or ant.fleeT <= 0) then
+		local e = G.Raiders.nearest(ant.pos, Config.RAIDS.WorkerFlee)
+		if e then
+			ant.fleeT = 5
+			if ant.task == "DeliverBrood" or ant.task == "FetchBrood" then
+				-- keep the brood job, just hurry
+			elseif goHome(ant) then
+				return
+			end
+		end
+	end
 	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS)
 	if f then
 		c.known[f.id] = true
@@ -4961,21 +5332,9 @@ local function scan(ant)
 	end
 end
 
-local function step(ant, dt: number)
-	if ant.wait > 0 then
-		ant.wait -= dt
-		return
-	end
-	ant.scanT -= dt
-	if ant.scanT <= 0 then
-		ant.scanT = 0.5
-		scan(ant)
-	end
+-- walk along the current path; true when the end is reached
+local function moveAlong(ant, dt: number): boolean
 	local path = ant.path
-	if not path then
-		decide(ant)
-		return
-	end
 	local i = ant.pi
 	local target = path[i]
 	local move = speedOf(ant) * dt
@@ -5000,6 +5359,74 @@ local function step(ant, dt: number)
 	if not target then
 		ant.path = nil
 		ant.pathNodes = nil
+		return true
+	end
+	return false
+end
+
+-- soldiers surround a raider and bite it until it dies or runs too far
+local function fightStep(ant, dt: number)
+	local e = G.Raiders.get(ant.enemyId)
+	local c = ant.colony
+	if not e or e.hp <= 0 or (e.pos - ant.pos).Magnitude > 220 then
+		ant.task = "Idle"
+		ant.enemyId = nil
+		ant.carry = 0
+		ant.path = nil
+		ant.wait = 0.5
+		return
+	end
+	local flat = Vector3.new(e.pos.X - ant.pos.X, 0, e.pos.Z - ant.pos.Z)
+	local reach = e.radius + 2.2
+	if not ant.node and flat.Magnitude <= reach and math.abs(e.pos.Y - ant.pos.Y) < 8 then
+		ant.carry = 9 -- fighting
+		ant.path = nil
+		if flat.Magnitude > 0.01 then
+			ant.yaw = math.atan2(-flat.X, -flat.Z)
+		end
+		G.Raiders.damage(e, ant.cfg.Damage * dt, ant)
+		return
+	end
+	ant.carry = 0
+	ant.repathT = (ant.repathT or 0) - dt
+	if not ant.path or ant.repathT <= 0 then
+		ant.repathT = ant.node and 2 or 0.5
+		local a = (ant.id % 8) / 8 * math.pi * 2
+		local ring = e.pos + Vector3.new(math.cos(a), 0, math.sin(a)) * (reach - 0.8)
+		if not Ants.goSurface(ant, groundAt(ring.X, ring.Z)) then
+			ant.task = "Idle"
+			ant.enemyId = nil
+			ant.wait = 1
+			return
+		end
+	end
+	if moveAlong(ant, dt) then
+		ant.path = nil
+	end
+end
+
+local function step(ant, dt: number)
+	if ant.fleeT and ant.fleeT > 0 then
+		ant.fleeT -= dt
+	end
+	if ant.wait > 0 then
+		ant.wait -= dt
+		return
+	end
+	ant.scanT -= dt
+	if ant.scanT <= 0 then
+		ant.scanT = 0.5
+		scan(ant)
+	end
+	if ant.task == "Fight" then
+		fightStep(ant, dt)
+		return
+	end
+	if not ant.path then
+		decide(ant)
+		return
+	end
+	if moveAlong(ant, dt) then
 		onArrive(ant)
 	end
 end
@@ -5031,6 +5458,11 @@ function Ants.sendSnapshots()
 		end
 		local center = root.Position
 		local list = {}
+		for _, e in G.Raiders.list() do
+			if (e.pos - center).Magnitude < RANGE then
+				table.insert(list, e)
+			end
+		end
 		for _, ant in all do
 			if (ant.pos - center).Magnitude < RANGE then
 				table.insert(list, ant)
@@ -5043,14 +5475,16 @@ function Ants.sendSnapshots()
 		buffer.writeu16(buf, 0, #list)
 		local o = 2
 		for _, ant in list do
+			local raider = ant.kind ~= nil
 			buffer.writeu16(buf, o, ant.id)
-			buffer.writeu8(buf, o + 2, CASTE_CODE[ant.caste])
-			buffer.writeu8(buf, o + 3, ant.carry or 0)
+			buffer.writeu8(buf, o + 2, raider and G.Raiders.CODE[ant.kind] or CASTE_CODE[ant.caste])
+			buffer.writeu8(buf, o + 3, raider and ((ant.biteT > ant.cfg.BiteEvery - 0.35) and 9 or 0) or (ant.carry or 0))
 			buffer.writei16(buf, o + 4, math.clamp(math.round(ant.pos.X * 8), -32768, 32767))
 			buffer.writei16(buf, o + 6, math.clamp(math.round(ant.pos.Y * 8), -32768, 32767))
 			buffer.writei16(buf, o + 8, math.clamp(math.round(ant.pos.Z * 8), -32768, 32767))
 			buffer.writeu8(buf, o + 10, math.floor(((ant.yaw % (2 * math.pi)) / (2 * math.pi)) * 255))
-			buffer.writeu8(buf, o + 11, ant.colony.plot)
+			-- last byte: plot for ants, health percent for raiders
+			buffer.writeu8(buf, o + 11, raider and math.clamp(math.ceil(ant.hp / ant.maxHp * 100), 0, 100) or ant.colony.plot)
 			o += RECORD
 		end
 		remote:FireClient(player, buf)
@@ -5058,14 +5492,352 @@ function Ants.sendSnapshots()
 end
 
 return Ants
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1A84431A8BCE459AA16FBD2F3B2942E4"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF5D588A762C94944862230B686DE9BE0"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
+-- a colony. They bite ants (and the queen) above ground, steal a little food at
+-- the entrance, and run off when badly hurt. Soldier ants hunt them down.
+-- Raiders never go into tunnels, so a colony can lose food or a few ants, but
+-- never everything. Dead raiders become food that workers carry home.
+local Raiders = {}
+local G, Config, Soil, Colony, Food
+
+local enemies = {} -- [id] = raider
+local nextId = 60001
+local rng = Random.new()
+local CODE = { Beetle = 4, Spider = 5 }
+Raiders.CODE = CODE
+
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+
+function Raiders.init(g)
+	G = g
+	Config = g.Config
+	Soil = g.Soil
+	Colony = g.Colony
+	Food = g.Food
+end
+
+local function groundAt(x: number, z: number): Vector3
+	local y0 = Soil.surfaceHeight(x, z)
+	local hit = workspace:Raycast(Vector3.new(x, y0 + 25, z), Vector3.new(0, -60, 0), terrainOnly)
+	return hit and hit.Position or Vector3.new(x, y0, z)
+end
+
+local function flatDist(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+function Raiders.get(id: number?)
+	return id and enemies[id] or nil
+end
+
+function Raiders.list()
+	return enemies
+end
+
+function Raiders.activeFor(c): number
+	local n = 0
+	for _, e in enemies do
+		if e.colony == c then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function pickKind(): string
+	local total = 0
+	for _, d in Config.ENEMIES do
+		total += d.Weight
+	end
+	local r = rng:NextNumber(0, total)
+	for kind, d in Config.ENEMIES do
+		r -= d.Weight
+		if r <= 0 then
+			return kind
+		end
+	end
+	return "Beetle"
+end
+
+function Raiders.spawn(c, kind: string?)
+	local ent = Colony.nearestEntrance(c, c.origin)
+	if not ent then
+		return nil
+	end
+	kind = kind or pickKind()
+	local cfg = Config.ENEMIES[kind]
+	local a = rng:NextNumber(0, math.pi * 2)
+	local d = rng:NextNumber(Config.RAIDS.SpawnDistance[1], Config.RAIDS.SpawnDistance[2])
+	local x = math.clamp(ent.pos.X + math.cos(a) * d, -570, 570)
+	local z = math.clamp(ent.pos.Z + math.sin(a) * d, -570, 570)
+	local start = groundAt(x, z)
+	local e = {
+		id = nextId,
+		kind = kind,
+		cfg = cfg,
+		colony = c,
+		pos = start,
+		home = start,
+		yaw = 0,
+		hp = cfg.HP,
+		maxHp = cfg.HP,
+		state = "Approach",
+		biteT = 0,
+		stolen = 0,
+		radius = cfg.Scale * 2.2,
+		hitT = 0,
+	}
+	nextId = nextId >= 65000 and 60001 or nextId + 1
+	enemies[e.id] = e
+	local hint = c.counts.Soldier == 0 and " Lay soldier eggs to fight raiders (Q in the Queen Chamber picks the egg type)." or " Your soldiers will attack it."
+	G.toast(c.owner, "A " .. cfg.Display .. " is coming to raid your nest!" .. hint, "event")
+	return e
+end
+
+local function remove(e)
+	enemies[e.id] = nil
+end
+
+local function die(e)
+	remove(e)
+	local c = e.colony
+	G.event("death", e.pos, e.kind)
+	local f = Food.spawnInsect(e.kind, e.pos)
+	if f and c then
+		c.known[f.id] = true
+		c.dirty = true
+	end
+	if c then
+		G.toast(c.owner, "Your ants killed the " .. e.cfg.Display .. "! Workers will carry it home as food.", "good")
+	end
+end
+
+function Raiders.damage(e, amount: number, by)
+	if e.hp <= 0 then
+		return
+	end
+	e.hp -= amount
+	e.hitT = 0.3
+	e.lastHitBy = by
+end
+
+local function moveToward(e, target: Vector3, dt: number)
+	local flat = Vector3.new(target.X - e.pos.X, 0, target.Z - e.pos.Z)
+	local d = flat.Magnitude
+	if d < 0.05 then
+		return
+	end
+	local stepLen = math.min(e.cfg.Speed * dt, d)
+	local nx, nz = e.pos.X + flat.X / d * stepLen, e.pos.Z + flat.Z / d * stepLen
+	e.pos = groundAt(nx, nz)
+	e.yaw = math.atan2(-flat.X, -flat.Z)
+end
+
+-- nearest ant or queen to bite: soldiers biting it first, then anyone close
+local function pickPrey(e)
+	local c = e.colony
+	local best, bd, isQueen = nil, 11 + e.radius, false
+	for _, ant in c.ants do
+		if not ant.node then
+			local d = flatDist(ant.pos, e.pos)
+			if ant.enemyId == e.id then
+				d -= 4 -- fight back against attackers first
+			end
+			if d < bd and math.abs(ant.pos.Y - e.pos.Y) < 8 then
+				best, bd = ant, d
+			end
+		end
+	end
+	local char = c.owner and c.owner.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if root and hum and hum.Health > 0 then
+		local p = root.Position
+		local onSurface = p.Y > Soil.surfaceHeight(p.X, p.Z) - 3
+		local d = flatDist(p, e.pos)
+		if onSurface and d < bd then
+			best, bd, isQueen = hum, d, true
+		end
+	end
+	return best, bd, isQueen
+end
+
+local function bite(e, prey, isQueen: boolean)
+	if e.biteT > 0 then
+		return
+	end
+	e.biteT = e.cfg.BiteEvery
+	if isQueen then
+		prey:TakeDamage(Config.RAIDS.QueenDamage)
+		G.toast(e.colony.owner, "The " .. e.cfg.Display .. " is biting you! Bite back with E or run into your tunnels.", "warn")
+		return
+	end
+	prey.hp -= e.cfg.Damage
+	if prey.hp <= 0 then
+		G.Ants.kill(prey, e.cfg.Display)
+	end
+end
+
+local function step(e, dt: number)
+	local c = e.colony
+	if not c or not c.owner.Parent then
+		return remove(e)
+	end
+	if e.hp <= 0 then
+		return die(e)
+	end
+	e.biteT -= dt
+	e.hitT -= dt
+	if e.state ~= "Flee" and e.hp < e.maxHp * 0.25 then
+		e.state = "Flee"
+		G.toast(c.owner, "The " .. e.cfg.Display .. " is running away! Chase it down.", "good")
+	end
+	if e.state == "Flee" then
+		local away = e.pos + (e.pos - (Colony.nearestEntrance(c, e.pos) or { pos = c.origin }).pos) * Vector3.new(1, 0, 1)
+		moveToward(e, flatDist(e.pos, e.home) > 20 and e.home or away, dt * 1.1)
+		if flatDist(e.pos, c.origin) > Config.PLOT_RADIUS + 120 then
+			remove(e)
+		end
+		return
+	end
+	local prey, d, isQueen = pickPrey(e)
+	if prey then
+		local target = isQueen and prey.Parent.HumanoidRootPart.Position or prey.pos
+		if d <= e.radius + 2.5 then
+			e.yaw = math.atan2(-(target.X - e.pos.X), -(target.Z - e.pos.Z))
+			bite(e, prey, isQueen)
+		else
+			moveToward(e, target, dt)
+		end
+		return
+	end
+	if e.state == "Approach" then
+		local ent = Colony.nearestEntrance(c, e.pos)
+		if not ent then
+			e.state = "Flee"
+			return
+		end
+		if flatDist(e.pos, ent.pos) < 7 + e.radius then
+			e.state = "Raid"
+			e.raidT = 8
+			G.toast(c.owner, "A " .. e.cfg.Display .. " is stealing food at your nest entrance!", "warn")
+		else
+			moveToward(e, ent.pos, dt)
+		end
+	elseif e.state == "Raid" then
+		e.raidT -= dt
+		local take = math.min(1.8 * dt, c.food, e.cfg.Steal - e.stolen)
+		if take > 0 then
+			c.food -= take
+			e.stolen += take
+			c.dirty = true
+		end
+		if e.raidT <= 0 or e.stolen >= e.cfg.Steal then
+			e.state = "Flee"
+			G.toast(c.owner, "The " .. e.cfg.Display .. " stole " .. math.floor(e.stolen) .. " food and left.", "warn")
+		end
+	end
+end
+
+function Raiders.tick(dt: number)
+	for _, e in enemies do
+		local ok, err = pcall(step, e, dt)
+		if not ok then
+			warn("[Raiders] ", err)
+			remove(e)
+		end
+	end
+end
+
+-- start raids on colonies big enough to defend themselves
+function Raiders.schedule()
+	local now = os.clock()
+	for _, c in Colony.colonies do
+		if Colony.population(c) >= Config.RAIDS.MinPopulation and Colony.entranceCount(c) > 0 then
+			if not c.nextRaid then
+				c.nextRaid = now + Config.RAIDS.FirstDelay
+			elseif now >= c.nextRaid then
+				c.nextRaid = now + rng:NextNumber(Config.RAIDS.Interval[1], Config.RAIDS.Interval[2])
+				if Raiders.activeFor(c) < Config.RAIDS.MaxActive then
+					Raiders.spawn(c)
+				end
+			end
+		end
+	end
+end
+
+-- the threat a soldier should go after: close to it, or close to its nest
+function Raiders.findThreat(c, pos: Vector3, sight: number)
+	local best, bd = nil, math.huge
+	for _, e in enemies do
+		if e.hp > 0 then
+			local d = (e.pos - pos).Magnitude
+			local near = d < sight
+			if not near and e.colony == c then
+				local ent = Colony.nearestEntrance(c, e.pos)
+				near = ent ~= nil and flatDist(ent.pos, e.pos) < sight * 1.4
+			end
+			if near and d < bd then
+				best, bd = e, d
+			end
+		end
+	end
+	return best
+end
+
+function Raiders.nearest(pos: Vector3, range: number)
+	local best, bd = nil, range
+	for _, e in enemies do
+		local d = flatDist(e.pos, pos) - e.radius
+		if e.hp > 0 and d < bd and math.abs(e.pos.Y - pos.Y) < 10 then
+			best, bd = e, d
+		end
+	end
+	return best
+end
+
+-- the queen bites with E
+local lastBite = {}
+function Raiders.queenBite(player: Player)
+	local now = os.clock()
+	if now - (lastBite[player] or 0) < Config.RAIDS.QueenBiteCooldown then
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local e = Raiders.nearest(root.Position, 7)
+	if e then
+		lastBite[player] = now
+		Raiders.damage(e, Config.RAIDS.QueenBite, nil)
+		char:SetAttribute("BiteUntil", workspace:GetServerTimeNow() + 0.4)
+	end
+end
+
+function Raiders.removeColony(c)
+	for _, e in enemies do
+		if e.colony == c then
+			remove(e)
+		end
+	end
+end
+
+return Raiders
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX656237D759434583B9CD6A8B9D966613"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
 -- upgrades, goals) with DataStores. Positions are stored relative to the
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local HttpService = game:GetService("HttpService")
 
 local Data = {}
 Data.available = false
+Data.studio = false -- unpublished Studio test: saves go to ServerStorage.StudioSaves
 local G, Config, Colony
 local store
 
@@ -5084,8 +5856,19 @@ function Data.init(g)
 		Data.available = ok2
 	end
 	if not Data.available then
+		Data.studio = RunService:IsStudio()
 		warn("[Empire] DataStores unavailable: colonies will not be saved in this session.")
 	end
+end
+
+local function studioFolder(): Folder
+	local f = ServerStorage:FindFirstChild("StudioSaves")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "StudioSaves"
+		f.Parent = ServerStorage
+	end
+	return f
 end
 
 local function key(userId: number): string
@@ -5138,6 +5921,14 @@ end
 
 function Data.load(userId: number)
 	if not Data.available then
+		-- Studio test without DataStores: a colony copied into the place
+		local v = Data.studio and studioFolder():FindFirstChild(key(userId))
+		if v and v:IsA("StringValue") and v.Value ~= "" then
+			local ok, d = pcall(HttpService.JSONDecode, HttpService, v.Value)
+			if ok then
+				return true, d
+			end
+		end
 		return true, nil
 	end
 	for attempt = 1, 3 do
@@ -5153,7 +5944,17 @@ function Data.load(userId: number)
 end
 
 function Data.save(c): boolean
-	if not Data.available or not c.loaded then
+	if not c.loaded then
+		return false
+	end
+	if not Data.available then
+		-- keep a copy inside the running test so it can be carried into the place
+		if Data.studio then
+			local v = studioFolder():FindFirstChild(key(c.userId)) or Instance.new("StringValue")
+			v.Name = key(c.userId)
+			v.Value = HttpService:JSONEncode(Data.serialize(c))
+			v.Parent = studioFolder()
+		end
 		return false
 	end
 	local payload = Data.serialize(c)
@@ -5176,7 +5977,7 @@ function Data.restore(c, d)
 		return
 	end
 	local o = c.origin
-	c.food = tonumber(d.food) or c.food
+	local savedFood = tonumber(d.food) or c.food
 	c.species = Config.SPECIES[d.species] and d.species or "Garden"
 	c.nextCaste = Config.CASTES[d.nextCaste] and d.nextCaste or "Worker"
 	c.soldierCmd = d.soldierCmd or "Entrance"
@@ -5208,10 +6009,50 @@ function Data.restore(c, d)
 		end
 		node.savedLinks = nil
 	end
+	if type(d.grid) == "string" and d.grid ~= "" then
+		local r = tonumber(d.gridR) or 4.6
+		local list = {}
+		for x, y, z in d.grid:gmatch("(-?%d+),(-?%d+),(-?%d+)") do
+			local pos = o + Vector3.new(tonumber(x), tonumber(y), tonumber(z))
+			table.insert(list, Colony.addNode(c, pos, r, false, nil, c.nextNode))
+			terrain:FillBall(pos, r, Enum.Material.Air)
+			if #list % 40 == 0 then
+				task.wait()
+			end
+		end
+		for i, a in list do
+			for j = i + 1, #list do
+				if (a.pos - list[j].pos).Magnitude <= 8.6 then
+					Colony.link(c, a.id, list[j].id)
+				end
+			end
+			if i % 60 == 0 then
+				task.wait()
+			end
+		end
+		for _, e in d.entrances or {} do
+			local mouth = o + Vector3.new(e[1], e[2], e[3])
+			local best = Colony.nearestNode(c, mouth - Vector3.new(0, 6, 0), 16)
+			local en = Colony.addNode(c, mouth, r, true, nil, c.nextNode)
+			if best then
+				Colony.link(c, en.id, best.id)
+				-- reopen the hole from the surface down to the tunnel
+				for _, t in { 0.1, 0.4, 0.7 } do
+					terrain:FillBall(mouth:Lerp(best.pos, t), 3.8, Enum.Material.Air)
+				end
+			end
+		end
+	end
 	c.nextNode = math.max(c.nextNode, tonumber(d.nextNode) or 1)
 	for _, ch in d.chambers or {} do
 		if Config.CHAMBERS[ch[2]] then
-			Colony.addChamber(c, ch[2], o + Vector3.new(ch[3], ch[4], ch[5]), ch[6], ch[1])
+			local center = o + Vector3.new(ch[3], ch[4], ch[5])
+			local nodeId = ch[6] and c.nodes[ch[6]] and ch[6] or nil
+			if not nodeId then
+				local near = Colony.nearestNode(c, center, 14)
+				nodeId = near and near.id or Colony.addNode(c, center, 9, false, nil).id
+			end
+			Colony.addChamber(c, ch[2], center, nodeId, ch[1])
 		end
 	end
 	c.nextChamber = math.max(c.nextChamber, tonumber(d.nextChamber) or 1)
@@ -5245,12 +6086,13 @@ function Data.restore(c, d)
 		end
 	end
 	Colony.recalc(c)
-	c.food = math.min(c.food, c.foodCap)
+	-- set food last: adding rooms one by one would cap it before Food Storage counts
+	c.food = math.min(savedFood, c.foodCap)
 	c.dirty = true
 end
 
 return Data
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXFB34E94F3A2447EDADF78D0476241A7B"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXD7B068D249BC49A580662C06513EA7E7"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX21A0895754C944D0B35903B3E54FC1AA"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBXD7BDF1A1AB1E4736B271BFF70DCF54AB"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX3AD2DD74486E4D428AA9D37B5E0F1F9A"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBX2D7ABDBFA95644F5B8959B79011DFC23"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXCC2CC2916DA642C88E176A8291820C5E"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBXDFA0E0FF7C2E49B38FB028000D67C988"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX0C2B3E6E7B75404086CC68C9F8B89917"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX9AF8B8C42114461A92724D036BC7BEAA"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptContext = game:GetService("ScriptContext")
@@ -5277,7 +6119,7 @@ Cam.start()
 Animator.start()
 Renderer.start({ AntRig = AntRig, Config = Config, Animator = Animator, Net = Net })
 Effects.start(Cam)
-Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI })
+Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI, Renderer = Renderer })
 Effects.startAudio(Cam, Controls.isDigging)
 
 -- Roblox's default footstep and jump sounds are for humans, not ants
@@ -5299,6 +6141,11 @@ end
 
 Net.get("DigFX").OnClientEvent:Connect(function(pos, mat, radius)
 	Effects.digBurst(pos, mat, radius or 4, Cam)
+end)
+Net.get("Event").OnClientEvent:Connect(function(kind, pos, who)
+	if kind == "death" and typeof(pos) == "Vector3" then
+		Effects.puff(pos, (who == "Beetle" or who == "Spider") and 3 or 1.2)
+	end
 end)
 
 -- soft local glow around your own queen so tunnels are readable but still dark
@@ -5341,5 +6188,5 @@ ScriptContext.Error:Connect(function(message, trace, src)
 end)
 
 UI.toast("Welcome, Queen! Find a spot in your patch of the lawn and hold F to dig.", "goal")
-]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX281B431A09AE40C8A3FC12567ED6FF6F"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX04B44E6BC0E5464A8225282C33461BB3"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBXC8D6CDF93C1A48C2A487835417DC234D"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBXEE24870C992A4AD9AB378D459BBF3F0E"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

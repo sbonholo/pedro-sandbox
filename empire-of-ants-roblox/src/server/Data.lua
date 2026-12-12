@@ -3,9 +3,12 @@
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local HttpService = game:GetService("HttpService")
 
 local Data = {}
 Data.available = false
+Data.studio = false -- unpublished Studio test: saves go to ServerStorage.StudioSaves
 local G, Config, Colony
 local store
 
@@ -24,8 +27,19 @@ function Data.init(g)
 		Data.available = ok2
 	end
 	if not Data.available then
+		Data.studio = RunService:IsStudio()
 		warn("[Empire] DataStores unavailable: colonies will not be saved in this session.")
 	end
+end
+
+local function studioFolder(): Folder
+	local f = ServerStorage:FindFirstChild("StudioSaves")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "StudioSaves"
+		f.Parent = ServerStorage
+	end
+	return f
 end
 
 local function key(userId: number): string
@@ -78,6 +92,14 @@ end
 
 function Data.load(userId: number)
 	if not Data.available then
+		-- Studio test without DataStores: a colony copied into the place
+		local v = Data.studio and studioFolder():FindFirstChild(key(userId))
+		if v and v:IsA("StringValue") and v.Value ~= "" then
+			local ok, d = pcall(HttpService.JSONDecode, HttpService, v.Value)
+			if ok then
+				return true, d
+			end
+		end
 		return true, nil
 	end
 	for attempt = 1, 3 do
@@ -93,7 +115,17 @@ function Data.load(userId: number)
 end
 
 function Data.save(c): boolean
-	if not Data.available or not c.loaded then
+	if not c.loaded then
+		return false
+	end
+	if not Data.available then
+		-- keep a copy inside the running test so it can be carried into the place
+		if Data.studio then
+			local v = studioFolder():FindFirstChild(key(c.userId)) or Instance.new("StringValue")
+			v.Name = key(c.userId)
+			v.Value = HttpService:JSONEncode(Data.serialize(c))
+			v.Parent = studioFolder()
+		end
 		return false
 	end
 	local payload = Data.serialize(c)
@@ -116,7 +148,7 @@ function Data.restore(c, d)
 		return
 	end
 	local o = c.origin
-	c.food = tonumber(d.food) or c.food
+	local savedFood = tonumber(d.food) or c.food
 	c.species = Config.SPECIES[d.species] and d.species or "Garden"
 	c.nextCaste = Config.CASTES[d.nextCaste] and d.nextCaste or "Worker"
 	c.soldierCmd = d.soldierCmd or "Entrance"
@@ -148,10 +180,50 @@ function Data.restore(c, d)
 		end
 		node.savedLinks = nil
 	end
+	if type(d.grid) == "string" and d.grid ~= "" then
+		local r = tonumber(d.gridR) or 4.6
+		local list = {}
+		for x, y, z in d.grid:gmatch("(-?%d+),(-?%d+),(-?%d+)") do
+			local pos = o + Vector3.new(tonumber(x), tonumber(y), tonumber(z))
+			table.insert(list, Colony.addNode(c, pos, r, false, nil, c.nextNode))
+			terrain:FillBall(pos, r, Enum.Material.Air)
+			if #list % 40 == 0 then
+				task.wait()
+			end
+		end
+		for i, a in list do
+			for j = i + 1, #list do
+				if (a.pos - list[j].pos).Magnitude <= 8.6 then
+					Colony.link(c, a.id, list[j].id)
+				end
+			end
+			if i % 60 == 0 then
+				task.wait()
+			end
+		end
+		for _, e in d.entrances or {} do
+			local mouth = o + Vector3.new(e[1], e[2], e[3])
+			local best = Colony.nearestNode(c, mouth - Vector3.new(0, 6, 0), 16)
+			local en = Colony.addNode(c, mouth, r, true, nil, c.nextNode)
+			if best then
+				Colony.link(c, en.id, best.id)
+				-- reopen the hole from the surface down to the tunnel
+				for _, t in { 0.1, 0.4, 0.7 } do
+					terrain:FillBall(mouth:Lerp(best.pos, t), 3.8, Enum.Material.Air)
+				end
+			end
+		end
+	end
 	c.nextNode = math.max(c.nextNode, tonumber(d.nextNode) or 1)
 	for _, ch in d.chambers or {} do
 		if Config.CHAMBERS[ch[2]] then
-			Colony.addChamber(c, ch[2], o + Vector3.new(ch[3], ch[4], ch[5]), ch[6], ch[1])
+			local center = o + Vector3.new(ch[3], ch[4], ch[5])
+			local nodeId = ch[6] and c.nodes[ch[6]] and ch[6] or nil
+			if not nodeId then
+				local near = Colony.nearestNode(c, center, 14)
+				nodeId = near and near.id or Colony.addNode(c, center, 9, false, nil).id
+			end
+			Colony.addChamber(c, ch[2], center, nodeId, ch[1])
 		end
 	end
 	c.nextChamber = math.max(c.nextChamber, tonumber(d.nextChamber) or 1)
@@ -185,7 +257,8 @@ function Data.restore(c, d)
 		end
 	end
 	Colony.recalc(c)
-	c.food = math.min(c.food, c.foodCap)
+	-- set food last: adding rooms one by one would cap it before Food Storage counts
+	c.food = math.min(savedFood, c.foodCap)
 	c.dirty = true
 end
 

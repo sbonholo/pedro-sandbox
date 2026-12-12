@@ -5,41 +5,84 @@
     "ReplicatedStorage": {
       "Empire": {
         "$className": "Folder",
-        "Config": { "$path": "src/shared/Config.lua" },
-        "Net": { "$path": "src/shared/Net.lua" },
-        "AntRig": { "$path": "src/shared/AntRig.lua" }
+        "Config": {
+          "$path": "src/shared/Config.lua"
+        },
+        "Net": {
+          "$path": "src/shared/Net.lua"
+        },
+        "AntRig": {
+          "$path": "src/shared/AntRig.lua"
+        }
       },
       "EmpireClient": {
         "$className": "Folder",
-        "CameraController": { "$path": "src/client/CameraController.lua" },
-        "Animator": { "$path": "src/client/Animator.lua" },
-        "AntRenderer": { "$path": "src/client/AntRenderer.lua" },
-        "Effects": { "$path": "src/client/Effects.lua" },
-        "Controls": { "$path": "src/client/Controls.lua" },
-        "UI": { "$path": "src/client/UI.lua" }
+        "CameraController": {
+          "$path": "src/client/CameraController.lua"
+        },
+        "Animator": {
+          "$path": "src/client/Animator.lua"
+        },
+        "AntRenderer": {
+          "$path": "src/client/AntRenderer.lua"
+        },
+        "Effects": {
+          "$path": "src/client/Effects.lua"
+        },
+        "Controls": {
+          "$path": "src/client/Controls.lua"
+        },
+        "UI": {
+          "$path": "src/client/UI.lua"
+        }
       }
     },
     "ServerScriptService": {
       "EmpireServer": {
         "$className": "Folder",
-        "Main": { "$path": "src/server/Main.server.lua" },
-        "Soil": { "$path": "src/server/Soil.lua" },
-        "WorldGen": { "$path": "src/server/WorldGen.lua" },
-        "Colony": { "$path": "src/server/Colony.lua" },
-        "Digging": { "$path": "src/server/Digging.lua" },
-        "Food": { "$path": "src/server/Food.lua" },
-        "Ants": { "$path": "src/server/Ants.lua" },
-        "Data": { "$path": "src/server/Data.lua" }
+        "Main": {
+          "$path": "src/server/Main.server.lua"
+        },
+        "Soil": {
+          "$path": "src/server/Soil.lua"
+        },
+        "WorldGen": {
+          "$path": "src/server/WorldGen.lua"
+        },
+        "Colony": {
+          "$path": "src/server/Colony.lua"
+        },
+        "Digging": {
+          "$path": "src/server/Digging.lua"
+        },
+        "Food": {
+          "$path": "src/server/Food.lua"
+        },
+        "Ants": {
+          "$path": "src/server/Ants.lua"
+        },
+        "Raiders": {
+          "$path": "src/server/Raiders.lua"
+        },
+        "Data": {
+          "$path": "src/server/Data.lua"
+        }
       }
     },
     "StarterPlayer": {
-      "$properties": { "EnableMouseLockOption": false },
+      "$properties": {
+        "EnableMouseLockOption": false
+      },
       "StarterPlayerScripts": {
-        "EmpireClient": { "$path": "src/client/EmpireClient.client.lua" }
+        "EmpireClient": {
+          "$path": "src/client/EmpireClient.client.lua"
+        }
       }
     },
     "Players": {
-      "$properties": { "CharacterAutoLoads": false }
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
     }
   }
 }

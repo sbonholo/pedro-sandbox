@@ -274,6 +274,131 @@ function AntRig.build(params)
 	return model
 end
 
+-- Raider insects: ground beetle (6 legs, armoured wing cases) and wolf spider
+-- (8 legs, eye cluster, fangs, palps). Same joint names as the ants so the
+-- client Animator walks them with the same gait code.
+local BUGS = {
+	Beetle = {
+		body = Color3.fromRGB(22, 26, 24),
+		shell = Color3.fromRGB(28, 44, 38),
+		leg = Color3.fromRGB(30, 30, 30),
+		legs = {
+			{ "1", Vector3.new(0.9, -0.1, -1.9), Vector3.new(2.4, 0.6, -2.6), Vector3.new(3.0, -0.9, -3.4), Vector3.new(3.3, -1.6, -3.9) },
+			{ "2", Vector3.new(1.0, -0.1, -1.0), Vector3.new(2.7, 0.6, -1.0), Vector3.new(3.5, -0.9, -0.8), Vector3.new(3.9, -1.6, -0.6) },
+			{ "3", Vector3.new(1.0, -0.1, -0.2), Vector3.new(2.5, 0.6, 0.6), Vector3.new(3.2, -0.9, 1.9), Vector3.new(3.5, -1.6, 2.8) },
+		},
+		legD = { 0.4, 0.3, 0.18 },
+	},
+	Spider = {
+		body = Color3.fromRGB(92, 70, 50),
+		shell = Color3.fromRGB(110, 84, 58),
+		leg = Color3.fromRGB(86, 66, 48),
+		legs = {
+			{ "1", Vector3.new(1.0, 0, -2.0), Vector3.new(2.0, 1.7, -3.4), Vector3.new(2.9, 0.2, -4.6), Vector3.new(3.2, -1.6, -5.4) },
+			{ "2", Vector3.new(1.1, 0, -1.4), Vector3.new(2.6, 1.8, -2.0), Vector3.new(3.8, 0.1, -2.6), Vector3.new(4.3, -1.6, -2.9) },
+			{ "3", Vector3.new(1.1, 0, -0.8), Vector3.new(2.6, 1.7, -0.2), Vector3.new(3.7, 0.1, 0.4), Vector3.new(4.2, -1.6, 0.8) },
+			{ "4", Vector3.new(1.0, 0, -0.2), Vector3.new(2.2, 1.6, 1.4), Vector3.new(3.0, 0.1, 2.8), Vector3.new(3.3, -1.6, 3.7) },
+		},
+		legD = { 0.34, 0.28, 0.2 },
+	},
+}
+
+function AntRig.buildBug(kind: string, scale: number)
+	local def = BUGS[kind] or BUGS.Beetle
+	local s = scale
+	local function P(x: number, y: number, z: number): Vector3
+		return Vector3.new(x, y, z) * s
+	end
+	local model = Instance.new("Model")
+	model.Name = kind
+	local root = newPart(model, "Root", P(0.4, 0.4, 0.4), CFrame.new(), def.body)
+	root.Anchored = true
+	root.Transparency = 1
+	root.CastShadow = false
+	model.PrimaryPart = root
+	local dark = def.body:Lerp(Color3.new(0, 0, 0), 0.45)
+	local thorax, head, abdomen
+	if kind == "Spider" then
+		thorax = newPart(model, "Mesosoma", P(2.6, 1.4, 3.0), CFrame.new(P(0, 0.3, -1.0)), def.body, true)
+		joint("Body", root, thorax, CFrame.new(P(0, 0.3, -1.0)))
+		local stripe = newPart(model, "Stripe", P(0.6, 1.46, 2.7), CFrame.new(P(0, 0.32, -1.0)), dark, true)
+		joint("Fix", thorax, stripe, stripe.CFrame)
+		head = newPart(model, "Head", P(1.4, 0.95, 0.9), CFrame.new(P(0, 0.6, -2.45)), def.body, true)
+		joint("HeadJoint", thorax, head, CFrame.new(P(0, 0.4, -2.2)))
+		for _, e in { { -0.32, 0.95, -2.78, 0.38 }, { 0.32, 0.95, -2.78, 0.38 }, { -0.42, 0.6, -2.88, 0.2 }, { -0.14, 0.58, -2.92, 0.2 }, { 0.14, 0.58, -2.92, 0.2 }, { 0.42, 0.6, -2.88, 0.2 } } do
+			local eye = newPart(model, "Eye", P(e[4], e[4], e[4]), CFrame.new(P(e[1], e[2], e[3])), Color3.fromRGB(10, 10, 10), true)
+			eye.Reflectance = 0.2
+			joint("Fix", head, eye, eye.CFrame)
+		end
+		for _, side in { -1, 1 } do
+			local tag = side < 0 and "L" or "R"
+			local hinge = P(0.3 * side, 0.15, -2.75)
+			local fang = segment(model, "Mandible" .. tag, hinge, P(0.24 * side, -0.75, -3.15), 0.36 * s, Color3.fromRGB(30, 22, 18))
+			joint("Mand" .. tag, head, fang, CFrame.new(hinge))
+			-- pedipalps (animated like antennae)
+			local base, elbow, tip = P(0.55 * side, 0.1, -2.6), P(0.85 * side, 0.35, -3.3), P(0.75 * side, -0.9, -3.75)
+			local a = segment(model, "Scape" .. tag, base, elbow, 0.22 * s, def.leg)
+			joint("AntBase" .. tag, head, a, CFrame.new(base))
+			local b = segment(model, "Funiculus" .. tag, elbow, tip, 0.2 * s, def.leg)
+			joint("AntElbow" .. tag, a, b, CFrame.new(elbow))
+		end
+		abdomen = newPart(model, "Gaster", P(2.8, 2.3, 3.6), CFrame.new(P(0, 0.75, 2.3)), def.shell, true)
+		joint("GasterJoint", thorax, abdomen, CFrame.new(P(0, 0.45, 0.5)))
+		local band = newPart(model, "Band", P(0.9, 2.36, 3.1), CFrame.new(P(0, 0.78, 2.3)), dark, true)
+		joint("Fix", abdomen, band, band.CFrame)
+	else
+		thorax = newPart(model, "Mesosoma", P(2.6, 1.25, 2.0), CFrame.new(P(0, 0.45, -1.4)), def.body, true)
+		thorax.Reflectance = 0.1
+		joint("Body", root, thorax, CFrame.new(P(0, 0.45, -1.4)))
+		head = newPart(model, "Head", P(1.6, 1.0, 1.25), CFrame.new(P(0, 0.3, -2.9)), def.body, true)
+		joint("HeadJoint", thorax, head, CFrame.new(P(0, 0.3, -2.4)))
+		for _, side in { -1, 1 } do
+			local tag = side < 0 and "L" or "R"
+			local eye = newPart(model, "Eye", P(0.3, 0.35, 0.35), CFrame.new(P(0.72 * side, 0.45, -3.05)), Color3.fromRGB(12, 12, 12), true)
+			joint("Fix", head, eye, eye.CFrame)
+			local hinge = P(0.45 * side, 0.1, -3.4)
+			local mand = ellipsoidBetween(model, "Mandible" .. tag, hinge, P(0.12 * side, 0.05, -4.5), 0.28 * s, 0.4 * s, Color3.fromRGB(40, 30, 24))
+			joint("Mand" .. tag, head, mand, CFrame.new(hinge))
+			local base, elbow, tip = P(0.6 * side, 0.45, -3.3), P(1.1 * side, 0.75, -3.9), P(1.6 * side, 0.6, -5.0)
+			local a = segment(model, "Scape" .. tag, base, elbow, 0.14 * s, def.leg)
+			joint("AntBase" .. tag, head, a, CFrame.new(base))
+			local b = segment(model, "Funiculus" .. tag, elbow, tip, 0.12 * s, def.leg)
+			joint("AntElbow" .. tag, a, b, CFrame.new(elbow))
+		end
+		abdomen = newPart(model, "Gaster", P(2.6, 1.0, 4.2), CFrame.new(P(0, 0.2, 1.6)), def.body, true)
+		joint("GasterJoint", thorax, abdomen, CFrame.new(P(0, 0.4, -0.5)))
+		for _, side in { -1, 1 } do
+			local wing = newPart(model, "WingCase", P(1.5, 1.35, 4.6), CFrame.new(P(0.7 * side, 0.6, 1.6)), def.shell, true)
+			wing.Reflectance = 0.18
+			joint("Fix", abdomen, wing, wing.CFrame)
+		end
+	end
+	-- legs
+	for _, side in { -1, 1 } do
+		local tag = side < 0 and "L" or "R"
+		for _, d in def.legs do
+			local name = tag .. d[1]
+			local function m(v: Vector3): Vector3
+				return Vector3.new(v.X * side, v.Y, v.Z) * s
+			end
+			local hip, knee, ankle, foot = m(d[2]), m(d[3]), m(d[4]), m(d[5])
+			local flat = Vector3.new(foot.X - hip.X, 0, foot.Z - hip.Z).Unit
+			local femur = segment(model, name .. "Femur", hip, knee, def.legD[1] * s, def.leg)
+			joint(name .. "Hip", thorax, femur, CFrame.lookAt(hip, hip + flat))
+			local kb = newPart(model, name .. "KneeBall", Vector3.one * def.legD[1] * 1.15 * s, CFrame.new(knee), def.leg, true)
+			joint("Fix", femur, kb, kb.CFrame)
+			local tibia = segment(model, name .. "Tibia", knee, ankle, def.legD[2] * s, def.leg)
+			joint(name .. "Knee", femur, tibia, CFrame.lookAt(knee, knee + flat))
+			local tarsus = segment(model, name .. "Tarsus", ankle, foot, def.legD[3] * s, def.leg)
+			joint(name .. "Ankle", tibia, tarsus, CFrame.lookAt(ankle, ankle + flat))
+		end
+	end
+	model:SetAttribute("AntCaste", kind)
+	model:SetAttribute("AntScale", s)
+	CollectionService:AddTag(model, "AntRig")
+	return model
+end
+
 function AntRig.groundOffset(scale: number): number
 	return -GROUND * scale -- root height above the ground
 end

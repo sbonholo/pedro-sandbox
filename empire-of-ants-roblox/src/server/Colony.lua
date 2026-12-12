@@ -593,7 +593,7 @@ function Colony.updateLevel(c)
 		end
 		local msg = "Colony level " .. lvl .. "!"
 		if #unlocked > 0 then
-			msg ..= " Unlocked: " .. table.concat(unlocked, ", ") .. " (Tab)"
+			msg ..= " Unlocked: " .. table.concat(unlocked, ", ") .. ". Press Q in the Queen Chamber to switch egg type."
 		end
 		if lvl == 3 then
 			msg ..= " Upgrades unlocked."
@@ -720,6 +720,7 @@ end
 function Colony.destroy(c)
 	colonies[c.userId] = nil
 	G.Ants.removeColony(c)
+	G.Raiders.removeColony(c)
 	for _, b in c.brood do
 		if b.part then
 			b.part:Destroy()

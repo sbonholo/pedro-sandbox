@@ -84,9 +84,9 @@ Config.BASE = {
 }
 
 Config.CASTES = {
-	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, Desc = "Collects food, raises brood, keeps tunnels clean." },
-	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, Desc = "Explores far away and finds new food." },
-	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8, EggCost = 9, LarvaFood = 5, Level = 3, Desc = "Big head and jaws. Guards the colony." },
+	Worker = { Display = "Worker", Scale = 0.42, Speed = 9, EggCost = 4, LarvaFood = 2, Level = 1, HP = 40, Damage = 3, Desc = "Collects food, raises brood, keeps tunnels clean." },
+	Scout = { Display = "Scout", Scale = 0.4, Speed = 13, EggCost = 5, LarvaFood = 2, Level = 2, HP = 35, Damage = 3, Desc = "Explores far away and finds new food." },
+	Soldier = { Display = "Soldier", Scale = 0.6, Speed = 8.5, EggCost = 9, LarvaFood = 5, Level = 3, HP = 160, Damage = 20, Desc = "Huge head and jaws. Hunts down beetles and spiders that raid your nest." },
 }
 Config.CASTE_ORDER = { "Worker", "Scout", "Soldier" }
 
@@ -112,6 +112,26 @@ Config.FOOD = {
 	Seed = { Display = "Seed", Value = 4, Pieces = 6 },
 	Apple = { Display = "Apple piece", Value = 3, Pieces = 30 },
 	Cookie = { Display = "Cookie", Value = 3, Pieces = 90 },
+	Insect = { Display = "Dead insect", Value = 5, Pieces = 14 },
+}
+
+-- Raiders: insects that attack colonies above ground. Soldiers fight them.
+-- They never enter tunnels, and at worst steal a little food: never a wipe-out.
+Config.ENEMIES = {
+	Beetle = { Display = "ground beetle", Scale = 1.45, Speed = 7, HP = 220, Damage = 16, BiteEvery = 1.0, Steal = 14, Weight = 6 },
+	Spider = { Display = "wolf spider", Scale = 1.5, Speed = 12, HP = 140, Damage = 24, BiteEvery = 0.9, Steal = 10, Weight = 4 },
+}
+Config.RAIDS = {
+	MinPopulation = 12, -- raids start once soldiers are unlocked (colony level 3)
+	FirstDelay = 150, -- seconds after a colony first qualifies
+	Interval = { 150, 260 },
+	MaxActive = 2,
+	SpawnDistance = { 190, 260 },
+	SoldierSight = 70,
+	WorkerFlee = 16,
+	QueenDamage = 9,
+	QueenBite = 22,
+	QueenBiteCooldown = 0.7,
 }
 Config.FOOD_TARGET_COUNT = 36 -- food sources kept on the lawn
 Config.FOOD_DISCOVER_RADIUS = 28

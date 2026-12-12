@@ -25,7 +25,7 @@ Cam.start()
 Animator.start()
 Renderer.start({ AntRig = AntRig, Config = Config, Animator = Animator, Net = Net })
 Effects.start(Cam)
-Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI })
+Controls.start({ Config = Config, Net = Net, Cam = Cam, UI = UI, Renderer = Renderer })
 Effects.startAudio(Cam, Controls.isDigging)
 
 -- Roblox's default footstep and jump sounds are for humans, not ants
@@ -47,6 +47,11 @@ end
 
 Net.get("DigFX").OnClientEvent:Connect(function(pos, mat, radius)
 	Effects.digBurst(pos, mat, radius or 4, Cam)
+end)
+Net.get("Event").OnClientEvent:Connect(function(kind, pos, who)
+	if kind == "death" and typeof(pos) == "Vector3" then
+		Effects.puff(pos, (who == "Beetle" or who == "Spider") and 3 or 1.2)
+	end
 end)
 
 -- soft local glow around your own queen so tunnels are readable but still dark

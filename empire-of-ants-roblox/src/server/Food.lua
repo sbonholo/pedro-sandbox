@@ -11,7 +11,7 @@ local nextId = 1
 local folder: Folder
 local rng = Random.new()
 
-Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5 }
+Food.FLAGS = { Crumb = 1, Sugar = 2, Seed = 3, Apple = 4, Cookie = 5, Insect = 10 }
 
 local TEMPLATE = {
 	Crumb = { name = "BreadCrumb", scale = 1.5, solid = false },
@@ -111,6 +111,9 @@ end
 function Food.spawn(kind: string, pos: Vector3, pieces: number?)
 	local def = Config.FOOD[kind]
 	local model, radius = buildModel(kind, pos)
+	if kind == "Insect" then
+		radius = 3
+	end
 	local f = {
 		id = nextId,
 		kind = kind,
@@ -130,6 +133,28 @@ function Food.spawn(kind: string, pos: Vector3, pieces: number?)
 	model:SetAttribute("FoodId", nextId)
 	foods[nextId] = f
 	nextId += 1
+	return f
+end
+
+-- a raider killed by ants: lies on its back and becomes food
+function Food.spawnInsect(bugKind: string, pos: Vector3)
+	local AntRig = require(game:GetService("ReplicatedStorage").Empire.AntRig)
+	local cfg = Config.ENEMIES[bugKind]
+	local f = Food.spawn("Insect", pos)
+	f.model:ClearAllChildren()
+	local bug = AntRig.buildBug(bugKind, cfg and cfg.Scale or 1.4)
+	for _, p in bug:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+		end
+	end
+	bug:PivotTo(CFrame.new(pos + Vector3.new(0, 1.1 * (cfg and cfg.Scale or 1.4), 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.pi))
+	bug.Parent = f.model
+	f.model.PrimaryPart = bug.PrimaryPart
+	f.radius = (cfg and cfg.Scale or 1.4) * 3
+	f.baseSizes = {} -- do not shrink a jointed body piece by piece
 	return f
 end
 

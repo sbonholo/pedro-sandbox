@@ -266,7 +266,7 @@ local function buildHUD()
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 14, 1, -12),
 		Size = UDim2.fromOffset(330, 0),
-		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Space climb   Shift run   Tab colony   M map",
+		Text = "WASD move   Mouse look   F hold to dig   R dig size\nE use   Q egg type   Space climb   Shift run   Tab colony   M map",
 		TextSize = 13,
 		TextColor3 = SUB,
 		TextTransparency = 0.15,
@@ -345,9 +345,13 @@ local function refreshPrompt(ctx: string?)
 		refs.dig.TextColor3 = SUB
 	end
 	local ekey = UI.isTouch() and "Tap E" or "Press E"
-	if ctx == "LayEgg" and state then
+	if ctx == "Bite" then
+		refs.prompt.Text = ekey .. ": bite the raider!"
+		refs.prompt.Visible = true
+	elseif ctx == "LayEgg" and state then
 		local c = Config.CASTES[state.nextCaste]
-		refs.prompt.Text = string.format("%s: lay a %s egg (%d food)", ekey, c.Display:lower(), c.EggCost)
+		local qkey = UI.isTouch() and "EGG button" or "Q"
+		refs.prompt.Text = string.format("%s: lay a %s egg (%d food)    %s: change egg type", ekey, c.Display:lower(), c.EggCost, qkey)
 		refs.prompt.Visible = true
 	elseif ctx == "Designate" then
 		refs.prompt.Text = ekey .. ": make this room a chamber"
@@ -691,7 +695,7 @@ local function buildTouch()
 		Name = "TouchButtons",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -16, 1, -170),
-		Size = UDim2.fromOffset(230, 230),
+		Size = UDim2.fromOffset(260, 230),
 		BackgroundTransparency = 1,
 		Visible = false,
 	})
@@ -716,6 +720,7 @@ local function buildTouch()
 	refs.useBtn = round("Use", "E", 72, UDim2.new(1, -170, 1, -40))
 	refs.sizeBtn = round("Size", "TUNNEL", 64, UDim2.new(1, -150, 1, -130))
 	refs.runBtn = round("Run", "RUN", 64, UDim2.new(1, -56, 1, -170))
+	refs.eggBtn = round("Egg", "EGG", 60, UDim2.new(1, -205, 1, -112))
 	local side = new("Frame", {
 		Parent = gui,
 		Name = "TouchMenu",
@@ -739,6 +744,7 @@ local function buildTouch()
 		{ "Sprint", refs.runBtn },
 		{ "Colony", refs.colonyBtn },
 		{ "Map", refs.mapBtn },
+		{ "EggType", refs.eggBtn },
 	}
 	local function setTouchBindings(on: boolean)
 		for _, pr in pairsList do

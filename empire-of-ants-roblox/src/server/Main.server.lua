@@ -13,6 +13,7 @@ G.Colony = require(folder.Colony)
 G.Digging = require(folder.Digging)
 G.Food = require(folder.Food)
 G.Ants = require(folder.Ants)
+G.Raiders = require(folder.Raiders)
 G.Data = require(folder.Data)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -33,6 +34,17 @@ function G.fx(pos: Vector3, mat: Enum.Material, radius: number)
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		if root and (root.Position - pos).Magnitude < 160 then
 			remote:FireClient(p, pos, mat, radius)
+		end
+	end
+end
+
+function G.event(kind: string, pos: Vector3, who: string?)
+	local remote = G.Net.get("Event")
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and (root.Position - pos).Magnitude < 250 then
+			remote:FireClient(p, kind, pos, who)
 		end
 	end
 end
@@ -68,6 +80,7 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 		{ "Colony", Enum.KeyCode.Tab, Enum.KeyCode.ButtonY },
 		{ "Map", Enum.KeyCode.M, Enum.KeyCode.DPadUp },
 		{ "Climb", Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
+		{ "EggType", Enum.KeyCode.Q, Enum.KeyCode.DPadRight },
 	}
 	for _, d in defs do
 		local a = Instance.new("InputAction")
@@ -91,7 +104,7 @@ if not ReplicatedStorage:FindFirstChild("Inputs") then
 	inputs.Parent = ReplicatedStorage
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Data" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Data" } do
 	G[name].init(G)
 end
 G.Digging.start()
@@ -258,6 +271,8 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 			end
 		end
 		c.dirty = true
+	elseif action == "Bite" then
+		G.Raiders.queenBite(player)
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
 	elseif action == "RequestState" then
@@ -276,7 +291,9 @@ task.spawn(function()
 	while true do
 		task.wait(0.1)
 		local now = os.clock()
-		G.Ants.tick(math.min(now - last, 0.3))
+		local dt = math.min(now - last, 0.3)
+		G.Ants.tick(dt)
+		G.Raiders.tick(dt)
 		last = now
 	end
 end)
@@ -309,6 +326,17 @@ task.spawn(function()
 			if not ok then
 				warn("[Empire] colony tick: ", err)
 			end
+		end
+	end
+end)
+
+-- raids: beetles and spiders come for colonies that are big enough
+task.spawn(function()
+	while true do
+		task.wait(2)
+		local ok, err = pcall(G.Raiders.schedule)
+		if not ok then
+			warn("[Empire] raids: ", err)
 		end
 	end
 end)

@@ -16,7 +16,8 @@ local sprinting = false
 local climbHeld = false
 local lastSentDir = Vector3.zero
 local lastSendT = 0
-local context = nil -- "LayEgg" | "Designate" | nil
+local context = nil -- "Bite" | "LayEgg" | "Designate" | nil
+local deps = {}
 
 local wallParams = RaycastParams.new()
 wallParams.FilterType = Enum.RaycastFilterType.Include
@@ -78,8 +79,33 @@ function Controls.cycleSize()
 	end
 end
 
+-- Q: switch what the queen's next eggs become (only unlocked castes)
+function Controls.cycleEgg()
+	local state = UI.getState()
+	if not state then
+		return
+	end
+	local order = Config.CASTE_ORDER
+	local i = table.find(order, state.nextCaste) or 1
+	for step = 1, #order do
+		local key = order[(i - 1 + step) % #order + 1]
+		if state.level >= Config.CASTES[key].Level then
+			if key ~= state.nextCaste then
+				Net.get("Interact"):FireServer("SetCaste", key)
+				state.nextCaste = key
+				UI.toast("Next eggs: " .. Config.CASTES[key].Display .. ". " .. Config.CASTES[key].Desc, "info")
+			else
+				UI.toast("Only workers so far. Scouts unlock at 5 ants, soldiers at 12.", "info")
+			end
+			return
+		end
+	end
+end
+
 function Controls.interact()
-	if context == "LayEgg" then
+	if context == "Bite" then
+		Net.get("Interact"):FireServer("Bite")
+	elseif context == "LayEgg" then
 		Net.get("Interact"):FireServer("LayEgg")
 	elseif context == "Designate" then
 		UI.openChamberPicker()
@@ -125,6 +151,10 @@ local function updateContext()
 		return
 	end
 	local p = root.Position
+	if deps.Renderer and deps.Renderer.nearestRaider(p, 7) then
+		context = "Bite"
+		return
+	end
 	local inside = nil
 	for _, ch in state.chambers do
 		if (ch.pos - p).Magnitude < 14 then
@@ -145,8 +175,9 @@ local function updateContext()
 	end
 end
 
-function Controls.start(deps)
-	Config, Net, Cam, UI = deps.Config, deps.Net, deps.Cam, deps.UI
+function Controls.start(d)
+	deps = d
+	Config, Net, Cam, UI = d.Config, d.Net, d.Cam, d.UI
 	local ctx = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("PlayContext")
 	local function act(name)
 		return ctx:WaitForChild(name) :: InputAction
@@ -173,6 +204,10 @@ function Controls.start(deps)
 		end
 	end)
 	act("DigSize").Pressed:Connect(Controls.cycleSize)
+	local egg = ctx:FindFirstChild("EggType")
+	if egg then
+		egg.Pressed:Connect(Controls.cycleEgg)
+	end
 	act("Colony").Pressed:Connect(function()
 		UI.toggleColony()
 	end)

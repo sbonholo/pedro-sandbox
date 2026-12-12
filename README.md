@@ -27,4 +27,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
 | Zero Gravity Racing (Stage 1) | `zero-gravity-racing/` | https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo |
 | The Perfect Heist (Stage 1: The Meridian Museum) | `perfect-heist/` | https://claude.ai/artifact/Qq8UF3czmcu3jf6BM8s1SL |
-| Empire of Ants (Roblox, Stages 1-4) | `empire-of-ants-roblox/` | Roblox Studio: open `dist/EmpireOfAnts.rbxlx` and press Play |
+| Empire of Ants (Roblox, Stages 1-5: soldiers and raids) | `empire-of-ants-roblox/` | Roblox Studio: open `dist/EmpireOfAnts.rbxlx` and press Play |

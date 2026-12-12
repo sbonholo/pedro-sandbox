@@ -10,6 +10,7 @@ local NAMES = {
 	"Toast", -- server -> client: (message, kind)
 	"DigFX", -- server -> nearby clients: (position, material, radius)
 	"WorldInfo", -- server -> all: plots and owners
+	"Event", -- server -> nearby clients: (kind, position, who) e.g. a death puff
 }
 
 local Net = {}

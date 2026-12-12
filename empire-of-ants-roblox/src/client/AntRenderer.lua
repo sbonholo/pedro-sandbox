@@ -7,13 +7,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Renderer = {}
 local AntRig, Config, Animator
 
-local CASTES = { "Worker", "Scout", "Soldier" }
+local CASTES = { "Worker", "Scout", "Soldier", "Beetle", "Spider" }
+local RAIDER = { Beetle = true, Spider = true }
+
+local function scaleOf(caste: string): number
+	local d = Config.CASTES[caste] or Config.ENEMIES[caste]
+	return d and d.Scale or 0.42
+end
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
 local INTERVAL = 0.2
 
 local folder: Folder
 local ants = {} -- [id] = entry
-local pools = { Worker = {}, Scout = {}, Soldier = {} }
+local pools = { Worker = {}, Scout = {}, Soldier = {}, Beetle = {}, Spider = {} }
 local lodPool = {}
 
 local CARRY_LOOK = {
@@ -25,6 +31,7 @@ local CARRY_LOOK = {
 	[6] = { size = Vector3.new(0.95, 0.68, 0.68), color = Color3.fromRGB(246, 242, 228), mat = Enum.Material.SmoothPlastic },
 	[7] = { size = Vector3.new(1.6, 1.0, 1.0), color = Color3.fromRGB(242, 232, 204), mat = Enum.Material.SmoothPlastic },
 	[8] = { size = Vector3.new(2.1, 1.1, 1.1), color = Color3.fromRGB(212, 184, 138), mat = Enum.Material.SmoothPlastic },
+	[10] = { size = Vector3.new(1.3, 0.9, 1.4), color = Color3.fromRGB(58, 50, 40), mat = Enum.Material.SmoothPlastic },
 }
 
 local function makeCarry(flag: number): Part
@@ -53,7 +60,30 @@ end
 local function acquireRig(caste: string): Model
 	local m = table.remove(pools[caste])
 	if not m then
-		m = AntRig.build({ caste = caste, scale = Config.CASTES[caste].Scale, colors = Config.SPECIES.Garden })
+		if RAIDER[caste] then
+			m = AntRig.buildBug(caste, scaleOf(caste))
+			-- health bar over raiders
+			local bb = Instance.new("BillboardGui")
+			bb.Name = "Health"
+			bb.Size = UDim2.fromOffset(70, 9)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, 5 * scaleOf(caste), 0)
+			bb.MaxDistance = 140
+			bb.LightInfluence = 0
+			local back = Instance.new("Frame")
+			back.Size = UDim2.fromScale(1, 1)
+			back.BackgroundColor3 = Color3.fromRGB(30, 20, 16)
+			back.BorderSizePixel = 0
+			back.Parent = bb
+			local fill = Instance.new("Frame")
+			fill.Name = "Fill"
+			fill.Size = UDim2.fromScale(1, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(230, 80, 60)
+			fill.BorderSizePixel = 0
+			fill.Parent = back
+			bb.Parent = m.PrimaryPart
+		else
+			m = AntRig.build({ caste = caste, scale = scaleOf(caste), colors = Config.SPECIES.Garden })
+		end
 		for _, p in m:GetDescendants() do
 			if p:IsA("BasePart") then
 				p.CastShadow = false
@@ -151,6 +181,7 @@ function Renderer.onSnapshot(buf: buffer)
 		local carry = buffer.readu8(buf, o + 3)
 		local pos = Vector3.new(buffer.readi16(buf, o + 4) / 8, buffer.readi16(buf, o + 6) / 8, buffer.readi16(buf, o + 8) / 8)
 		local yaw = buffer.readu8(buf, o + 10) / 255 * math.pi * 2
+		local extra = buffer.readu8(buf, o + 11)
 		o += 12
 		seen[id] = true
 		local caste = CASTES[casteCode] or "Worker"
@@ -162,7 +193,8 @@ function Renderer.onSnapshot(buf: buffer)
 		if not e then
 			e = {
 				caste = caste,
-				scale = Config.CASTES[caste].Scale,
+				scale = scaleOf(caste),
+				raider = RAIDER[caste] == true,
 				from = pos,
 				to = pos,
 				cur = pos,
@@ -171,6 +203,7 @@ function Renderer.onSnapshot(buf: buffer)
 				yaw = yaw,
 				carryFlag = -1,
 				carry = carry,
+				extra = extra,
 			}
 			ants[id] = e
 		else
@@ -182,6 +215,7 @@ function Renderer.onSnapshot(buf: buffer)
 			e.start = now
 			e.yaw = yaw
 			e.carry = carry
+			e.extra = extra
 		end
 	end
 	for id in ants do
@@ -226,8 +260,16 @@ local function update(dt: number)
 				e.model = acquireRig(e.caste)
 				e.carryFlag = -1
 			end
-			setCarry(e, e.carry)
-			Animator.setState(e.model, speed, e.carry > 0)
+			if e.raider then
+				local bar = e.model.PrimaryPart:FindFirstChild("Health")
+				if bar then
+					bar.Frame.Fill.Size = UDim2.fromScale(math.clamp(e.extra / 100, 0, 1), 1)
+				end
+				Animator.setState(e.model, speed, false, e.carry == 9)
+			else
+				setCarry(e, e.carry == 9 and 0 or e.carry)
+				Animator.setState(e.model, speed, e.carry > 0 and e.carry ~= 9, e.carry == 9)
+			end
 			table.insert(parts, e.model.PrimaryPart)
 			table.insert(cfs, cf)
 		else
@@ -245,6 +287,20 @@ local function update(dt: number)
 	if #parts > 0 then
 		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
+end
+
+-- nearest raider to a point (for the queen's bite prompt)
+function Renderer.nearestRaider(pos: Vector3, range: number)
+	local best, bd = nil, range
+	for _, e in ants do
+		if e.raider then
+			local d = Vector3.new(e.cur.X - pos.X, 0, e.cur.Z - pos.Z).Magnitude - e.scale * 2.2
+			if d < bd and math.abs(e.cur.Y - pos.Y) < 10 then
+				best, bd = e, d
+			end
+		end
+	end
+	return best
 end
 
 function Renderer.count(): number

@@ -63,6 +63,13 @@ function Effects.digBurst(pos: Vector3, mat: Enum.Material, radius: number, cam)
 	end
 end
 
+-- a soft dust puff where a fighter falls
+function Effects.puff(pos: Vector3, size: number)
+	emitterPart.Position = pos + Vector3.new(0, 1, 0)
+	dust.Color = ColorSequence.new(Color3.fromRGB(150, 130, 110), Color3.fromRGB(90, 75, 60))
+	dust:Emit(math.floor(8 * size))
+end
+
 -- ---------------------------------------------------------------- sound
 -- Audio API: birds and breeze above ground, a low earthy hum underground,
 -- and a soil-crunch loop while you dig. Crossfades as you go underground.

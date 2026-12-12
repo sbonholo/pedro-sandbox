@@ -8,8 +8,8 @@ local Players = game:GetService("Players")
 local Animator = {}
 
 local rigs = {} -- [model] = data
-local LEGS = { "L1", "L2", "L3", "R1", "R2", "R3" }
-local PHASE = { L1 = 0, R2 = 0, L3 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5 }
+local LEGS = { "L1", "L2", "L3", "L4", "R1", "R2", "R3", "R4" } -- L4/R4: spiders
+local PHASE = { L1 = 0, R2 = 0, L3 = 0, R4 = 0, R1 = 0.5, L2 = 0.5, R3 = 0.5, L4 = 0.5 }
 local LOD_DIST = 110
 local TAU = math.pi * 2
 
@@ -54,11 +54,12 @@ function Animator.unregister(model: Model)
 	rigs[model] = nil
 end
 
-function Animator.setState(model: Model, speed: number, carrying: boolean)
+function Animator.setState(model: Model, speed: number, carrying: boolean, fighting: boolean?)
 	local d = rigs[model]
 	if d then
 		d.speed = speed
 		d.carrying = carrying
+		d.fighting = fighting == true
 	end
 end
 
@@ -67,6 +68,7 @@ local function animate(d, dt: number)
 	local j = d.j
 	local speed = d.speed
 	local digging, laying = false, false
+	local fighting = d.fighting
 	if d.isChar then
 		local root = model.PrimaryPart
 		if not root then
@@ -76,6 +78,7 @@ local function animate(d, dt: number)
 		speed = Vector3.new(v.X, 0, v.Z).Magnitude + math.abs(v.Y) * 0.3
 		digging = model:GetAttribute("Digging") == true
 		laying = (model:GetAttribute("LayingUntil") or 0) > workspace:GetServerTimeNow()
+		fighting = (model:GetAttribute("BiteUntil") or 0) > workspace:GetServerTimeNow()
 	end
 	d.t += dt
 	local t = d.t
@@ -129,7 +132,14 @@ local function animate(d, dt: number)
 		end
 	end
 	-- mandibles
-	local open = digging and (0.22 + 0.24 * math.sin(t * 18)) or (d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3))
+	local open
+	if fighting then
+		open = 0.3 + 0.32 * math.sin(t * 22) -- snapping jaws
+	elseif digging then
+		open = 0.22 + 0.24 * math.sin(t * 18)
+	else
+		open = d.carrying and 0.02 or 0.05 + 0.03 * math.sin(t * 1.3)
+	end
 	if j.MandL then
 		j.MandL.Transform = CFrame.Angles(0, open, 0)
 	end
@@ -138,7 +148,9 @@ local function animate(d, dt: number)
 	end
 	-- head
 	if j.HeadJoint then
-		if digging then
+		if fighting then
+			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 20) * 0.12 + 0.1, math.sin(t * 9) * 0.15, 0)
+		elseif digging then
 			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 15) * 0.08 + 0.12, 0, 0)
 		else
 			j.HeadJoint.Transform = CFrame.Angles(math.sin(t * 1.1) * 0.03, math.sin(t * 0.7) * 0.07, 0)

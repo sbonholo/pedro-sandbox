@@ -33,13 +33,14 @@ local function groundAt(x: number, z: number): Vector3
 end
 
 local function speedOf(ant): number
-	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging)
+	local boost = (ant.fleeT and ant.fleeT > 0) and 1.4 or 1
+	return ant.cfg.Speed * (1 + 0.15 * ant.colony.upgrades.Foraging) * boost
 end
 
 -- ---------------------------------------------------------------- spawn / remove
 function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
 	local id = nextId
-	nextId = nextId % 65000 + 1
+	nextId = nextId % 60000 + 1 -- ids above 60000 belong to raiders
 	local ant = {
 		id = id,
 		colony = c,
@@ -53,12 +54,43 @@ function Ants.spawn(c, caste: string, pos: Vector3, nodeId: number?)
 		wait = rng:NextNumber(0.5, 2),
 		pi = 1,
 		scanT = 0,
+		hp = Config.CASTES[caste].HP,
 	}
 	all[id] = ant
 	table.insert(c.ants, ant)
 	c.counts[caste] += 1
 	c.dirty = true
 	return ant
+end
+
+-- an ant dies (bitten by a raider)
+function Ants.kill(ant, killer: string?)
+	local c = ant.colony
+	if not all[ant.id] then
+		return
+	end
+	all[ant.id] = nil
+	local i = table.find(c.ants, ant)
+	if i then
+		table.remove(c.ants, i)
+	end
+	c.counts[ant.caste] = math.max(0, c.counts[ant.caste] - 1)
+	local b = ant.brood
+	if b and table.find(c.brood, b) then
+		b.carrier = nil
+		b.reserved = nil
+		local ch = c.chambers[b.chamber] or Colony.findChamber(c, "Nursery") or Colony.findChamber(c, "Queen")
+		if ch then
+			Colony.placeBrood(c, b, ch)
+		end
+	end
+	c.dirty = true
+	G.event("death", ant.pos, ant.caste)
+	local now = os.clock()
+	if now - (c.lastDeathToast or 0) > 6 then
+		c.lastDeathToast = now
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " was killed" .. (killer and (" by a " .. killer) or "") .. ".", "warn")
+	end
 end
 
 function Ants.removeColony(c)
@@ -470,11 +502,34 @@ end
 
 -- ---------------------------------------------------------------- simulation step
 local function scan(ant)
+	local c = ant.colony
+	-- soldiers go after raiders near them or near the nest
+	if ant.caste == "Soldier" and ant.task ~= "Fight" then
+		local e = G.Raiders.findThreat(c, ant.pos, Config.RAIDS.SoldierSight)
+		if e then
+			ant.task = "Fight"
+			ant.enemyId = e.id
+			ant.path = nil
+			ant.repathT = 0
+			return
+		end
+	end
 	-- ants on the surface can discover food
 	if ant.node then
 		return
 	end
-	local c = ant.colony
+	-- workers and scouts run home when a raider is close
+	if ant.caste ~= "Soldier" and (not ant.fleeT or ant.fleeT <= 0) then
+		local e = G.Raiders.nearest(ant.pos, Config.RAIDS.WorkerFlee)
+		if e then
+			ant.fleeT = 5
+			if ant.task == "DeliverBrood" or ant.task == "FetchBrood" then
+				-- keep the brood job, just hurry
+			elseif goHome(ant) then
+				return
+			end
+		end
+	end
 	local f = Food.findUndiscovered(c, ant.pos, Config.FOOD_DISCOVER_RADIUS)
 	if f then
 		c.known[f.id] = true
@@ -486,21 +541,9 @@ local function scan(ant)
 	end
 end
 
-local function step(ant, dt: number)
-	if ant.wait > 0 then
-		ant.wait -= dt
-		return
-	end
-	ant.scanT -= dt
-	if ant.scanT <= 0 then
-		ant.scanT = 0.5
-		scan(ant)
-	end
+-- walk along the current path; true when the end is reached
+local function moveAlong(ant, dt: number): boolean
 	local path = ant.path
-	if not path then
-		decide(ant)
-		return
-	end
 	local i = ant.pi
 	local target = path[i]
 	local move = speedOf(ant) * dt
@@ -525,6 +568,74 @@ local function step(ant, dt: number)
 	if not target then
 		ant.path = nil
 		ant.pathNodes = nil
+		return true
+	end
+	return false
+end
+
+-- soldiers surround a raider and bite it until it dies or runs too far
+local function fightStep(ant, dt: number)
+	local e = G.Raiders.get(ant.enemyId)
+	local c = ant.colony
+	if not e or e.hp <= 0 or (e.pos - ant.pos).Magnitude > 220 then
+		ant.task = "Idle"
+		ant.enemyId = nil
+		ant.carry = 0
+		ant.path = nil
+		ant.wait = 0.5
+		return
+	end
+	local flat = Vector3.new(e.pos.X - ant.pos.X, 0, e.pos.Z - ant.pos.Z)
+	local reach = e.radius + 2.2
+	if not ant.node and flat.Magnitude <= reach and math.abs(e.pos.Y - ant.pos.Y) < 8 then
+		ant.carry = 9 -- fighting
+		ant.path = nil
+		if flat.Magnitude > 0.01 then
+			ant.yaw = math.atan2(-flat.X, -flat.Z)
+		end
+		G.Raiders.damage(e, ant.cfg.Damage * dt, ant)
+		return
+	end
+	ant.carry = 0
+	ant.repathT = (ant.repathT or 0) - dt
+	if not ant.path or ant.repathT <= 0 then
+		ant.repathT = ant.node and 2 or 0.5
+		local a = (ant.id % 8) / 8 * math.pi * 2
+		local ring = e.pos + Vector3.new(math.cos(a), 0, math.sin(a)) * (reach - 0.8)
+		if not Ants.goSurface(ant, groundAt(ring.X, ring.Z)) then
+			ant.task = "Idle"
+			ant.enemyId = nil
+			ant.wait = 1
+			return
+		end
+	end
+	if moveAlong(ant, dt) then
+		ant.path = nil
+	end
+end
+
+local function step(ant, dt: number)
+	if ant.fleeT and ant.fleeT > 0 then
+		ant.fleeT -= dt
+	end
+	if ant.wait > 0 then
+		ant.wait -= dt
+		return
+	end
+	ant.scanT -= dt
+	if ant.scanT <= 0 then
+		ant.scanT = 0.5
+		scan(ant)
+	end
+	if ant.task == "Fight" then
+		fightStep(ant, dt)
+		return
+	end
+	if not ant.path then
+		decide(ant)
+		return
+	end
+	if moveAlong(ant, dt) then
 		onArrive(ant)
 	end
 end
@@ -556,6 +667,11 @@ function Ants.sendSnapshots()
 		end
 		local center = root.Position
 		local list = {}
+		for _, e in G.Raiders.list() do
+			if (e.pos - center).Magnitude < RANGE then
+				table.insert(list, e)
+			end
+		end
 		for _, ant in all do
 			if (ant.pos - center).Magnitude < RANGE then
 				table.insert(list, ant)
@@ -568,14 +684,16 @@ function Ants.sendSnapshots()
 		buffer.writeu16(buf, 0, #list)
 		local o = 2
 		for _, ant in list do
+			local raider = ant.kind ~= nil
 			buffer.writeu16(buf, o, ant.id)
-			buffer.writeu8(buf, o + 2, CASTE_CODE[ant.caste])
-			buffer.writeu8(buf, o + 3, ant.carry or 0)
+			buffer.writeu8(buf, o + 2, raider and G.Raiders.CODE[ant.kind] or CASTE_CODE[ant.caste])
+			buffer.writeu8(buf, o + 3, raider and ((ant.biteT > ant.cfg.BiteEvery - 0.35) and 9 or 0) or (ant.carry or 0))
 			buffer.writei16(buf, o + 4, math.clamp(math.round(ant.pos.X * 8), -32768, 32767))
 			buffer.writei16(buf, o + 6, math.clamp(math.round(ant.pos.Y * 8), -32768, 32767))
 			buffer.writei16(buf, o + 8, math.clamp(math.round(ant.pos.Z * 8), -32768, 32767))
 			buffer.writeu8(buf, o + 10, math.floor(((ant.yaw % (2 * math.pi)) / (2 * math.pi)) * 255))
-			buffer.writeu8(buf, o + 11, ant.colony.plot)
+			-- last byte: plot for ants, health percent for raiders
+			buffer.writeu8(buf, o + 11, raider and math.clamp(math.ceil(ant.hp / ant.maxHp * 100), 0, 100) or ant.colony.plot)
 			o += RECORD
 		end
 		remote:FireClient(player, buf)
