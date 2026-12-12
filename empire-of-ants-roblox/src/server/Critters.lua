@@ -437,7 +437,7 @@ local function die(b, by)
 		if now - (c.lastPreyToast or 0) > 8 then
 			c.lastPreyToast = now
 			local who = by.queen and "You" or "Your ants"
-			G.toast(c.owner, who .. " caught a " .. b.cfg.Display .. "! Workers will carry it home as food.", "good")
+			G.toast(c.owner, who .. " caught " .. G.article(b.cfg.Display) .. "! Workers will carry it home as food.", "good")
 		end
 	end
 end

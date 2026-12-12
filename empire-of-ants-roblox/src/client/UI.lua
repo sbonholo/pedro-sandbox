@@ -14,6 +14,7 @@ local state = nil
 local world = nil
 local gui: ScreenGui
 local refs = {}
+local STAT_LABEL = { Population = "Ants", Territory = "Food sites" }
 local openPanel = nil -- "Colony" | "Chamber" | "Map" | nil
 local colonyTab = "Colony"
 local currentRoom = nil
@@ -196,10 +197,18 @@ local function buildHUD()
 	})
 	refs.stats = {}
 	for i, key in { "Population", "Food", "Workers", "Soldiers", "Scouts", "Princesses", "Eggs", "Larvae", "Pupae", "Queens", "Territory", "Legacy" } do
-		refs.stats[key] = text({ Parent = grid, LayoutOrder = i, Text = key .. ": 0", TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+		refs.stats[key] = text({ Parent = grid, LayoutOrder = i, Text = (STAT_LABEL[key] or key) .. ": 0", TextSize = 14, AutomaticSize = Enum.AutomaticSize.None, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
 	end
 	refs.health = text({ Parent = card, LayoutOrder = 6, Text = "Queen health", TextSize = 13, TextColor3 = SUB })
 	refs.healthBar = bar(card, Color3.fromRGB(230, 90, 80), 7)
+	-- keyboard help (inside the card so it never covers the bottom prompts)
+	refs.help = text({
+		Parent = card,
+		LayoutOrder = 8,
+		Text = "F dig   G fill   R size   E use / bite\nQ egg type   Space climb   Shift run\nTab colony   M map   WASD move",
+		TextSize = 12,
+		TextColor3 = SUB,
+	})
 
 	-- goal banner
 	local goal = new("Frame", {
@@ -262,25 +271,12 @@ local function buildHUD()
 		TextSize = 14,
 		Text = "",
 	}, { corner(8), new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }) })
-
-	-- keyboard help
-	refs.help = text({
-		Parent = gui,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 14, 1, -12),
-		Size = UDim2.fromOffset(330, 0),
-		Text = "WASD move   Mouse look   F hold to dig   G hold to fill   R size\nE use / bite   Q egg type   Space climb   Shift run   Tab colony   M map",
-		TextSize = 13,
-		TextColor3 = SUB,
-		TextTransparency = 0.15,
-		TextStrokeTransparency = 0.7,
-	})
 end
 
 local function setStat(key: string, value: string)
 	local l = refs.stats[key]
 	if l then
-		l.Text = key .. ": " .. value
+		l.Text = (STAT_LABEL[key] or key) .. ": " .. value
 	end
 end
 
@@ -307,7 +303,7 @@ local function refreshHUD()
 	setStat("Pupae", tostring(state.brood.Pupa))
 	setStat("Princesses", tostring(state.counts.Princess or 0))
 	setStat("Queens", tostring(1 + (state.helperQueens or 0)))
-	setStat("Territory", #state.knownFood .. " food sites")
+	setStat("Territory", tostring(#state.knownFood))
 	setStat("Legacy", tostring(state.legacy or 0))
 	refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
 	refs.goalText.Text = state.objective

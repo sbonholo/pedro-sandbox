@@ -32,10 +32,10 @@ local OBJECTIVES = {
 	{ text = "Grow to 12 ants to unlock Soldiers and upgrades", done = function(c) return Colony.population(c) >= 12 end },
 	{ text = "Grow to 25 ants", done = function(c) return Colony.population(c) >= 25 end },
 	{ text = "Grow to 50 ants and rule the backyard", done = function(c) return Colony.population(c) >= 50 end },
+	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Raise a princess and send her on the mating flight (Q in the Queen Chamber)", done = function(c) return (c.legacy or 0) >= 1 end },
 	{ text = "Welcome a young queen into your colony during a mating flight", done = function(c) return (c.counts.Queen or 0) >= 1 end },
 	{ text = "Conquer a rival ant colony (Tab, Soldiers, Raid a rival nest)", done = function(c) return (c.conquests or 0) >= 1 end },
-	{ text = "Grow to 100 ants", done = function(c) return Colony.population(c) >= 100 end },
 	{ text = "Keep growing your empire!", done = function() return false end },
 }
 Colony.OBJECTIVE_COUNT = #OBJECTIVES
@@ -250,17 +250,34 @@ function Colony.entranceCount(c): number
 	return n
 end
 
-function Colony.nearestEntrance(c, pos: Vector3)
-	local best, bd = nil, math.huge
+-- nearest hole to pos that is joined to the tunnels at fromNode (default: the
+-- Queen Chamber), so ants never pick a lonely half-dug hole as their way in
+function Colony.nearestEntrance(c, pos: Vector3, fromNode: number?)
+	local list = {}
 	for _, n in c.nodes do
 		if n.entrance then
-			local d = (Vector3.new(n.pos.X, 0, n.pos.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
-			if d < bd then
-				best, bd = n, d
+			table.insert(list, { n = n, d = (Vector3.new(n.pos.X, 0, n.pos.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude })
+		end
+	end
+	if #list == 0 then
+		return nil
+	end
+	table.sort(list, function(a, b)
+		return a.d < b.d
+	end)
+	local root = fromNode
+	if not (root and c.nodes[root]) then
+		local qc = Colony.findChamber(c, "Queen")
+		root = qc and qc.node
+	end
+	if root and c.nodes[root] and #list > 1 then
+		for _, e in list do
+			if Colony.path(c, root, e.n.id) then
+				return e.n
 			end
 		end
 	end
-	return best
+	return list[1].n
 end
 
 function Colony.randomNode(c, rng: Random)

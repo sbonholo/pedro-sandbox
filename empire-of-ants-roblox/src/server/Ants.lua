@@ -199,7 +199,7 @@ function Ants.goNode(ant, targetId: number): boolean
 			return false
 		end
 	else
-		local e = Colony.nearestEntrance(c, ant.pos)
+		local e = Colony.nearestEntrance(c, ant.pos, targetId)
 		if not e then
 			return false
 		end
@@ -216,7 +216,7 @@ function Ants.goSurface(ant, dest: Vector3): boolean
 	local c = ant.colony
 	local pts, nodes = {}, {}
 	if ant.node and c.nodes[ant.node] then
-		local e = Colony.nearestEntrance(c, dest)
+		local e = Colony.nearestEntrance(c, dest, ant.node)
 		if not e then
 			return false
 		end
@@ -426,7 +426,7 @@ end
 local function goHaul(ant): boolean
 	-- carry the soil pellet up the tunnel and onto the ant hill
 	local c = ant.colony
-	local e = Colony.nearestEntrance(c, ant.pos)
+	local e = Colony.nearestEntrance(c, ant.pos, ant.node)
 	if not e or not Ants.goNode(ant, e.id) then
 		return false
 	end
@@ -455,7 +455,7 @@ local function decide(ant)
 	end
 	if ant.caste == "Princess" then
 		if G.Flight.active() and Colony.entranceCount(c) > 0 then
-			local e = Colony.nearestEntrance(c, ant.pos)
+			local e = Colony.nearestEntrance(c, ant.pos, ant.node)
 			if e and Ants.goNode(ant, e.id) then
 				local a = rng:NextNumber(0, math.pi * 2)
 				local d = Config.MOUND.HoleRadius + rng:NextNumber(2, 5)
@@ -720,7 +720,7 @@ local function scan(ant)
 	if f then
 		c.known[f.id] = true
 		c.dirty = true
-		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found a " .. Config.FOOD[f.kind].Display:lower() .. "! Workers will carry it home.", "good")
+		G.toast(c.owner, "A " .. ant.cfg.Display:lower() .. " found " .. G.article(Config.FOOD[f.kind].Display:lower()) .. "! Workers will carry it home.", "good")
 		if ant.caste == "Worker" and ant.task == "Explore" and ant.carry == 0 then
 			goFood(ant, f)
 		end

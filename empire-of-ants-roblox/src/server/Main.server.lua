@@ -33,6 +33,11 @@ function G.toast(player: Player?, msg: string, kind: string?)
 	end
 end
 
+-- "a berry", "an acorn"
+function G.article(word: string): string
+	return (string.match(word, "^[AEIOUaeiou]") and "an " or "a ") .. word
+end
+
 function G.fx(pos: Vector3, mat: Enum.Material, radius: number)
 	local remote = G.Net.get("DigFX")
 	for _, p in Players:GetPlayers() do

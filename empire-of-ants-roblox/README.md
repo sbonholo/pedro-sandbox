@@ -8,9 +8,9 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 3. To put it on Roblox: File > Publish to Roblox. Then Game Settings > Security > turn on "Enable Studio Access to API Services" so colonies save. Set Max Players to 4.
 
 ## Controls
-- PC: WASD move, mouse look, hold F dig (aim with the camera), R dig size (Tunnel / Wide / Chamber), E use (lay eggs, make chambers), Space climb, Shift run, Tab colony, M map.
-- Phone: joystick, drag to look, DIG / E / SIZE / RUN buttons, COLONY and MAP buttons.
-- Controller: R2 dig, X use, B dig size, Y colony, D-pad up map, A climb, right stick look.
+- PC: WASD move, mouse look, hold F dig (aim with the camera), hold G fill soil back in, R dig size (Tunnel / Wide / Chamber), E use (lay eggs, make chambers, welcome a young queen, bite a bug), Q egg type, Space climb, Shift run, Tab colony, M map.
+- Phone: joystick, drag to look, DIG / FILL / E / SIZE / RUN buttons, COLONY and MAP buttons.
+- Controller: R2 dig, D-pad down fill, X use, B dig size, Y colony, D-pad up map, A climb, right stick look.
 
 ## What works (Stages 1 to 4)
 - Queen ant: 6 jointed legs with a tripod walk, antennae, mandibles, egg-laying, digging and climbing animations. Fortnite-style over-the-shoulder camera that stays inside tunnels.
@@ -21,11 +21,25 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Backyard: grass forest that sways in the wind, clover, dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, giant tree and roots underground. Day and night. A human sometimes drops a cookie.
 - HUD, goals, colony menu (eggs, soldiers, upgrades), map, toasts, saving (published games only), up to 4 players with their own patch of lawn.
 
+## Stage 5 and 6 (Dec 2026)
+- Soldiers and raids: beetles and wolf spiders raid the nest; soldiers defend (orders: Entrance, Queen, Food, Hunt, Raid a rival nest).
+- Backyard 2.5x bigger (3000 x 3000 studs): puddle, sandbox with shovel, vegetable patch, fallen log, garden hose, toy ball and truck, mushroom ring, flower bed, stepping stones, boulders. Deep soil in the middle, thin crust outside.
+- Bugs: crickets and grasshoppers (hop), caterpillars and earthworms (slow, burrow), ladybugs and butterflies (fly), pill bugs (roll up). Workers gang up on slow bugs; soldiers hunt; kills become food.
+- Ant hill: one real pile of light soil around each entrance that grows with the colony and every pellet workers carry out.
+- Fill (G): put soil back into a tunnel dug by mistake (never inside rooms or on brood).
+- Workers build rooms by themselves when the colony needs space, food storage or brood room: big rooms (about 24 studs wide), dug bite by bite, soil carried to the ant hill. Toggle in Tab > Colony.
+- Upgrades for the colony, the ants (armor, jaws, carry) and the queen (health, bite, speed, fertility).
+- Mating flight season: princesses (Q egg type, level 4) fly away for Legacy; young queens fall from the sky and one may land by your nest. Welcome her (E) and she lays eggs too (up to 3 helper queens).
+- Rival colonies: red fire ants and big black carpenter ants with their own hills. They forage, fight for food and send war parties. Raid and conquer a rival nest for food, pupae and Legacy; it comes back later.
+
 ## Next stages
-5: other insects, rival colonies, combat. 6: humans, weather and rain, seasons, more neighbourhood. 7: alliances and trading, species to unlock. 8: polish.
+7: humans, weather and rain, seasons. 8: alliances and trading, species to unlock. 9: polish.
 
 ## For the next session
-- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
+- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
+- Snapshot record ids: ants 1-39999, rival ants 40001-49999, bugs 50001-57999, wild queens 58001-59999, raiders 60001+. Creature codes in `Config.SNAP`.
+- A smaller Studio place is grown in Edit mode with `WorldGen.expandStep` (terrain in chunk batches, then edges, landmarks, grass, extras, done); dug tunnels in the middle are untouched.
+- Studio test saves live in `ServerStorage.StudioSaves` (copy the Server value back to Edit before stopping a playtest).
 - Rebuild the place file: `python3 tools/make_place.py`. Check scripts: `python3 tools/check_lua.py src/*/*.lua`. `default.project.json` works with Rojo.
 - The Studio place has a pre-built world (`workspace.World` attribute `Built = true`) and AI-made food models in `ServerStorage.Templates`; the `.rbxlx` uses simple food shapes instead.
 - Lighting > Technology should be Future (scripts cannot set it).
