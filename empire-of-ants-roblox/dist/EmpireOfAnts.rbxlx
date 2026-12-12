@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXBE5832112F6B492FB2624B8F58151522"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBX9ED32EC8D1B249838CFCA71A499ECD8C"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBXAEF98256FFCC45239DA2365DF858CF62"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBXB5884C76BF6744AD84F3C6DF4EB2ECE1"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXC88379A74BA3432D84A75EA7447B822F"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXD8B14D34EB5D4462895CF2D3C115A8F5"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX324F607989F54734AADBA15AD590E34B"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX4B57461F9F914315AE66EFA297939D6A"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX3EF3F1CB14FA41109F6503524C57F3C7"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXADEFA5377C72431BBC7121DF29C4B063"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBXB5CA66AF043E40ED82F43007FAA913CD"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX8F165ED71656430694C3E9970A78FB66"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXAC3FD9E8FF294F42B6FC75E82B075160"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXDF6D673FAFBC4E019D6FB18B3851E604"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX769F7F72B1BD4BC6B12B3C9615BCE7FF"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBXA9FE213479A1474AB316A54E60F863C0"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
 local Config = {}
 
@@ -630,7 +630,7 @@ Config.ACHIEVEMENTS = {
 }
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXADC417705365499FB5B72F32EFDA35F7"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX516F80E1D4114B82A9A3156BE8D84A6F"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -671,7 +671,7 @@ function Net.get(name: string): RemoteEvent
 end
 
 return Net
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC688B558519F4552A6B8CE1F10C3B0C0"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCBA0D8B469E64EC4973FC5D44D74BD4A"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
 -- head, thorax, petiole, segmented gaster). Used for the player queen and for
 -- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
 local CollectionService = game:GetService("CollectionService")
@@ -1430,7 +1430,7 @@ function AntRig.groundOffset(scale: number): number
 end
 
 return AntRig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX87795B3BF7934005A5F575BD09E8DFB9"><Properties><string name="Name">Forest</string><ProtectedString name="Source"><![CDATA[-- Forest: which forest region a spot is in, and the giant obstacles (tree
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX387B33F8B672428ABD9C551DCF52632D"><Properties><string name="Name">Forest</string><ProtectedString name="Source"><![CDATA[-- Forest: which forest region a spot is in, and the giant obstacles (tree
 -- trunks, fallen logs, the pond) that ants and bugs walk around.
 -- Shared by the server (ants, food, discovery) and the client (the map).
 local Config = require(script.Parent:WaitForChild("Config"))
@@ -1596,7 +1596,7 @@ function Forest.detour(ax: number, az: number, bx: number, bz: number, depth: nu
 end
 
 return Forest
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXBF2D1527B0E44158A5A08FE0F48C3544"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX4B52F55DEC5E4F11A216B176E626FF9D"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXA81885CAA85E41F988B23BD6A75CB80E"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX1A9E38C52E16457097E19563BEB8853C"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
 -- queen from behind, over the shoulder. Works above ground and inside
 -- tunnels (pulls in when walls are close so the queen stays visible).
 local Players = game:GetService("Players")
@@ -1773,7 +1773,7 @@ function Cam.snapBehind(char: Model)
 end
 
 return Cam
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8FD781601FF844FF82BC80B83765AA7A"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX998256859E6E4295BF3D101268E996B1"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
 -- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
 -- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
 local RunService = game:GetService("RunService")
@@ -2027,7 +2027,7 @@ function Animator.start()
 end
 
 return Animator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF1A14EB80AEA4FC4A85D490F41D8080F"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX94D54CDD220347ED8D763C462E516E81"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
 -- queens, princesses, rival ants, raiders, backyard bugs and flying queens.
 -- Near ones get a full jointed, animated rig; far ones a cheap single shape.
 -- Rigs are pooled so thousands of hatch/despawn events stay cheap.
@@ -2452,7 +2452,7 @@ function Renderer.start(deps)
 end
 
 return Renderer
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE6A677C4294E4185BFF6911DBD83891D"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX45EFD386943446E59EF3DE53EA05E99B"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
 -- sway for the giant grass blades near the camera, sparkles for underground
 -- discoveries, and the weather (rain, storms with thunder and lightning,
 -- wind, heat, cold and fog) read from the server's workspace attributes.
@@ -2890,7 +2890,7 @@ function Effects.startWeather(cam)
 end
 
 return Effects
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX507AD83AA8744B03BAE795A81F2B0CF5"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX355294113E794FB2A89088E6D8DEE504"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
@@ -3297,7 +3297,7 @@ function Controls.start(d)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXAB8045ED4DC84DEB9F4C1EAB2BD6B1EE"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3E94A0C199AE40ED86878633026F2E60"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
 -- and touch buttons. Built in code so every value is live.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -4830,7 +4830,7 @@ function UI.start(deps)
 end
 
 return UI
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB46DD45675FF44E387EE84BF708063D8"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5E5CF7CF59A1461786CD1E62263C2565"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
 -- volume). Every client module reads them from here; they are saved with
 -- the colony so they come back next time.
 local UserInputService = game:GetService("UserInputService")
@@ -4899,7 +4899,7 @@ function Settings.load(saved, netModule)
 end
 
 return Settings
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXDECF82A2651B4D759FA8C2E45D4346AA"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX09914F583377439492EF6C305876342D"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX99B3E1293277406992BB62471431CD65"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXE5060F61998248328ECCBE8CA15C1FE2"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX23FECA328A024E2EBD98794C350E02D7"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBXFED67D53E3624DF9B787A743EA0D060D"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
 -- the simulation loops.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -5415,7 +5415,11 @@ task.spawn(function()
 				-- remind the player when the colony has no room to grow
 				if pop > 0 and c.housing > 0 and pop + #c.brood >= c.housing and not c.project and os.clock() - (c.fullHintAt or 0) > 180 then
 					c.fullHintAt = os.clock()
-					G.toast(c.owner, string.format("Your colony is full (%d / %d ants), so no new eggs can hatch. Dig a big room (R = Chamber size), press E inside and pick Worker Chamber or Expansion. Or turn on auto-build in Tab > Colony.", pop, c.housing), "warn")
+					if c.autoBuild ~= false then
+						G.toast(c.owner, string.format("Your colony is full (%d / %d ants). Workers are looking for space to dig a new room. You can also dig one yourself (R = Chamber size, then E inside).", pop, c.housing), "warn")
+					else
+						G.toast(c.owner, string.format("Your colony is full (%d / %d ants), so no new eggs can hatch. Dig a big room (R = Chamber size), press E inside and pick Worker Chamber or Expansion. Or turn on auto-build in Tab > Colony.", pop, c.housing), "warn")
+					end
 				end
 				c.achT = (c.achT or 0) + 0.5
 				if c.achT >= 2 then
@@ -5525,7 +5529,7 @@ if RunService:IsStudio() then
 end
 
 print("[Empire of Ants] server ready")
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEE81C685FD95488B9DBDA38902B559BB"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the forest ground model. Used to build the world and to refill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC0D36226D2594BE295BD219A6625CEC3"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the forest ground model. Used to build the world and to refill
 -- a colony's tunnels when its player leaves the server. The top layer
 -- changes with the forest region (moss, leaf litter, mud, stone, grass) and
 -- tree roots wind through the upper soil, thickest near the big trees.
@@ -5685,7 +5689,7 @@ function Soil.fillBall(terrain: Terrain, center: Vector3, radius: number): numbe
 end
 
 return Soil
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8096C38B8C0D46739E34FDCF5B4B6343"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX94294EF6945E4B52B371AD802979FF6F"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
 -- forest itself is built by ForestGen. Older notes: it used to build the giant
 -- backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots,
@@ -6384,7 +6388,7 @@ function WorldGen.ensure(Soil, Config)
 end
 
 return WorldGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7F8EA01ED66A4A20BAB4B0B52AB6B47D"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFCC7A642580740DA912235D67616CAB4"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
 -- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
 local Players = game:GetService("Players")
 
@@ -7508,7 +7512,7 @@ function Colony.destroy(c)
 end
 
 return Colony
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6BE240EFD54C4EBAA69A7D72D3D64E47"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX27233BCD83444CEFBD8EA09A1682965F"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
 -- Mistakes can be fixed two ways: hold G to put soil back in front of the
@@ -7881,7 +7885,7 @@ function Digging.stop(player: Player)
 end
 
 return Digging
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX095092A2E0464CAD992734B27BE2DA85"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEB908C14B3EC4B158C15D0D24E7E0D64"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
 -- Ants discover them, take pieces home, and they shrink until gone.
 local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -8226,7 +8230,7 @@ function Food.dropCookieNear(c)
 end
 
 return Food
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA33B72C1D346473D93068F902AE6C74E"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX57E85E2C5A784B208E45158F2338162A"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
 -- Ants are data, not physics objects: they walk the tunnel graph underground
 -- and sampled ground lines on the surface. Clients get packed snapshots and
 -- draw/animate the ants themselves (distance-based detail).
@@ -9467,7 +9471,7 @@ function Ants.sendSnapshots()
 end
 
 return Ants
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFADCBF01A4BE41AB9811F9CAF0E12015"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCCDF3AAEE16748F2B8F25277B5292436"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
 -- a colony. They bite ants (and the queen) above ground, steal a little food at
 -- the entrance, and run off when badly hurt. Soldier ants hunt them down.
 -- Raiders never go into tunnels, so a colony can lose food or a few ants, but
@@ -9806,7 +9810,7 @@ function Raiders.removeColony(c)
 end
 
 return Raiders
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX28891123CEBC4B2282E62303B7DD3522"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX99B36C39C583430C96CCCD30D4952EBD"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
 -- bugs and butterflies living in the backyard. They wander, hop, fly, roll up
 -- or burrow. Ants hunt them: soldiers chase anything close, groups of workers
 -- catch the slow ones, the queen bites with E. A caught bug becomes food.
@@ -10268,7 +10272,7 @@ function Critters.damage(b, amount: number, by)
 end
 
 return Critters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX82D9630B8D0444DD87BE5D9270F03B6F"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX766044926724443C87873D4DD3D92FDE"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
 -- living in the outer lawn. Their foragers compete for the same food, their
 -- guards defend the nest, and from time to time a war party marches on a
 -- player colony. Players can send their soldiers to storm a rival nest: kill
@@ -11309,7 +11313,7 @@ function Rivals.summary()
 end
 
 return Rivals
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2D8A7765E14A45E790CFBE4522A1963E"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX51A920415E0840F592F41008D8A30185"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
 -- with winged queens. Princesses raised in your colony climb the ant hill and
 -- fly away to start new colonies (+Legacy). Young queens from other nests
 -- flutter down, drop their wings and dig in somewhere; sometimes one lands
@@ -11545,7 +11549,7 @@ function Flight.status()
 end
 
 return Flight
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2CD3D78C02AA451BAA13DBD6112F3EBA"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX29A2E7332A164F5BB91F4B3394F49C9C"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
 -- space (housing, brood or food). They plan a tunnel from the nest to a spot
 -- with good soil, scrape it out bite by bite, carry each soil pellet up to the
 -- ant hill (which grows), and finish with a big, roomy chamber.
@@ -11610,8 +11614,28 @@ function Builder.need(c): string?
 	return nil
 end
 
+-- how many tunnel points are close to a spot (crowded = hard to fit a room),
+-- and which way is "outward" (away from the middle of those points)
+local function crowd(c, p: Vector3, r: number): (number, number?)
+	local n, sx, sz = 0, 0, 0
+	for _, o in c.nodes do
+		if (o.pos - p).Magnitude < r then
+			n += 1
+			sx += o.pos.X
+			sz += o.pos.Z
+		end
+	end
+	if n == 0 then
+		return 0, nil
+	end
+	local ox, oz = p.X - sx / n, p.Z - sz / n
+	return n, (ox * ox + oz * oz > 1) and math.atan2(oz, ox) or nil
+end
+
 -- find a good place: off an existing tunnel, deep enough, in good soil,
--- not touching other tunnels or rooms, inside the colony's land
+-- not touching other tunnels or rooms, inside the colony's land.
+-- Big nests are packed, so it starts from the tunnels at the edge of the nest
+-- (the least crowded ones) and also tries going down into the deep soil.
 local function plan(c, ctype: string)
 	local B = Config.BUILD
 	local R = B.RoomRadius
@@ -11624,10 +11648,22 @@ local function plan(c, ctype: string)
 	if #anchors == 0 then
 		return nil
 	end
-	for _ = 1, 60 do
-		local anchor = anchors[rng:NextInteger(1, #anchors)]
-		local a = rng:NextNumber(0, math.pi * 2)
-		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+	local picks = {}
+	for _ = 1, math.min(40, #anchors) do
+		local n = anchors[rng:NextInteger(1, #anchors)]
+		local count, out = crowd(c, n.pos, 34)
+		table.insert(picks, { node = n, crowd = count, out = out })
+	end
+	table.sort(picks, function(x, y)
+		return x.crowd < y.crowd
+	end)
+	for try = 1, 120 do
+		local pick = picks[(try - 1) % math.min(12, #picks) + 1]
+		local anchor = pick.node
+		-- mostly dig outward, away from the rest of the nest
+		local a = (pick.out and rng:NextNumber() < 0.8) and pick.out + rng:NextNumber(-1, 1) or rng:NextNumber(0, math.pi * 2)
+		local down = rng:NextNumber() < 0.5 and rng:NextNumber(0.25, 0.7) or 0
+		local dir = Vector3.new(math.cos(a), -down, math.sin(a)).Unit
 		local len = rng:NextNumber(B.TunnelLength[1], B.TunnelLength[2])
 		local center = anchor.pos + dir * (len + R) + Vector3.new(0, rng:NextNumber(-7, 3), 0)
 		local ok = true
@@ -11865,16 +11901,16 @@ function Builder.tick(c)
 		c.dirty = true
 		G.toast(c.owner, "Your colony needs more room! Workers are digging a new " .. Config.CHAMBERS[need].Display .. ".", "event")
 	else
-		c.nextPlanAt = now + 40
+		c.nextPlanAt = now + 15
 		if now - (c.lastNoRoomToast or 0) > 240 then
 			c.lastNoRoomToast = now
-			G.toast(c.owner, "Workers need a new " .. Config.CHAMBERS[need].Display .. " but found no good soil. Dig a deeper tunnel to give them space.", "warn")
+			G.toast(c.owner, "Workers need a new " .. Config.CHAMBERS[need].Display .. " but your nest is too packed to fit one. Dig a tunnel out into empty soil (deeper or to the side) and they will build from there.", "warn")
 		end
 	end
 end
 
 return Builder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0D89E0B33F7B436794CBFC6FD02C84AA"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8048194C86264B2F9AAE16ED7366CD93"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
 -- every entrance as a crater-topped mound that keeps growing with the colony
 -- (more ants and more dug soil = a bigger hill). Rival nests use it too.
 local Mound = {}
@@ -11993,7 +12029,7 @@ function Mound.update(c, force: boolean?)
 end
 
 return Mound
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2356D9DC04EA4E5FB1DC453F9C67E317"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX60B2CD872BB94B5780355AD3755CEA8D"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
 -- Ids: ants 1-39999, rival ants 40001-49999, backyard bugs 50001-57999,
 -- wild queens 58001-59999, raiders 60001-65000. Every enemy entity has
 -- pos, hp, maxHp, radius and mod (its module, which has damage()).
@@ -12106,7 +12142,7 @@ function Enemies.forget(player: Player)
 end
 
 return Enemies
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX276ED7464EB1400C94D8C396AB7EDE34"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6E6953B60E5341838840CF4AB1D81E35"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
 -- upgrades, goals) with DataStores. Positions are stored relative to the
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
@@ -12500,7 +12536,7 @@ function Data.restore(c, d)
 end
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX695A995373A0478197FFE49511529CE4"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX38B4EB5190054C268EC5B3019FD5523A"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
 -- products (Order a Room, Helper Queen, Egg Boost). Everything is free for
 -- the players in Config.FREE_USERS (Pedro) and for the game's creator.
 -- Ids come from the Creator Dashboard; an id of 0 means "not for sale yet".
@@ -12736,7 +12772,7 @@ function Shop.processReceipt(info)
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6EC25569339B47509BB29CE0C62EA10E"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC24CF3373CDC4B6B8F85FC3003709C40"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
 -- thunderstorm, wind, heat wave, cold snap, fog). Each kind changes the game
 -- (see Config.WEATHER): ants walk slower outside, fewer workers forage, brood
 -- grows faster or slower, and the colony eats more or less food. Rain and
@@ -12919,7 +12955,7 @@ function Weather.status()
 end
 
 return Weather
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6FA3221D4E5046E0A0F15E3A2EA43891"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXBE5A4D366ABD479D8E3951B1FDA59E26"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
 -- of soil has a small chance to break into something: buried seeds, old
 -- insect remains, a giant root system, an insect den, a hidden food chamber,
 -- a rare glowing crystal or (very deep and very rare) an ancient ant nest.
@@ -13110,7 +13146,7 @@ function Discoveries.roll(c, at: Vector3, depth: number)
 end
 
 return Discoveries
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4648C5DF9C0244E1B4A41B34BF62D585"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEF467D540FED49ADAA8E17827C7D7FEC"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
 -- here on the server so progress saves and rewards are never given twice.
 -- The client shows the step card, the world arrow and the glowing button.
 local Tutorial = {}
@@ -13454,7 +13490,7 @@ function Tutorial.snapshot(c)
 end
 
 return Tutorial
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX966BD92A3549414885430AF1971E5174"><Properties><string name="Name">ForestGen</string><ProtectedString name="Source"><![CDATA[-- ForestGen: builds the giant forest floor the colonies live in. The layout
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXDDFF92DD407943BD85D580E1901B4B09"><Properties><string name="Name">ForestGen</string><ProtectedString name="Source"><![CDATA[-- ForestGen: builds the giant forest floor the colonies live in. The layout
 -- (trees, logs, stream, pond, cave, stumps) comes from Config.FOREST so the
 -- server knows where the obstacles are; plants are scattered per region.
 -- Studio runs the steps one by one in Edit mode (see ForestGen.STEPS); a
@@ -14228,7 +14264,7 @@ function ForestGen.build(WorldGen, Soil, Config)
 end
 
 return ForestGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX832B2992BD1C4CCBA2C63F34A35696E0"><Properties><string name="Name">Regions</string><ProtectedString name="Source"><![CDATA[-- Regions: exploring the forest. When the queen or one of her scouts first
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2F6AD0568F0048EEA430CB4E34979C45"><Properties><string name="Name">Regions</string><ProtectedString name="Source"><![CDATA[-- Regions: exploring the forest. When the queen or one of her scouts first
 -- walks into a forest region, the colony discovers it: a message, a little
 -- food, and the region appears with its name on the map (saved).
 local Regions = {}
@@ -14296,7 +14332,7 @@ function Regions.snapshot(c)
 end
 
 return Regions
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXC09D67904C274D729F8CEFDF15251FC9"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBX5A4D2F5B28DE4301869FB5407838D3A4"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX9173E789A7A44EBBB3E72D5E05530028"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX255E6E04861A4B2A804263C948E16083"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBXEC72B8C2AEE94DE6936420C689325CC5"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBX5EBA558B717F433BAEC70DA84E56617C"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXFB2B36F528F940488C83333BFAD83D81"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBXA7FC4D744407486B82A891DE2267425A"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX26AEB6E6DE954BBA9A5A0AD610C3B70E"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBXB79A787D960B4E20A75F0EB30964E559"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptContext = game:GetService("ScriptContext")
@@ -14403,5 +14439,5 @@ ScriptContext.Error:Connect(function(message, trace, src)
 end)
 
 UI.toast("Welcome, Queen! Find a spot in your patch of the forest floor and hold F to dig.", "goal")
-]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBXF13CCFC97C834899A05A2792EEA3B4B1"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX32E039D9F53A40239A0B16F95663E0A3"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX9757124EBCF54EFC95673F1DDC89CBE3"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBXB8FBD35B0BD840B98574E1A3489A782B"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

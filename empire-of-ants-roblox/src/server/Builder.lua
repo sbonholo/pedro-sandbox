@@ -63,8 +63,28 @@ function Builder.need(c): string?
 	return nil
 end
 
+-- how many tunnel points are close to a spot (crowded = hard to fit a room),
+-- and which way is "outward" (away from the middle of those points)
+local function crowd(c, p: Vector3, r: number): (number, number?)
+	local n, sx, sz = 0, 0, 0
+	for _, o in c.nodes do
+		if (o.pos - p).Magnitude < r then
+			n += 1
+			sx += o.pos.X
+			sz += o.pos.Z
+		end
+	end
+	if n == 0 then
+		return 0, nil
+	end
+	local ox, oz = p.X - sx / n, p.Z - sz / n
+	return n, (ox * ox + oz * oz > 1) and math.atan2(oz, ox) or nil
+end
+
 -- find a good place: off an existing tunnel, deep enough, in good soil,
--- not touching other tunnels or rooms, inside the colony's land
+-- not touching other tunnels or rooms, inside the colony's land.
+-- Big nests are packed, so it starts from the tunnels at the edge of the nest
+-- (the least crowded ones) and also tries going down into the deep soil.
 local function plan(c, ctype: string)
 	local B = Config.BUILD
 	local R = B.RoomRadius
@@ -77,10 +97,22 @@ local function plan(c, ctype: string)
 	if #anchors == 0 then
 		return nil
 	end
-	for _ = 1, 60 do
-		local anchor = anchors[rng:NextInteger(1, #anchors)]
-		local a = rng:NextNumber(0, math.pi * 2)
-		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+	local picks = {}
+	for _ = 1, math.min(40, #anchors) do
+		local n = anchors[rng:NextInteger(1, #anchors)]
+		local count, out = crowd(c, n.pos, 34)
+		table.insert(picks, { node = n, crowd = count, out = out })
+	end
+	table.sort(picks, function(x, y)
+		return x.crowd < y.crowd
+	end)
+	for try = 1, 120 do
+		local pick = picks[(try - 1) % math.min(12, #picks) + 1]
+		local anchor = pick.node
+		-- mostly dig outward, away from the rest of the nest
+		local a = (pick.out and rng:NextNumber() < 0.8) and pick.out + rng:NextNumber(-1, 1) or rng:NextNumber(0, math.pi * 2)
+		local down = rng:NextNumber() < 0.5 and rng:NextNumber(0.25, 0.7) or 0
+		local dir = Vector3.new(math.cos(a), -down, math.sin(a)).Unit
 		local len = rng:NextNumber(B.TunnelLength[1], B.TunnelLength[2])
 		local center = anchor.pos + dir * (len + R) + Vector3.new(0, rng:NextNumber(-7, 3), 0)
 		local ok = true
@@ -318,10 +350,10 @@ function Builder.tick(c)
 		c.dirty = true
 		G.toast(c.owner, "Your colony needs more room! Workers are digging a new " .. Config.CHAMBERS[need].Display .. ".", "event")
 	else
-		c.nextPlanAt = now + 40
+		c.nextPlanAt = now + 15
 		if now - (c.lastNoRoomToast or 0) > 240 then
 			c.lastNoRoomToast = now
-			G.toast(c.owner, "Workers need a new " .. Config.CHAMBERS[need].Display .. " but found no good soil. Dig a deeper tunnel to give them space.", "warn")
+			G.toast(c.owner, "Workers need a new " .. Config.CHAMBERS[need].Display .. " but your nest is too packed to fit one. Dig a tunnel out into empty soil (deeper or to the side) and they will build from there.", "warn")
 		end
 	end
 end
