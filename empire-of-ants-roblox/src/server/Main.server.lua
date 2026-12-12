@@ -485,6 +485,11 @@ task.spawn(function()
 					c.food = math.max(0, c.food - pop * 0.004 * 0.5 * G.Weather.upkeep())
 				end
 				c.stats.time += 0.5
+				-- remind the player when the colony has no room to grow
+				if pop > 0 and c.housing > 0 and pop + #c.brood >= c.housing and not c.project and os.clock() - (c.fullHintAt or 0) > 180 then
+					c.fullHintAt = os.clock()
+					G.toast(c.owner, string.format("Your colony is full (%d / %d ants), so no new eggs can hatch. Dig a big room (R = Chamber size), press E inside and pick Worker Chamber or Expansion. Or turn on auto-build in Tab > Colony.", pop, c.housing), "warn")
+				end
 				c.achT = (c.achT or 0) + 0.5
 				if c.achT >= 2 then
 					c.achT = 0

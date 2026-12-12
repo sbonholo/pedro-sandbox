@@ -399,7 +399,7 @@ function Colony.buildChamberVisual(c, ch)
 	light.Color = def.Light
 	light.Brightness = 0.7
 	light.Range = 24
-	light.Shadows = true
+	light.Shadows = ch.type == "Queen" -- shadows only in the Queen Chamber (dozens of shadow lights are slow)
 	light.Parent = holder
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromOffset(160, 26)

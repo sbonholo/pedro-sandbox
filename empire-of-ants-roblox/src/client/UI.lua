@@ -1181,6 +1181,7 @@ function UI.applyLayout()
 	refs.toasts.Size = UDim2.fromOffset(toastW, 0)
 	local left = cardW + 24
 	local middle = vp.X - left - toastW - 24
+	refs.toasts.AnchorPoint = Vector2.new(1, 0)
 	if middle >= 300 then
 		-- room between the card and the toasts
 		local w = math.min(520, middle)
@@ -1194,10 +1195,13 @@ function UI.applyLayout()
 		goal.Size = UDim2.fromOffset(w, 0)
 		refs.toasts.Position = UDim2.new(1, -12, 0, 12 + goal.AbsoluteSize.Y + 10)
 	else
-		-- very narrow: stack goal under the card
+		-- very narrow (phone held upright): goal under the card, toasts above
+		-- the bottom prompts so they never cover the colony card
 		goal.Position = UDim2.fromOffset(12, 12 + refs.card.AbsoluteSize.Y + 8)
 		goal.Size = UDim2.fromOffset(cardW, 0)
-		refs.toasts.Position = UDim2.new(1, -12, 0, 12)
+		refs.toasts.AnchorPoint = Vector2.new(0.5, 1)
+		refs.toasts.Size = UDim2.fromOffset(math.min(330, vp.X - 24), 0)
+		refs.toasts.Position = UDim2.new(0.5, 0, 1, -96)
 	end
 end
 

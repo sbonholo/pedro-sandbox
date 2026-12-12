@@ -341,6 +341,7 @@ function Effects.startWeather(cam)
 		thunder.Parent = fxFolder
 
 		local cur = { 0.32, 1.6, 3, 0.45, Color3.fromRGB(255, 250, 242) }
+		local rainShown = false
 		local nextBolt = os.clock() + 10
 		RunService.RenderStepped:Connect(function(dt)
 			local kind = workspace:GetAttribute("Weather") or "Clear"
@@ -364,11 +365,13 @@ function Effects.startWeather(cam)
 			windMul = (kind == "Wind" or kind == "Storm") and 2.6 or 1
 			local camPos = workspace.CurrentCamera.CFrame.Position
 			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS)
+			local moveRain = want > 0 or rainShown
+			rainShown = want > 0
 			local slant = kind == "Storm" and 0.25 or 0.08
 			local dir = Vector3.new(slant * 70, -70, slant * 20)
 			local fall = dir * dt
 			local turn = CFrame.lookAt(Vector3.zero, dir.Unit) * CFrame.Angles(math.rad(90), 0, 0)
-			for i = 1, MAX_DROPS do
+			for i = 1, moveRain and MAX_DROPS or 0 do
 				local p = dropPos[i]
 				if i > want then
 					if p then
@@ -385,7 +388,9 @@ function Effects.startWeather(cam)
 					dropCF[i] = turn + p
 				end
 			end
-			workspace:BulkMoveTo(drops, dropCF, Enum.BulkMoveMode.FireCFrameChanged)
+			if moveRain then
+				workspace:BulkMoveTo(drops, dropCF, Enum.BulkMoveMode.FireCFrameChanged)
+			end
 			local wantVol = look[6] > 0 and (under and 0.08 or (kind == "Storm" and 0.55 or 0.35)) or 0
 			rainSound.Volume += (wantVol - rainSound.Volume) * math.min(1, dt * 1.5)
 			-- lightning and thunder in a storm

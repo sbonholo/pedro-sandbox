@@ -8,6 +8,9 @@ local Renderer = {}
 local AntRig, Config, Animator
 
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
+local MAX_RIGS = 70 -- only the closest ones get a full animated rig (big colonies stay smooth)
+local rigCut = math.huge -- distance of the MAX_RIGS-th closest creature
+local rankT = 0
 local INTERVAL = 0.2
 
 local folder: Folder
@@ -302,6 +305,21 @@ local function update(dt: number)
 	local now = os.clock()
 	local camPos = workspace.CurrentCamera.CFrame.Position
 	local parts, cfs = {}, {}
+	-- a few times a second, find how far the MAX_RIGS-th closest creature is
+	rankT -= dt
+	if rankT <= 0 then
+		rankT = 0.3
+		local list = {}
+		for _, e in ants do
+			table.insert(list, (e.cur - camPos).Magnitude)
+		end
+		if #list > MAX_RIGS then
+			table.sort(list)
+			rigCut = list[MAX_RIGS]
+		else
+			rigCut = math.huge
+		end
+	end
 	for _, e in ants do
 		local alpha = math.clamp((now - e.start) / INTERVAL, 0, 1)
 		local prev = e.cur
@@ -324,7 +342,7 @@ local function update(dt: number)
 		local dist = (e.cur - camPos).Magnitude
 		local lift = 1.6 * e.scale
 		local cf = CFrame.lookAt(e.cur, e.cur + e.look) * CFrame.new(0, lift, 0)
-		if dist < NEAR or (e.model and dist < FAR) then
+		if (dist < NEAR or (e.model and dist < FAR)) and dist <= rigCut + (e.model and 4 or 0) then
 			if not e.model then
 				if e.lod then
 					e.lod.Parent = nil
