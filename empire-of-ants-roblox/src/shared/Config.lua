@@ -325,10 +325,47 @@ Config.SHOP = {
 	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
 }
 Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
+-- HOW TO SELL THE SHOP ITEMS (after publishing):
+-- 1. Creator Hub > your game > Monetization > Passes: create "Super Soldiers",
+--    copy its id into SuperSoldiers.Id above.
+-- 2. Monetization > Developer Products: create "Order a Room", "Helper Queen"
+--    and "Egg Boost", copy each id into OrderRoom.Id, HelperQueen.Id, EggBoost.Id.
+-- 3. Set the same prices there as Price above. Until then the shop says
+--    "not for sale yet" and nobody can be charged.
 Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
 Config.EGG_BOOST_SECONDS = 600
 Config.FREE_USERS = {
 	[4873216920] = true, -- Pedro (the game's creator)
+}
+
+-- ---------------------------------------------------------------- tutorial
+-- Ten steps for a brand-new queen (about 5-8 minutes). Text = what to do,
+-- Keys / Touch = the controls to show, Button = touch button that glows,
+-- Label = words on the arrow in the world.
+Config.TUTORIAL = {
+	StepFood = 5,
+	FinalFood = 40,
+	FinalLegacy = 1,
+	Steps = {
+		{ Title = "Meet your queen", Text = "You are the queen ant. Your whole empire starts with you. Walk to the arrow.", Keys = "WASD to walk, move the mouse to look", Touch = "Left thumb to walk, drag the screen to look", Label = "Walk here" },
+		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the lawn.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
+		{ Title = "Make the Queen Chamber", Text = "Switch to Chamber size and dig out a big round room at the end of your tunnel. Then press E inside it and pick Queen Chamber.", Keys = "R for Chamber size, hold F, then E inside the room", Touch = "Tap TUNNEL until it says CHAMBER, hold DIG, then E", Button = "Size", Label = "Dig your room here" },
+		{ Title = "Lay eggs", Text = "Stand in your Queen Chamber and lay 3 eggs. Each egg costs a little food.", Keys = "Press E 3 times in the Queen Chamber", Touch = "Tap E 3 times in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
+		{ Title = "Egg, larva, pupa, ant", Text = "Eggs hatch into larvae. Larvae eat food and grow into pupae. Pupae turn into adult ants. Watch your first egg hatch.", Label = "Your brood" },
+		{ Title = "Your first worker", Text = "Wait for your first worker to come out of its pupa. Workers feed the brood, find food and dig for you.", Label = "Your brood" },
+		{ Title = "Collect food", Text = "Workers search the lawn and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
+		{ Title = "Build a Nursery", Text = "Dig another big room and make it a Nursery. Workers move the eggs and larvae there.", Keys = "R for Chamber size, hold F, then E inside", Touch = "TUNNEL until CHAMBER, hold DIG, then E", Button = "Size" },
+		{ Title = "Explore the backyard", Text = "Go up to the surface and walk to the arrow. The backyard is full of food, bugs and rival ants.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the yard", Button = "Run", Label = "Explore here" },
+		{ Title = "Grow to 5 ants", Text = "Lay more eggs in the Queen Chamber and grow to 5 ants. That reaches colony level 2 and unlocks Scouts.", Keys = "E in the Queen Chamber", Touch = "E in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
+	},
+}
+
+-- ---------------------------------------------------------------- graphics settings
+-- Players pick these in Tab > Settings. Phones start on Medium.
+Config.GRAPHICS = {
+	Low = { Rigs = 30, Rain = 0.35, GrassSway = 0, Shadows = false },
+	Medium = { Rigs = 50, Rain = 0.65, GrassSway = 1, Shadows = true },
+	High = { Rigs = 70, Rain = 1, GrassSway = 2, Shadows = true },
 }
 
 -- ---------------------------------------------------------------- mating flight

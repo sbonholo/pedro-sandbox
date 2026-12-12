@@ -24,6 +24,7 @@ G.Data = require(folder.Data)
 G.Shop = require(folder.Shop)
 G.Weather = require(folder.Weather)
 G.Discoveries = require(folder.Discoveries)
+G.Tutorial = require(folder.Tutorial)
 G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -138,7 +139,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -251,6 +252,7 @@ local function onPlayerAdded(player: Player)
 		G.toast(player, "Could not load your saved colony. Starting fresh (it will not overwrite your save).", "warn")
 	end
 	c.loaded = ok
+	G.Tutorial.onLoad(c, ok and data or nil)
 	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
 	broadcastWorld()
@@ -276,20 +278,29 @@ Players.PlayerRemoving:Connect(function(player)
 		end
 	end
 	if c then
-		G.Data.save(c)
+		c.leaving = true
+		G.Data.save(c, true)
 		Colony.destroy(c)
 	end
 	broadcastWorld()
 end)
 
+-- server shutting down: save every colony and wait until all saves finish
 game:BindToClose(function()
-	local threads = {}
+	local left = 0
 	for _, c in Colony.colonies do
-		table.insert(threads, task.spawn(function()
-			G.Data.save(c)
-		end))
+		if not c.leaving then
+			left += 1
+			task.spawn(function()
+				pcall(G.Data.save, c, true)
+				left -= 1
+			end)
+		end
 	end
-	task.wait(RunService:IsStudio() and 1 or 5)
+	local deadline = os.clock() + (RunService:IsStudio() and 2 or 25)
+	while left > 0 and os.clock() < deadline do
+		task.wait(0.1)
+	end
 end)
 
 -- ---------------------------------------------------------------- remotes
@@ -423,6 +434,14 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		c.dirty = true
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
+	elseif action == "Tutorial" and (arg == "skip" or arg == "restart") then
+		G.Tutorial.command(c, arg)
+	elseif action == "Settings" and typeof(arg) == "table" then
+		-- only keep known values; the client applies them
+		local g = Config.GRAPHICS[arg.g] and arg.g or nil
+		local cam = typeof(arg.c) == "number" and math.clamp(math.round(arg.c * 10) / 10, 0.3, 2.5) or 1
+		local vol = typeof(arg.v) == "number" and math.clamp(math.round(arg.v * 10) / 10, 0, 1) or 1
+		c.settings = { g = g, c = cam, v = vol }
 	elseif action == "RequestState" then
 		Colony.flush(c, true)
 		broadcastWorld()
@@ -468,6 +487,7 @@ task.spawn(function()
 		for _, c in Colony.colonies do
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
+				G.Tutorial.tick(c)
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
@@ -558,7 +578,9 @@ task.spawn(function()
 	while true do
 		task.wait(Config.SAVE_INTERVAL)
 		for _, c in Colony.colonies do
-			task.spawn(G.Data.save, c)
+			if not c.leaving then
+				task.spawn(G.Data.save, c)
+			end
 		end
 	end
 end)

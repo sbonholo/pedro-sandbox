@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX48EC73FA2149444890F91E082674F40B"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXB25790799749404F9D15CDC543596E50"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX3385AC7A73664273B8992146C07DBD2E"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX3D739AAFFE5941CFBA3E5F0A638B5B5C"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXB9E0D8274DD6459F90C67739CB59F81F"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXF4FBCD8A6212468E929F519DBA20A06B"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX2B41F26394474EA9865B1D6FD30D6E02"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBXBB771C78586C41BDB2FF76F8668EF29C"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX21D221FBEE9640939BF0C747161ADA0E"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXADBD720FFB354993853E228B3307B710"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX27C50AD529274D07AE66171C2A0B9B7B"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX88731F4A97304847BEF286A8844DDC75"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXB1F873B232F6440980CF2ED50782C7EC"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX832AE4BC621B4C22AB098944A1BC51EF"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX31BD09709B0C46CFB9E2652B332C51F5"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX3B9D82C8698D4CB6A30A74E562233F5E"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
 local Config = {}
 
@@ -325,10 +325,47 @@ Config.SHOP = {
 	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
 }
 Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
+-- HOW TO SELL THE SHOP ITEMS (after publishing):
+-- 1. Creator Hub > your game > Monetization > Passes: create "Super Soldiers",
+--    copy its id into SuperSoldiers.Id above.
+-- 2. Monetization > Developer Products: create "Order a Room", "Helper Queen"
+--    and "Egg Boost", copy each id into OrderRoom.Id, HelperQueen.Id, EggBoost.Id.
+-- 3. Set the same prices there as Price above. Until then the shop says
+--    "not for sale yet" and nobody can be charged.
 Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
 Config.EGG_BOOST_SECONDS = 600
 Config.FREE_USERS = {
 	[4873216920] = true, -- Pedro (the game's creator)
+}
+
+-- ---------------------------------------------------------------- tutorial
+-- Ten steps for a brand-new queen (about 5-8 minutes). Text = what to do,
+-- Keys / Touch = the controls to show, Button = touch button that glows,
+-- Label = words on the arrow in the world.
+Config.TUTORIAL = {
+	StepFood = 5,
+	FinalFood = 40,
+	FinalLegacy = 1,
+	Steps = {
+		{ Title = "Meet your queen", Text = "You are the queen ant. Your whole empire starts with you. Walk to the arrow.", Keys = "WASD to walk, move the mouse to look", Touch = "Left thumb to walk, drag the screen to look", Label = "Walk here" },
+		{ Title = "Dig your nest", Text = "Aim down and dig a tunnel 8 deep into your patch of the lawn.", Keys = "Hold F to dig, aim with the mouse", Touch = "Hold DIG, drag to aim down", Button = "Dig", Label = "Dig here" },
+		{ Title = "Make the Queen Chamber", Text = "Switch to Chamber size and dig out a big round room at the end of your tunnel. Then press E inside it and pick Queen Chamber.", Keys = "R for Chamber size, hold F, then E inside the room", Touch = "Tap TUNNEL until it says CHAMBER, hold DIG, then E", Button = "Size", Label = "Dig your room here" },
+		{ Title = "Lay eggs", Text = "Stand in your Queen Chamber and lay 3 eggs. Each egg costs a little food.", Keys = "Press E 3 times in the Queen Chamber", Touch = "Tap E 3 times in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
+		{ Title = "Egg, larva, pupa, ant", Text = "Eggs hatch into larvae. Larvae eat food and grow into pupae. Pupae turn into adult ants. Watch your first egg hatch.", Label = "Your brood" },
+		{ Title = "Your first worker", Text = "Wait for your first worker to come out of its pupa. Workers feed the brood, find food and dig for you.", Label = "Your brood" },
+		{ Title = "Collect food", Text = "Workers search the lawn and carry food home. Bring 3 food home. The arrow shows food near your nest.", Keys = "Walk out with WASD, Shift to run", Touch = "Tap RUN to go faster", Button = "Run", Label = "Food" },
+		{ Title = "Build a Nursery", Text = "Dig another big room and make it a Nursery. Workers move the eggs and larvae there.", Keys = "R for Chamber size, hold F, then E inside", Touch = "TUNNEL until CHAMBER, hold DIG, then E", Button = "Size" },
+		{ Title = "Explore the backyard", Text = "Go up to the surface and walk to the arrow. The backyard is full of food, bugs and rival ants.", Keys = "Space to climb, Shift to run, M for the map", Touch = "RUN to go faster, MAP to see the yard", Button = "Run", Label = "Explore here" },
+		{ Title = "Grow to 5 ants", Text = "Lay more eggs in the Queen Chamber and grow to 5 ants. That reaches colony level 2 and unlocks Scouts.", Keys = "E in the Queen Chamber", Touch = "E in the Queen Chamber", Button = "Use", Label = "Queen Chamber" },
+	},
+}
+
+-- ---------------------------------------------------------------- graphics settings
+-- Players pick these in Tab > Settings. Phones start on Medium.
+Config.GRAPHICS = {
+	Low = { Rigs = 30, Rain = 0.35, GrassSway = 0, Shadows = false },
+	Medium = { Rigs = 50, Rain = 0.65, GrassSway = 1, Shadows = true },
+	High = { Rigs = 70, Rain = 1, GrassSway = 2, Shadows = true },
 }
 
 -- ---------------------------------------------------------------- mating flight
@@ -481,7 +518,7 @@ Config.ACHIEVEMENTS = {
 }
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB75995BBD4114DC78C07AC2B0D340781"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2EA094C1284345E6AC931A0B304F0302"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -522,7 +559,7 @@ function Net.get(name: string): RemoteEvent
 end
 
 return Net
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7D23DDD2E1694D7F840575F584D42695"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB7F71165313541899535A2C81207BB1B"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
 -- head, thorax, petiole, segmented gaster). Used for the player queen and for
 -- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
 local CollectionService = game:GetService("CollectionService")
@@ -1281,7 +1318,7 @@ function AntRig.groundOffset(scale: number): number
 end
 
 return AntRig
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXA388B3AA5FD645E09DAD8B2832675D08"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX37C9F5DD20164730A8AAB47D159FF695"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXB52F5ABA982C46E79B18DCC4BC3998BC"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBX016F08805C7446189C89C77B4CF256C9"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
 -- queen from behind, over the shoulder. Works above ground and inside
 -- tunnels (pulls in when walls are close so the queen stays visible).
 local Players = game:GetService("Players")
@@ -1290,6 +1327,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Cam = {}
+local Settings = require(script.Parent:WaitForChild("Settings"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -1378,8 +1416,8 @@ function Cam.start()
 		if last and not menuOpen then
 			local d = touch.Position - last
 			touches[touch] = touch.Position
-			yaw -= d.X * TOUCH_SENS
-			pitch = math.clamp(pitch - d.Y * TOUCH_SENS, PITCH_MIN, PITCH_MAX)
+			yaw -= d.X * TOUCH_SENS * Settings.camSens
+			pitch = math.clamp(pitch - d.Y * TOUCH_SENS * Settings.camSens, PITCH_MIN, PITCH_MAX)
 		end
 	end)
 	UserInputService.TouchEnded:Connect(function(touch)
@@ -1397,12 +1435,12 @@ function Cam.start()
 			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			UserInputService.MouseIconEnabled = false
 			local md = UserInputService:GetMouseDelta()
-			yaw -= md.X * MOUSE_SENS
-			pitch = math.clamp(pitch - md.Y * MOUSE_SENS, PITCH_MIN, PITCH_MAX)
+			yaw -= md.X * MOUSE_SENS * Settings.camSens
+			pitch = math.clamp(pitch - md.Y * MOUSE_SENS * Settings.camSens, PITCH_MIN, PITCH_MAX)
 			local s = stick:GetState()
 			if typeof(s) == "Vector2" and s.Magnitude > 0.12 then
-				yaw -= s.X * STICK_SENS * dt
-				pitch = math.clamp(pitch + s.Y * STICK_SENS * 0.7 * dt, PITCH_MIN, PITCH_MAX)
+				yaw -= s.X * STICK_SENS * Settings.camSens * dt
+				pitch = math.clamp(pitch + s.Y * STICK_SENS * Settings.camSens * 0.7 * dt, PITCH_MIN, PITCH_MAX)
 			end
 		end
 
@@ -1457,7 +1495,7 @@ function Cam.snapBehind(char: Model)
 end
 
 return Cam
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE3560C138FC1499BA943683F1570E17D"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFB9D3E68DABA4E18BA1EC00B23BF0D54"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
 -- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
 -- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
 local RunService = game:GetService("RunService")
@@ -1711,7 +1749,7 @@ function Animator.start()
 end
 
 return Animator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB323AEE3E99A4C7FB50D93F5853903F0"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX67EE4499C80A4DA6877325390C6F0265"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
 -- queens, princesses, rival ants, raiders, backyard bugs and flying queens.
 -- Near ones get a full jointed, animated rig; far ones a cheap single shape.
 -- Rigs are pooled so thousands of hatch/despawn events stay cheap.
@@ -1721,7 +1759,8 @@ local Renderer = {}
 local AntRig, Config, Animator
 
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
-local MAX_RIGS = 70 -- only the closest ones get a full animated rig (big colonies stay smooth)
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local MAX_RIGS = 70 -- only the closest ones get a full animated rig (big colonies stay smooth; set by the graphics level)
 local rigCut = math.huge -- distance of the MAX_RIGS-th closest creature
 local rankT = 0
 local INTERVAL = 0.2
@@ -2022,6 +2061,7 @@ local function update(dt: number)
 	rankT -= dt
 	if rankT <= 0 then
 		rankT = 0.3
+		MAX_RIGS = Settings.gfx().Rigs
 		local list = {}
 		for _, e in ants do
 			table.insert(list, (e.cur - camPos).Magnitude)
@@ -2134,7 +2174,7 @@ function Renderer.start(deps)
 end
 
 return Renderer
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA4F74194EA2B4FACA2101795AF2A989C"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9E486EF997C14518BDBBC23A1F765B26"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
 -- sway for the giant grass blades near the camera, sparkles for underground
 -- discoveries, and the weather (rain, storms with thunder and lightning,
 -- wind, heat, cold and fog) read from the server's workspace attributes.
@@ -2150,6 +2190,7 @@ local liveCrumbs = 0
 local MAX_CRUMBS = 60
 local rng = Random.new()
 local windMul = 1 -- grass sways harder in wind and storms
+local Settings = require(script.Parent:WaitForChild("Settings"))
 
 local function materialColor(mat: Enum.Material): Color3
 	local ok, c = pcall(function()
@@ -2249,7 +2290,7 @@ function Effects.startAudio(cam, isDigging)
 			for key, ap in players do
 				local speed = key == "dig" and 10 or 1.5
 				mix[key] += (target[key] - mix[key]) * math.min(1, dt * speed)
-				ap.Volume = mix[key]
+				ap.Volume = mix[key] * Settings.volume
 			end
 			if mix.dig > 0.02 then
 				players.dig.PlaybackSpeed = 0.9 + math.sin(os.clock() * 3) * 0.08
@@ -2306,8 +2347,12 @@ local function refreshActive()
 	local camPos = workspace.CurrentCamera.CFrame.Position
 	active = {}
 	local cx, cz = math.floor(camPos.X / CELL), math.floor(camPos.Z / CELL)
-	for dx = -2, 2 do
-		for dz = -2, 2 do
+	local reach = Settings.gfx().GrassSway -- 0 = no sway (Low graphics)
+	if reach <= 0 then
+		return
+	end
+	for dx = -reach, reach do
+		for dz = -reach, reach do
 			local list = cells[(cx + dx) .. "," .. (cz + dz)]
 			if list then
 				for _, i in list do
@@ -2406,7 +2451,7 @@ function Effects.sparkle(pos: Vector3)
 	e:Emit(40)
 	local s = Instance.new("Sound")
 	s.SoundId = "rbxassetid://4612374393"
-	s.Volume = 0.6
+	s.Volume = 0.6 * Settings.volume
 	s.Parent = p
 	s:Play()
 	Debris:AddItem(p, 3)
@@ -2500,7 +2545,7 @@ function Effects.startWeather(cam)
 			end
 			windMul = (kind == "Wind" or kind == "Storm") and 2.6 or 1
 			local camPos = workspace.CurrentCamera.CFrame.Position
-			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS)
+			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS * Settings.gfx().Rain)
 			local moveRain = want > 0 or rainShown
 			rainShown = want > 0
 			local slant = kind == "Storm" and 0.25 or 0.08
@@ -2528,6 +2573,7 @@ function Effects.startWeather(cam)
 				workspace:BulkMoveTo(drops, dropCF, Enum.BulkMoveMode.FireCFrameChanged)
 			end
 			local wantVol = look[6] > 0 and (under and 0.08 or (kind == "Storm" and 0.55 or 0.35)) or 0
+			wantVol *= Settings.volume
 			rainSound.Volume += (wantVol - rainSound.Volume) * math.min(1, dt * 1.5)
 			-- lightning and thunder in a storm
 			if kind == "Storm" and os.clock() > nextBolt then
@@ -2536,7 +2582,7 @@ function Effects.startWeather(cam)
 					flash.Brightness = 0.55
 				end
 				task.delay(rng:NextNumber(0.4, 1.6), function()
-					thunder.Volume = under and 0.3 or 0.8
+					thunder.Volume = (under and 0.3 or 0.8) * Settings.volume
 					thunder.PlaybackSpeed = rng:NextNumber(0.8, 1)
 					thunder:Play()
 				end)
@@ -2550,7 +2596,7 @@ function Effects.startWeather(cam)
 end
 
 return Effects
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE565D3568DCA4251AE4EF446CBE473CD"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE823025AF8D34A91BFDFAFB791D6373F"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
@@ -2957,7 +3003,7 @@ function Controls.start(d)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC057D09416C34875B90AF76F99538D18"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7B0A7E6544534F1E81FD4A05FEF05569"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
 -- and touch buttons. Built in code so every value is live.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -2975,6 +3021,8 @@ local gui: ScreenGui
 local refs = {}
 local STAT_LABEL = { Population = "Ants", Territory = "Food sites" }
 local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local RunService = game:GetService("RunService")
 local boostEnd = 0 -- os.clock() when the Egg Boost ends
 local pickedSpecies = false -- the species picker shows once when you join
 local joinEnd = 0 -- os.clock() when the young queen stops waiting
@@ -2991,6 +3039,10 @@ local TEXT = Color3.fromRGB(246, 238, 224)
 local SUB = Color3.fromRGB(196, 180, 158)
 local GOOD = Color3.fromRGB(146, 222, 120)
 local WARN = Color3.fromRGB(255, 160, 92)
+-- deep green accents (premium nature look)
+local GREEN = Color3.fromRGB(52, 104, 60)
+local GREEN_DARK = Color3.fromRGB(34, 62, 38)
+local GREEN_LIGHT = Color3.fromRGB(140, 206, 116)
 local F_REG = Font.fromEnum(Enum.Font.BuilderSans)
 local F_MED = Font.fromEnum(Enum.Font.BuilderSansMedium)
 local F_BOLD = Font.fromEnum(Enum.Font.BuilderSansBold)
@@ -3083,7 +3135,10 @@ end
 
 local function bar(parent: Instance, color: Color3, order: number)
 	local back = new("Frame", { Parent = parent, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = Color3.fromRGB(60, 50, 40), BackgroundTransparency = 0.2 }, { corner(4) })
-	local fill = new("Frame", { Parent = back, Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, { corner(4) })
+	local fill = new("Frame", { Parent = back, Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, {
+		corner(4),
+		new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)), Rotation = 90 }),
+	})
 	return fill
 end
 
@@ -3187,7 +3242,19 @@ local function buildHUD()
 		BackgroundTransparency = 0.25,
 	}, { corner(12), stroke(), pad(10), list(2) })
 	refs.goalTitle = text({ Parent = goal, LayoutOrder = 1, Text = "GOAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center })
-	refs.goalText = text({ Parent = goal, LayoutOrder = 2, Text = "Loading your colony...", TextSize = 17, FontFace = F_MED, TextXAlignment = Enum.TextXAlignment.Center })
+	refs.goalText = text({ Parent = goal, LayoutOrder = 2, Text = "Loading your colony...", TextSize = 17, FontFace = F_MED, TextXAlignment = Enum.TextXAlignment.Center, RichText = true })
+	refs.goal = goal
+	-- tutorial extras (progress, controls, skip), shown only during the tutorial
+	local tut = new("Frame", { Parent = goal, LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false }, { list(6) })
+	refs.tutBox = tut
+	refs.tutBar = bar(tut, GREEN_LIGHT, 1)
+	refs.tutKeys = text({ Parent = tut, LayoutOrder = 2, Text = "", TextSize = 14, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center })
+	local row = new("Frame", { Parent = tut, LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	button({ Parent = row, Text = "Skip tutorial", TextSize = 14, Size = UDim2.fromOffset(130, 44), BackgroundColor3 = GREEN_DARK }, function()
+		Net.get("Interact"):FireServer("Tutorial", "skip")
+	end)
 
 	-- toasts
 	refs.toasts = new("Frame", {
@@ -3246,6 +3313,89 @@ local function setStat(key: string, value: string)
 	end
 end
 
+-- ---------------------------------------------------------------- tutorial
+local glowBtn, glowTween, glowOld = nil, nil, nil
+local function glow(name: string?)
+	local btn = name and UI.isTouch() and refs[string.lower(name) .. "Btn"] or nil
+	if btn == glowBtn then
+		return
+	end
+	if glowTween then
+		glowTween:Cancel()
+		glowTween = nil
+	end
+	if glowBtn and glowOld then
+		local st = glowBtn:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Color, st.Thickness, st.Transparency = glowOld[1], glowOld[2], glowOld[3]
+		end
+	end
+	glowBtn, glowOld = btn, nil
+	local st = btn and btn:FindFirstChildOfClass("UIStroke")
+	if st then
+		glowOld = { st.Color, st.Thickness, st.Transparency }
+		st.Color = GREEN_LIGHT
+		st.Transparency = 0
+		st.Thickness = 2
+		glowTween = TweenService:Create(st, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Thickness = 6 })
+		glowTween:Play()
+	end
+end
+
+-- a bouncing arrow in the world that shows where to go
+local arrow = nil
+local function setArrow(pos: Vector3?, label: string?)
+	if not pos then
+		if arrow then
+			arrow.part.Parent = nil
+		end
+		return
+	end
+	if not arrow then
+		local part = new("Part", { Name = "TutorialArrow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1) })
+		local bb = new("BillboardGui", { Parent = part, Size = UDim2.fromOffset(170, 104), StudsOffset = Vector3.new(0, 6, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 2000 })
+		local lbl = text({ Parent = bb, Size = UDim2.new(1, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, FontFace = F_BOLD, TextSize = 19, TextColor3 = AMBER, TextStrokeTransparency = 0.25, TextWrapped = false })
+		local dist = text({ Parent = bb, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 18), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, FontFace = F_MED, TextSize = 14, TextColor3 = TEXT, TextStrokeTransparency = 0.3, TextWrapped = false })
+		new("TextLabel", { Parent = bb, Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 60), BackgroundTransparency = 1, Text = "\u{25BC}", TextSize = 54, TextColor3 = AMBER, TextStrokeTransparency = 0.15, FontFace = Font.fromEnum(Enum.Font.Arial) })
+		arrow = { part = part, bb = bb, label = lbl, dist = dist }
+		RunService.RenderStepped:Connect(function()
+			if not arrow.part.Parent then
+				return
+			end
+			arrow.bb.StudsOffset = Vector3.new(0, 6 + math.sin(os.clock() * 3.2) * 0.9, 0)
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				local d = (root.Position - arrow.part.Position).Magnitude
+				arrow.dist.Text = d < 12 and "You are here!" or string.format("%d studs away", math.floor(d))
+			end
+		end)
+	end
+	arrow.part.Position = pos
+	arrow.label.Text = label or "Here"
+	arrow.part.Parent = workspace.CurrentCamera
+end
+
+local function refreshTutorial(): boolean
+	local t = state and state.tutorial
+	local st = t and Config.TUTORIAL.Steps[t.step]
+	if not st then
+		refs.tutBox.Visible = false
+		glow(nil)
+		setArrow(nil)
+		return false
+	end
+	refs.goalTitle.Text = string.format("TUTORIAL   STEP %d OF %d", t.step, t.count)
+	refs.goalText.Text = "<b>" .. st.Title .. "</b>\n" .. st.Text
+	refs.tutBox.Visible = true
+	refs.tutBar.Size = UDim2.fromScale((t.step - 1) / t.count, 1)
+	local keys = UI.isTouch() and st.Touch or st.Keys
+	refs.tutKeys.Text = keys or ""
+	refs.tutKeys.Visible = keys ~= nil
+	glow(st.Button)
+	setArrow(typeof(t.target) == "Vector3" and t.target or nil, st.Label)
+	return true
+end
+
 local function refreshHUD()
 	if not state then
 		return
@@ -3279,8 +3429,10 @@ local function refreshHUD()
 	setStat("Queens", tostring(1 + (state.helperQueens or 0)))
 	setStat("Territory", tostring(#state.knownFood))
 	setStat("Legacy", tostring(state.legacy or 0))
-	refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
-	refs.goalText.Text = state.objective
+	if not refreshTutorial() then
+		refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
+		refs.goalText.Text = state.objective
+	end
 end
 
 function UI.setRoom(roomType: string?)
@@ -3373,8 +3525,16 @@ local function panel(name: string, title: string, w: number, h: number)
 		BackgroundTransparency = 0.06,
 		Visible = false,
 		ZIndex = 10,
-	}, { corner(16), stroke(0.6), new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }) })
+	}, {
+		corner(16),
+		stroke(0.6),
+		new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }),
+		new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(196, 222, 198)), Rotation = 90 }),
+	})
 	text({ Parent = f, Text = title, TextSize = 22, FontFace = F_BOLD, Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -90, 0, 30), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 11 })
+	new("Frame", { Parent = f, Position = UDim2.fromOffset(18, 52), Size = UDim2.new(1, -36, 0, 2), BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 11 }, {
+		new("UIGradient", { Color = ColorSequence.new(GREEN_LIGHT, AMBER), Transparency = NumberSequence.new(0.1, 0.8) }),
+	})
 	button({ Parent = f, Text = "X", Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), ZIndex = 11 }, closePanels)
 	local body = new("ScrollingFrame", {
 		Parent = f,
@@ -3405,7 +3565,7 @@ local function card(parent: Instance, order: number, highlighted: boolean?)
 		LayoutOrder = order,
 		Size = UDim2.new(1, -8, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = highlighted and Color3.fromRGB(70, 50, 26) or BG2,
+		BackgroundColor3 = highlighted and GREEN_DARK or BG2,
 		BackgroundTransparency = 0.1,
 		ZIndex = 11,
 	}, { corner(10), stroke(highlighted and 0.3 or 0.8), pad(10), list(4) })
@@ -3418,13 +3578,18 @@ local function renderColonyTab()
 	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 148), BackgroundTransparency = 1, ZIndex = 11 }, {
 		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop", "Stats" } do
+	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop", "Stats", "Settings" } do
 		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, ZIndex = 12 }, function()
 			colonyTab = name
 			renderColonyTab()
 		end)
 		if colonyTab == name then
-			b.BackgroundColor3 = Color3.fromRGB(120, 78, 30)
+			b.BackgroundColor3 = GREEN
+			local st = b:FindFirstChildOfClass("UIStroke")
+			if st then
+				st.Color = GREEN_LIGHT
+				st.Transparency = 0.2
+			end
 		end
 	end
 	if not state then
@@ -3725,6 +3890,67 @@ local function renderColonyTab()
 				text({ Parent = c, Text = "Maxed out", TextColor3 = GOOD, ZIndex = 12 })
 			end
 			end
+		end
+	elseif colonyTab == "Settings" then
+		local function row(parent: Instance)
+			return new("Frame", { Parent = parent, Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, ZIndex = 12 }, {
+				new("UIListLayout", { Padding = UDim.new(0, 8), FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
+			})
+		end
+		local function stepper(parent: Instance, value: string, minus: () -> (), plus: () -> ())
+			local r = row(parent)
+			button({ Parent = r, LayoutOrder = 1, Text = "-", TextSize = 22, Size = UDim2.fromOffset(56, 44), ZIndex = 12 }, function()
+				minus()
+				renderColonyTab()
+			end)
+			text({ Parent = r, LayoutOrder = 2, Text = value, TextSize = 18, FontFace = F_BOLD, Size = UDim2.fromOffset(80, 44), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 12 })
+			button({ Parent = r, LayoutOrder = 3, Text = "+", TextSize = 22, Size = UDim2.fromOffset(56, 44), ZIndex = 12 }, function()
+				plus()
+				renderColonyTab()
+			end)
+		end
+		local g = card(body, 1)
+		text({ Parent = g, Text = "GRAPHICS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = g, Text = "Low is smoothest on phones and older computers (fewer animated ants, no grass sway, lighter rain, no shadows). High looks best.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		local gr = row(g)
+		for i, level in { "Low", "Medium", "High" } do
+			local b = button({ Parent = gr, LayoutOrder = i, Text = level, Size = UDim2.new(1 / 3, -6, 0, 44), ZIndex = 12 }, function()
+				Settings.set("graphics", level)
+				renderColonyTab()
+			end)
+			if Settings.graphics == level then
+				b.BackgroundColor3 = GREEN
+			end
+		end
+		local cs = card(body, 2)
+		text({ Parent = cs, Text = "CAMERA SPEED", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = cs, Text = "How fast the camera turns when you drag, move the mouse or use the stick.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		stepper(cs, math.floor(Settings.camSens * 100 + 0.5) .. "%", function()
+			Settings.set("camSens", Settings.camSens - 0.1)
+		end, function()
+			Settings.set("camSens", Settings.camSens + 0.1)
+		end)
+		local vs = card(body, 3)
+		text({ Parent = vs, Text = "SOUND VOLUME", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = vs, Text = "Birds, digging, rain, thunder and discovery sounds.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		stepper(vs, math.floor(Settings.volume * 100 + 0.5) .. "%", function()
+			Settings.set("volume", Settings.volume - 0.1)
+		end, function()
+			Settings.set("volume", Settings.volume + 0.1)
+		end)
+		local ts = card(body, 4)
+		text({ Parent = ts, Text = "TUTORIAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		if state.tutorial then
+			text({ Parent = ts, Text = string.format("You are on step %d of %d.", state.tutorial.step, state.tutorial.count), TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			button({ Parent = ts, Text = "Skip tutorial", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("Tutorial", "skip")
+			end)
+		else
+			text({ Parent = ts, Text = "Play the 10-step guide again. Steps you already did finish by themselves (rewards are only given once).", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			button({ Parent = ts, Text = "Start tutorial", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("Tutorial", "restart")
+				closePanels()
+			end)
 		end
 	end
 end
@@ -4140,6 +4366,7 @@ function UI.applyLayout()
 	refs.toasts.Size = UDim2.fromOffset(toastW, 0)
 	local left = cardW + 24
 	local middle = vp.X - left - toastW - 24
+	refs.help.Visible = not UI.isTouch()
 	refs.toasts.AnchorPoint = Vector2.new(1, 0)
 	if middle >= 300 then
 		-- room between the card and the toasts
@@ -4155,7 +4382,11 @@ function UI.applyLayout()
 		refs.toasts.Position = UDim2.new(1, -12, 0, 12 + goal.AbsoluteSize.Y + 10)
 	else
 		-- very narrow (phone held upright): goal under the card, toasts above
-		-- the bottom prompts so they never cover the colony card
+		-- the bottom prompts so they never cover the colony card; the
+		-- tutorial already shows the keys it needs, so the key list hides
+		if refs.tutBox and refs.tutBox.Visible then
+			refs.help.Visible = false
+		end
 		goal.Position = UDim2.fromOffset(12, 12 + refs.card.AbsoluteSize.Y + 8)
 		goal.Size = UDim2.fromOffset(cardW, 0)
 		refs.toasts.AnchorPoint = Vector2.new(0.5, 1)
@@ -4189,6 +4420,7 @@ function UI.start(deps)
 
 	Net.get("ColonyState").OnClientEvent:Connect(function(s)
 		state = s
+		Settings.load(s.settings, Net)
 		boostEnd = os.clock() + (s.boostLeft or 0)
 		if s.joinLeft then
 			joinEnd = os.clock() + s.joinLeft
@@ -4252,7 +4484,7 @@ function UI.start(deps)
 end
 
 return UI
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX71CCD2BDA64743569B3CF4C7E94AD68B"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBXD8C822AF01CC41A4BAC0EE607FE7FDF8"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBXBAC0B0CA837744E89A4BDBECFDAC51DF"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX85BA0596A4BE439CAEBC029AAA34C78F"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX7313A6179B53407B91FFB52F195F3124"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX67929FF99EE543D1B4A5E9B9887CF8A1"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
 -- the simulation loops.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -4278,6 +4510,7 @@ G.Data = require(folder.Data)
 G.Shop = require(folder.Shop)
 G.Weather = require(folder.Weather)
 G.Discoveries = require(folder.Discoveries)
+G.Tutorial = require(folder.Tutorial)
 G.AntRig = require(ReplicatedStorage.Empire.AntRig)
 
 local Config, Colony, Soil = G.Config, G.Colony, G.Soil
@@ -4392,7 +4625,7 @@ do
 	end
 end
 
-for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries" } do
+for _, name in { "Colony", "Digging", "Food", "Ants", "Raiders", "Critters", "Rivals", "Flight", "Builder", "Mound", "Enemies", "Data", "Shop", "Weather", "Discoveries", "Tutorial" } do
 	G[name].init(G)
 end
 G.Mound.colorTerrain()
@@ -4505,6 +4738,7 @@ local function onPlayerAdded(player: Player)
 		G.toast(player, "Could not load your saved colony. Starting fresh (it will not overwrite your save).", "warn")
 	end
 	c.loaded = ok
+	G.Tutorial.onLoad(c, ok and data or nil)
 	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
 	broadcastWorld()
@@ -4530,20 +4764,29 @@ Players.PlayerRemoving:Connect(function(player)
 		end
 	end
 	if c then
-		G.Data.save(c)
+		c.leaving = true
+		G.Data.save(c, true)
 		Colony.destroy(c)
 	end
 	broadcastWorld()
 end)
 
+-- server shutting down: save every colony and wait until all saves finish
 game:BindToClose(function()
-	local threads = {}
+	local left = 0
 	for _, c in Colony.colonies do
-		table.insert(threads, task.spawn(function()
-			G.Data.save(c)
-		end))
+		if not c.leaving then
+			left += 1
+			task.spawn(function()
+				pcall(G.Data.save, c, true)
+				left -= 1
+			end)
+		end
 	end
-	task.wait(RunService:IsStudio() and 1 or 5)
+	local deadline = os.clock() + (RunService:IsStudio() and 2 or 25)
+	while left > 0 and os.clock() < deadline do
+		task.wait(0.1)
+	end
 end)
 
 -- ---------------------------------------------------------------- remotes
@@ -4677,6 +4920,14 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		c.dirty = true
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
+	elseif action == "Tutorial" and (arg == "skip" or arg == "restart") then
+		G.Tutorial.command(c, arg)
+	elseif action == "Settings" and typeof(arg) == "table" then
+		-- only keep known values; the client applies them
+		local g = Config.GRAPHICS[arg.g] and arg.g or nil
+		local cam = typeof(arg.c) == "number" and math.clamp(math.round(arg.c * 10) / 10, 0.3, 2.5) or 1
+		local vol = typeof(arg.v) == "number" and math.clamp(math.round(arg.v * 10) / 10, 0, 1) or 1
+		c.settings = { g = g, c = cam, v = vol }
 	elseif action == "RequestState" then
 		Colony.flush(c, true)
 		broadcastWorld()
@@ -4722,6 +4973,7 @@ task.spawn(function()
 		for _, c in Colony.colonies do
 			local ok, err = pcall(function()
 				Colony.tickBrood(c, 0.5)
+				G.Tutorial.tick(c)
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
@@ -4812,7 +5064,9 @@ task.spawn(function()
 	while true do
 		task.wait(Config.SAVE_INTERVAL)
 		for _, c in Colony.colonies do
-			task.spawn(G.Data.save, c)
+			if not c.leaving then
+				task.spawn(G.Data.save, c)
+			end
 		end
 	end
 end)
@@ -4850,7 +5104,7 @@ if RunService:IsStudio() then
 end
 
 print("[Empire of Ants] server ready")
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX942F8A360BFD401B9C3BBB265C18027A"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA60977048E3D490391340F652BB4E6D2"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the backyard ground model. Used to build the world and to refill
 -- a colony's tunnels when its player leaves the server.
 local Soil = {}
 
@@ -4955,7 +5209,7 @@ function Soil.fillBall(terrain: Terrain, center: Vector3, radius: number): numbe
 end
 
 return Soil
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1C5041D74B4A4EBE8FA83EE46E12DD07"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4A7882536E95409DA54D079D22B1C86B"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: builds the giant backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots,
 -- puddle, sandbox, vegetable patch, fallen log, hose, toys, mushrooms, boulders).
 -- The middle of the lawn (where colonies live) has deep soil to dig in; the
@@ -5639,7 +5893,7 @@ function WorldGen.ensure(Soil, Config)
 end
 
 return WorldGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX70A4C12A25234DCDBD0096A9ED0E2EB7"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX54B4124B31264F13AB016FADB442180B"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
 -- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
 local Players = game:GetService("Players")
 
@@ -5747,6 +6001,10 @@ function Colony.new(player: Player, plotIndex: number)
 		dirty = true,
 		lastSent = 0,
 		loaded = false,
+		tutorial = 1, -- tutorial step (11 = done, -1 = skipped)
+		tutRewarded = 0, -- last tutorial step that paid its reward
+		receipts = {}, -- Robux purchase ids already granted (never twice)
+		settings = nil, -- the player's graphics / camera / sound choices
 	}
 	colonies[player.UserId] = c
 	return c
@@ -6711,6 +6969,8 @@ function Colony.snapshot(c)
 		journal = c.journal,
 		deposits = c.deposits and #c.deposits or 0,
 		excavated = c.excavated or 0,
+		tutorial = G.Tutorial.snapshot(c),
+		settings = c.settings,
 	}
 end
 
@@ -6754,7 +7014,7 @@ function Colony.destroy(c)
 end
 
 return Colony
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4EB56355A32F4434B52FE3868DF8C223"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7A9E59B452424A6DADA9756368F9021C"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
 -- Mistakes can be fixed two ways: hold G to put soil back in front of the
@@ -7127,7 +7387,7 @@ function Digging.stop(player: Player)
 end
 
 return Digging
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5D46E9A9E84949A9A72AFA5F85A9D308"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB0EF715256FF48659025425CD5D4751F"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
 -- Ants discover them, take pieces home, and they shrink until gone.
 local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -7452,7 +7712,7 @@ function Food.dropCookieNear(c)
 end
 
 return Food
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX13689B6BA6B84B38B14ADC032A517FE9"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX97BD766441894458AD430EA421C9BB70"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
 -- Ants are data, not physics objects: they walk the tunnel graph underground
 -- and sampled ground lines on the surface. Clients get packed snapshots and
 -- draw/animate the ants themselves (distance-based detail).
@@ -8676,7 +8936,7 @@ function Ants.sendSnapshots()
 end
 
 return Ants
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8EF2421E22A54DC8A532F3FC760B572B"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4C90B1FF10DD4702BDE04606DC424615"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
 -- a colony. They bite ants (and the queen) above ground, steal a little food at
 -- the entrance, and run off when badly hurt. Soldier ants hunt them down.
 -- Raiders never go into tunnels, so a colony can lose food or a few ants, but
@@ -9012,7 +9272,7 @@ function Raiders.removeColony(c)
 end
 
 return Raiders
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX17536C29EF7E4074A30EDFD839F6FCA2"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9B871F6692BD4C29B307BB0EE60C8305"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
 -- bugs and butterflies living in the backyard. They wander, hop, fly, roll up
 -- or burrow. Ants hunt them: soldiers chase anything close, groups of workers
 -- catch the slow ones, the queen bites with E. A caught bug becomes food.
@@ -9471,7 +9731,7 @@ function Critters.damage(b, amount: number, by)
 end
 
 return Critters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3C554CC515564CE48F6DB830EE26B1A8"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4ED6B67E18E14309BDDF78649314ABBC"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
 -- living in the outer lawn. Their foragers compete for the same food, their
 -- guards defend the nest, and from time to time a war party marches on a
 -- player colony. Players can send their soldiers to storm a rival nest: kill
@@ -10512,7 +10772,7 @@ function Rivals.summary()
 end
 
 return Rivals
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA3A2BBBFF2594F02A8D3747EB3504DA1"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXBA4B75B52C3E4A9A88733F6BDB46444A"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
 -- with winged queens. Princesses raised in your colony climb the ant hill and
 -- fly away to start new colonies (+Legacy). Young queens from other nests
 -- flutter down, drop their wings and dig in somewhere; sometimes one lands
@@ -10748,7 +11008,7 @@ function Flight.status()
 end
 
 return Flight
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX448B895C6CCA44469E9CD2FA12E735E5"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX64FC64D64ADE47289538E9A4447CC3BC"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
 -- space (housing, brood or food). They plan a tunnel from the nest to a spot
 -- with good soil, scrape it out bite by bite, carry each soil pellet up to the
 -- ant hill (which grows), and finish with a big, roomy chamber.
@@ -11077,7 +11337,7 @@ function Builder.tick(c)
 end
 
 return Builder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEC543FF1FDEA4B69A968DE5C140396A0"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX08D63301EDD54AC79C571497A320368B"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
 -- every entrance as a crater-topped mound that keeps growing with the colony
 -- (more ants and more dug soil = a bigger hill). Rival nests use it too.
 local Mound = {}
@@ -11196,7 +11456,7 @@ function Mound.update(c, force: boolean?)
 end
 
 return Mound
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX89CE20B02CDB4D7DA52548A3E45ACDD6"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX46B2D1B8B2354CD698A3D37D4A6A6289"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
 -- Ids: ants 1-39999, rival ants 40001-49999, backyard bugs 50001-57999,
 -- wild queens 58001-59999, raiders 60001-65000. Every enemy entity has
 -- pos, hp, maxHp, radius and mod (its module, which has damage()).
@@ -11309,7 +11569,7 @@ function Enemies.forget(player: Player)
 end
 
 return Enemies
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0175B804FAA34D64B282824380429212"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX46619DC60EA947B4985B97B4A173D3A3"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
 -- upgrades, goals) with DataStores. Positions are stored relative to the
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
@@ -11419,8 +11679,24 @@ function Data.serialize(c)
 		objective = c.objective,
 		eggsLaid = c.eggsLaid,
 		maxDepth = r1(c.maxDepth),
+		tutorial = c.tutorial,
+		tutR = c.tutRewarded or 0,
+		settings = c.settings,
+		receipts = c.receipts,
 		savedAt = os.time(),
 	}
+end
+
+-- Session lock: while a server has a colony open it stamps the save with its
+-- JobId. Another server that loads the same colony (the player hopped
+-- servers) waits for that lock to be released, so an older copy can never
+-- overwrite a newer one. A lock that is not refreshed for LOCK_TTL seconds
+-- belongs to a crashed server and is taken over.
+local LOCK_TTL = 240
+local JOB = game.JobId ~= "" and game.JobId or "studio"
+
+local function lockedByOther(old): boolean
+	return type(old) == "table" and type(old.lock) == "table" and old.lock.job ~= JOB and os.time() - (tonumber(old.lock.t) or 0) < LOCK_TTL
 end
 
 function Data.load(userId: number)
@@ -11435,19 +11711,35 @@ function Data.load(userId: number)
 		end
 		return true, nil
 	end
-	for attempt = 1, 3 do
+	for attempt = 1, 8 do
+		local waiting = false
 		local ok, result = pcall(function()
-			return store:GetAsync(key(userId))
+			return store:UpdateAsync(key(userId), function(old)
+				if lockedByOther(old) and attempt < 8 then
+					waiting = true
+					return nil -- another server still has it open: do not write
+				end
+				local d = type(old) == "table" and old or {}
+				d.lock = { job = JOB, t = os.time() }
+				return d, { userId }
+			end)
 		end)
-		if ok then
-			return true, result
+		if ok and not waiting then
+			if type(result) == "table" and result.v == 1 then
+				return true, result
+			end
+			return true, nil -- brand-new queen
 		end
-		task.wait(attempt)
+		if not ok then
+			warn("[Empire] load failed: ", result)
+		end
+		task.wait(waiting and 3 or attempt)
 	end
 	return false, nil
 end
 
-function Data.save(c): boolean
+-- release = true when the player leaves or the server closes
+function Data.save(c, release: boolean?): boolean
 	if not c.loaded then
 		return false
 	end
@@ -11462,11 +11754,25 @@ function Data.save(c): boolean
 		return false
 	end
 	local payload = Data.serialize(c)
+	payload.lock = not release and { job = JOB, t = os.time() } or nil
 	for attempt = 1, 3 do
+		local lost = false
 		local ok, err = pcall(function()
-			store:SetAsync(key(c.userId), payload, { c.userId })
+			store:UpdateAsync(key(c.userId), function(old)
+				if lockedByOther(old) then
+					lost = true
+					return nil
+				end
+				return payload, { c.userId }
+			end)
 		end)
 		if ok then
+			if lost then
+				-- this colony is open on a newer server now: stop saving here
+				warn("[Empire] save skipped: colony is open on another server")
+				c.loaded = false
+				return false
+			end
 			return true
 		end
 		warn("[Empire] save failed: ", err)
@@ -11509,6 +11815,15 @@ function Data.restore(c, d)
 		c.boostUntil = 0
 	end
 	c.stolenTotal = tonumber(d.stolen) or 0
+	if type(d.settings) == "table" then
+		c.settings = d.settings
+	end
+	c.receipts = {}
+	for _, id in (type(d.receipts) == "table" and d.receipts or {}) do
+		if type(id) == "string" then
+			table.insert(c.receipts, id)
+		end
+	end
 	if type(d.stats) == "table" then
 		for k in c.stats do
 			c.stats[k] = tonumber(d.stats[k]) or c.stats[k]
@@ -11635,7 +11950,7 @@ function Data.restore(c, d)
 end
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXBAE220F6611B41EFBA48CBDC893201A5"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX86B301C9AC3E495AAD0FC448C309E2FA"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
 -- products (Order a Room, Helper Queen, Egg Boost). Everything is free for
 -- the players in Config.FREE_USERS (Pedro) and for the game's creator.
 -- Ids come from the Creator Dashboard; an id of 0 means "not for sale yet".
@@ -11806,22 +12121,35 @@ function Shop.buy(player: Player, key: string, arg)
 	end
 end
 
+-- Roblox calls this for every developer product bought, and again after a
+-- crash or rejoin until it returns PurchaseGranted. The purchase id is saved
+-- with the colony, so one purchase can never be granted twice.
+local function hasReceipt(c, id: string): boolean
+	return table.find(c.receipts or {}, id) ~= nil
+end
+
 function Shop.processReceipt(info)
-	if granted[info.PurchaseId] then
+	local purchaseId = tostring(info.PurchaseId)
+	if granted[purchaseId] then
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local c = player and Colony.get(player)
-	if not c then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+	if not c or not c.loaded then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when the colony is loaded
+	end
+	if hasReceipt(c, purchaseId) then
+		granted[purchaseId] = true
+		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local key
 	for k, d in Config.SHOP do
-		if d.Kind == "Product" and d.Id == info.ProductId then
+		if d.Kind == "Product" and d.Id ~= 0 and d.Id == info.ProductId then
 			key = k
 		end
 	end
 	if not key then
+		warn("[Empire] unknown product id ", info.ProductId)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local p = pending[info.PlayerId]
@@ -11830,17 +12158,35 @@ function Shop.processReceipt(info)
 		-- no room picked (rejoined): dig whatever the colony needs most
 		arg = G.Builder.need(c) or "Expansion"
 	end
-	local ok = pcall(grant, c, key, arg)
+	local ok, result = pcall(grant, c, key, arg)
 	if not ok then
+		warn("[Empire] grant failed: ", result)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	granted[info.PurchaseId] = true
+	if result == false and key == "OrderRoom" then
+		-- workers could not start that room: give an Expansion instead
+		local ok2, r2 = pcall(grant, c, key, "Expansion")
+		if not ok2 or r2 == false then
+			-- no room can be dug right now: never take Robux for nothing
+			pcall(grant, c, "EggBoost")
+		end
+	end
+	c.receipts = c.receipts or {}
+	table.insert(c.receipts, purchaseId)
+	while #c.receipts > 60 do
+		table.remove(c.receipts, 1)
+	end
 	pending[info.PlayerId] = nil
+	-- save right away so the purchase survives a crash
+	if G.Data.available and not G.Data.save(c) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- already recorded here, so a retry will not grant it again
+	end
+	granted[purchaseId] = true
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4A3D57A5C9D44887B9342E36A0CF3BAC"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX33B52B9686164B12BF0896F8AC3A5A22"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
 -- thunderstorm, wind, heat wave, cold snap, fog). Each kind changes the game
 -- (see Config.WEATHER): ants walk slower outside, fewer workers forage, brood
 -- grows faster or slower, and the colony eats more or less food. Rain and
@@ -12023,7 +12369,7 @@ function Weather.status()
 end
 
 return Weather
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX82368DE344D144FCB64FD67275C1149C"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFCCC923957DE466FA3C9980140E657D7"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
 -- of soil has a small chance to break into something: buried seeds, old
 -- insect remains, a giant root system, an insect den, a hidden food chamber,
 -- a rare glowing crystal or (very deep and very rare) an ancient ant nest.
@@ -12214,7 +12560,7 @@ function Discoveries.roll(c, at: Vector3, depth: number)
 end
 
 return Discoveries
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXBD7D8433A067440A8CC2B560B9203EB2"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXA1BDCBEDFCC246498ED3D24768E329EF"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX7C439539BAA54CF6854F04AE3C0A513D"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX796DE453DCD044E5B3A1D17B75E68A1C"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX97F916DF9ACA4F64A5B624067705AD41"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBX5A4EA654B221479DAD2EE4A920D3180D"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBX9ADC49AC2110452D8A873D86B9AC728A"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBXA961B3063527469397865EBFA423E20A"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBXB79BD76219E749EE91747BF2C2DFA887"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX23E82B5145914D2DB2888017DDB96111"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptContext = game:GetService("ScriptContext")
@@ -12321,5 +12667,5 @@ ScriptContext.Error:Connect(function(message, trace, src)
 end)
 
 UI.toast("Welcome, Queen! Find a spot in your patch of the lawn and hold F to dig.", "goal")
-]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX674FBE8F42CC4134BA57BAEA6C29284E"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBXE30E332F0DBB4840B56227CC73E20EB1"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX9E4C176C54A446EC857FA852522314ED"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX50C1FD4541C94189A8407C0BA8DFD5E8"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

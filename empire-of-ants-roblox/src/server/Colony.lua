@@ -106,6 +106,10 @@ function Colony.new(player: Player, plotIndex: number)
 		dirty = true,
 		lastSent = 0,
 		loaded = false,
+		tutorial = 1, -- tutorial step (11 = done, -1 = skipped)
+		tutRewarded = 0, -- last tutorial step that paid its reward
+		receipts = {}, -- Robux purchase ids already granted (never twice)
+		settings = nil, -- the player's graphics / camera / sound choices
 	}
 	colonies[player.UserId] = c
 	return c
@@ -1070,6 +1074,8 @@ function Colony.snapshot(c)
 		journal = c.journal,
 		deposits = c.deposits and #c.deposits or 0,
 		excavated = c.excavated or 0,
+		tutorial = G.Tutorial.snapshot(c),
+		settings = c.settings,
 	}
 end
 

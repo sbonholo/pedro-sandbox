@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Cam = {}
+local Settings = require(script.Parent:WaitForChild("Settings"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -95,8 +96,8 @@ function Cam.start()
 		if last and not menuOpen then
 			local d = touch.Position - last
 			touches[touch] = touch.Position
-			yaw -= d.X * TOUCH_SENS
-			pitch = math.clamp(pitch - d.Y * TOUCH_SENS, PITCH_MIN, PITCH_MAX)
+			yaw -= d.X * TOUCH_SENS * Settings.camSens
+			pitch = math.clamp(pitch - d.Y * TOUCH_SENS * Settings.camSens, PITCH_MIN, PITCH_MAX)
 		end
 	end)
 	UserInputService.TouchEnded:Connect(function(touch)
@@ -114,12 +115,12 @@ function Cam.start()
 			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			UserInputService.MouseIconEnabled = false
 			local md = UserInputService:GetMouseDelta()
-			yaw -= md.X * MOUSE_SENS
-			pitch = math.clamp(pitch - md.Y * MOUSE_SENS, PITCH_MIN, PITCH_MAX)
+			yaw -= md.X * MOUSE_SENS * Settings.camSens
+			pitch = math.clamp(pitch - md.Y * MOUSE_SENS * Settings.camSens, PITCH_MIN, PITCH_MAX)
 			local s = stick:GetState()
 			if typeof(s) == "Vector2" and s.Magnitude > 0.12 then
-				yaw -= s.X * STICK_SENS * dt
-				pitch = math.clamp(pitch + s.Y * STICK_SENS * 0.7 * dt, PITCH_MIN, PITCH_MAX)
+				yaw -= s.X * STICK_SENS * Settings.camSens * dt
+				pitch = math.clamp(pitch + s.Y * STICK_SENS * Settings.camSens * 0.7 * dt, PITCH_MIN, PITCH_MAX)
 			end
 		end
 

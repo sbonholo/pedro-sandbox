@@ -34,6 +34,9 @@
         },
         "UI": {
           "$path": "src/client/UI.lua"
+        },
+        "Settings": {
+          "$path": "src/client/Settings.lua"
         }
       }
     },
@@ -93,6 +96,9 @@
         },
         "Discoveries": {
           "$path": "src/server/Discoveries.lua"
+        },
+        "Tutorial": {
+          "$path": "src/server/Tutorial.lua"
         }
       }
     },

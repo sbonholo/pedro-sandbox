@@ -108,8 +108,24 @@ function Data.serialize(c)
 		objective = c.objective,
 		eggsLaid = c.eggsLaid,
 		maxDepth = r1(c.maxDepth),
+		tutorial = c.tutorial,
+		tutR = c.tutRewarded or 0,
+		settings = c.settings,
+		receipts = c.receipts,
 		savedAt = os.time(),
 	}
+end
+
+-- Session lock: while a server has a colony open it stamps the save with its
+-- JobId. Another server that loads the same colony (the player hopped
+-- servers) waits for that lock to be released, so an older copy can never
+-- overwrite a newer one. A lock that is not refreshed for LOCK_TTL seconds
+-- belongs to a crashed server and is taken over.
+local LOCK_TTL = 240
+local JOB = game.JobId ~= "" and game.JobId or "studio"
+
+local function lockedByOther(old): boolean
+	return type(old) == "table" and type(old.lock) == "table" and old.lock.job ~= JOB and os.time() - (tonumber(old.lock.t) or 0) < LOCK_TTL
 end
 
 function Data.load(userId: number)
@@ -124,19 +140,35 @@ function Data.load(userId: number)
 		end
 		return true, nil
 	end
-	for attempt = 1, 3 do
+	for attempt = 1, 8 do
+		local waiting = false
 		local ok, result = pcall(function()
-			return store:GetAsync(key(userId))
+			return store:UpdateAsync(key(userId), function(old)
+				if lockedByOther(old) and attempt < 8 then
+					waiting = true
+					return nil -- another server still has it open: do not write
+				end
+				local d = type(old) == "table" and old or {}
+				d.lock = { job = JOB, t = os.time() }
+				return d, { userId }
+			end)
 		end)
-		if ok then
-			return true, result
+		if ok and not waiting then
+			if type(result) == "table" and result.v == 1 then
+				return true, result
+			end
+			return true, nil -- brand-new queen
 		end
-		task.wait(attempt)
+		if not ok then
+			warn("[Empire] load failed: ", result)
+		end
+		task.wait(waiting and 3 or attempt)
 	end
 	return false, nil
 end
 
-function Data.save(c): boolean
+-- release = true when the player leaves or the server closes
+function Data.save(c, release: boolean?): boolean
 	if not c.loaded then
 		return false
 	end
@@ -151,11 +183,25 @@ function Data.save(c): boolean
 		return false
 	end
 	local payload = Data.serialize(c)
+	payload.lock = not release and { job = JOB, t = os.time() } or nil
 	for attempt = 1, 3 do
+		local lost = false
 		local ok, err = pcall(function()
-			store:SetAsync(key(c.userId), payload, { c.userId })
+			store:UpdateAsync(key(c.userId), function(old)
+				if lockedByOther(old) then
+					lost = true
+					return nil
+				end
+				return payload, { c.userId }
+			end)
 		end)
 		if ok then
+			if lost then
+				-- this colony is open on a newer server now: stop saving here
+				warn("[Empire] save skipped: colony is open on another server")
+				c.loaded = false
+				return false
+			end
 			return true
 		end
 		warn("[Empire] save failed: ", err)
@@ -198,6 +244,15 @@ function Data.restore(c, d)
 		c.boostUntil = 0
 	end
 	c.stolenTotal = tonumber(d.stolen) or 0
+	if type(d.settings) == "table" then
+		c.settings = d.settings
+	end
+	c.receipts = {}
+	for _, id in (type(d.receipts) == "table" and d.receipts or {}) do
+		if type(id) == "string" then
+			table.insert(c.receipts, id)
+		end
+	end
 	if type(d.stats) == "table" then
 		for k in c.stats do
 			c.stats[k] = tonumber(d.stats[k]) or c.stats[k]

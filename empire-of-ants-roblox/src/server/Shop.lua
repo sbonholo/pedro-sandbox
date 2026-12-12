@@ -169,22 +169,35 @@ function Shop.buy(player: Player, key: string, arg)
 	end
 end
 
+-- Roblox calls this for every developer product bought, and again after a
+-- crash or rejoin until it returns PurchaseGranted. The purchase id is saved
+-- with the colony, so one purchase can never be granted twice.
+local function hasReceipt(c, id: string): boolean
+	return table.find(c.receipts or {}, id) ~= nil
+end
+
 function Shop.processReceipt(info)
-	if granted[info.PurchaseId] then
+	local purchaseId = tostring(info.PurchaseId)
+	if granted[purchaseId] then
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local c = player and Colony.get(player)
-	if not c then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
+	if not c or not c.loaded then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when the colony is loaded
+	end
+	if hasReceipt(c, purchaseId) then
+		granted[purchaseId] = true
+		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local key
 	for k, d in Config.SHOP do
-		if d.Kind == "Product" and d.Id == info.ProductId then
+		if d.Kind == "Product" and d.Id ~= 0 and d.Id == info.ProductId then
 			key = k
 		end
 	end
 	if not key then
+		warn("[Empire] unknown product id ", info.ProductId)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local p = pending[info.PlayerId]
@@ -193,12 +206,30 @@ function Shop.processReceipt(info)
 		-- no room picked (rejoined): dig whatever the colony needs most
 		arg = G.Builder.need(c) or "Expansion"
 	end
-	local ok = pcall(grant, c, key, arg)
+	local ok, result = pcall(grant, c, key, arg)
 	if not ok then
+		warn("[Empire] grant failed: ", result)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	granted[info.PurchaseId] = true
+	if result == false and key == "OrderRoom" then
+		-- workers could not start that room: give an Expansion instead
+		local ok2, r2 = pcall(grant, c, key, "Expansion")
+		if not ok2 or r2 == false then
+			-- no room can be dug right now: never take Robux for nothing
+			pcall(grant, c, "EggBoost")
+		end
+	end
+	c.receipts = c.receipts or {}
+	table.insert(c.receipts, purchaseId)
+	while #c.receipts > 60 do
+		table.remove(c.receipts, 1)
+	end
 	pending[info.PlayerId] = nil
+	-- save right away so the purchase survives a crash
+	if G.Data.available and not G.Data.save(c) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- already recorded here, so a retry will not grant it again
+	end
+	granted[purchaseId] = true
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 

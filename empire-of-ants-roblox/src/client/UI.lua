@@ -16,6 +16,8 @@ local gui: ScreenGui
 local refs = {}
 local STAT_LABEL = { Population = "Ants", Territory = "Food sites" }
 local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local RunService = game:GetService("RunService")
 local boostEnd = 0 -- os.clock() when the Egg Boost ends
 local pickedSpecies = false -- the species picker shows once when you join
 local joinEnd = 0 -- os.clock() when the young queen stops waiting
@@ -32,6 +34,10 @@ local TEXT = Color3.fromRGB(246, 238, 224)
 local SUB = Color3.fromRGB(196, 180, 158)
 local GOOD = Color3.fromRGB(146, 222, 120)
 local WARN = Color3.fromRGB(255, 160, 92)
+-- deep green accents (premium nature look)
+local GREEN = Color3.fromRGB(52, 104, 60)
+local GREEN_DARK = Color3.fromRGB(34, 62, 38)
+local GREEN_LIGHT = Color3.fromRGB(140, 206, 116)
 local F_REG = Font.fromEnum(Enum.Font.BuilderSans)
 local F_MED = Font.fromEnum(Enum.Font.BuilderSansMedium)
 local F_BOLD = Font.fromEnum(Enum.Font.BuilderSansBold)
@@ -124,7 +130,10 @@ end
 
 local function bar(parent: Instance, color: Color3, order: number)
 	local back = new("Frame", { Parent = parent, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = Color3.fromRGB(60, 50, 40), BackgroundTransparency = 0.2 }, { corner(4) })
-	local fill = new("Frame", { Parent = back, Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, { corner(4) })
+	local fill = new("Frame", { Parent = back, Size = UDim2.fromScale(0, 1), BackgroundColor3 = color }, {
+		corner(4),
+		new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)), Rotation = 90 }),
+	})
 	return fill
 end
 
@@ -228,7 +237,19 @@ local function buildHUD()
 		BackgroundTransparency = 0.25,
 	}, { corner(12), stroke(), pad(10), list(2) })
 	refs.goalTitle = text({ Parent = goal, LayoutOrder = 1, Text = "GOAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center })
-	refs.goalText = text({ Parent = goal, LayoutOrder = 2, Text = "Loading your colony...", TextSize = 17, FontFace = F_MED, TextXAlignment = Enum.TextXAlignment.Center })
+	refs.goalText = text({ Parent = goal, LayoutOrder = 2, Text = "Loading your colony...", TextSize = 17, FontFace = F_MED, TextXAlignment = Enum.TextXAlignment.Center, RichText = true })
+	refs.goal = goal
+	-- tutorial extras (progress, controls, skip), shown only during the tutorial
+	local tut = new("Frame", { Parent = goal, LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false }, { list(6) })
+	refs.tutBox = tut
+	refs.tutBar = bar(tut, GREEN_LIGHT, 1)
+	refs.tutKeys = text({ Parent = tut, LayoutOrder = 2, Text = "", TextSize = 14, FontFace = F_BOLD, TextColor3 = AMBER, TextXAlignment = Enum.TextXAlignment.Center })
+	local row = new("Frame", { Parent = tut, LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	button({ Parent = row, Text = "Skip tutorial", TextSize = 14, Size = UDim2.fromOffset(130, 44), BackgroundColor3 = GREEN_DARK }, function()
+		Net.get("Interact"):FireServer("Tutorial", "skip")
+	end)
 
 	-- toasts
 	refs.toasts = new("Frame", {
@@ -287,6 +308,89 @@ local function setStat(key: string, value: string)
 	end
 end
 
+-- ---------------------------------------------------------------- tutorial
+local glowBtn, glowTween, glowOld = nil, nil, nil
+local function glow(name: string?)
+	local btn = name and UI.isTouch() and refs[string.lower(name) .. "Btn"] or nil
+	if btn == glowBtn then
+		return
+	end
+	if glowTween then
+		glowTween:Cancel()
+		glowTween = nil
+	end
+	if glowBtn and glowOld then
+		local st = glowBtn:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Color, st.Thickness, st.Transparency = glowOld[1], glowOld[2], glowOld[3]
+		end
+	end
+	glowBtn, glowOld = btn, nil
+	local st = btn and btn:FindFirstChildOfClass("UIStroke")
+	if st then
+		glowOld = { st.Color, st.Thickness, st.Transparency }
+		st.Color = GREEN_LIGHT
+		st.Transparency = 0
+		st.Thickness = 2
+		glowTween = TweenService:Create(st, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Thickness = 6 })
+		glowTween:Play()
+	end
+end
+
+-- a bouncing arrow in the world that shows where to go
+local arrow = nil
+local function setArrow(pos: Vector3?, label: string?)
+	if not pos then
+		if arrow then
+			arrow.part.Parent = nil
+		end
+		return
+	end
+	if not arrow then
+		local part = new("Part", { Name = "TutorialArrow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1) })
+		local bb = new("BillboardGui", { Parent = part, Size = UDim2.fromOffset(170, 104), StudsOffset = Vector3.new(0, 6, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 2000 })
+		local lbl = text({ Parent = bb, Size = UDim2.new(1, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, FontFace = F_BOLD, TextSize = 19, TextColor3 = AMBER, TextStrokeTransparency = 0.25, TextWrapped = false })
+		local dist = text({ Parent = bb, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 18), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, FontFace = F_MED, TextSize = 14, TextColor3 = TEXT, TextStrokeTransparency = 0.3, TextWrapped = false })
+		new("TextLabel", { Parent = bb, Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 60), BackgroundTransparency = 1, Text = "\u{25BC}", TextSize = 54, TextColor3 = AMBER, TextStrokeTransparency = 0.15, FontFace = Font.fromEnum(Enum.Font.Arial) })
+		arrow = { part = part, bb = bb, label = lbl, dist = dist }
+		RunService.RenderStepped:Connect(function()
+			if not arrow.part.Parent then
+				return
+			end
+			arrow.bb.StudsOffset = Vector3.new(0, 6 + math.sin(os.clock() * 3.2) * 0.9, 0)
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				local d = (root.Position - arrow.part.Position).Magnitude
+				arrow.dist.Text = d < 12 and "You are here!" or string.format("%d studs away", math.floor(d))
+			end
+		end)
+	end
+	arrow.part.Position = pos
+	arrow.label.Text = label or "Here"
+	arrow.part.Parent = workspace.CurrentCamera
+end
+
+local function refreshTutorial(): boolean
+	local t = state and state.tutorial
+	local st = t and Config.TUTORIAL.Steps[t.step]
+	if not st then
+		refs.tutBox.Visible = false
+		glow(nil)
+		setArrow(nil)
+		return false
+	end
+	refs.goalTitle.Text = string.format("TUTORIAL   STEP %d OF %d", t.step, t.count)
+	refs.goalText.Text = "<b>" .. st.Title .. "</b>\n" .. st.Text
+	refs.tutBox.Visible = true
+	refs.tutBar.Size = UDim2.fromScale((t.step - 1) / t.count, 1)
+	local keys = UI.isTouch() and st.Touch or st.Keys
+	refs.tutKeys.Text = keys or ""
+	refs.tutKeys.Visible = keys ~= nil
+	glow(st.Button)
+	setArrow(typeof(t.target) == "Vector3" and t.target or nil, st.Label)
+	return true
+end
+
 local function refreshHUD()
 	if not state then
 		return
@@ -320,8 +424,10 @@ local function refreshHUD()
 	setStat("Queens", tostring(1 + (state.helperQueens or 0)))
 	setStat("Territory", tostring(#state.knownFood))
 	setStat("Legacy", tostring(state.legacy or 0))
-	refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
-	refs.goalText.Text = state.objective
+	if not refreshTutorial() then
+		refs.goalTitle.Text = string.format("GOAL %d / %d", state.objectiveIndex, state.objectiveCount)
+		refs.goalText.Text = state.objective
+	end
 end
 
 function UI.setRoom(roomType: string?)
@@ -414,8 +520,16 @@ local function panel(name: string, title: string, w: number, h: number)
 		BackgroundTransparency = 0.06,
 		Visible = false,
 		ZIndex = 10,
-	}, { corner(16), stroke(0.6), new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }) })
+	}, {
+		corner(16),
+		stroke(0.6),
+		new("UISizeConstraint", { MaxSize = Vector2.new(w, h) }),
+		new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(196, 222, 198)), Rotation = 90 }),
+	})
 	text({ Parent = f, Text = title, TextSize = 22, FontFace = F_BOLD, Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -90, 0, 30), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 11 })
+	new("Frame", { Parent = f, Position = UDim2.fromOffset(18, 52), Size = UDim2.new(1, -36, 0, 2), BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 11 }, {
+		new("UIGradient", { Color = ColorSequence.new(GREEN_LIGHT, AMBER), Transparency = NumberSequence.new(0.1, 0.8) }),
+	})
 	button({ Parent = f, Text = "X", Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), ZIndex = 11 }, closePanels)
 	local body = new("ScrollingFrame", {
 		Parent = f,
@@ -446,7 +560,7 @@ local function card(parent: Instance, order: number, highlighted: boolean?)
 		LayoutOrder = order,
 		Size = UDim2.new(1, -8, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = highlighted and Color3.fromRGB(70, 50, 26) or BG2,
+		BackgroundColor3 = highlighted and GREEN_DARK or BG2,
 		BackgroundTransparency = 0.1,
 		ZIndex = 11,
 	}, { corner(10), stroke(highlighted and 0.3 or 0.8), pad(10), list(4) })
@@ -459,13 +573,18 @@ local function renderColonyTab()
 	local tabs = new("Frame", { Parent = body, LayoutOrder = 0, Size = UDim2.new(1, -8, 0, 148), BackgroundTransparency = 1, ZIndex = 11 }, {
 		new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop", "Stats" } do
+	for i, name in { "Colony", "Eggs", "Soldiers", "Rivals", "Upgrades", "Shop", "Stats", "Settings" } do
 		local b = button({ Parent = tabs, LayoutOrder = i, Text = name, ZIndex = 12 }, function()
 			colonyTab = name
 			renderColonyTab()
 		end)
 		if colonyTab == name then
-			b.BackgroundColor3 = Color3.fromRGB(120, 78, 30)
+			b.BackgroundColor3 = GREEN
+			local st = b:FindFirstChildOfClass("UIStroke")
+			if st then
+				st.Color = GREEN_LIGHT
+				st.Transparency = 0.2
+			end
 		end
 	end
 	if not state then
@@ -766,6 +885,67 @@ local function renderColonyTab()
 				text({ Parent = c, Text = "Maxed out", TextColor3 = GOOD, ZIndex = 12 })
 			end
 			end
+		end
+	elseif colonyTab == "Settings" then
+		local function row(parent: Instance)
+			return new("Frame", { Parent = parent, Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, ZIndex = 12 }, {
+				new("UIListLayout", { Padding = UDim.new(0, 8), FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
+			})
+		end
+		local function stepper(parent: Instance, value: string, minus: () -> (), plus: () -> ())
+			local r = row(parent)
+			button({ Parent = r, LayoutOrder = 1, Text = "-", TextSize = 22, Size = UDim2.fromOffset(56, 44), ZIndex = 12 }, function()
+				minus()
+				renderColonyTab()
+			end)
+			text({ Parent = r, LayoutOrder = 2, Text = value, TextSize = 18, FontFace = F_BOLD, Size = UDim2.fromOffset(80, 44), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 12 })
+			button({ Parent = r, LayoutOrder = 3, Text = "+", TextSize = 22, Size = UDim2.fromOffset(56, 44), ZIndex = 12 }, function()
+				plus()
+				renderColonyTab()
+			end)
+		end
+		local g = card(body, 1)
+		text({ Parent = g, Text = "GRAPHICS", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = g, Text = "Low is smoothest on phones and older computers (fewer animated ants, no grass sway, lighter rain, no shadows). High looks best.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		local gr = row(g)
+		for i, level in { "Low", "Medium", "High" } do
+			local b = button({ Parent = gr, LayoutOrder = i, Text = level, Size = UDim2.new(1 / 3, -6, 0, 44), ZIndex = 12 }, function()
+				Settings.set("graphics", level)
+				renderColonyTab()
+			end)
+			if Settings.graphics == level then
+				b.BackgroundColor3 = GREEN
+			end
+		end
+		local cs = card(body, 2)
+		text({ Parent = cs, Text = "CAMERA SPEED", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = cs, Text = "How fast the camera turns when you drag, move the mouse or use the stick.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		stepper(cs, math.floor(Settings.camSens * 100 + 0.5) .. "%", function()
+			Settings.set("camSens", Settings.camSens - 0.1)
+		end, function()
+			Settings.set("camSens", Settings.camSens + 0.1)
+		end)
+		local vs = card(body, 3)
+		text({ Parent = vs, Text = "SOUND VOLUME", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		text({ Parent = vs, Text = "Birds, digging, rain, thunder and discovery sounds.", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+		stepper(vs, math.floor(Settings.volume * 100 + 0.5) .. "%", function()
+			Settings.set("volume", Settings.volume - 0.1)
+		end, function()
+			Settings.set("volume", Settings.volume + 0.1)
+		end)
+		local ts = card(body, 4)
+		text({ Parent = ts, Text = "TUTORIAL", TextSize = 12, FontFace = F_BOLD, TextColor3 = AMBER, ZIndex = 12 })
+		if state.tutorial then
+			text({ Parent = ts, Text = string.format("You are on step %d of %d.", state.tutorial.step, state.tutorial.count), TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			button({ Parent = ts, Text = "Skip tutorial", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("Tutorial", "skip")
+			end)
+		else
+			text({ Parent = ts, Text = "Play the 10-step guide again. Steps you already did finish by themselves (rewards are only given once).", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			button({ Parent = ts, Text = "Start tutorial", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
+				Net.get("Interact"):FireServer("Tutorial", "restart")
+				closePanels()
+			end)
 		end
 	end
 end
@@ -1181,6 +1361,7 @@ function UI.applyLayout()
 	refs.toasts.Size = UDim2.fromOffset(toastW, 0)
 	local left = cardW + 24
 	local middle = vp.X - left - toastW - 24
+	refs.help.Visible = not UI.isTouch()
 	refs.toasts.AnchorPoint = Vector2.new(1, 0)
 	if middle >= 300 then
 		-- room between the card and the toasts
@@ -1196,7 +1377,11 @@ function UI.applyLayout()
 		refs.toasts.Position = UDim2.new(1, -12, 0, 12 + goal.AbsoluteSize.Y + 10)
 	else
 		-- very narrow (phone held upright): goal under the card, toasts above
-		-- the bottom prompts so they never cover the colony card
+		-- the bottom prompts so they never cover the colony card; the
+		-- tutorial already shows the keys it needs, so the key list hides
+		if refs.tutBox and refs.tutBox.Visible then
+			refs.help.Visible = false
+		end
 		goal.Position = UDim2.fromOffset(12, 12 + refs.card.AbsoluteSize.Y + 8)
 		goal.Size = UDim2.fromOffset(cardW, 0)
 		refs.toasts.AnchorPoint = Vector2.new(0.5, 1)
@@ -1230,6 +1415,7 @@ function UI.start(deps)
 
 	Net.get("ColonyState").OnClientEvent:Connect(function(s)
 		state = s
+		Settings.load(s.settings, Net)
 		boostEnd = os.clock() + (s.boostLeft or 0)
 		if s.joinLeft then
 			joinEnd = os.clock() + s.joinLeft

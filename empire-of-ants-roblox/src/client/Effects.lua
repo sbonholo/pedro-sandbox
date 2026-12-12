@@ -14,6 +14,7 @@ local liveCrumbs = 0
 local MAX_CRUMBS = 60
 local rng = Random.new()
 local windMul = 1 -- grass sways harder in wind and storms
+local Settings = require(script.Parent:WaitForChild("Settings"))
 
 local function materialColor(mat: Enum.Material): Color3
 	local ok, c = pcall(function()
@@ -113,7 +114,7 @@ function Effects.startAudio(cam, isDigging)
 			for key, ap in players do
 				local speed = key == "dig" and 10 or 1.5
 				mix[key] += (target[key] - mix[key]) * math.min(1, dt * speed)
-				ap.Volume = mix[key]
+				ap.Volume = mix[key] * Settings.volume
 			end
 			if mix.dig > 0.02 then
 				players.dig.PlaybackSpeed = 0.9 + math.sin(os.clock() * 3) * 0.08
@@ -170,8 +171,12 @@ local function refreshActive()
 	local camPos = workspace.CurrentCamera.CFrame.Position
 	active = {}
 	local cx, cz = math.floor(camPos.X / CELL), math.floor(camPos.Z / CELL)
-	for dx = -2, 2 do
-		for dz = -2, 2 do
+	local reach = Settings.gfx().GrassSway -- 0 = no sway (Low graphics)
+	if reach <= 0 then
+		return
+	end
+	for dx = -reach, reach do
+		for dz = -reach, reach do
 			local list = cells[(cx + dx) .. "," .. (cz + dz)]
 			if list then
 				for _, i in list do
@@ -270,7 +275,7 @@ function Effects.sparkle(pos: Vector3)
 	e:Emit(40)
 	local s = Instance.new("Sound")
 	s.SoundId = "rbxassetid://4612374393"
-	s.Volume = 0.6
+	s.Volume = 0.6 * Settings.volume
 	s.Parent = p
 	s:Play()
 	Debris:AddItem(p, 3)
@@ -364,7 +369,7 @@ function Effects.startWeather(cam)
 			end
 			windMul = (kind == "Wind" or kind == "Storm") and 2.6 or 1
 			local camPos = workspace.CurrentCamera.CFrame.Position
-			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS)
+			local want = under and 0 or math.floor(look[6] / 1500 * MAX_DROPS * Settings.gfx().Rain)
 			local moveRain = want > 0 or rainShown
 			rainShown = want > 0
 			local slant = kind == "Storm" and 0.25 or 0.08
@@ -392,6 +397,7 @@ function Effects.startWeather(cam)
 				workspace:BulkMoveTo(drops, dropCF, Enum.BulkMoveMode.FireCFrameChanged)
 			end
 			local wantVol = look[6] > 0 and (under and 0.08 or (kind == "Storm" and 0.55 or 0.35)) or 0
+			wantVol *= Settings.volume
 			rainSound.Volume += (wantVol - rainSound.Volume) * math.min(1, dt * 1.5)
 			-- lightning and thunder in a storm
 			if kind == "Storm" and os.clock() > nextBolt then
@@ -400,7 +406,7 @@ function Effects.startWeather(cam)
 					flash.Brightness = 0.55
 				end
 				task.delay(rng:NextNumber(0.4, 1.6), function()
-					thunder.Volume = under and 0.3 or 0.8
+					thunder.Volume = (under and 0.3 or 0.8) * Settings.volume
 					thunder.PlaybackSpeed = rng:NextNumber(0.8, 1)
 					thunder:Play()
 				end)

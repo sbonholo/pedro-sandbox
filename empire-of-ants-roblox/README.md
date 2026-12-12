@@ -50,11 +50,18 @@ Play as a queen ant in a giant backyard. Dig your own tunnels and rooms, lay egg
 - Put dirt back: hold G to fill soil in front of the queen (bigger and faster now), or press Z (UNDO on phones, D-pad left on controllers) to undo the whole last dig: the queen steps back to where she started and the soil goes back in. Up to 5 digs can be undone. Rooms and brood are never filled.
 - Studio test hooks: set workspace attribute ForceWeather ("Storm") or ForceDiscovery ("Crystal") during a playtest.
 
+## Master Expansion, Phase A: getting ready to publish (Dec 2026)
+- First-time tutorial, 10 steps (about 5-8 minutes): meet your queen, dig, Queen Chamber, lay eggs, egg-larva-pupa-ant, first worker, collect food, Nursery, explore, grow to 5 ants. Server-checked steps, +5 food per step, +40 food and +1 Legacy at the end, rewards only once (saved). Bouncing arrow in the world, glowing touch button, PC keys or phone controls shown, progress bar, Skip button. Restart it in Tab > Settings. Old colonies that are already past the basics skip it.
+- Tab > Settings: graphics Low / Medium / High (animated ants 30 / 50 / 70, grass sway, rain amount, shadows), camera speed, sound volume. Saved with the colony. Phones start on Medium.
+- Saving: DataStore session lock (UpdateAsync + JobId), so a player who hops servers never gets an older colony written over a newer one; a crashed server's lock is taken over after 4 minutes. Saves on leave release the lock; server shutdown waits until every save finishes (up to 25 s).
+- Robux shop: purchase ids are saved with the colony and checked before granting, so a purchase is never granted twice, even after a crash or rejoin. A purchase is saved right away before Roblox is told it was granted. If an ordered room cannot be dug, you get an Expansion room or an Egg Boost instead. Config.lua explains where to paste the Pass and Product ids.
+- UI: deep green accents (selected tabs and cards), soft gradients on panels and bars, accent line under panel titles.
+
 ## Next stages
-Phase 2: backyard events and rival personalities. Phase 3: colony stages, ant personalities, encyclopedia. Phase 4: performance for giant colonies, sound, UI polish. Phase 5: multiplayer extras and game modes.
+Phase B: backyard events (humans, mower, floods), rival personalities, colony stages, ant personalities, encyclopedia, seasons, day/night behavior, aphid farming, music, player alliances/trading/wars, game modes, endgame, daily rewards. Phase C: more species, deeper architecture, more wildlife, research tree, new backyard areas, server events, customization, advanced stats.
 
 ## For the next session
-- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop, Weather, Discoveries), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI).
+- Code: `src/shared` (Config, Net, AntRig), `src/server` (Main, WorldGen, Soil, Colony, Digging, Food, Ants, Data, Raiders, Enemies, Critters, Mound, Builder, Flight, Rivals, Shop, Weather, Discoveries, Tutorial), `src/client` (CameraController, Controls, Animator, AntRenderer, Effects, UI, Settings).
 - Snapshot record ids: ants 1-39999, rival ants 40001-49999, bugs 50001-57999, wild queens 58001-59999, raiders 60001+. Creature codes in `Config.SNAP`.
 - A smaller Studio place is grown in Edit mode with `WorldGen.expandStep` (terrain in chunk batches, then edges, landmarks, grass, extras, done); dug tunnels in the middle are untouched.
 - Studio test saves live in `ServerStorage.StudioSaves` (copy the Server value back to Edit before stopping a playtest).

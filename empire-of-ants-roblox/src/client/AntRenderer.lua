@@ -8,7 +8,8 @@ local Renderer = {}
 local AntRig, Config, Animator
 
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
-local MAX_RIGS = 70 -- only the closest ones get a full animated rig (big colonies stay smooth)
+local Settings = require(script.Parent:WaitForChild("Settings"))
+local MAX_RIGS = 70 -- only the closest ones get a full animated rig (big colonies stay smooth; set by the graphics level)
 local rigCut = math.huge -- distance of the MAX_RIGS-th closest creature
 local rankT = 0
 local INTERVAL = 0.2
@@ -309,6 +310,7 @@ local function update(dt: number)
 	rankT -= dt
 	if rankT <= 0 then
 		rankT = 0.3
+		MAX_RIGS = Settings.gfx().Rigs
 		local list = {}
 		for _, e in ants do
 			table.insert(list, (e.cur - camPos).Magnitude)
