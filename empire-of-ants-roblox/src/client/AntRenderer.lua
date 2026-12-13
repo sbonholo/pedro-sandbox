@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Renderer = {}
 local AntRig, Config, Animator
+local Store = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Store"))
 
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
 local Settings = require(script.Parent:WaitForChild("Settings"))
@@ -94,6 +95,10 @@ local function buildRig(code: number): Model
 	else
 		local sp = Config.SPECIES[d.Species] or Config.SPECIES.Garden
 		m = AntRig.build({ caste = d.Caste, scale = d.Scale, colors = sp, shape = sp.Shape, wings = d.Wings })
+		if d.Skin then
+			-- premium look (no lights or sparkles: dozens of ants would be slow)
+			Store.applyLook(m, d.Skin, sp, false)
+		end
 		if d.Rival then
 			healthBar(m, 3.2 * d.Scale / 0.42).Enabled = false
 		end
@@ -153,7 +158,9 @@ local function acquireLod(scale: number, color: Color3): Part
 end
 
 local function lodColor(d): Color3
-	if d.Species then
+	if d.Skin and Store.LOOKS[d.Skin] then
+		return Store.LOOKS[d.Skin].Body
+	elseif d.Species then
 		return (Config.SPECIES[d.Species] or Config.SPECIES.Garden).Body
 	elseif d.Name == "Grasshopper" or d.Name == "Caterpillar" then
 		return Color3.fromRGB(110, 160, 64)

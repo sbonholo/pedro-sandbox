@@ -204,6 +204,9 @@ local function setupCharacter(player: Player, char: Model)
 		G.AntRig.recolor(char, Config.SPECIES[c.species] or Config.SPECIES.Garden)
 	end
 	if c then
+		task.defer(G.Shop.applyQueen, c)
+	end
+	if c then
 		local pos = spawnPoint(c)
 		char:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0))
 	end
@@ -254,6 +257,7 @@ local function onPlayerAdded(player: Player)
 	end
 	c.loaded = ok
 	G.Tutorial.onLoad(c, ok and data or nil)
+	pcall(G.Shop.applyAll, c)
 	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
 	broadcastWorld()
@@ -416,6 +420,16 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		G.Rivals.makeAlly(c, arg)
 	elseif action == "EndAlly" and typeof(arg) == "number" then
 		G.Rivals.breakAlly(c, arg)
+	elseif action == "StoreBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
+		G.Shop.buy(player, arg.key, typeof(arg.arg) == "string" and arg.arg or nil)
+	elseif action == "StoreEquip" and typeof(arg) == "table" and typeof(arg.slot) == "string" then
+		G.Shop.equip(player, arg.slot, (typeof(arg.value) == "string" or arg.value == true) and arg.value or nil, arg.off == true)
+	elseif action == "DecoPlace" and typeof(arg) == "string" then
+		G.Shop.place(player, arg)
+	elseif action == "DecoRemove" and typeof(arg) == "number" then
+		G.Shop.removeDeco(player, arg)
+	elseif action == "VipClaim" then
+		G.Shop.claimVip(player)
 	elseif action == "ShopBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
 		G.Shop.buy(player, arg.key, arg.room)
 	elseif action == "UndoDig" then
@@ -496,6 +510,11 @@ task.spawn(function()
 				end
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
+				c.shopT = (c.shopT or 0) + 0.5
+				if c.shopT >= 1 then
+					c.shopT = 0
+					G.Shop.tick(c)
+				end
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
 					Colony.endLoot(c)
 				end

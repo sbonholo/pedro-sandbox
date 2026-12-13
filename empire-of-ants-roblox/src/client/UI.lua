@@ -146,7 +146,7 @@ function UI.getState()
 end
 
 function UI.isMenuOpen(): boolean
-	return openPanel ~= nil
+	return openPanel ~= nil or (UI.storeOpen ~= nil and UI.storeOpen())
 end
 
 -- ---------------------------------------------------------------- toasts
@@ -509,6 +509,12 @@ local function closePanels()
 	Cam.setMenuOpen(false)
 end
 
+function UI.closeMenus()
+	if openPanel then
+		closePanels()
+	end
+end
+
 local function panel(name: string, title: string, w: number, h: number)
 	local f = new("Frame", {
 		Parent = gui,
@@ -800,66 +806,18 @@ local function renderColonyTab()
 			})
 		end
 	elseif colonyTab == "Shop" then
-		text({ Parent = body, LayoutOrder = 1, Text = state.free and "Everything in the shop is FREE for you!" or "Grow your empire faster with Robux.", TextColor3 = state.free and GOOD or SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
-		local function price(d)
-			return state.free and "FREE" or ("R$ " .. d.Price)
-		end
-		local function buy(key, room)
-			Net.get("Interact"):FireServer("ShopBuy", { key = key, room = room })
-		end
-		for i, key in Config.SHOP_ORDER do
-			local d = Config.SHOP[key]
-			local c = card(body, i + 1, key == "SuperSoldiers" and not (state.passes and state.passes.SuperSoldiers))
-			text({ Parent = c, Text = d.Display .. "   " .. price(d), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
-			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
-			local label = state.free and "Get it free" or ("Buy  R$ " .. d.Price)
-			if key == "SuperSoldiers" then
-				if state.passes and state.passes.SuperSoldiers then
-					text({ Parent = c, Text = "Unlocked! Pick Super soldier in the Eggs tab (colony level " .. Config.CASTES.SuperSoldier.Level .. ").", TextColor3 = GOOD, ZIndex = 12 })
-				else
-					button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-						buy(key)
-					end)
-				end
-			elseif key == "OrderRoom" then
-				if state.project and state.projectOrdered then
-					text({ Parent = c, Text = string.format("Digging your %s: %d%% done.%s", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100), (state.orderQueue or 0) > 0 and (" " .. state.orderQueue .. " more ordered.") or ""), TextColor3 = GOOD, ZIndex = 12 })
-				end
-				local counts = {}
-				for _, ch in state.chambers do
-					counts[ch.type] = (counts[ch.type] or 0) + 1
-				end
-				local grid = new("Frame", { Parent = c, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
-					new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-				})
-				for j, room in Config.SHOP_ROOMS do
-					local rd = Config.CHAMBERS[room]
-					local full = (counts[room] or 0) >= rd.Max
-					local b = button({ Parent = grid, LayoutOrder = j, Text = string.format("%s  %d/%d", rd.Display, counts[room] or 0, rd.Max), TextSize = 14, ZIndex = 13 }, function()
-						if not full then
-							buy(key, room)
-						end
-					end)
-					if full then
-						b.TextTransparency = 0.5
-						b.AutoButtonColor = false
-					end
-				end
-			elseif key == "HelperQueen" then
-				text({ Parent = c, Text = string.format("Helper queens: %d / %d", state.helperQueens or 0, Config.FLIGHT.MaxHelperQueens), TextColor3 = SUB, ZIndex = 12 })
-				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-					buy(key)
-				end)
-			elseif key == "EggBoost" then
-				local left = boostEnd - os.clock()
-				if left > 0 then
-					text({ Parent = c, Text = string.format("Active: %d:%02d left. Buying again adds 10 more minutes.", math.floor(left / 60), math.floor(left % 60)), TextColor3 = GOOD, ZIndex = 12 })
-				end
-				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-					buy(key)
-				end)
+		text({ Parent = body, LayoutOrder = 1, Text = "The Empire Shop has queen skins, golden ants, nest decorations, boosts, game passes and VIP.", TextColor3 = SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
+		local row = new("Frame", { Parent = body, LayoutOrder = 2, Size = UDim2.new(1, -8, 0, 50), BackgroundTransparency = 1, ZIndex = 11 }, { list(8, true) })
+		button({ Parent = row, Text = "Open the Shop (B)", Size = UDim2.fromOffset(200, 48), BackgroundColor3 = GREEN, ZIndex = 12 }, function()
+			if UI.openStore then
+				UI.openStore("Shop")
 			end
-		end
+		end)
+		button({ Parent = row, Text = "My Items", Size = UDim2.fromOffset(140, 48), ZIndex = 12 }, function()
+			if UI.openStore then
+				UI.openStore("Inventory")
+			end
+		end)
 	elseif colonyTab == "Upgrades" then
 		text({ Parent = body, LayoutOrder = 1, Text = state.level >= 3 and "Spend food to make your colony stronger:" or "Upgrades unlock at colony level 3 (12 ants).", TextColor3 = state.level >= 3 and SUB or WARN, ZIndex = 11 })
 		local order = 2

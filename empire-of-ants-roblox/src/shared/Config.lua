@@ -425,23 +425,33 @@ Config.SMART = {
 }
 
 -- ---------------------------------------------------------------- Robux shop
--- Id = the Game Pass / Developer Product id from the Creator Dashboard
--- (0 = not created yet). Price is what the shop shows; the real price is the
--- one set on the dashboard. Everything is free for FREE_USERS.
-Config.SHOP = {
-	SuperSoldiers = { Kind = "Pass", Id = 0, Price = 149, Display = "Super Soldiers", Desc = "Unlock the giant super soldier egg type forever." },
-	OrderRoom = { Kind = "Product", Id = 0, Price = 49, Display = "Order a Room", Desc = "Pick a room. Up to 16 workers dig it for you right away, twice as fast." },
-	HelperQueen = { Kind = "Product", Id = 0, Price = 99, Display = "Helper Queen", Desc = "A young queen joins your colony now and lays eggs with you." },
-	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
+-- The full catalog (skins, decorations, boosts...) lives in Empire.Store.
+-- HOW TO TURN ON ROBUX SALES (Creator Hub > your game > Monetization):
+-- 1. Passes: make one game pass for each entry in Config.PASSES below, with
+--    the price shown, and paste its id into Id.
+-- 2. Developer Products: make ONE product for each price in
+--    Config.PRODUCT_TIERS (name it e.g. "Shop item 49") with exactly that
+--    price, and paste its id next to the price. Every non-pass item is sold
+--    through the product with its price; the server remembers which item the
+--    player picked. Id 0 = not for sale yet (nobody can be charged).
+Config.PASSES = {
+	SuperSoldiers = { Id = 0, Price = 149 },
+	VIP = { Id = 0, Price = 599 },
+	VIPColony = { Id = 0, Price = 399 },
+	DoubleFood = { Id = 0, Price = 299 },
+	DoubleBuild = { Id = 0, Price = 199 },
+	ExtraQueen = { Id = 0, Price = 149 },
+	VIPDecor = { Id = 0, Price = 249 },
+	PremiumStats = { Id = 0, Price = 99 },
 }
-Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
--- HOW TO SELL THE SHOP ITEMS (after publishing):
--- 1. Creator Hub > your game > Monetization > Passes: create "Super Soldiers",
---    copy its id into SuperSoldiers.Id above.
--- 2. Monetization > Developer Products: create "Order a Room", "Helper Queen"
---    and "Egg Boost", copy each id into OrderRoom.Id, HelperQueen.Id, EggBoost.Id.
--- 3. Set the same prices there as Price above. Until then the shop says
---    "not for sale yet" and nobody can be charged.
+Config.PRODUCT_TIERS = {
+	[29] = 0, [39] = 0, [49] = 0, [79] = 0, [99] = 0, [149] = 0, [199] = 0,
+	[249] = 0, [299] = 0, [399] = 0, [499] = 0, [599] = 0, [799] = 0, [999] = 0,
+}
+-- old name, still used by a few checks
+Config.SHOP = {
+	SuperSoldiers = { Kind = "Pass", Id = 0, Price = 149, Display = "Super Soldiers" },
+}
 Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
 Config.EGG_BOOST_SECONDS = 600
 Config.FREE_USERS = {
@@ -553,6 +563,23 @@ for i, sp in Config.SPECIES_ORDER do
 			Scale = Config.CASTES[caste].Scale * size,
 			Wings = caste == "Princess" or nil,
 		}
+	end
+end
+-- premium ant skins: 180 + skin index * 4 + caste (see Empire.Store)
+do
+	local Store = require(script.Parent:WaitForChild("Store"))
+	for i, key in Store.ANT_SKINS do
+		local item = Store.ITEMS[key]
+		for j, caste in Store.ANT_CASTES do
+			Config.SNAP[Store.SKIN_CODE_BASE + (i - 1) * 4 + (j - 1)] = {
+				Name = "S_" .. key .. "_" .. caste,
+				Kind = "Ant",
+				Caste = caste,
+				Species = "Garden",
+				Skin = item.Look,
+				Scale = Config.CASTES[caste].Scale,
+			}
+		end
 	end
 end
 Config.SNAP_CODE = {}

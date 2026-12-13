@@ -245,7 +245,7 @@ function Builder.addWork(c, amount: number)
 		return
 	end
 	local sp = Config.SPECIES[c.species] or Config.SPECIES.Garden
-	p.work += amount * (1 + 0.25 * c.upgrades.Digging) * (sp.Dig or 1) * (p.ordered and 2 or 1)
+	p.work += amount * (1 + 0.25 * c.upgrades.Digging) * (sp.Dig or 1) * (p.ordered and 2 or 1) * G.Shop.buildMult(c)
 	while p.i <= #p.balls do
 		local ball = p.balls[p.i]
 		local need = ball.need / math.max(0.25, soilRate(ball.pos))

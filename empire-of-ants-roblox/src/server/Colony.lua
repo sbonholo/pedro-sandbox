@@ -461,6 +461,10 @@ function Colony.buildChamberVisual(c, ch)
 	Colony.decorateChamber(ch, holder)
 	holder.Parent = c.folder
 	ch.visual = holder
+	local theme = c.store and c.store.eq.theme
+	if theme and G.Shop.has(c, "LightThemes") then
+		light.Color = G.Shop.themeColor(theme) or light.Color
+	end
 end
 
 -- special rooms look different: mushrooms, glowing moss, a golden cradle
@@ -583,7 +587,18 @@ local function broodPart(c, b)
 	local mult = b.caste == "Soldier" and 1.3 or b.caste == "SuperSoldier" and 1.65 or b.caste == "Princess" and 1.7 or 1
 	p.Size = look.size * mult
 	p.Color = look.color
+	p.Material = Enum.Material.SmoothPlastic
+	local egg = b.stage == "Egg" and G.Shop.eggLook(c)
+	if egg then
+		p.Color = egg.Color
+		p.Material = egg.Material
+	end
 	return p
+end
+
+-- repaint one brood piece (egg colors changed)
+function Colony.refreshBrood(c, b)
+	broodPart(c, b)
 end
 
 local function broodSlotPos(c, ch, slot: number): Vector3
@@ -1064,6 +1079,7 @@ function Colony.snapshot(c)
 		speciesSpeed = 1 + (((Config.SPECIES[c.species] or Config.SPECIES.Garden).Speed or 1) - 1) * 0.6,
 		free = G.Shop.isFree(c.owner),
 		passes = G.Shop.passesFor(c.owner),
+		store = G.Shop.clientState(c),
 		boostLeft = math.max(0, (c.boostUntil or 0) - os.time()),
 		rivals = G.Rivals.listFor(c),
 		loot = c.lootNest and { id = c.lootNest, taken = math.floor(c.lootTaken or 0), left = math.max(0, math.floor((c.lootUntil or 0) - os.clock())) } or nil,

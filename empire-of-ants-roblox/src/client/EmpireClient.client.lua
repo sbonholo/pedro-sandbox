@@ -18,6 +18,10 @@ local Controls = require(client:WaitForChild("Controls"))
 local UI = require(client:WaitForChild("UI"))
 
 UI.start({ Config = Config, Net = Net, Cam = Cam, getContext = Controls.getContext })
+local StoreUI = require(client:WaitForChild("StoreUI"))
+StoreUI.start({ Config = Config, Net = Net, Cam = Cam, UI = UI })
+UI.storeOpen = StoreUI.isOpen
+UI.openStore = StoreUI.open
 UI.onMenuOpened = function()
 	Controls.setDigging(false)
 end

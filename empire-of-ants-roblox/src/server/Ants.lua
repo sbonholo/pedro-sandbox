@@ -33,6 +33,7 @@ Ants.speciesOf = sp
 local function maxHpOf(c, caste: string): number
 	return Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)) * (sp(c).HP or 1)
 end
+Ants.maxHpOf = maxHpOf
 
 local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
@@ -662,7 +663,7 @@ local function onArrive(ant)
 					ant.task = "ReturnFood"
 					return
 				end
-				Colony.addFood(c, value)
+				Colony.addFood(c, value * G.Shop.foodMult(c))
 				ant.carry = 0
 			end
 		end
@@ -695,7 +696,7 @@ local function onArrive(ant)
 	elseif t == "ReturnFood" or t == "LootHome" then
 		if ant.carry > 0 then
 			local stolen = t == "LootHome"
-			Colony.addFood(c, (ant.carryValue or 1) * (stolen and 1 or (1 + 0.3 * (c.upgrades.Carry or 0)) * (sp(c).Carry or 1)))
+			Colony.addFood(c, (ant.carryValue or 1) * (stolen and 1 or (1 + 0.3 * (c.upgrades.Carry or 0)) * (sp(c).Carry or 1) * G.Shop.foodMult(c)))
 			ant.carry = 0
 			ant.carryValue = nil
 			ant.wait = 0.6
@@ -1224,7 +1225,7 @@ function Ants.sendSnapshots()
 		for _, ant in all do
 			if near(ant.pos) then
 				local hp = ant.maxHp or maxHpOf(ant.colony, ant.caste)
-				table.insert(recs, { ant.id, Config.antCode(ant.colony.species, ant.caste), ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
+				table.insert(recs, { ant.id, G.Shop.antCode(ant.colony, ant.caste), ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
 			end
 		end
 		local buf = buffer.create(2 + #recs * RECORD)

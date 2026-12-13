@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXF9B6746C178044B8A61B02E344C7A197"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBX6A28D6BBFB704318B43E63BA8CAB2CB0"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX48E884F3D9D141CCB34185F3D0FF99CC"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBXD3FC0F6B35844118AF1A20427379FB26"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBXDCA686D4DE46427DB26B54B598619006"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXC78BA874EE934617A62BAFD6CE3F5C01"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBXBF6A96BA6E1342FF8128272699D8C23E"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX249B5214F7964BC9891344AEF4E3196D"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX728D099807F64EA08010110EA3B05736"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool><float name="StreamingTargetRadius">900.0000</float><float name="StreamingMinRadius">256.0000</float></Properties><Item class="Folder" referent="RBXC72B8C573836405F8BD49AD5C2EDED4D"><Properties><string name="Name">World</string></Properties></Item><Item class="Folder" referent="RBX07018A4754F74E7A9E16EED4668BAD12"><Properties><string name="Name">Colonies</string></Properties></Item></Item><Item class="Lighting" referent="RBX69E6D9025A564C338DF6EEAE1094A9BD"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">14.2000</float><float name="Brightness">3.0000</float><bool name="GlobalShadows">true</bool><Color3 name="Ambient"><R>0.2275</R><G>0.1961</G><B>0.1647</B></Color3><Color3 name="OutdoorAmbient"><R>0.4706</R><G>0.4549</G><B>0.4235</B></Color3><float name="EnvironmentDiffuseScale">1.0000</float><float name="EnvironmentSpecularScale">0.6000</float></Properties></Item><Item class="Players" referent="RBX8051A85508AD4DCCB9C40552262B3399"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXF27B18FE2B2746068C25C7E5F7B7A87A"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX20A7E99DB0434CDCB457F622E29EA992"><Properties><string name="Name">Empire</string></Properties><Item class="ModuleScript" referent="RBX289D3A3394084F439A81B09D85432653"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Empire of Ants: shared tuning values. Change numbers here, not inside systems.
 local Config = {}
 
@@ -425,23 +425,33 @@ Config.SMART = {
 }
 
 -- ---------------------------------------------------------------- Robux shop
--- Id = the Game Pass / Developer Product id from the Creator Dashboard
--- (0 = not created yet). Price is what the shop shows; the real price is the
--- one set on the dashboard. Everything is free for FREE_USERS.
-Config.SHOP = {
-	SuperSoldiers = { Kind = "Pass", Id = 0, Price = 149, Display = "Super Soldiers", Desc = "Unlock the giant super soldier egg type forever." },
-	OrderRoom = { Kind = "Product", Id = 0, Price = 49, Display = "Order a Room", Desc = "Pick a room. Up to 16 workers dig it for you right away, twice as fast." },
-	HelperQueen = { Kind = "Product", Id = 0, Price = 99, Display = "Helper Queen", Desc = "A young queen joins your colony now and lays eggs with you." },
-	EggBoost = { Kind = "Product", Id = 0, Price = 39, Display = "Egg Boost", Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
+-- The full catalog (skins, decorations, boosts...) lives in Empire.Store.
+-- HOW TO TURN ON ROBUX SALES (Creator Hub > your game > Monetization):
+-- 1. Passes: make one game pass for each entry in Config.PASSES below, with
+--    the price shown, and paste its id into Id.
+-- 2. Developer Products: make ONE product for each price in
+--    Config.PRODUCT_TIERS (name it e.g. "Shop item 49") with exactly that
+--    price, and paste its id next to the price. Every non-pass item is sold
+--    through the product with its price; the server remembers which item the
+--    player picked. Id 0 = not for sale yet (nobody can be charged).
+Config.PASSES = {
+	SuperSoldiers = { Id = 0, Price = 149 },
+	VIP = { Id = 0, Price = 599 },
+	VIPColony = { Id = 0, Price = 399 },
+	DoubleFood = { Id = 0, Price = 299 },
+	DoubleBuild = { Id = 0, Price = 199 },
+	ExtraQueen = { Id = 0, Price = 149 },
+	VIPDecor = { Id = 0, Price = 249 },
+	PremiumStats = { Id = 0, Price = 99 },
 }
-Config.SHOP_ORDER = { "SuperSoldiers", "OrderRoom", "HelperQueen", "EggBoost" }
--- HOW TO SELL THE SHOP ITEMS (after publishing):
--- 1. Creator Hub > your game > Monetization > Passes: create "Super Soldiers",
---    copy its id into SuperSoldiers.Id above.
--- 2. Monetization > Developer Products: create "Order a Room", "Helper Queen"
---    and "Egg Boost", copy each id into OrderRoom.Id, HelperQueen.Id, EggBoost.Id.
--- 3. Set the same prices there as Price above. Until then the shop says
---    "not for sale yet" and nobody can be charged.
+Config.PRODUCT_TIERS = {
+	[29] = 0, [39] = 0, [49] = 0, [79] = 0, [99] = 0, [149] = 0, [199] = 0,
+	[249] = 0, [299] = 0, [399] = 0, [499] = 0, [599] = 0, [799] = 0, [999] = 0,
+}
+-- old name, still used by a few checks
+Config.SHOP = {
+	SuperSoldiers = { Kind = "Pass", Id = 0, Price = 149, Display = "Super Soldiers" },
+}
 Config.SHOP_ROOMS = { "Nursery", "Food", "Worker", "Soldier", "Expansion", "Mushroom", "Healing", "RoyalNursery" }
 Config.EGG_BOOST_SECONDS = 600
 Config.FREE_USERS = {
@@ -555,6 +565,23 @@ for i, sp in Config.SPECIES_ORDER do
 		}
 	end
 end
+-- premium ant skins: 180 + skin index * 4 + caste (see Empire.Store)
+do
+	local Store = require(script.Parent:WaitForChild("Store"))
+	for i, key in Store.ANT_SKINS do
+		local item = Store.ITEMS[key]
+		for j, caste in Store.ANT_CASTES do
+			Config.SNAP[Store.SKIN_CODE_BASE + (i - 1) * 4 + (j - 1)] = {
+				Name = "S_" .. key .. "_" .. caste,
+				Kind = "Ant",
+				Caste = caste,
+				Species = "Garden",
+				Skin = item.Look,
+				Scale = Config.CASTES[caste].Scale,
+			}
+		end
+	end
+end
 Config.SNAP_CODE = {}
 for code, d in Config.SNAP do
 	Config.SNAP_CODE[d.Name] = code
@@ -630,7 +657,7 @@ Config.ACHIEVEMENTS = {
 }
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6745132AF7724EEBBDC47E248397B7FB"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFC42FFE3680A4B89BA78B0CCCD24A37E"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- Net: one place that defines every remote the game uses.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -671,7 +698,7 @@ function Net.get(name: string): RemoteEvent
 end
 
 return Net
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0DF4CACDD2A04FE3BEFF834AA9996593"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF2CF31C6CBB84BEBBF752B73F55C539B"><Properties><string name="Name">AntRig</string><ProtectedString name="Source"><![CDATA[-- AntRig: builds a fully jointed ant (6 legs x 3 segments, antennae, mandibles,
 -- head, thorax, petiole, segmented gaster). Used for the player queen and for
 -- every worker, scout and soldier. Design units: queen length ~9.5 at scale 1.
 local CollectionService = game:GetService("CollectionService")
@@ -1430,7 +1457,7 @@ function AntRig.groundOffset(scale: number): number
 end
 
 return AntRig
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1CC2E2AA08B94C67B6BA110DD5376210"><Properties><string name="Name">Forest</string><ProtectedString name="Source"><![CDATA[-- Forest: which forest region a spot is in, and the giant obstacles (tree
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2930B725FFD643E096C6128D072DEE03"><Properties><string name="Name">Forest</string><ProtectedString name="Source"><![CDATA[-- Forest: which forest region a spot is in, and the giant obstacles (tree
 -- trunks, fallen logs, the pond) that ants and bugs walk around.
 -- Shared by the server (ants, food, discovery) and the client (the map).
 local Config = require(script.Parent:WaitForChild("Config"))
@@ -1596,7 +1623,561 @@ function Forest.detour(ax: number, az: number, bx: number, bz: number, depth: nu
 end
 
 return Forest
-]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXFE57AB71D75642968224F618AACF3945"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBXDEAC085508E8457C86AAB69D7A5313B3"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX798BB88543D4433193FCD48951665A30"><Properties><string name="Name">Store</string><ProtectedString name="Source"><![CDATA[-- Store: the premium catalog shared by server and client. Every item the
+-- Robux shop sells: what it is, its price, how it looks, and the code that
+-- builds its 3D model (used both in the world and in the shop preview).
+--
+-- Cosmetics never change combat. Boosts and passes only speed up food
+-- collection and building, never the things free players need.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Store = {}
+
+local rgb = Color3.fromRGB
+
+-- ---------------------------------------------------------------- looks
+-- A "look" repaints an ant: colors, material and optional glow/sparkle.
+Store.LOOKS = {
+	Golden = { Body = rgb(232, 182, 52), Gaster = rgb(214, 160, 36), Leg = rgb(196, 140, 30), Mandible = rgb(150, 100, 20), Material = Enum.Material.Metal, Reflectance = 0.25, Glow = rgb(255, 214, 110), Sparkle = rgb(255, 230, 140) },
+	Diamond = { Body = rgb(206, 238, 255), Gaster = rgb(186, 226, 255), Leg = rgb(170, 210, 240), Mandible = rgb(140, 190, 230), Material = Enum.Material.Glass, Reflectance = 0.35, Transparency = 0.15, Glow = rgb(190, 235, 255), Sparkle = rgb(255, 255, 255) },
+	Crystal = { Body = rgb(160, 120, 255), Gaster = rgb(186, 140, 255), Leg = rgb(130, 96, 220), Mandible = rgb(100, 70, 190), Material = Enum.Material.Glass, Reflectance = 0.2, Transparency = 0.25, Glow = rgb(170, 120, 255) },
+	Shadow = { Body = rgb(18, 16, 22), Gaster = rgb(24, 18, 30), Leg = rgb(30, 24, 38), Mandible = rgb(120, 60, 200), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1, Glow = rgb(140, 70, 255) },
+	Royal = { Body = rgb(120, 20, 40), Gaster = rgb(150, 24, 50), Leg = rgb(210, 160, 50), Mandible = rgb(230, 180, 60), Material = Enum.Material.SmoothPlastic, Reflectance = 0.15, Glow = rgb(255, 180, 90) },
+	Ancient = { Body = rgb(156, 138, 104), Gaster = rgb(120, 104, 78), Leg = rgb(96, 84, 64), Mandible = rgb(70, 150, 140), Material = Enum.Material.Slate, Glow = rgb(90, 220, 200) },
+	Winter = { Body = rgb(220, 240, 255), Gaster = rgb(130, 190, 240), Leg = rgb(200, 226, 250), Mandible = rgb(90, 150, 220), Material = Enum.Material.Ice, Reflectance = 0.1, Glow = rgb(170, 220, 255), Sparkle = rgb(230, 245, 255) },
+	BlueCrystal = { Body = rgb(60, 150, 255), Gaster = rgb(90, 180, 255), Leg = rgb(40, 110, 220), Mandible = rgb(20, 80, 180), Material = Enum.Material.Glass, Reflectance = 0.2, Transparency = 0.2, Glow = rgb(90, 170, 255) },
+	RoyalFire = { Body = rgb(220, 70, 20), Gaster = rgb(255, 120, 30), Leg = rgb(200, 150, 40), Mandible = rgb(255, 210, 80), Material = Enum.Material.SmoothPlastic, Reflectance = 0.15, Glow = rgb(255, 120, 40) },
+	BlackCarpenter = { Body = rgb(14, 14, 14), Gaster = rgb(20, 20, 20), Leg = rgb(60, 40, 28), Mandible = rgb(110, 70, 40), Material = Enum.Material.SmoothPlastic, Reflectance = 0.2 },
+	RoyalBuilder = { Body = rgb(70, 50, 150), Gaster = rgb(90, 60, 170), Leg = rgb(220, 180, 70), Mandible = rgb(240, 200, 90), Material = Enum.Material.SmoothPlastic, Reflectance = 0.15 },
+	RoseGold = { Body = rgb(232, 150, 140), Gaster = rgb(220, 130, 120), Leg = rgb(200, 120, 110), Mandible = rgb(170, 90, 80), Material = Enum.Material.Metal, Reflectance = 0.2 },
+	Emerald = { Body = rgb(30, 170, 100), Gaster = rgb(40, 200, 120), Leg = rgb(20, 120, 70), Mandible = rgb(10, 90, 50), Material = Enum.Material.Glass, Reflectance = 0.2, Transparency = 0.15 },
+	Sunset = { Body = rgb(255, 120, 60), Gaster = rgb(240, 70, 110), Leg = rgb(255, 170, 70), Mandible = rgb(180, 40, 90), Material = Enum.Material.SmoothPlastic, Reflectance = 0.1 },
+}
+
+-- ---------------------------------------------------------------- catalog
+-- Kind: Queen (queen skin), Ant (ant skin for some castes), Deco (place in
+-- your nest), Entrance (look of your nest holes), Theme (room light colors),
+-- Egg (egg colors), Slots (more decorations), Pass (game pass), Boost /
+-- Delivery / Recovery / OrderRoom / HelperQueen / EggBoost (one-time use).
+-- Price must match a price in Config.PRODUCT_TIERS (or the pass price).
+-- Hidden items are VIP rewards: not sold, only claimed.
+Store.ITEMS = {
+	-- queen skins
+	GoldenQueen = { Cat = "Queen", Kind = "Queen", Name = "Golden Queen", Price = 399, Look = "Golden", Desc = "A shining metallic gold body with a golden glow and sparkles." },
+	DiamondQueen = { Cat = "Queen", Kind = "Queen", Name = "Diamond Queen", Price = 799, Look = "Diamond", Badge = "BEST", Desc = "Clear diamond armor with crystal reflections and white sparkles." },
+	CrystalQueen = { Cat = "Queen", Kind = "Queen", Name = "Crystal Queen", Price = 499, Look = "Crystal", Desc = "A see-through purple crystal body that glows softly." },
+	ShadowQueen = { Cat = "Queen", Kind = "Queen", Name = "Shadow Queen", Price = 299, Look = "Shadow", Desc = "Pitch black with a purple glow. Scary in the dark tunnels." },
+	RoyalQueen = { Cat = "Queen", Kind = "Queen", Name = "Royal Queen", Price = 599, Look = "Royal", Crown = true, Desc = "Royal red with golden legs and her own golden crown." },
+	AncientQueen = { Cat = "Queen", Kind = "Queen", Name = "Ancient Queen", Price = 999, Look = "Ancient", Badge = "RARE", Desc = "Carved from old stone, with glowing jade jaws. The rarest queen." },
+	WinterQueen = { Cat = "Queen", Kind = "Queen", Name = "Winter Queen", Price = 299, Look = "Winter", Limited = { 12, 1 }, Badge = "LIMITED", Desc = "Frozen ice armor with snow sparkles. Only sold in December and January!" },
+	-- ant skins (Castes = which ants change)
+	GoldenWorker = { Cat = "Ants", Kind = "Ant", Name = "Golden Worker Ant", Price = 149, Look = "Golden", Castes = { "Worker" }, Desc = "Your workers turn shiny gold." },
+	DiamondSoldier = { Cat = "Ants", Kind = "Ant", Name = "Diamond Soldier Ant", Price = 249, Look = "Diamond", Castes = { "Soldier" }, Desc = "Soldiers in clear diamond armor." },
+	CrystalGuard = { Cat = "Ants", Kind = "Ant", Name = "Crystal Guard Ant", Price = 199, Look = "Crystal", Castes = { "SuperSoldier" }, Desc = "Super soldiers become purple crystal guards." },
+	RoyalBuilder = { Cat = "Ants", Kind = "Ant", Name = "Royal Builder Ant", Price = 149, Look = "RoyalBuilder", Castes = { "Worker" }, Desc = "Workers in royal purple and gold." },
+	ShadowScout = { Cat = "Ants", Kind = "Ant", Name = "Shadow Scout Ant", Price = 199, Look = "Shadow", Castes = { "Scout" }, Desc = "Scouts turn black with a purple glow." },
+	AncientWarrior = { Cat = "Ants", Kind = "Ant", Name = "Ancient Warrior Ant", Price = 299, Look = "Ancient", Castes = { "Soldier", "SuperSoldier" }, Desc = "All your fighters turn to ancient stone." },
+	BlueCrystal = { Cat = "Ants", Kind = "Ant", Name = "Blue Crystal Ants", Price = 399, Look = "BlueCrystal", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Desc = "Your whole colony turns to glowing blue crystal." },
+	RoyalFire = { Cat = "Ants", Kind = "Ant", Name = "Royal Fire Ants", Price = 599, Look = "RoyalFire", Badge = "HOT", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Desc = "Your whole colony in blazing red and gold." },
+	BlackCarpenter = { Cat = "Ants", Kind = "Ant", Name = "Black Carpenter Ants", Price = 299, Look = "BlackCarpenter", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Desc = "Your whole colony in glossy black." },
+	VIPGold = { Cat = "VIP", Kind = "Ant", Name = "VIP Golden Ants", Look = "Golden", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Vip = true, Desc = "VIP only: your whole colony in gold." },
+	RoseGold = { Cat = "VIP", Kind = "Ant", Name = "Rose Gold Ants", Look = "RoseGold", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Reward = true, Desc = "VIP daily reward: rose gold colony." },
+	Emerald = { Cat = "VIP", Kind = "Ant", Name = "Emerald Ants", Look = "Emerald", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Reward = true, Desc = "VIP daily reward: green gem colony." },
+	Sunset = { Cat = "VIP", Kind = "Ant", Name = "Sunset Ants", Look = "Sunset", Castes = { "Worker", "Scout", "Soldier", "SuperSoldier" }, Reward = true, Desc = "VIP daily reward: orange and pink colony." },
+	-- colony upgrades
+	DecoSlots = { Cat = "Upgrades", Kind = "Slots", Name = "Extra Decoration Slots", Price = 49, Desc = "Place 10 more decorations in your nest (5 free + 10)." },
+	LightThemes = { Cat = "Upgrades", Kind = "Theme", Name = "Premium Colony Customization", Price = 199, Desc = "Pick the light color of every room: Gold, Ice, Royal, Emerald, Rose or Ember." },
+	EggBundle = { Cat = "Upgrades", Kind = "Egg", Name = "Cosmetic Egg Bundle", Price = 99, Desc = "5 egg colors for your nursery: Golden, Pearl, Ruby, Emerald and Sapphire." },
+	-- decorations
+	CrystalCluster = { Cat = "Decor", Kind = "Deco", Name = "Glowing Crystal Chamber", Price = 99, Desc = "A cluster of glowing crystals that lights up a room." },
+	GoldenDecor = { Cat = "Decor", Kind = "Deco", Name = "Golden Nest Decorations", Price = 149, Desc = "A golden urn and piles of gold for your treasure room." },
+	PremiumLights = { Cat = "Decor", Kind = "Deco", Name = "Premium Underground Lighting", Price = 79, Desc = "Three floating glow orbs. Great for dark tunnels." },
+	RoyalThrone = { Cat = "Decor", Kind = "Deco", Name = "Royal Throne Room", Price = 199, Badge = "NEW", Desc = "A golden throne, red carpet and pillars for your queen." },
+	Waterfall = { Cat = "Decor", Kind = "Deco", Name = "Waterfall Decoration", Price = 149, Desc = "A little underground waterfall with a pool." },
+	AncientStone = { Cat = "Decor", Kind = "Deco", Name = "Ancient Stone Chambers", Price = 249, Desc = "Old stone pillars and an arch, covered in moss." },
+	PremiumEntrance = { Cat = "Decor", Kind = "Entrance", Name = "Premium Nest Entrance", Price = 99, Desc = "Stone arches with lanterns over every hole of your nest." },
+	GoldenStatue = { Cat = "VIP", Kind = "Deco", Name = "Golden Queen Statue", Pass = "VIPDecor", Desc = "VIP Decorations pass: a gold statue of a queen ant." },
+	VipFountain = { Cat = "VIP", Kind = "Deco", Name = "Golden Fountain", Pass = "VIPDecor", Desc = "VIP Decorations pass: a golden fountain." },
+	VipBanner = { Cat = "VIP", Kind = "Deco", Name = "Royal Banners", Pass = "VIPDecor", Desc = "VIP Decorations pass: royal banners on golden poles." },
+	GoldenMushroom = { Cat = "VIP", Kind = "Deco", Name = "Golden Mushroom", Reward = true, Desc = "VIP daily reward: a glowing golden mushroom." },
+	GlowPebbles = { Cat = "VIP", Kind = "Deco", Name = "Glow Pebbles", Reward = true, Desc = "VIP daily reward: little glowing pebbles." },
+	VipEntrance = { Cat = "VIP", Kind = "Entrance", Name = "VIP Golden Entrance", Vip = "Colony", Desc = "VIP: golden arches over every hole of your nest." },
+	VipCrown = { Cat = "VIP", Kind = "Crown", Name = "VIP Golden Crown", Vip = true, Desc = "VIP: a golden crown for your queen." },
+	BlueAura = { Cat = "VIP", Kind = "Aura", Name = "Blue Aura", Reward = true, Desc = "VIP daily reward: a blue glow around your queen." },
+	PinkAura = { Cat = "VIP", Kind = "Aura", Name = "Pink Aura", Reward = true, Desc = "VIP daily reward: a pink glow around your queen." },
+	-- game passes (prices are set on the Creator Hub; Config.PASSES holds the ids)
+	VIPColony = { Cat = "Passes", Kind = "Pass", Name = "VIP Colony", Price = 399, Desc = "Gold VIP name and chat tag, VIP golden entrance and VIP rewards." },
+	DoubleFood = { Cat = "Passes", Kind = "Pass", Name = "2x Food Collection", Price = 299, Badge = "POPULAR", Desc = "Food your workers bring home counts double. Forever." },
+	DoubleBuild = { Cat = "Passes", Kind = "Pass", Name = "2x Nest Building Speed", Price = 199, Desc = "Your workers dig new rooms twice as fast. Forever." },
+	ExtraQueen = { Cat = "Passes", Kind = "Pass", Name = "Extra Queen Customization", Price = 149, Desc = "Glowing auras for your queen in 6 colors." },
+	VIPDecor = { Cat = "Passes", Kind = "Pass", Name = "VIP Exclusive Decorations", Price = 249, Desc = "Unlock the golden queen statue, golden fountain and royal banners." },
+	PremiumStats = { Cat = "Passes", Kind = "Pass", Name = "Premium Colony Statistics", Price = 99, Desc = "See food per minute, births, fights and growth in Inventory > Stats." },
+	SuperSoldiers = { Cat = "Passes", Kind = "Pass", Name = "Super Soldiers", Price = 149, Desc = "Unlock the giant super soldier egg type forever." },
+	VIP = { Cat = "VIP", Kind = "Pass", Name = "VIP Membership", Price = 599, Badge = "VIP", Desc = "Everything in VIP Colony, plus a golden crown, VIP golden ants, VIP decorations and a free cosmetic every day." },
+	-- temporary purchases
+	FoodBoost = { Cat = "Boosts", Kind = "Boost", Boost = "food", Seconds = 900, Name = "15-Minute 2x Food", Price = 49, Desc = "Food your workers bring home counts double for 15 minutes." },
+	BuildBoost = { Cat = "Boosts", Kind = "Boost", Boost = "build", Seconds = 1800, Name = "30-Minute Building Boost", Price = 79, Desc = "Workers dig new rooms twice as fast for 30 minutes." },
+	FoodDelivery = { Cat = "Boosts", Kind = "Delivery", Name = "Special Food Delivery", Price = 29, Desc = "150 food delivered to your storage right now." },
+	Recovery = { Cat = "Boosts", Kind = "Recovery", Name = "Colony Recovery Boost", Price = 49, Desc = "Heals your queen and every ant to full health right now." },
+	EggBoost = { Cat = "Boosts", Kind = "EggBoost", Name = "Egg Boost", Price = 39, Desc = "Eggs, larvae and pupae grow twice as fast for 10 minutes." },
+	OrderRoom = { Cat = "Boosts", Kind = "OrderRoom", Name = "Order a Room", Price = 49, Desc = "Pick a room. Up to 16 workers dig it for you right away, twice as fast." },
+	HelperQueen = { Cat = "Boosts", Kind = "HelperQueen", Name = "Helper Queen", Price = 99, Desc = "A young queen joins your colony now and lays eggs with you." },
+}
+
+Store.CATEGORIES = { "Featured", "Queen", "Ants", "Upgrades", "Decor", "Passes", "Boosts", "VIP" }
+Store.CAT_NAMES = { Featured = "Featured", Queen = "Queen Skins", Ants = "Premium Ants", Upgrades = "Colony Upgrades", Decor = "Nest Decorations", Passes = "Game Passes", Boosts = "Boosts", VIP = "VIP" }
+Store.ORDER = {
+	Queen = { "WinterQueen", "ShadowQueen", "GoldenQueen", "CrystalQueen", "RoyalQueen", "DiamondQueen", "AncientQueen" },
+	Ants = { "GoldenWorker", "RoyalBuilder", "ShadowScout", "CrystalGuard", "DiamondSoldier", "AncientWarrior", "BlackCarpenter", "BlueCrystal", "RoyalFire" },
+	Upgrades = { "DecoSlots", "EggBundle", "LightThemes" },
+	Decor = { "PremiumLights", "CrystalCluster", "PremiumEntrance", "GoldenDecor", "Waterfall", "RoyalThrone", "AncientStone" },
+	Passes = { "DoubleFood", "DoubleBuild", "SuperSoldiers", "VIPColony", "VIPDecor", "ExtraQueen", "PremiumStats" },
+	Boosts = { "FoodDelivery", "EggBoost", "FoodBoost", "Recovery", "OrderRoom", "BuildBoost", "HelperQueen" },
+	VIP = { "VIP", "VIPColony", "VipCrown", "VIPGold", "VipEntrance", "GoldenStatue", "VipFountain", "VipBanner" },
+}
+-- the VIP daily reward gives these in order (never random)
+Store.VIP_REWARDS = { "RoseGold", "GoldenMushroom", "BlueAura", "Emerald", "GlowPebbles", "PinkAura", "Sunset" }
+Store.VIP_CLAIM_SECONDS = 20 * 3600
+Store.ANT_CASTES = { "Worker", "Scout", "Soldier", "SuperSoldier" }
+-- every ant skin gets snapshot codes 180 + index * 4 + caste
+Store.ANT_SKINS = { "GoldenWorker", "DiamondSoldier", "CrystalGuard", "RoyalBuilder", "ShadowScout", "AncientWarrior", "BlueCrystal", "RoyalFire", "BlackCarpenter", "VIPGold", "RoseGold", "Emerald", "Sunset" }
+Store.SKIN_CODE_BASE = 180
+Store.BASE_DECO_SLOTS = 5
+Store.EXTRA_DECO_SLOTS = 10
+Store.DELIVERY_FOOD = 150
+
+Store.THEMES = {
+	Gold = rgb(255, 200, 90), Ice = rgb(150, 210, 255), Royal = rgb(190, 120, 255),
+	Emerald = rgb(90, 230, 140), Rose = rgb(255, 130, 170), Ember = rgb(255, 110, 50),
+}
+Store.THEME_ORDER = { "Gold", "Ice", "Royal", "Emerald", "Rose", "Ember" }
+Store.EGGS = {
+	Golden = { Color = rgb(255, 210, 80), Material = Enum.Material.Metal },
+	Pearl = { Color = rgb(245, 240, 255), Material = Enum.Material.Glass },
+	Ruby = { Color = rgb(220, 40, 70), Material = Enum.Material.Glass },
+	Emerald = { Color = rgb(50, 200, 110), Material = Enum.Material.Glass },
+	Sapphire = { Color = rgb(60, 110, 255), Material = Enum.Material.Glass },
+}
+Store.EGG_ORDER = { "Golden", "Pearl", "Ruby", "Emerald", "Sapphire" }
+Store.AURAS = {
+	Gold = rgb(255, 210, 90), Blue = rgb(90, 170, 255), Pink = rgb(255, 120, 200),
+	Green = rgb(110, 240, 140), Purple = rgb(170, 110, 255), White = rgb(255, 255, 255),
+}
+Store.AURA_ORDER = { "Gold", "Blue", "Pink", "Green", "Purple", "White" }
+
+for key, d in Store.ITEMS do
+	d.Key = key
+end
+
+-- is a limited item on sale this month?
+function Store.onSale(key: string): boolean
+	local d = Store.ITEMS[key]
+	if not d or d.Reward or d.Vip or (d.Pass and d.Kind ~= "Pass") then
+		return false
+	end
+	if d.Limited then
+		local m = tonumber(os.date("!%m")) or 1
+		return table.find(d.Limited, m) ~= nil
+	end
+	return d.Price ~= nil
+end
+
+-- featured: VIP, the limited item and a weekly pick (same for everyone)
+function Store.featured(): { string }
+	local out = { "VIP" }
+	if Store.onSale("WinterQueen") then
+		table.insert(out, "WinterQueen")
+	end
+	local pool = { "RoyalFire", "DiamondQueen", "RoyalThrone", "DoubleFood", "BlueCrystal", "Waterfall", "GoldenQueen" }
+	local week = math.floor(os.time() / (7 * 86400))
+	for i = 0, 2 do
+		local k = pool[(week + i) % #pool + 1]
+		if not table.find(out, k) then
+			table.insert(out, k)
+		end
+	end
+	table.insert(out, "FoodDelivery")
+	return out
+end
+
+function Store.skinCode(skinKey: string, caste: string): number?
+	local i = table.find(Store.ANT_SKINS, skinKey)
+	local j = table.find(Store.ANT_CASTES, caste)
+	if not i or not j then
+		return nil
+	end
+	return Store.SKIN_CODE_BASE + (i - 1) * 4 + (j - 1)
+end
+
+-- ---------------------------------------------------------------- applying looks
+local BODY = { Mesosoma = true, Pronotum = true, Propodeum = true, Scutellum = true, Head = true, Clypeus = true, Petiole = true, Gaster = true, GasterTip = true, GasterSeg1 = true, GasterSeg2 = true, GasterSeg3 = true, Scutum = true }
+
+local function clearFX(model: Model)
+	for _, d in model:GetDescendants() do
+		if d.Name == "SkinFX" then
+			d:Destroy()
+		end
+	end
+end
+
+-- repaint an ant model with a look; look = nil puts the species colors back
+-- (pass them as fallback). effects = false skips lights and sparkles.
+function Store.applyLook(model: Model, lookKey: string?, fallback, effects: boolean?)
+	local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
+	local look = lookKey and Store.LOOKS[lookKey]
+	clearFX(model)
+	AntRig.recolor(model, look or fallback)
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" and p.Name ~= "Root" and p.Name ~= "Eye" and p.Name ~= "Ocellus" and not p.Name:find("Wing") then
+			if p:GetAttribute("SkinBaseT") == nil then
+				p:SetAttribute("SkinBaseT", p.Transparency)
+			end
+			local baseT = p:GetAttribute("SkinBaseT")
+			p.Material = look and look.Material or Enum.Material.SmoothPlastic
+			p.Reflectance = look and look.Reflectance or 0
+			local t = (look and look.Transparency and BODY[p.Name]) and math.max(baseT, look.Transparency) or baseT
+			p.Transparency = t
+			if p:GetAttribute("BaseT") ~= nil then
+				p:SetAttribute("BaseT", t)
+			end
+		end
+	end
+	if look and effects ~= false then
+		local gaster = model:FindFirstChild("Gaster", true) or model:FindFirstChild("Mesosoma", true)
+		if gaster and look.Glow then
+			local l = Instance.new("PointLight")
+			l.Name = "SkinFX"
+			l.Color = look.Glow
+			l.Brightness = 1.2
+			l.Range = 8
+			l.Parent = gaster
+		end
+		local meso = model:FindFirstChild("Mesosoma", true)
+		if meso and look.Sparkle then
+			local e = Instance.new("ParticleEmitter")
+			e.Name = "SkinFX"
+			e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			e.Color = ColorSequence.new(look.Sparkle)
+			e.LightEmission = 1
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+			e.Lifetime = NumberRange.new(0.6, 1.1)
+			e.Rate = 6
+			e.Speed = NumberRange.new(0.5, 1.5)
+			e.SpreadAngle = Vector2.new(180, 180)
+			e.Parent = meso
+		end
+	end
+end
+
+-- golden crown on the queen's head
+function Store.addCrown(model: Model, color: Color3?)
+	local head = model:FindFirstChild("Head", true) :: BasePart?
+	local old = model:FindFirstChild("Crown", true)
+	if old then
+		old:Destroy()
+	end
+	if not head then
+		return
+	end
+	color = color or rgb(255, 200, 50)
+	local crown = Instance.new("Model")
+	crown.Name = "Crown"
+	local s = head.Size.X / 1.75
+	local top = head.CFrame * CFrame.new(0, head.Size.Y * 0.5, 0)
+	local function part(size: Vector3, cf: CFrame, col: Color3, shape)
+		local p = Instance.new("Part")
+		p.Size = size * s
+		p.CFrame = cf
+		p.Color = col
+		p.Material = Enum.Material.Metal
+		p.Reflectance = 0.3
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Massless = true
+		p.CastShadow = false
+		if shape then
+			p.Shape = shape
+		end
+		p.Parent = crown
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = head
+		w.Part1 = p
+		w.Parent = p
+		return p
+	end
+	part(Vector3.new(0.3, 1.3, 1.3), top * CFrame.Angles(0, 0, math.rad(90)), color, Enum.PartType.Cylinder)
+	for i = 0, 4 do
+		local a = i / 5 * math.pi * 2
+		part(Vector3.new(0.22, 0.55, 0.22), top * CFrame.new(math.cos(a) * 0.55 * s, 0.4 * s, math.sin(a) * 0.55 * s), color)
+		part(Vector3.new(0.16, 0.16, 0.16), top * CFrame.new(math.cos(a) * 0.55 * s, 0.72 * s, math.sin(a) * 0.55 * s), i % 2 == 0 and rgb(230, 40, 70) or rgb(70, 170, 255), Enum.PartType.Ball)
+	end
+	crown.Parent = model
+end
+
+function Store.removeCrown(model: Model)
+	local old = model:FindFirstChild("Crown", true)
+	if old then
+		old:Destroy()
+	end
+end
+
+function Store.setAura(model: Model, auraKey: string?)
+	local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+	local old = model:FindFirstChild("AuraFX", true)
+	while old do
+		old:Destroy()
+		old = model:FindFirstChild("AuraFX", true)
+	end
+	local col = auraKey and Store.AURAS[auraKey]
+	if not root or not col then
+		return
+	end
+	local l = Instance.new("PointLight")
+	l.Name = "AuraFX"
+	l.Color = col
+	l.Brightness = 2
+	l.Range = 14
+	l.Parent = root
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "AuraFX"
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new(col)
+	e.LightEmission = 1
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+	e.Transparency = NumberSequence.new(0.2, 1)
+	e.Lifetime = NumberRange.new(1, 1.6)
+	e.Rate = 10
+	e.Speed = NumberRange.new(0.3, 1)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Parent = root
+end
+
+-- ---------------------------------------------------------------- decorations
+-- Each builder returns a Model whose pivot sits on the floor at its center.
+local function mk(parent: Instance, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material?, shape: Enum.PartType?, alpha: number?): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = mat or Enum.Material.SmoothPlastic
+	if shape then
+		p.Shape = shape
+	end
+	if alpha then
+		p.Transparency = alpha
+	end
+	p.Parent = parent
+	return p
+end
+
+local function light(parent: Instance, color: Color3, range: number, brightness: number?)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range
+	l.Brightness = brightness or 1.2
+	l.Parent = parent
+	return l
+end
+
+local CYL = Enum.PartType.Cylinder
+local BALL = Enum.PartType.Ball
+local UP = CFrame.Angles(0, 0, math.rad(90)) -- turns a cylinder upright
+local GOLD = rgb(240, 190, 60)
+
+local BUILDERS = {}
+BUILDERS.CrystalCluster = function(m)
+	local col = rgb(120, 230, 255)
+	local spots = { { 0, 0, 0, 1.3, 0 }, { 1.6, 0, 0.4, 0.9, -20 }, { -1.4, 0, 0.6, 1.0, 18 }, { 0.5, 0, -1.4, 0.8, 12 }, { -0.6, 0, 1.6, 0.7, -14 } }
+	for _, s in spots do
+		local h = 4 * s[4]
+		local base = CFrame.new(s[1], 0, s[3]) * CFrame.Angles(math.rad(s[5]), 0, math.rad(s[5] * 0.7))
+		mk(m, Vector3.new(0.9 * s[4], h, 0.9 * s[4]), base * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, math.rad(45), 0), col, Enum.Material.Glass, nil, 0.15)
+		mk(m, Vector3.new(0.5 * s[4], 0.8 * s[4], 0.5 * s[4]), base * CFrame.new(0, h + 0.2, 0) * CFrame.Angles(math.rad(45), math.rad(45), 0), col, Enum.Material.Neon)
+	end
+	mk(m, Vector3.new(0.6, 4.6, 4.6), CFrame.new(0, 0.3, 0) * UP, rgb(80, 70, 70), Enum.Material.Slate, CYL)
+	light(m:GetChildren()[2], col, 22, 1.6)
+end
+BUILDERS.GoldenDecor = function(m)
+	mk(m, Vector3.new(2.6, 2.6, 2.6), CFrame.new(0, 1.6, 0), GOLD, Enum.Material.Metal, BALL).Reflectance = 0.3
+	mk(m, Vector3.new(1.6, 1.4, 1.4), CFrame.new(0, 3.1, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	mk(m, Vector3.new(0.4, 2.0, 2.0), CFrame.new(0, 3.9, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	mk(m, Vector3.new(0.4, 1.8, 1.8), CFrame.new(0, 0.2, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	for i = 1, 14 do
+		local a = i * 2.4
+		local r = 2.2 + (i % 3) * 0.5
+		mk(m, Vector3.new(0.18, 0.8, 0.8), CFrame.new(math.cos(a) * r, 0.1 + (i % 4) * 0.12, math.sin(a) * r) * CFrame.Angles(math.rad(i * 9), 0, math.rad(90 + i * 7)), GOLD, Enum.Material.Metal, CYL)
+	end
+	light(m:GetChildren()[1], rgb(255, 210, 120), 14, 1)
+end
+BUILDERS.PremiumLights = function(m)
+	for i, x in { -2.5, 0, 2.5 } do
+		local h = 3 + (i % 2) * 1.2
+		mk(m, Vector3.new(h, 0.25, 0.25), CFrame.new(x, h / 2, 0) * UP, rgb(70, 50, 40), Enum.Material.Wood, CYL)
+		local orb = mk(m, Vector3.new(1.1, 1.1, 1.1), CFrame.new(x, h + 0.4, 0), rgb(255, 226, 150), Enum.Material.Neon, BALL)
+		mk(m, Vector3.new(1.6, 1.6, 1.6), CFrame.new(x, h + 0.4, 0), rgb(255, 210, 120), Enum.Material.Glass, BALL, 0.7)
+		light(orb, rgb(255, 214, 140), 16, 1.3)
+	end
+end
+BUILDERS.RoyalThrone = function(m)
+	mk(m, Vector3.new(4, 0.15, 9), CFrame.new(0, 0.08, 1.5), rgb(170, 20, 40), Enum.Material.Fabric)
+	mk(m, Vector3.new(4.2, 0.2, 0.3), CFrame.new(0, 0.1, 6), GOLD, Enum.Material.Metal)
+	mk(m, Vector3.new(3.4, 1.4, 2.6), CFrame.new(0, 0.7, -2), GOLD, Enum.Material.Metal)
+	mk(m, Vector3.new(3.2, 0.5, 2.4), CFrame.new(0, 1.6, -2), rgb(160, 20, 40), Enum.Material.Fabric)
+	mk(m, Vector3.new(3.4, 4.4, 0.5), CFrame.new(0, 3.2, -3.1), GOLD, Enum.Material.Metal)
+	mk(m, Vector3.new(2.6, 3.4, 0.2), CFrame.new(0, 3.2, -2.8), rgb(160, 20, 40), Enum.Material.Fabric)
+	mk(m, Vector3.new(0.9, 0.9, 0.9), CFrame.new(0, 5.6, -3.1), rgb(230, 40, 70), Enum.Material.Neon, BALL)
+	for _, x in { -1.6, 1.6 } do
+		mk(m, Vector3.new(0.5, 0.5, 2.6), CFrame.new(x, 2.1, -2), GOLD, Enum.Material.Metal)
+		mk(m, Vector3.new(6, 0.8, 0.8), CFrame.new(x * 2.4, 3, 1) * UP, rgb(235, 225, 205), Enum.Material.Marble, CYL)
+		local cap = mk(m, Vector3.new(1.3, 0.4, 1.3), CFrame.new(x * 2.4, 6.1, 1), GOLD, Enum.Material.Metal)
+		light(cap, rgb(255, 210, 140), 14, 1)
+	end
+end
+BUILDERS.Waterfall = function(m)
+	local rock = rgb(90, 84, 80)
+	mk(m, Vector3.new(6, 7, 1.8), CFrame.new(0, 3.5, -2.4), rock, Enum.Material.Slate)
+	mk(m, Vector3.new(2, 5, 2), CFrame.new(-2.8, 2.5, -1.6) * CFrame.Angles(0, 0.3, 0.1), rock, Enum.Material.Slate)
+	mk(m, Vector3.new(2, 4, 2), CFrame.new(2.8, 2, -1.6) * CFrame.Angles(0, -0.3, -0.1), rock, Enum.Material.Slate)
+	local water = mk(m, Vector3.new(2.2, 6.4, 0.25), CFrame.new(0, 3.6, -1.35), rgb(120, 200, 255), Enum.Material.Glass, nil, 0.3)
+	mk(m, Vector3.new(0.6, 6.4, 0.2), CFrame.new(-0.5, 3.6, -1.25), rgb(220, 245, 255), Enum.Material.Neon, nil, 0.6)
+	mk(m, Vector3.new(0.6, 5.4, 4.4), CFrame.new(0, 0.3, 0.4) * UP, rgb(60, 150, 220), Enum.Material.Glass, CYL, 0.25)
+	mk(m, Vector3.new(0.4, 6, 5), CFrame.new(0, 0.15, 0.4) * UP, rock, Enum.Material.Slate, CYL)
+	light(water, rgb(140, 210, 255), 16, 1)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Color = ColorSequence.new(rgb(230, 245, 255))
+	e.Transparency = NumberSequence.new(0.6, 1)
+	e.Size = NumberSequence.new(0.8, 2)
+	e.Lifetime = NumberRange.new(0.8, 1.4)
+	e.Rate = 8
+	e.Speed = NumberRange.new(0.5, 1.2)
+	e.Parent = water
+end
+BUILDERS.AncientStone = function(m)
+	local stone = rgb(150, 140, 120)
+	local moss = rgb(80, 120, 60)
+	for _, x in { -3.2, 3.2 } do
+		mk(m, Vector3.new(1.6, 0.6, 1.6), CFrame.new(x, 0.3, 0), stone, Enum.Material.Cobblestone)
+		mk(m, Vector3.new(1.2, 6, 1.2), CFrame.new(x, 3.6, 0), stone, Enum.Material.Slate)
+		mk(m, Vector3.new(1.25, 1.4, 1.25), CFrame.new(x, 2, 0), moss, Enum.Material.Grass, nil, 0.1)
+	end
+	mk(m, Vector3.new(8.4, 1.2, 1.8), CFrame.new(0, 7.2, 0), stone, Enum.Material.Cobblestone)
+	mk(m, Vector3.new(8.6, 0.35, 1.9), CFrame.new(0, 7.9, 0), moss, Enum.Material.Grass)
+	local rune = mk(m, Vector3.new(1, 1, 0.1), CFrame.new(0, 7.2, 0.92), rgb(90, 230, 200), Enum.Material.Neon)
+	light(rune, rgb(90, 230, 200), 12, 1)
+	mk(m, Vector3.new(2, 0.8, 1.4), CFrame.new(1.2, 0.4, 2.2) * CFrame.Angles(0, 0.6, 0.2), stone, Enum.Material.Slate)
+end
+BUILDERS.GoldenStatue = function(m)
+	mk(m, Vector3.new(3.6, 1.2, 3.6), CFrame.new(0, 0.6, 0), rgb(235, 225, 205), Enum.Material.Marble)
+	mk(m, Vector3.new(3.8, 0.2, 3.8), CFrame.new(0, 1.25, 0), GOLD, Enum.Material.Metal)
+	local AntRig = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("AntRig"))
+	local ok, q = pcall(AntRig.build, { caste = "Queen", scale = 0.55, colors = Store.LOOKS.Golden })
+	if ok and q then
+		for _, d in q:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanQuery = false
+				d.CanTouch = false
+				d.Material = Enum.Material.Metal
+				d.Reflectance = 0.3
+			elseif d:IsA("JointInstance") or d:IsA("Humanoid") then
+				d:Destroy()
+			end
+		end
+		local _, size = q:GetBoundingBox()
+		q:PivotTo(CFrame.new(0, 1.35 + size.Y / 2, 0) * CFrame.Angles(0, math.rad(180), 0))
+		for _, d in q:GetChildren() do
+			d.Parent = m
+		end
+		q:Destroy()
+	end
+	light(m:GetChildren()[2], rgb(255, 220, 140), 14, 1.2)
+end
+BUILDERS.VipFountain = function(m)
+	mk(m, Vector3.new(0.8, 5.6, 5.6), CFrame.new(0, 0.4, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	mk(m, Vector3.new(0.3, 4.8, 4.8), CFrame.new(0, 0.75, 0) * UP, rgb(90, 180, 255), Enum.Material.Glass, CYL, 0.2)
+	mk(m, Vector3.new(3, 0.8, 0.8), CFrame.new(0, 2, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	mk(m, Vector3.new(0.4, 2.4, 2.4), CFrame.new(0, 3.5, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+	local top = mk(m, Vector3.new(1, 1, 1), CFrame.new(0, 4.1, 0), rgb(160, 220, 255), Enum.Material.Neon, BALL)
+	for i = 0, 5 do
+		local a = i / 6 * math.pi * 2
+		mk(m, Vector3.new(0.25, 2.4, 0.25), CFrame.new(math.cos(a) * 0.9, 2.6, math.sin(a) * 0.9) * CFrame.Angles(math.sin(a) * 0.5, 0, -math.cos(a) * 0.5), rgb(170, 225, 255), Enum.Material.Glass, nil, 0.3)
+	end
+	light(top, rgb(160, 220, 255), 14, 1.2)
+end
+BUILDERS.VipBanner = function(m)
+	for _, x in { -2.5, 2.5 } do
+		mk(m, Vector3.new(7, 0.3, 0.3), CFrame.new(x, 3.5, 0) * UP, GOLD, Enum.Material.Metal, CYL)
+		mk(m, Vector3.new(0.6, 0.6, 0.6), CFrame.new(x, 7.2, 0), GOLD, Enum.Material.Metal, BALL)
+		mk(m, Vector3.new(1.8, 3.4, 0.1), CFrame.new(x + (x < 0 and 1 or -1) * 0.1, 5, 0.25), rgb(150, 20, 40), Enum.Material.Fabric)
+		local emblem = mk(m, Vector3.new(0.8, 0.8, 0.12), CFrame.new(x + (x < 0 and 1 or -1) * 0.1, 5.2, 0.32), GOLD, Enum.Material.Neon)
+		light(emblem, rgb(255, 200, 120), 8, 0.6)
+	end
+end
+BUILDERS.GoldenMushroom = function(m)
+	mk(m, Vector3.new(2.4, 0.8, 0.8), CFrame.new(0, 1.2, 0) * UP, rgb(250, 240, 210), Enum.Material.SmoothPlastic, CYL)
+	local cap = mk(m, Vector3.new(3.2, 1.6, 3.2), CFrame.new(0, 2.6, 0), GOLD, Enum.Material.Neon, BALL)
+	mk(m, Vector3.new(3.4, 0.6, 3.4), CFrame.new(0, 2.2, 0) * UP * CFrame.Angles(0, 0, 0), rgb(200, 150, 40), Enum.Material.Metal, CYL)
+	light(cap, rgb(255, 210, 100), 14, 1.2)
+end
+BUILDERS.GlowPebbles = function(m)
+	local cols = { rgb(120, 230, 255), rgb(255, 160, 220), rgb(170, 255, 140), rgb(255, 220, 120) }
+	for i = 1, 9 do
+		local a = i * 2.2
+		local r = 0.6 + (i % 3) * 0.9
+		local s = 0.5 + (i % 3) * 0.25
+		local p = mk(m, Vector3.new(s, s * 0.7, s), CFrame.new(math.cos(a) * r, s * 0.3, math.sin(a) * r), cols[i % 4 + 1], Enum.Material.Neon, BALL)
+		if i % 3 == 0 then
+			light(p, cols[i % 4 + 1], 8, 0.8)
+		end
+	end
+end
+
+-- nest entrance arch (also used as the shop preview)
+local function arch(m, gold: boolean)
+	local col = gold and GOLD or rgb(150, 140, 120)
+	local mat = gold and Enum.Material.Metal or Enum.Material.Cobblestone
+	for _, x in { -3.4, 3.4 } do
+		mk(m, Vector3.new(1, 5, 1), CFrame.new(x, 2.5, 0), col, mat)
+		local lamp = mk(m, Vector3.new(0.7, 0.9, 0.7), CFrame.new(x, 5.4, 0), gold and rgb(255, 240, 200) or rgb(255, 200, 120), Enum.Material.Neon)
+		light(lamp, gold and rgb(255, 220, 140) or rgb(255, 190, 110), 14, 1)
+	end
+	for i = 0, 6 do
+		local a = math.pi * i / 6
+		mk(m, Vector3.new(1.1, 0.9, 1.1), CFrame.new(math.cos(a) * 3.4, 5 + math.sin(a) * 2, 0) * CFrame.Angles(0, 0, a), col, mat)
+	end
+	if gold then
+		mk(m, Vector3.new(1.4, 1.4, 0.2), CFrame.new(0, 7.3, 0.5), rgb(230, 40, 70), Enum.Material.Neon)
+	end
+end
+BUILDERS.PremiumEntrance = function(m)
+	arch(m, false)
+end
+BUILDERS.VipEntrance = function(m)
+	arch(m, true)
+end
+
+function Store.buildDeco(key: string): Model?
+	local f = BUILDERS[key]
+	if not f then
+		return nil
+	end
+	local m = Instance.new("Model")
+	m.Name = "Deco_" .. key
+	f(m)
+	m.WorldPivot = CFrame.new()
+	return m
+end
+
+return Store
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBXB5B0E2A3581241B1BF930DEEF8475497"><Properties><string name="Name">EmpireClient</string></Properties><Item class="ModuleScript" referent="RBXF640C5D2EB3E44A499B767B0FE8B73A9"><Properties><string name="Name">CameraController</string><ProtectedString name="Source"><![CDATA[-- CameraController: Fortnite-style third-person camera that follows the
 -- queen from behind, over the shoulder. Works above ground and inside
 -- tunnels (pulls in when walls are close so the queen stays visible).
 local Players = game:GetService("Players")
@@ -1773,7 +2354,7 @@ function Cam.snapBehind(char: Model)
 end
 
 return Cam
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD2B1A0DB485C4C1194A44CACED4249B6"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX16636CC870FD42BDAB8C9B1AD35A3A9A"><Properties><string name="Name">Animator</string><ProtectedString name="Source"><![CDATA[-- Animator: procedural animation for every ant rig the client can see.
 -- Tripod gait (3 legs move while 3 hold), antennae sweeping, mandibles,
 -- head bob, digging scrapes, egg-laying gaster bend. Nearby ants only.
 local RunService = game:GetService("RunService")
@@ -2027,7 +2608,7 @@ function Animator.start()
 end
 
 return Animator
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCE812862760E4CB0BA25A66AF6BD9C7A"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4C3E96E39AD44D6F85715A5767D294E3"><Properties><string name="Name">AntRenderer</string><ProtectedString name="Source"><![CDATA[-- AntRenderer: draws every creature from server snapshots: your ants, helper
 -- queens, princesses, rival ants, raiders, backyard bugs and flying queens.
 -- Near ones get a full jointed, animated rig; far ones a cheap single shape.
 -- Rigs are pooled so thousands of hatch/despawn events stay cheap.
@@ -2035,6 +2616,7 @@ local RunService = game:GetService("RunService")
 
 local Renderer = {}
 local AntRig, Config, Animator
+local Store = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Store"))
 
 local NEAR, FAR = 120, 135 -- hysteresis between full rig and LOD shape
 local Settings = require(script.Parent:WaitForChild("Settings"))
@@ -2123,6 +2705,10 @@ local function buildRig(code: number): Model
 	else
 		local sp = Config.SPECIES[d.Species] or Config.SPECIES.Garden
 		m = AntRig.build({ caste = d.Caste, scale = d.Scale, colors = sp, shape = sp.Shape, wings = d.Wings })
+		if d.Skin then
+			-- premium look (no lights or sparkles: dozens of ants would be slow)
+			Store.applyLook(m, d.Skin, sp, false)
+		end
 		if d.Rival then
 			healthBar(m, 3.2 * d.Scale / 0.42).Enabled = false
 		end
@@ -2182,7 +2768,9 @@ local function acquireLod(scale: number, color: Color3): Part
 end
 
 local function lodColor(d): Color3
-	if d.Species then
+	if d.Skin and Store.LOOKS[d.Skin] then
+		return Store.LOOKS[d.Skin].Body
+	elseif d.Species then
 		return (Config.SPECIES[d.Species] or Config.SPECIES.Garden).Body
 	elseif d.Name == "Grasshopper" or d.Name == "Caterpillar" then
 		return Color3.fromRGB(110, 160, 64)
@@ -2452,7 +3040,7 @@ function Renderer.start(deps)
 end
 
 return Renderer
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX16BBD194B02848DF97BD88E58D9260D8"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEA2129F7A4124447B06E70ED933F3638"><Properties><string name="Name">Effects</string><ProtectedString name="Source"><![CDATA[-- Effects: soil dust and falling dirt crumbs where ants dig, a gentle wind
 -- sway for the giant grass blades near the camera, sparkles for underground
 -- discoveries, and the weather (rain, storms with thunder and lightning,
 -- wind, heat, cold and fog) read from the server's workspace attributes.
@@ -2890,7 +3478,7 @@ function Effects.startWeather(cam)
 end
 
 return Effects
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE92C3E483BCB4619B5E20630A61D746E"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2E494DFCE78B4E06AAEAF73EEE332FC2"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- Controls: queen movement extras on top of Roblox walking.
 -- Hold Dig (F) = dig continuously toward where the camera looks; the queen
 -- pushes into the tunnel as it opens. R = dig size. Space = climb walls.
 -- Shift = run. E = interact (lay eggs / make chambers / bite / welcome a
@@ -3297,7 +3885,7 @@ function Controls.start(d)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD02F287C037F446484591754BB425FC1"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD6DDA9DF362E4822B10F203C4151803E"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI: HUD, goals, toasts, colony menu (Tab), chamber picker (E), map (M)
 -- and touch buttons. Built in code so every value is live.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -3445,7 +4033,7 @@ function UI.getState()
 end
 
 function UI.isMenuOpen(): boolean
-	return openPanel ~= nil
+	return openPanel ~= nil or (UI.storeOpen ~= nil and UI.storeOpen())
 end
 
 -- ---------------------------------------------------------------- toasts
@@ -3808,6 +4396,12 @@ local function closePanels()
 	Cam.setMenuOpen(false)
 end
 
+function UI.closeMenus()
+	if openPanel then
+		closePanels()
+	end
+end
+
 local function panel(name: string, title: string, w: number, h: number)
 	local f = new("Frame", {
 		Parent = gui,
@@ -4099,66 +4693,18 @@ local function renderColonyTab()
 			})
 		end
 	elseif colonyTab == "Shop" then
-		text({ Parent = body, LayoutOrder = 1, Text = state.free and "Everything in the shop is FREE for you!" or "Grow your empire faster with Robux.", TextColor3 = state.free and GOOD or SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
-		local function price(d)
-			return state.free and "FREE" or ("R$ " .. d.Price)
-		end
-		local function buy(key, room)
-			Net.get("Interact"):FireServer("ShopBuy", { key = key, room = room })
-		end
-		for i, key in Config.SHOP_ORDER do
-			local d = Config.SHOP[key]
-			local c = card(body, i + 1, key == "SuperSoldiers" and not (state.passes and state.passes.SuperSoldiers))
-			text({ Parent = c, Text = d.Display .. "   " .. price(d), TextSize = 18, FontFace = F_BOLD, ZIndex = 12 })
-			text({ Parent = c, Text = d.Desc, TextColor3 = SUB, ZIndex = 12 })
-			local label = state.free and "Get it free" or ("Buy  R$ " .. d.Price)
-			if key == "SuperSoldiers" then
-				if state.passes and state.passes.SuperSoldiers then
-					text({ Parent = c, Text = "Unlocked! Pick Super soldier in the Eggs tab (colony level " .. Config.CASTES.SuperSoldier.Level .. ").", TextColor3 = GOOD, ZIndex = 12 })
-				else
-					button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-						buy(key)
-					end)
-				end
-			elseif key == "OrderRoom" then
-				if state.project and state.projectOrdered then
-					text({ Parent = c, Text = string.format("Digging your %s: %d%% done.%s", Config.CHAMBERS[state.project.type].Display, math.floor(state.project.progress * 100), (state.orderQueue or 0) > 0 and (" " .. state.orderQueue .. " more ordered.") or ""), TextColor3 = GOOD, ZIndex = 12 })
-				end
-				local counts = {}
-				for _, ch in state.chambers do
-					counts[ch.type] = (counts[ch.type] or 0) + 1
-				end
-				local grid = new("Frame", { Parent = c, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 12 }, {
-					new("UIGridLayout", { CellSize = UDim2.new(0.5, -6, 0, 44), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
-				})
-				for j, room in Config.SHOP_ROOMS do
-					local rd = Config.CHAMBERS[room]
-					local full = (counts[room] or 0) >= rd.Max
-					local b = button({ Parent = grid, LayoutOrder = j, Text = string.format("%s  %d/%d", rd.Display, counts[room] or 0, rd.Max), TextSize = 14, ZIndex = 13 }, function()
-						if not full then
-							buy(key, room)
-						end
-					end)
-					if full then
-						b.TextTransparency = 0.5
-						b.AutoButtonColor = false
-					end
-				end
-			elseif key == "HelperQueen" then
-				text({ Parent = c, Text = string.format("Helper queens: %d / %d", state.helperQueens or 0, Config.FLIGHT.MaxHelperQueens), TextColor3 = SUB, ZIndex = 12 })
-				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-					buy(key)
-				end)
-			elseif key == "EggBoost" then
-				local left = boostEnd - os.clock()
-				if left > 0 then
-					text({ Parent = c, Text = string.format("Active: %d:%02d left. Buying again adds 10 more minutes.", math.floor(left / 60), math.floor(left % 60)), TextColor3 = GOOD, ZIndex = 12 })
-				end
-				button({ Parent = c, Text = label, Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
-					buy(key)
-				end)
+		text({ Parent = body, LayoutOrder = 1, Text = "The Empire Shop has queen skins, golden ants, nest decorations, boosts, game passes and VIP.", TextColor3 = SUB, TextSize = 16, FontFace = F_BOLD, ZIndex = 11 })
+		local row = new("Frame", { Parent = body, LayoutOrder = 2, Size = UDim2.new(1, -8, 0, 50), BackgroundTransparency = 1, ZIndex = 11 }, { list(8, true) })
+		button({ Parent = row, Text = "Open the Shop (B)", Size = UDim2.fromOffset(200, 48), BackgroundColor3 = GREEN, ZIndex = 12 }, function()
+			if UI.openStore then
+				UI.openStore("Shop")
 			end
-		end
+		end)
+		button({ Parent = row, Text = "My Items", Size = UDim2.fromOffset(140, 48), ZIndex = 12 }, function()
+			if UI.openStore then
+				UI.openStore("Inventory")
+			end
+		end)
 	elseif colonyTab == "Upgrades" then
 		text({ Parent = body, LayoutOrder = 1, Text = state.level >= 3 and "Spend food to make your colony stronger:" or "Upgrades unlock at colony level 3 (12 ants).", TextColor3 = state.level >= 3 and SUB or WARN, ZIndex = 11 })
 		local order = 2
@@ -4830,7 +5376,7 @@ function UI.start(deps)
 end
 
 return UI
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5265925B439B48F6B8B25BD68820CE7A"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7DC41AEDD45F4E01A97CD297034F149E"><Properties><string name="Name">Settings</string><ProtectedString name="Source"><![CDATA[-- Settings: the player's own choices (graphics level, camera speed, sound
 -- volume). Every client module reads them from here; they are saved with
 -- the colony so they come back next time.
 local UserInputService = game:GetService("UserInputService")
@@ -4899,7 +5445,1314 @@ function Settings.load(saved, netModule)
 end
 
 return Settings
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXAEF5F608394E4BFDA2C2F0330C9A5118"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBXDB504A0663C24E9180FD22CDF4E68451"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBXB85A14E039874E619FA56BEEEF98421E"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD31176ECEBF6431D9DA5954CE25B97B0"><Properties><string name="Name">StoreUI</string><ProtectedString name="Source"><![CDATA[-- StoreUI: the premium Robux shop, the inventory and the VIP page, plus the
+-- SHOP / ITEMS / VIP buttons and boost timers on the HUD.
+-- Everything here only shows and asks; the server checks and grants.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local TextChatService = game:GetService("TextChatService")
+
+local shared = ReplicatedStorage:WaitForChild("Empire")
+local Store = require(shared:WaitForChild("Store"))
+local AntRig = require(shared:WaitForChild("AntRig"))
+
+local StoreUI = {}
+local player = Players.LocalPlayer
+local Config, Net, Cam, UI
+
+local gui: ScreenGui
+local refs = {}
+local state = nil -- latest colony state (has .store)
+local openWin = nil -- "Shop" | "Inventory" | "VIP" | nil
+local category = "Featured"
+local selected = nil -- item key shown in the detail pane
+local invTab = "Queen"
+local preview = { model = nil, yaw = 0, dragging = false, lastX = 0 }
+local seenOwn = nil -- owned keys we already celebrated
+local lastBoost = { food = 0, build = 0 }
+local foodSamples = {} -- { t, food, born, kills } for premium stats
+
+-- ---------------------------------------------------------------- palette
+local FOREST = Color3.fromRGB(14, 34, 22)
+local FOREST2 = Color3.fromRGB(22, 52, 32)
+local FOREST3 = Color3.fromRGB(32, 72, 44)
+local GOLD = Color3.fromRGB(255, 200, 70)
+local GOLD2 = Color3.fromRGB(214, 150, 40)
+local TEXT = Color3.fromRGB(248, 242, 226)
+local SUB = Color3.fromRGB(190, 210, 190)
+local GOOD = Color3.fromRGB(120, 230, 120)
+local RED = Color3.fromRGB(230, 70, 70)
+local F_REG = Font.fromEnum(Enum.Font.BuilderSans)
+local F_BOLD = Font.fromEnum(Enum.Font.BuilderSansBold)
+local F_HEAVY = Font.fromEnum(Enum.Font.FredokaOne)
+
+local BADGE_COLOR = {
+	LIMITED = Color3.fromRGB(80, 170, 255), NEW = Color3.fromRGB(90, 210, 110), BEST = Color3.fromRGB(255, 120, 60),
+	HOT = Color3.fromRGB(240, 70, 60), RARE = Color3.fromRGB(170, 100, 255), VIP = GOLD, POPULAR = Color3.fromRGB(255, 150, 200),
+}
+
+-- ---------------------------------------------------------------- tiny builders
+local function new(class: string, props, children)
+	local o = Instance.new(class)
+	for k, v in props do
+		if k ~= "Parent" then
+			o[k] = v
+		end
+	end
+	for _, c in children or {} do
+		c.Parent = o
+	end
+	if props.Parent then
+		o.Parent = props.Parent
+	end
+	return o
+end
+local function corner(r: number)
+	return new("UICorner", { CornerRadius = UDim.new(0, r) })
+end
+local function stroke(color: Color3?, t: number?, th: number?)
+	return new("UIStroke", { Color = color or GOLD, Transparency = t or 0.2, Thickness = th or 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+local function pad(p: number)
+	return new("UIPadding", { PaddingLeft = UDim.new(0, p), PaddingRight = UDim.new(0, p), PaddingTop = UDim.new(0, p), PaddingBottom = UDim.new(0, p) })
+end
+local function vlist(spacing: number, align)
+	return new("UIListLayout", { Padding = UDim.new(0, spacing), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = align or Enum.HorizontalAlignment.Left })
+end
+local function label(props)
+	local base = { BackgroundTransparency = 1, TextColor3 = TEXT, FontFace = F_REG, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y }
+	for k, v in props do
+		base[k] = v
+	end
+	return new("TextLabel", base)
+end
+local function gradient(a: Color3, b: Color3, rot: number?)
+	return new("UIGradient", { Color = ColorSequence.new(a, b), Rotation = rot or 90 })
+end
+local function btn(props, onClick)
+	local base = { BackgroundColor3 = FOREST3, TextColor3 = TEXT, FontFace = F_BOLD, TextSize = 16, AutoButtonColor = true, Size = UDim2.fromOffset(140, 44) }
+	for k, v in props do
+		base[k] = v
+	end
+	local gold = props.Gold
+	base.Gold = nil
+	if gold then
+		base.BackgroundColor3 = GOLD
+		base.TextColor3 = Color3.fromRGB(50, 30, 6)
+	end
+	local b = new("TextButton", base, { corner(10), stroke(gold and Color3.fromRGB(255, 240, 170) or GOLD, gold and 0.1 or 0.55, 2) })
+	if gold then
+		gradient(Color3.fromRGB(255, 226, 120), GOLD2).Parent = b
+	end
+	if onClick then
+		b.Activated:Connect(function()
+			local s = b:FindFirstChildOfClass("UIScale") or new("UIScale", { Parent = b })
+			s.Scale = 0.92
+			TweenService:Create(s, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			onClick()
+		end)
+	end
+	return b
+end
+local function clear(f: Instance)
+	for _, c in f:GetChildren() do
+		if not c:IsA("UIListLayout") and not c:IsA("UIGridLayout") and not c:IsA("UIPadding") then
+			c:Destroy()
+		end
+	end
+end
+
+local function sound(kind: string)
+	local ids = { buy = "rbxasset://sounds/electronicpingshort.wav", open = "rbxasset://sounds/switch.wav", unlock = "rbxasset://sounds/victory.wav" }
+	local s = Instance.new("Sound")
+	s.SoundId = ids[kind] or ids.open
+	s.Volume = kind == "unlock" and 0.5 or 0.35
+	s.Parent = SoundService
+	s:Play()
+	s.Ended:Once(function()
+		s:Destroy()
+	end)
+	task.delay(4, function()
+		if s.Parent then
+			s:Destroy()
+		end
+	end)
+end
+
+-- ---------------------------------------------------------------- state helpers
+local function S()
+	return state and state.store
+end
+local function owns(key: string): boolean
+	local s = S()
+	return s ~= nil and table.find(s.own, key) ~= nil
+end
+local function isFree(): boolean
+	local s = S()
+	return s ~= nil and s.free == true
+end
+local function fmtTime(sec: number): string
+	sec = math.max(0, math.floor(sec))
+	if sec >= 3600 then
+		return string.format("%dh %02dm", sec // 3600, (sec % 3600) // 60)
+	end
+	return string.format("%d:%02d", sec // 60, sec % 60)
+end
+local function priceText(d): string
+	if isFree() then
+		return "FREE"
+	end
+	return d.Price and ("R$ " .. d.Price) or ""
+end
+
+-- what color an item's icon uses
+local function itemColor(d): (Color3, Color3)
+	local look = d.Look and Store.LOOKS[d.Look]
+	if look then
+		return look.Body, look.Gaster
+	end
+	local k = d.Kind
+	if k == "Deco" or k == "Entrance" then
+		return Color3.fromRGB(110, 90, 60), GOLD
+	elseif k == "Pass" then
+		return Color3.fromRGB(60, 120, 220), GOLD
+	elseif k == "Boost" or k == "EggBoost" then
+		return Color3.fromRGB(240, 120, 40), GOLD
+	elseif k == "Delivery" then
+		return Color3.fromRGB(200, 70, 60), Color3.fromRGB(255, 200, 120)
+	elseif k == "Recovery" then
+		return Color3.fromRGB(60, 200, 120), TEXT
+	end
+	return FOREST3, GOLD
+end
+
+local GLYPH = {
+	DoubleFood = "2x", DoubleBuild = "2x", FoodBoost = "2x", BuildBoost = "2x", SuperSoldiers = "S", VIPColony = "VIP", VIP = "VIP",
+	ExtraQueen = "Q", VIPDecor = "VIP", PremiumStats = "%", FoodDelivery = "+150", Recovery = "+HP", EggBoost = "x2", OrderRoom = "R",
+	HelperQueen = "Q", DecoSlots = "+10", LightThemes = "Aa", EggBundle = "O", VipCrown = "C",
+}
+
+-- the round icon on a card (skins show a little ant silhouette in its colors)
+local function icon(parent: Instance, d, size: number)
+	local a, b = itemColor(d)
+	local holder = new("Frame", { Parent = parent, Size = UDim2.fromOffset(size, size), BackgroundColor3 = a }, { corner(size // 2), stroke(GOLD, 0.35, 2), gradient(a, b, 135) })
+	if d.Look then
+		-- three blobs = an ant from above
+		for i, s in { 0.24, 0.2, 0.32 } do
+			new("Frame", {
+				Parent = holder,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.22 + (i - 1) * 0.25),
+				Size = UDim2.fromScale(s, s * (i == 3 and 1.25 or 1)),
+				BackgroundColor3 = i == 3 and b or a:Lerp(Color3.new(0, 0, 0), 0.25),
+			}, { corner(size), stroke(Color3.new(1, 1, 1), 0.6, 1) })
+		end
+	else
+		label({ Parent = holder, Size = UDim2.fromScale(1, 1), AutomaticSize = Enum.AutomaticSize.None, Text = GLYPH[d.Key] or string.upper(d.Name:sub(1, 1)), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, FontFace = F_HEAVY, TextSize = size * 0.36, TextColor3 = TEXT, TextStrokeTransparency = 0.4 })
+	end
+	return holder
+end
+
+local function badge(parent: Instance, text: string, color: Color3)
+	local b = label({
+		Parent = parent,
+		Text = text,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = UDim2.fromOffset(0, 0),
+		Position = UDim2.fromOffset(6, 6),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = color,
+		TextColor3 = Color3.fromRGB(20, 14, 8),
+		FontFace = F_BOLD,
+		TextSize = 12,
+		ZIndex = 5,
+	})
+	corner(6).Parent = b
+	new("UIPadding", { Parent = b, PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 2) })
+	return b
+end
+
+-- ---------------------------------------------------------------- 3D preview
+local function stopPreview()
+	if preview.model then
+		preview.model:Destroy()
+		preview.model = nil
+	end
+	preview.key = nil
+end
+
+-- equip / unequip an ant look on every caste it covers (one request)
+local function antButton(parent: Instance, d, size: UDim2?)
+	local s = state.store
+	local on = s.eq["ant_" .. d.Castes[1]] == d.Key
+	return btn({ Parent = parent, Text = on and "EQUIPPED" or "EQUIP", Size = size or UDim2.fromOffset(160, 44), BackgroundColor3 = on and FOREST3 or Color3.fromRGB(50, 140, 70) }, function()
+		Net.get("Interact"):FireServer("StoreEquip", { slot = "ants", value = d.Key, off = on })
+	end)
+end
+
+local function previewModel(d): Model?
+	local k = d.Kind
+	if k == "Queen" or k == "Ant" or k == "Crown" or k == "Aura" then
+		local caste = k == "Ant" and d.Castes and d.Castes[1] or "Queen"
+		local sp = Config.SPECIES[(state and state.speciesKey) or "Garden"] or Config.SPECIES.Garden
+		local ok, m = pcall(AntRig.build, { caste = caste, scale = 1, colors = sp, shape = sp.Shape })
+		if not ok or not m then
+			return nil
+		end
+		Store.applyLook(m, d.Look, sp, false)
+		if d.Crown or k == "Crown" then
+			Store.addCrown(m)
+		end
+		return m
+	elseif k == "Deco" or k == "Entrance" then
+		return Store.buildDeco(d.Key)
+	end
+	return nil
+end
+
+local function showPreview(vp: ViewportFrame, d)
+	if preview.key == d.Key and preview.model and preview.model.Parent == vp then
+		return -- already showing (keeps the angle while the shop refreshes)
+	end
+	stopPreview()
+	preview.key = d.Key
+	for _, c in vp:GetChildren() do
+		if c:IsA("Model") or c:IsA("BasePart") then
+			c:Destroy()
+		end
+	end
+	local m = previewModel(d)
+	if not m then
+		vp.Visible = false
+		return
+	end
+	vp.Visible = true
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+		end
+	end
+	local cf, size = m:GetBoundingBox()
+	m:PivotTo(m:GetPivot() - cf.Position) -- center the model on its bounding box
+	m.Parent = vp
+	preview.model = m
+	preview.yaw = math.rad(150)
+	preview.base = m:GetPivot()
+	local cam = vp.CurrentCamera or new("Camera", { Parent = vp })
+	vp.CurrentCamera = cam
+	local r = math.max(size.X, size.Y, size.Z)
+	cam.FieldOfView = 40
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, r * 0.45, r * 1.55), Vector3.new(0, 0, 0))
+end
+
+-- ---------------------------------------------------------------- windows
+local function window(name: string, title: string, maxW: number, maxH: number)
+	local f = new("Frame", {
+		Parent = gui,
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.95, 0.88),
+		BackgroundColor3 = FOREST,
+		Visible = false,
+		ZIndex = 20,
+	}, {
+		corner(18),
+		stroke(GOLD, 0.05, 3),
+		new("UISizeConstraint", { MaxSize = Vector2.new(maxW, maxH) }),
+		gradient(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 180, 150), 90),
+		new("UIScale", { Scale = 1 }),
+	})
+	-- header
+	local head = new("Frame", { Parent = f, Size = UDim2.new(1, 0, 0, 58), BackgroundColor3 = FOREST2 }, { corner(18), gradient(Color3.fromRGB(40, 90, 56), FOREST2, 90) })
+	label({ Parent = head, Text = title, FontFace = F_HEAVY, TextSize = 26, TextColor3 = GOLD, Position = UDim2.fromOffset(20, 0), Size = UDim2.new(1, -220, 1, 0), AutomaticSize = Enum.AutomaticSize.None, TextYAlignment = Enum.TextYAlignment.Center, TextStrokeTransparency = 0.5 })
+	local info = label({ Parent = head, Name = "Info", Text = "", FontFace = F_BOLD, TextSize = 14, TextColor3 = SUB, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -66, 0, 0), Size = UDim2.new(0, 220, 1, 0), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Center })
+	btn({ Parent = head, Text = "X", Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), BackgroundColor3 = Color3.fromRGB(120, 40, 36), ZIndex = 22 }, function()
+		StoreUI.close()
+	end)
+	new("Frame", { Parent = f, Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 2), BorderSizePixel = 0, BackgroundColor3 = GOLD }, { gradient(GOLD, GOLD2, 0) })
+	local body = new("Frame", { Parent = f, Name = "Body", Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 1, -62), BackgroundTransparency = 1 })
+	return f, body, info
+end
+
+local function setVisible(f: Frame, on: boolean)
+	local sc = f:FindFirstChildOfClass("UIScale")
+	if on then
+		f.Visible = true
+		sc.Scale = 0.85
+		TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	else
+		local t = TweenService:Create(sc, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.85 })
+		t:Play()
+		t.Completed:Once(function()
+			if openWin == nil or refs[openWin .. "Win"] ~= f then
+				f.Visible = false
+			end
+		end)
+	end
+end
+
+local function narrow(): boolean
+	return workspace.CurrentCamera.ViewportSize.X < 820
+end
+
+-- ---------------------------------------------------------------- shop window
+local renderGrid, renderDetail
+
+local function actionsFor(d, parent: Instance, compact: boolean?)
+	local key = d.Key
+	local k = d.Kind
+	local has = owns(key)
+	local function buy(arg)
+		sound("buy")
+		Net.get("Interact"):FireServer("StoreBuy", { key = key, arg = arg })
+	end
+	local w = compact and UDim2.new(1, 0, 0, 44) or UDim2.new(1, 0, 0, 50)
+	if k == "Pass" then
+		if has then
+			label({ Parent = parent, Text = "OWNED", FontFace = F_HEAVY, TextSize = 20, TextColor3 = GOOD, TextXAlignment = Enum.TextXAlignment.Center })
+		else
+			btn({ Parent = parent, Text = isFree() and "GET FREE" or ("BUY  R$ " .. d.Price), Size = w, Gold = true, TextSize = 19 }, buy)
+		end
+		return
+	end
+	if has then
+		if k == "Queen" then
+			local on = S().eq.queen == key
+			btn({ Parent = parent, Text = on and "EQUIPPED (tap to remove)" or "EQUIP", Size = w, BackgroundColor3 = on and FOREST3 or Color3.fromRGB(50, 140, 70) }, function()
+				Net.get("Interact"):FireServer("StoreEquip", { slot = "queen", value = not on and key or nil })
+			end)
+		elseif k == "Ant" then
+			antButton(parent, d, w)
+		elseif k == "Deco" then
+			btn({ Parent = parent, Text = "PLACE IN MY NEST", Size = w, BackgroundColor3 = Color3.fromRGB(50, 140, 70) }, function()
+				StoreUI.close()
+				Net.get("Interact"):FireServer("DecoPlace", key)
+			end)
+		elseif k == "Entrance" then
+			local on = S().eq.entrance == key
+			btn({ Parent = parent, Text = on and "EQUIPPED (tap to remove)" or "EQUIP", Size = w, BackgroundColor3 = on and FOREST3 or Color3.fromRGB(50, 140, 70) }, function()
+				Net.get("Interact"):FireServer("StoreEquip", { slot = "entrance", value = not on and key or nil })
+			end)
+		elseif k == "Theme" or k == "Egg" or k == "Aura" or k == "Crown" or k == "Slots" then
+			btn({ Parent = parent, Text = "OPEN IN INVENTORY", Size = w, BackgroundColor3 = Color3.fromRGB(50, 140, 70) }, function()
+				invTab = "Looks"
+				StoreUI.open("Inventory")
+			end)
+		else
+			label({ Parent = parent, Text = "OWNED", FontFace = F_HEAVY, TextSize = 20, TextColor3 = GOOD, TextXAlignment = Enum.TextXAlignment.Center })
+		end
+		return
+	end
+	-- not owned
+	if d.Vip then
+		btn({ Parent = parent, Text = d.Vip == "Colony" and "GET VIP COLONY" or "GET VIP", Size = w, Gold = true }, function()
+			category = "VIP"
+			selected = d.Vip == "Colony" and "VIPColony" or "VIP"
+			renderGrid()
+			renderDetail()
+		end)
+	elseif d.Reward then
+		label({ Parent = parent, Text = "Earned with the VIP daily reward.", TextColor3 = GOLD, FontFace = F_BOLD, TextXAlignment = Enum.TextXAlignment.Center })
+	elseif d.Pass then
+		local pd = Store.ITEMS[d.Pass]
+		btn({ Parent = parent, Text = "GET " .. string.upper(pd.Name), Size = w, Gold = true, TextSize = 14 }, function()
+			selected = d.Pass
+			category = "Passes"
+			renderGrid()
+			renderDetail()
+		end)
+	elseif not Store.onSale(key) then
+		label({ Parent = parent, Text = "Not on sale right now.", TextColor3 = SUB, TextXAlignment = Enum.TextXAlignment.Center })
+	elseif k == "OrderRoom" then
+		label({ Parent = parent, Text = "Pick the room to dig  (" .. priceText(d) .. "):", FontFace = F_BOLD, TextColor3 = GOLD })
+		local grid = new("Frame", { Parent = parent, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, {
+			new("UIGridLayout", { CellSize = UDim2.new(0.5, -4, 0, 44), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+		})
+		local counts = {}
+		for _, ch in (state and state.chambers) or {} do
+			counts[ch.type] = (counts[ch.type] or 0) + 1
+		end
+		for j, room in Config.SHOP_ROOMS do
+			local rd = Config.CHAMBERS[room]
+			local full = (counts[room] or 0) >= rd.Max
+			local b = btn({ Parent = grid, LayoutOrder = j, Text = rd.Display, TextSize = 13, BackgroundColor3 = full and Color3.fromRGB(50, 50, 50) or FOREST3 }, function()
+				if not full then
+					buy(room)
+				end
+			end)
+			b.AutoButtonColor = not full
+		end
+	else
+		btn({ Parent = parent, Text = isFree() and "GET FREE" or ("BUY  R$ " .. d.Price), Size = w, Gold = true, TextSize = 19 }, function()
+			buy()
+		end)
+	end
+end
+
+local function itemsFor(cat: string): { string }
+	if cat == "Featured" then
+		return Store.featured()
+	end
+	return Store.ORDER[cat] or {}
+end
+
+function renderGrid()
+	local grid = refs.grid
+	clear(grid)
+	refs.gridLayout.CellSize = narrow() and UDim2.fromOffset(128, 172) or UDim2.fromOffset(148, 188)
+	for i, key in itemsFor(category) do
+		local d = Store.ITEMS[key]
+		if d then
+			local has = owns(key)
+			local card = new("TextButton", {
+				Parent = grid,
+				LayoutOrder = i,
+				Text = "",
+				AutoButtonColor = true,
+				BackgroundColor3 = selected == key and FOREST3 or FOREST2,
+			}, { corner(14), stroke(selected == key and GOLD or GOLD2, selected == key and 0 or 0.55, selected == key and 3 or 2), gradient(Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 200, 170), 90) })
+			local ic = icon(card, d, 74)
+			ic.AnchorPoint = Vector2.new(0.5, 0)
+			ic.Position = UDim2.new(0.5, 0, 0, 16)
+			label({ Parent = card, Text = d.Name, FontFace = F_BOLD, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0, 6, 0, 96), Size = UDim2.new(1, -12, 0, 36), AutomaticSize = Enum.AutomaticSize.None, TextYAlignment = Enum.TextYAlignment.Top })
+			local pr = has and "OWNED" or (d.Reward and "VIP REWARD" or (d.Vip and "VIP" or (d.Pass and "PASS" or priceText(d))))
+			label({ Parent = card, Text = pr, FontFace = F_HEAVY, TextSize = 17, TextColor3 = has and GOOD or GOLD, TextXAlignment = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -8), Size = UDim2.new(1, 0, 0, 22), AutomaticSize = Enum.AutomaticSize.None })
+			if d.Badge and not has then
+				badge(card, d.Badge, BADGE_COLOR[d.Badge] or GOLD)
+			end
+			if has then
+				badge(card, "OWNED", GOOD)
+			end
+			card.Activated:Connect(function()
+				selected = key
+				sound("open")
+				renderGrid()
+				renderDetail()
+			end)
+		end
+	end
+	-- fade the cards in
+	for _, c in grid:GetChildren() do
+		if c:IsA("GuiObject") then
+			c.BackgroundTransparency = 0.6
+			TweenService:Create(c, TweenInfo.new(0.2), { BackgroundTransparency = 0 }):Play()
+		end
+	end
+end
+
+function renderDetail()
+	local pane = refs.detail
+	local list = refs.detailList
+	clear(list)
+	local d = selected and Store.ITEMS[selected]
+	pane.Visible = d ~= nil and (not narrow() or refs.showDetail)
+	refs.gridBox.Visible = not (narrow() and refs.showDetail and d)
+	if not d then
+		stopPreview()
+		return
+	end
+	showPreview(refs.viewport, d)
+	if not refs.viewport.Visible then
+		local big = icon(list, d, 120)
+		big.LayoutOrder = 0
+	end
+	label({ Parent = list, LayoutOrder = 1, Text = d.Name, FontFace = F_HEAVY, TextSize = 22, TextColor3 = GOLD })
+	if d.Badge then
+		label({ Parent = list, LayoutOrder = 2, Text = d.Badge, FontFace = F_BOLD, TextSize = 13, TextColor3 = BADGE_COLOR[d.Badge] or GOLD })
+	end
+	label({ Parent = list, LayoutOrder = 3, Text = d.Desc, TextColor3 = SUB, TextSize = 15 })
+	if d.Kind == "Ant" then
+		label({ Parent = list, LayoutOrder = 4, Text = "Changes: " .. table.concat(d.Castes, ", "):gsub("SuperSoldier", "Super soldier") .. " ants", TextColor3 = SUB, TextSize = 13 })
+	end
+	if d.Limited then
+		label({ Parent = list, LayoutOrder = 4, Text = "Limited time: only in December and January.", TextColor3 = Color3.fromRGB(140, 200, 255), FontFace = F_BOLD, TextSize = 13 })
+	end
+	if not owns(d.Key) and d.Price and not d.Vip and not d.Reward then
+		label({ Parent = list, LayoutOrder = 5, Text = priceText(d), FontFace = F_HEAVY, TextSize = 26, TextColor3 = GOLD })
+	end
+	local act = new("Frame", { Parent = list, LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, { vlist(6) })
+	actionsFor(d, act)
+	if narrow() then
+		btn({ Parent = list, LayoutOrder = 7, Text = "< Back", Size = UDim2.new(1, 0, 0, 44) }, function()
+			refs.showDetail = false
+			renderDetail()
+		end)
+	end
+end
+
+local function renderCats()
+	local bar = refs.cats
+	clear(bar)
+	for i, cat in Store.CATEGORIES do
+		local on = cat == category
+		local b = btn({
+			Parent = bar,
+			LayoutOrder = i,
+			Text = Store.CAT_NAMES[cat],
+			TextSize = 15,
+			Size = narrow() and UDim2.fromOffset(124, 44) or UDim2.new(1, 0, 0, 46),
+			BackgroundColor3 = on and GOLD or FOREST2,
+			TextColor3 = on and Color3.fromRGB(50, 30, 6) or TEXT,
+		}, function()
+			category = cat
+			selected = itemsFor(cat)[1]
+			refs.showDetail = false
+			renderCats()
+			renderGrid()
+			renderDetail()
+		end)
+		b.TextXAlignment = narrow() and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+		if not narrow() then
+			new("UIPadding", { Parent = b, PaddingLeft = UDim.new(0, 12) })
+		end
+	end
+end
+
+local function layoutShop()
+	local n = narrow()
+	local catW = n and 0 or 178
+	local detW = n and 0 or 300
+	refs.cats.Position = n and UDim2.fromOffset(10, 6) or UDim2.fromOffset(12, 10)
+	refs.cats.Size = n and UDim2.new(1, -20, 0, 52) or UDim2.new(0, catW - 12, 1, -20)
+	refs.catsLayout.FillDirection = n and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
+	refs.cats.ScrollingDirection = n and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
+	refs.cats.AutomaticCanvasSize = n and Enum.AutomaticSize.X or Enum.AutomaticSize.Y
+	local top = n and 64 or 10
+	refs.gridBox.Position = UDim2.fromOffset(catW + 10, top)
+	refs.gridBox.Size = UDim2.new(1, -(catW + detW + 20), 1, -(top + 10))
+	refs.detail.Position = n and UDim2.fromOffset(10, top) or UDim2.new(1, -detW - 10, 0, 10)
+	refs.detail.Size = n and UDim2.new(1, -20, 1, -(top + 10)) or UDim2.new(0, detW, 1, -20)
+end
+
+local function buildShop()
+	local f, body, info = window("ShopWin", "EMPIRE SHOP", 1080, 680)
+	refs.ShopWin, refs.shopInfo = f, info
+	refs.cats = new("ScrollingFrame", { Parent = body, BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(), ScrollBarImageColor3 = GOLD })
+	refs.catsLayout = new("UIListLayout", { Parent = refs.cats, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder })
+	refs.gridBox = new("ScrollingFrame", { Parent = body, BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarImageColor3 = GOLD })
+	refs.grid = refs.gridBox
+	refs.gridLayout = new("UIGridLayout", { Parent = refs.gridBox, CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
+	new("UIPadding", { Parent = refs.gridBox, PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 10) })
+	-- detail pane
+	local det = new("Frame", { Parent = body, BackgroundColor3 = FOREST2, Visible = false, ZIndex = 21 }, { corner(14), stroke(GOLD, 0.4, 2) })
+	refs.detail = det
+	refs.viewport = new("ViewportFrame", {
+		Parent = det,
+		Size = UDim2.new(1, -16, 0, 220),
+		Position = UDim2.fromOffset(8, 8),
+		BackgroundColor3 = Color3.fromRGB(10, 26, 16),
+		Ambient = Color3.fromRGB(170, 170, 160),
+		LightColor = Color3.fromRGB(255, 244, 220),
+		LightDirection = Vector3.new(-1, -2, -1),
+	}, { corner(12), gradient(Color3.fromRGB(60, 110, 70), Color3.fromRGB(10, 26, 16), 90) })
+	label({ Parent = refs.viewport, Text = "drag to turn", TextSize = 12, TextColor3 = SUB, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -4), Size = UDim2.fromOffset(100, 16), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Right })
+	refs.viewport.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			preview.dragging = true
+			preview.lastX = input.Position.X
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if preview.dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			preview.yaw += (input.Position.X - preview.lastX) * 0.012
+			preview.lastX = input.Position.X
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			preview.dragging = false
+		end
+	end)
+	refs.detailList = new("ScrollingFrame", { Parent = det, Position = UDim2.fromOffset(12, 236), Size = UDim2.new(1, -24, 1, -244), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y }, { vlist(8) })
+	refs.viewport:GetPropertyChangedSignal("Visible"):Connect(function()
+		refs.detailList.Position = refs.viewport.Visible and UDim2.fromOffset(12, 236) or UDim2.fromOffset(12, 12)
+		refs.detailList.Size = refs.viewport.Visible and UDim2.new(1, -24, 1, -244) or UDim2.new(1, -24, 1, -20)
+	end)
+end
+
+-- ---------------------------------------------------------------- inventory
+local INV_TABS = { "Queen", "Ants", "Decor", "Looks", "Boosts", "VIP", "Stats" }
+
+local function invRow(parent: Instance, order: number, d, right: (Frame) -> ())
+	local row = new("Frame", { Parent = parent, LayoutOrder = order, Size = UDim2.new(1, -6, 0, 76), BackgroundColor3 = FOREST2 }, { corner(12), stroke(GOLD2, 0.6, 1) })
+	local ic = icon(row, d, 56)
+	ic.Position = UDim2.fromOffset(10, 10)
+	label({ Parent = row, Text = d.Name, FontFace = F_BOLD, TextSize = 16, Position = UDim2.fromOffset(78, 10), Size = UDim2.new(1, -260, 0, 22), AutomaticSize = Enum.AutomaticSize.None })
+	label({ Parent = row, Text = d.Desc, TextSize = 13, TextColor3 = SUB, Position = UDim2.fromOffset(78, 32), Size = UDim2.new(1, -260, 0, 40), AutomaticSize = Enum.AutomaticSize.None, TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd })
+	local box = new("Frame", { Parent = row, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(170, 44), BackgroundTransparency = 1 }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	right(box)
+	return row
+end
+
+local function equipBtn(parent: Instance, on: boolean, slot: string, value)
+	btn({ Parent = parent, Text = on and "EQUIPPED" or "EQUIP", Size = UDim2.fromOffset(160, 44), BackgroundColor3 = on and FOREST3 or Color3.fromRGB(50, 140, 70) }, function()
+		Net.get("Interact"):FireServer("StoreEquip", { slot = slot, value = not on and value or nil })
+	end)
+end
+
+local function purchaseBtn(parent: Instance, key: string)
+	btn({ Parent = parent, Text = "PURCHASE", Size = UDim2.fromOffset(160, 44), Gold = true }, function()
+		selected = key
+		category = Store.ITEMS[key].Cat
+		StoreUI.open("Shop")
+	end)
+end
+
+local function swatches(parent: Instance, order: number, title: string, keys: { string }, colorOf, slot: string, allowed: (string) -> boolean)
+	local box = new("Frame", { Parent = parent, LayoutOrder = order, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = FOREST2 }, { corner(12), pad(10), vlist(8) })
+	label({ Parent = box, Text = title, FontFace = F_BOLD, TextSize = 16, TextColor3 = GOLD })
+	local row = new("Frame", { Parent = box, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, {
+		new("UIGridLayout", { CellSize = UDim2.fromOffset(96, 52), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local cur = S().eq[slot]
+	for i, k in keys do
+		local ok = allowed(k)
+		local b = btn({ Parent = row, LayoutOrder = i, Text = k, TextSize = 14, BackgroundColor3 = colorOf(k), TextStrokeTransparency = 0.3 }, function()
+			if ok then
+				Net.get("Interact"):FireServer("StoreEquip", { slot = slot, value = cur ~= k and k or nil })
+			end
+		end)
+		if cur == k then
+			b:FindFirstChildOfClass("UIStroke").Color = Color3.new(1, 1, 1)
+			b:FindFirstChildOfClass("UIStroke").Thickness = 4
+			b:FindFirstChildOfClass("UIStroke").Transparency = 0
+		end
+		if not ok then
+			b.TextTransparency = 0.6
+			b.BackgroundTransparency = 0.6
+			b.Text = k .. " (locked)"
+			b.AutoButtonColor = false
+		end
+	end
+	return box
+end
+
+local function premiumStats(list: Instance)
+	local s = state
+	local now = os.clock()
+	local first = foodSamples[1]
+	local mins = first and math.max(0.5, (now - first.t) / 60) or 1
+	local last = foodSamples[#foodSamples]
+	local function rate(field)
+		if not first or not last or first == last then
+			return "measuring..."
+		end
+		return string.format("%.1f per minute", (last[field] - first[field]) / mins)
+	end
+	local rows = {
+		{ "Food collected", rate("food") },
+		{ "Ants born", rate("born") },
+		{ "Enemies defeated", rate("kills") },
+		{ "Population", tostring(s.population or 0) .. " / " .. tostring(s.housing or 0) },
+		{ "Food in storage", string.format("%d / %d", math.floor(s.food or 0), math.floor(s.foodCap or 0)) },
+		{ "Rooms", tostring(#(s.chambers or {})) },
+		{ "Total food ever", tostring(math.floor((s.stats and s.stats.food) or 0)) },
+		{ "Total ants born", tostring((s.stats and s.stats.born) or 0) },
+		{ "Total enemies defeated", tostring((s.stats and s.stats.kills) or 0) },
+		{ "Time played", fmtTime((s.stats and s.stats.time) or 0) },
+		{ "Food bonus now", "x" .. tostring(S().foodMult or 1) },
+		{ "Building speed now", "x" .. tostring(S().buildMult or 1) },
+	}
+	label({ Parent = list, LayoutOrder = 1, Text = "Rates are measured while this window is open and while you play (last " .. math.floor(mins) .. " min).", TextColor3 = SUB, TextSize = 13 })
+	for i, r in rows do
+		local row = new("Frame", { Parent = list, LayoutOrder = i + 1, Size = UDim2.new(1, -6, 0, 40), BackgroundColor3 = i % 2 == 0 and FOREST2 or FOREST3 }, { corner(8) })
+		label({ Parent = row, Text = r[1], FontFace = F_BOLD, Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0.55, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.None, TextYAlignment = Enum.TextYAlignment.Center })
+		label({ Parent = row, Text = r[2], TextColor3 = GOLD, FontFace = F_BOLD, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0.45, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Center })
+	end
+end
+
+local function renderInventory()
+	if not S() then
+		return
+	end
+	local tabs, list = refs.invTabs, refs.invList
+	clear(tabs)
+	for i, t in INV_TABS do
+		local on = t == invTab
+		btn({ Parent = tabs, LayoutOrder = i, Text = t, TextSize = 14, Size = UDim2.fromOffset(96, 44), BackgroundColor3 = on and GOLD or FOREST2, TextColor3 = on and Color3.fromRGB(50, 30, 6) or TEXT }, function()
+			invTab = t
+			renderInventory()
+		end)
+	end
+	clear(list)
+	local s = S()
+	local n = 0
+	local function nextOrder()
+		n += 1
+		return n
+	end
+	local function ownedOf(kinds: { [string]: boolean })
+		local out = {}
+		for key, d in Store.ITEMS do
+			if kinds[d.Kind] and owns(key) then
+				table.insert(out, key)
+			end
+		end
+		table.sort(out)
+		return out
+	end
+	if invTab == "Queen" then
+		local keys = ownedOf({ Queen = true })
+		if #keys == 0 then
+			label({ Parent = list, LayoutOrder = nextOrder(), Text = "You have no queen skins yet.", TextColor3 = SUB })
+		end
+		for _, key in keys do
+			invRow(list, nextOrder(), Store.ITEMS[key], function(box)
+				equipBtn(box, s.eq.queen == key, "queen", key)
+			end)
+		end
+		for _, key in Store.ORDER.Queen do
+			if not owns(key) and Store.onSale(key) then
+				invRow(list, nextOrder(), Store.ITEMS[key], function(box)
+					purchaseBtn(box, key)
+				end)
+			end
+		end
+	elseif invTab == "Ants" then
+		label({ Parent = list, LayoutOrder = nextOrder(), Text = "Each ant type wears one look. Pick a look below; whole-colony looks change every type.", TextColor3 = SUB, TextSize = 13 })
+		local keys = ownedOf({ Ant = true })
+		for _, key in keys do
+			local d = Store.ITEMS[key]
+			invRow(list, nextOrder(), d, function(box)
+				antButton(box, d)
+			end)
+		end
+		for _, key in Store.ORDER.Ants do
+			if not owns(key) then
+				invRow(list, nextOrder(), Store.ITEMS[key], function(box)
+					purchaseBtn(box, key)
+				end)
+			end
+		end
+	elseif invTab == "Decor" then
+		label({ Parent = list, LayoutOrder = nextOrder(), Text = string.format("Decoration slots used: %d / %d. Stand inside a room of your nest, then press PLACE.", #s.decos, s.slots), FontFace = F_BOLD, TextColor3 = GOLD })
+		for i, key in s.decos do
+			local d = Store.ITEMS[key]
+			if d then
+				invRow(list, nextOrder(), { Key = key, Name = "Placed: " .. d.Name, Desc = "In your nest (#" .. i .. ").", Kind = d.Kind }, function(box)
+					btn({ Parent = box, Text = "PICK UP", Size = UDim2.fromOffset(160, 44), BackgroundColor3 = Color3.fromRGB(120, 60, 40) }, function()
+						Net.get("Interact"):FireServer("DecoRemove", i)
+					end)
+				end)
+			end
+		end
+		for _, key in ownedOf({ Deco = true, Entrance = true }) do
+			local d = Store.ITEMS[key]
+			invRow(list, nextOrder(), d, function(box)
+				if d.Kind == "Entrance" then
+					equipBtn(box, s.eq.entrance == key, "entrance", key)
+				else
+					btn({ Parent = box, Text = "PLACE", Size = UDim2.fromOffset(160, 44), BackgroundColor3 = Color3.fromRGB(50, 140, 70) }, function()
+						StoreUI.close()
+						Net.get("Interact"):FireServer("DecoPlace", key)
+					end)
+				end
+			end)
+		end
+		for _, key in Store.ORDER.Decor do
+			if not owns(key) then
+				invRow(list, nextOrder(), Store.ITEMS[key], function(box)
+					purchaseBtn(box, key)
+				end)
+			end
+		end
+	elseif invTab == "Looks" then
+		local themeOk = owns("LightThemes")
+		local t = swatches(list, nextOrder(), "Room light colors" .. (themeOk and "" or "  (Premium Colony Customization)"), Store.THEME_ORDER, function(k)
+			return Store.THEMES[k]:Lerp(Color3.new(0, 0, 0), 0.35)
+		end, "theme", function()
+			return themeOk
+		end)
+		if not themeOk then
+			purchaseBtn(t, "LightThemes")
+		end
+		local eggOk = owns("EggBundle")
+		local e = swatches(list, nextOrder(), "Egg colors" .. (eggOk and "" or "  (Cosmetic Egg Bundle)"), Store.EGG_ORDER, function(k)
+			return Store.EGGS[k].Color:Lerp(Color3.new(0, 0, 0), 0.3)
+		end, "egg", function()
+			return eggOk
+		end)
+		if not eggOk then
+			purchaseBtn(e, "EggBundle")
+		end
+		local passes = state.passes or {}
+		local auraAll = passes.ExtraQueen == true
+		local a = swatches(list, nextOrder(), "Queen aura" .. (auraAll and "" or "  (Extra Queen Customization, or VIP rewards)"), Store.AURA_ORDER, function(k)
+			return Store.AURAS[k]:Lerp(Color3.new(0, 0, 0), 0.35)
+		end, "aura", function(k)
+			return auraAll or (k == "Blue" and owns("BlueAura")) or (k == "Pink" and owns("PinkAura"))
+		end)
+		if not auraAll then
+			purchaseBtn(a, "ExtraQueen")
+		end
+		if owns("VipCrown") then
+			invRow(list, nextOrder(), Store.ITEMS.VipCrown, function(box)
+				equipBtn(box, s.eq.crown == true, "crown", true)
+			end)
+		end
+		label({ Parent = list, LayoutOrder = nextOrder(), Text = string.format("Decoration slots: %d%s", s.slots, owns("DecoSlots") and " (Extra slots owned)" or ""), TextColor3 = SUB })
+	elseif invTab == "Boosts" then
+		local function boostRow(name: string, left: number, desc: string)
+			local row = new("Frame", { Parent = list, LayoutOrder = nextOrder(), Size = UDim2.new(1, -6, 0, 56), BackgroundColor3 = left > 0 and Color3.fromRGB(40, 90, 50) or FOREST2 }, { corner(10), pad(10) })
+			label({ Parent = row, Text = name .. ":  " .. (left > 0 and (fmtTime(left) .. " left") or "not active"), FontFace = F_BOLD, TextColor3 = left > 0 and GOOD or TEXT })
+			label({ Parent = row, Text = desc, TextSize = 13, TextColor3 = SUB, Position = UDim2.fromOffset(0, 22) })
+		end
+		boostRow("2x Food", s.food, (state.passes and state.passes.DoubleFood) and "You own the 2x Food pass: always on." or "Food your workers bring home counts double.")
+		boostRow("Building Boost", s.build, (state.passes and state.passes.DoubleBuild) and "You own the 2x Building pass: always on." or "Workers dig new rooms twice as fast.")
+		boostRow("Egg Boost", state.boostLeft or 0, "Brood grows twice as fast.")
+		if s.credit > 0 then
+			label({ Parent = list, LayoutOrder = nextOrder(), Text = "Shop credit: R$ " .. s.credit .. " (used first when you buy)", FontFace = F_BOLD, TextColor3 = GOLD })
+		end
+		for _, key in Store.ORDER.Boosts do
+			invRow(list, nextOrder(), Store.ITEMS[key], function(box)
+				purchaseBtn(box, key)
+			end)
+		end
+	elseif invTab == "VIP" then
+		for _, key in Store.ORDER.VIP do
+			local d = Store.ITEMS[key]
+			if d.Kind ~= "Pass" then
+				invRow(list, nextOrder(), d, function(box)
+					if not owns(key) then
+						label({ Parent = box, Text = "LOCKED", FontFace = F_BOLD, TextColor3 = SUB, Size = UDim2.fromOffset(160, 44), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center })
+					elseif d.Kind == "Ant" then
+						antButton(box, d)
+					elseif d.Kind == "Entrance" then
+						equipBtn(box, s.eq.entrance == key, "entrance", key)
+					elseif d.Kind == "Crown" then
+						equipBtn(box, s.eq.crown == true, "crown", true)
+					elseif d.Kind == "Deco" then
+						btn({ Parent = box, Text = "PLACE", Size = UDim2.fromOffset(160, 44), BackgroundColor3 = Color3.fromRGB(50, 140, 70) }, function()
+							StoreUI.close()
+							Net.get("Interact"):FireServer("DecoPlace", key)
+						end)
+					end
+				end)
+			end
+		end
+		label({ Parent = list, LayoutOrder = nextOrder(), Text = "VIP daily rewards:", FontFace = F_BOLD, TextColor3 = GOLD })
+		for _, key in Store.VIP_REWARDS do
+			local d = Store.ITEMS[key]
+			invRow(list, nextOrder(), d, function(box)
+				if not owns(key) then
+					label({ Parent = box, Text = "NOT YET", FontFace = F_BOLD, TextColor3 = SUB, Size = UDim2.fromOffset(160, 44), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center })
+				elseif d.Kind == "Ant" then
+					antButton(box, d)
+				elseif d.Kind == "Aura" then
+					local a = key == "BlueAura" and "Blue" or "Pink"
+					equipBtn(box, s.eq.aura == a, "aura", a)
+				elseif d.Kind == "Deco" then
+					btn({ Parent = box, Text = "PLACE", Size = UDim2.fromOffset(160, 44), BackgroundColor3 = Color3.fromRGB(50, 140, 70) }, function()
+						StoreUI.close()
+						Net.get("Interact"):FireServer("DecoPlace", key)
+					end)
+				end
+			end)
+		end
+	elseif invTab == "Stats" then
+		if state.passes and state.passes.PremiumStats then
+			premiumStats(list)
+		else
+			label({ Parent = list, LayoutOrder = 1, Text = "Premium Colony Statistics shows food per minute, births, fights and more.", TextColor3 = SUB })
+			local box = new("Frame", { Parent = list, LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1 })
+			purchaseBtn(box, "PremiumStats")
+		end
+	end
+end
+
+local function buildInventory()
+	local f, body, info = window("InventoryWin", "INVENTORY", 900, 640)
+	refs.InventoryWin, refs.invInfo = f, info
+	refs.invTabs = new("ScrollingFrame", { Parent = body, Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, 52), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollingDirection = Enum.ScrollingDirection.X, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.X }, {
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	refs.invList = new("ScrollingFrame", { Parent = body, Position = UDim2.fromOffset(12, 66), Size = UDim2.new(1, -24, 1, -76), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarImageColor3 = GOLD }, { vlist(8) })
+end
+
+-- ---------------------------------------------------------------- VIP window
+local function renderVip()
+	local list = refs.vipList
+	clear(list)
+	local s = S()
+	if not s then
+		return
+	end
+	local hero = new("Frame", { Parent = list, LayoutOrder = 1, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(70, 50, 10) }, { corner(14), stroke(GOLD, 0, 3), pad(14), vlist(8), gradient(Color3.fromRGB(255, 220, 120), Color3.fromRGB(120, 80, 10), 90) })
+	label({ Parent = hero, Text = "VIP MEMBERSHIP", FontFace = F_HEAVY, TextSize = 30, TextColor3 = Color3.fromRGB(40, 24, 4), TextXAlignment = Enum.TextXAlignment.Center })
+	label({ Parent = hero, Text = s.vip and "You are a VIP member. Thank you!" or "Make your empire legendary.", FontFace = F_BOLD, TextSize = 16, TextColor3 = Color3.fromRGB(50, 30, 6), TextXAlignment = Enum.TextXAlignment.Center })
+	local perks = {
+		"Golden crown for your queen",
+		"Gold VIP name over your queen and a VIP chat tag",
+		"VIP golden entrance arches on your nest",
+		"VIP Golden Ants: your whole colony in gold",
+		"VIP decorations",
+		"A free cosmetic every day (new ant colors, auras, decorations)",
+	}
+	for i, p in perks do
+		label({ Parent = list, LayoutOrder = 1 + i, Text = "+  " .. p, FontFace = F_BOLD, TextSize = 16, TextColor3 = TEXT })
+	end
+	local act = new("Frame", { Parent = list, LayoutOrder = 20, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, { vlist(8, Enum.HorizontalAlignment.Center) })
+	if not s.vip then
+		btn({ Parent = act, Text = isFree() and "GET VIP FREE" or ("GET VIP  R$ " .. Store.ITEMS.VIP.Price), Size = UDim2.new(1, 0, 0, 56), Gold = true, TextSize = 22 }, function()
+			sound("buy")
+			Net.get("Interact"):FireServer("StoreBuy", { key = "VIP" })
+		end)
+		if not s.vipColony then
+			btn({ Parent = act, Text = "Or VIP Colony only  R$ " .. Store.ITEMS.VIPColony.Price, Size = UDim2.new(1, 0, 0, 44) }, function()
+				Net.get("Interact"):FireServer("StoreBuy", { key = "VIPColony" })
+			end)
+		end
+	else
+		local wait = s.vipWait
+		local b = btn({ Parent = act, Text = wait > 0 and ("Next daily reward in " .. fmtTime(wait)) or "CLAIM DAILY REWARD", Size = UDim2.new(1, 0, 0, 56), Gold = wait <= 0, TextSize = 20 }, function()
+			if wait <= 0 then
+				sound("unlock")
+				Net.get("Interact"):FireServer("VipClaim")
+			end
+		end)
+		b.AutoButtonColor = wait <= 0
+		btn({ Parent = act, Text = "Open my VIP items", Size = UDim2.new(1, 0, 0, 44) }, function()
+			invTab = "VIP"
+			StoreUI.open("Inventory")
+		end)
+	end
+end
+
+local function buildVip()
+	local f, body, info = window("VIPWin", "VIP", 560, 640)
+	refs.VIPWin, refs.vipInfo = f, info
+	refs.vipList = new("ScrollingFrame", { Parent = body, Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 1, -20), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y }, { vlist(10) })
+end
+
+-- ---------------------------------------------------------------- open / close
+local function render()
+	if not openWin or not S() then
+		return
+	end
+	local credit = S().credit or 0
+	local infoText = isFree() and "Everything is FREE for you" or (credit > 0 and ("Credit: R$ " .. credit) or "")
+	if openWin == "Shop" then
+		refs.shopInfo.Text = infoText
+		layoutShop()
+		renderCats()
+		renderGrid()
+		renderDetail()
+	elseif openWin == "Inventory" then
+		refs.invInfo.Text = infoText
+		renderInventory()
+	elseif openWin == "VIP" then
+		refs.vipInfo.Text = infoText
+		renderVip()
+	end
+end
+
+function StoreUI.open(name: string)
+	if UI and UI.closeMenus then
+		UI.closeMenus()
+	end
+	for _, w in { "Shop", "Inventory", "VIP" } do
+		if w ~= name and refs[w .. "Win"].Visible then
+			refs[w .. "Win"].Visible = false
+		end
+	end
+	if name == "Shop" and not selected then
+		selected = itemsFor(category)[1]
+	end
+	if name == "Shop" and narrow() and selected then
+		refs.showDetail = false
+	end
+	openWin = name
+	Cam.setMenuOpen(true)
+	sound("open")
+	render()
+	setVisible(refs[name .. "Win"], true)
+	refs.shopBtn:SetAttribute("Seen", true)
+end
+
+function StoreUI.close()
+	if not openWin then
+		return
+	end
+	local w = refs[openWin .. "Win"]
+	openWin = nil
+	setVisible(w, false)
+	stopPreview()
+	Cam.setMenuOpen(false)
+end
+
+function StoreUI.isOpen(): boolean
+	return openWin ~= nil
+end
+
+-- ---------------------------------------------------------------- HUD buttons
+local function hudButton(order: number, text: string, sub: string, color: Color3, onClick)
+	local b = new("TextButton", {
+		Parent = refs.hud,
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(70, 70),
+		BackgroundColor3 = color,
+		Text = "",
+		AutoButtonColor = true,
+	}, { corner(18), stroke(Color3.fromRGB(255, 240, 180), 0.1, 3), gradient(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 150, 150), 90) })
+	label({ Parent = b, Text = text, FontFace = F_HEAVY, TextSize = 22, TextColor3 = TEXT, TextStrokeTransparency = 0.3, Size = UDim2.new(1, 0, 0.65, 0), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Bottom })
+	label({ Parent = b, Text = sub, FontFace = F_BOLD, TextSize = 12, TextColor3 = TEXT, TextStrokeTransparency = 0.4, Position = UDim2.fromScale(0, 0.62), Size = UDim2.new(1, 0, 0.35, 0), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Center })
+	b.Activated:Connect(onClick)
+	return b
+end
+
+local function buildHud()
+	refs.hud = new("Frame", {
+		Parent = gui,
+		Name = "StoreButtons",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.46, 0),
+		Size = UDim2.fromOffset(70, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, { vlist(8, Enum.HorizontalAlignment.Right) })
+	refs.shopBtn = hudButton(1, "R$", "SHOP", Color3.fromRGB(230, 160, 30), function()
+		if openWin == "Shop" then
+			StoreUI.close()
+		else
+			StoreUI.open("Shop")
+		end
+	end)
+	hudButton(2, "[ ]", "ITEMS", Color3.fromRGB(60, 130, 80), function()
+		if openWin == "Inventory" then
+			StoreUI.close()
+		else
+			StoreUI.open("Inventory")
+		end
+	end)
+	refs.vipBtn = hudButton(3, "VIP", "", Color3.fromRGB(200, 150, 20), function()
+		if openWin == "VIP" then
+			StoreUI.close()
+		else
+			StoreUI.open("VIP")
+		end
+	end)
+	-- boost timers
+	refs.boosts = new("Frame", { Parent = gui, Name = "BoostTimers", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -92, 0.46, -110), Size = UDim2.fromOffset(190, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, { vlist(4, Enum.HorizontalAlignment.Right) })
+	-- attention pulse on the shop button until it is opened once
+	task.spawn(function()
+		while gui.Parent do
+			if not refs.shopBtn:GetAttribute("Seen") then
+				local t = TweenService:Create(refs.shopBtn, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 1, true), { Rotation = 6 })
+				t:Play()
+				t.Completed:Wait()
+				refs.shopBtn.Rotation = 0
+				task.wait(2.5)
+			else
+				task.wait(1)
+			end
+		end
+	end)
+end
+
+local function refreshBoosts()
+	local s = S()
+	if not s then
+		return
+	end
+	clear(refs.boosts)
+	local function pill(order, text, color)
+		label({
+			Parent = refs.boosts,
+			LayoutOrder = order,
+			Text = text,
+			FontFace = F_BOLD,
+			TextSize = 14,
+			TextColor3 = Color3.fromRGB(20, 14, 6),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			Size = UDim2.fromOffset(0, 0),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Center,
+		}, nil)
+	end
+	local now = os.clock()
+	local fl = math.max(0, (refs.foodEnd or 0) - now)
+	local bl = math.max(0, (refs.buildEnd or 0) - now)
+	if fl > 0 then
+		pill(1, "  2x FOOD  " .. fmtTime(fl) .. "  ", Color3.fromRGB(255, 190, 80))
+	end
+	if bl > 0 then
+		pill(2, "  2x BUILD  " .. fmtTime(bl) .. "  ", Color3.fromRGB(140, 210, 255))
+	end
+	for _, c in refs.boosts:GetChildren() do
+		if c:IsA("TextLabel") then
+			corner(8).Parent = c
+			new("UIPadding", { Parent = c, PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) })
+		end
+	end
+end
+
+-- ---------------------------------------------------------------- notifications
+local function celebrate(title: string, d)
+	local f = new("Frame", {
+		Parent = gui,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, -140),
+		Size = UDim2.fromOffset(360, 110),
+		BackgroundColor3 = FOREST,
+		ZIndex = 40,
+	}, { corner(18), stroke(GOLD, 0, 3), gradient(Color3.fromRGB(80, 140, 90), FOREST, 90) })
+	if d then
+		local ic = icon(f, d, 76)
+		ic.Position = UDim2.fromOffset(16, 17)
+		ic.ZIndex = 41
+	end
+	label({ Parent = f, Text = title, FontFace = F_HEAVY, TextSize = 22, TextColor3 = GOLD, Position = UDim2.fromOffset(104, 18), Size = UDim2.new(1, -116, 0, 28), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 41 })
+	label({ Parent = f, Text = d and d.Name or "", FontFace = F_BOLD, TextSize = 17, Position = UDim2.fromOffset(104, 50), Size = UDim2.new(1, -116, 0, 44), AutomaticSize = Enum.AutomaticSize.None, ZIndex = 41 })
+	sound("unlock")
+	TweenService:Create(f, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 90) }):Play()
+	task.delay(3.6, function()
+		local t = TweenService:Create(f, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(0.5, 0, 0, -140) })
+		t:Play()
+		t.Completed:Wait()
+		f:Destroy()
+	end)
+end
+
+local function onState(s)
+	state = s
+	local st = s.store
+	if not st then
+		return
+	end
+	refs.foodEnd = os.clock() + (st.food or 0)
+	refs.buildEnd = os.clock() + (st.build or 0)
+	-- celebrate items that just arrived (only after the first state)
+	if seenOwn then
+		for _, key in st.own do
+			if not seenOwn[key] then
+				local d = Store.ITEMS[key]
+				if d then
+					celebrate(d.Kind == "Pass" and "PASS UNLOCKED!" or "ITEM UNLOCKED!", d)
+				end
+			end
+		end
+		if (st.food or 0) > 0 and lastBoost.food <= 0 and not (s.passes and s.passes.DoubleFood) then
+			celebrate("BOOST STARTED!", Store.ITEMS.FoodBoost)
+		end
+		if (st.build or 0) > 0 and lastBoost.build <= 0 and not (s.passes and s.passes.DoubleBuild) then
+			celebrate("BOOST STARTED!", Store.ITEMS.BuildBoost)
+		end
+	end
+	seenOwn = {}
+	for _, key in st.own do
+		seenOwn[key] = true
+	end
+	lastBoost.food = st.food or 0
+	lastBoost.build = st.build or 0
+	-- premium stats samples (every 10 s, last 10 minutes)
+	local now = os.clock()
+	local last = foodSamples[#foodSamples]
+	if s.stats and (not last or now - last.t >= 10) then
+		table.insert(foodSamples, { t = now, food = s.stats.food or 0, born = s.stats.born or 0, kills = s.stats.kills or 0 })
+		while #foodSamples > 61 do
+			table.remove(foodSamples, 1)
+		end
+	end
+	refs.vipBtn.BackgroundColor3 = st.vip and Color3.fromRGB(255, 200, 40) or Color3.fromRGB(160, 120, 20)
+	-- only rebuild an open window when something it shows changed
+	local eqs = {}
+	for k, v in st.eq do
+		table.insert(eqs, k .. "=" .. tostring(v))
+	end
+	table.sort(eqs)
+	local sig = table.concat(st.own, ",") .. "|" .. table.concat(eqs, ",") .. "|" .. table.concat(st.decos, ",") .. "|" .. tostring(st.credit) .. "|" .. tostring(st.vipWait <= 0) .. "|" .. tostring(st.food > 0) .. tostring(st.build > 0) .. "|" .. tostring(st.slots)
+	if openWin and sig ~= refs.lastSig and not preview.dragging then
+		render()
+	end
+	refs.lastSig = sig
+end
+
+-- ---------------------------------------------------------------- chat tag
+local function setupChat()
+	pcall(function()
+		TextChatService.OnIncomingMessage = function(message: TextChatMessage)
+			local props = Instance.new("TextChatMessageProperties")
+			local src = message.TextSource
+			if src then
+				local p = Players:GetPlayerByUserId(src.UserId)
+				if p and p:GetAttribute("VIP") then
+					props.PrefixText = "<font color=\"#FFD24A\">[VIP]</font> <font color=\"#FFE08A\">" .. message.PrefixText .. "</font>"
+				end
+			end
+			return props
+		end
+	end)
+end
+
+-- ---------------------------------------------------------------- start
+function StoreUI.start(deps)
+	Config, Net, Cam, UI = deps.Config, deps.Net, deps.Cam, deps.UI
+	gui = new("ScreenGui", {
+		Name = "EmpireStore",
+		ResetOnSpawn = false,
+		DisplayOrder = 5,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+		Parent = player:WaitForChild("PlayerGui"),
+	})
+	buildHud()
+	buildShop()
+	buildInventory()
+	buildVip()
+	setupChat()
+	Net.get("ColonyState").OnClientEvent:Connect(function(s)
+		local ok, err = pcall(onState, s)
+		if not ok then
+			warn("[EmpireStore] ", err)
+		end
+	end)
+	-- spin the preview, tick timers
+	RunService.RenderStepped:Connect(function(dt)
+		local m = preview.model
+		if m and m.Parent and preview.base then
+			if not preview.dragging then
+				preview.yaw += dt * 0.6
+			end
+			m:PivotTo(CFrame.Angles(0, preview.yaw, 0) * preview.base)
+		end
+	end)
+	task.spawn(function()
+		while gui.Parent do
+			task.wait(1)
+			pcall(refreshBoosts)
+		end
+	end)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		if openWin then
+			render()
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.B then
+			if openWin == "Shop" then
+				StoreUI.close()
+			else
+				StoreUI.open("Shop")
+			end
+		elseif input.KeyCode == Enum.KeyCode.Escape and openWin then
+			StoreUI.close()
+		end
+	end)
+end
+
+return StoreUI
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX6AF76D8F22874CE1A0F6D99218CDFD73"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX0F8C1D4B77A044A384E9E060E16A6285"><Properties><string name="Name">EmpireServer</string></Properties><Item class="Script" referent="RBX8DE2D0B500CA4352820E93F1E6B7AFE1"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: server entry point. Wires every system together and runs
 -- the simulation loops.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -5105,6 +6958,9 @@ local function setupCharacter(player: Player, char: Model)
 		G.AntRig.recolor(char, Config.SPECIES[c.species] or Config.SPECIES.Garden)
 	end
 	if c then
+		task.defer(G.Shop.applyQueen, c)
+	end
+	if c then
 		local pos = spawnPoint(c)
 		char:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0))
 	end
@@ -5155,6 +7011,7 @@ local function onPlayerAdded(player: Player)
 	end
 	c.loaded = ok
 	G.Tutorial.onLoad(c, ok and data or nil)
+	pcall(G.Shop.applyAll, c)
 	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
 	broadcastWorld()
@@ -5317,6 +7174,16 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		G.Rivals.makeAlly(c, arg)
 	elseif action == "EndAlly" and typeof(arg) == "number" then
 		G.Rivals.breakAlly(c, arg)
+	elseif action == "StoreBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
+		G.Shop.buy(player, arg.key, typeof(arg.arg) == "string" and arg.arg or nil)
+	elseif action == "StoreEquip" and typeof(arg) == "table" and typeof(arg.slot) == "string" then
+		G.Shop.equip(player, arg.slot, (typeof(arg.value) == "string" or arg.value == true) and arg.value or nil, arg.off == true)
+	elseif action == "DecoPlace" and typeof(arg) == "string" then
+		G.Shop.place(player, arg)
+	elseif action == "DecoRemove" and typeof(arg) == "number" then
+		G.Shop.removeDeco(player, arg)
+	elseif action == "VipClaim" then
+		G.Shop.claimVip(player)
 	elseif action == "ShopBuy" and typeof(arg) == "table" and typeof(arg.key) == "string" then
 		G.Shop.buy(player, arg.key, arg.room)
 	elseif action == "UndoDig" then
@@ -5397,6 +7264,11 @@ task.spawn(function()
 				end
 				G.Builder.tick(c)
 				Colony.checkEntrances(c)
+				c.shopT = (c.shopT or 0) + 0.5
+				if c.shopT >= 1 then
+					c.shopT = 0
+					G.Shop.tick(c)
+				end
 				if c.lootNest and (os.clock() > (c.lootUntil or 0) or not G.Rivals.getNest(c.lootNest)) then
 					Colony.endLoot(c)
 				end
@@ -5529,7 +7401,7 @@ if RunService:IsStudio() then
 end
 
 print("[Empire of Ants] server ready")
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX44513724C5B24610ABBF8C7ACD0787B7"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the forest ground model. Used to build the world and to refill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF6061B161B4E4329BA3A3B6B37B99465"><Properties><string name="Name">Soil</string><ProtectedString name="Source"><![CDATA[-- Soil: the forest ground model. Used to build the world and to refill
 -- a colony's tunnels when its player leaves the server. The top layer
 -- changes with the forest region (moss, leaf litter, mud, stone, grass) and
 -- tree roots wind through the upper soil, thickest near the big trees.
@@ -5689,7 +7561,7 @@ function Soil.fillBall(terrain: Terrain, center: Vector3, radius: number): numbe
 end
 
 return Soil
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7C426228F877470E8932258E857DB1F6"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX08842BADECBB405EBA12CC78BBDCD082"><Properties><string name="Name">WorldGen</string><ProtectedString name="Source"><![CDATA[-- WorldGen: the base of the world (terrain chunks, grass, boundary). The
 -- forest itself is built by ForestGen. Older notes: it used to build the giant
 -- backyard (soil layers, grass forest, clover,
 -- dandelions, pebbles, twigs, house wall, fence, sidewalk, garden, tree, roots,
@@ -6388,7 +8260,7 @@ function WorldGen.ensure(Soil, Config)
 end
 
 return WorldGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB02687CAAC3F41D5BEE68B6772A9245A"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXBB4DFA67C67846E297EC4888D8B9E48A"><Properties><string name="Name">Colony</string><ProtectedString name="Source"><![CDATA[-- Colony: one colony per player. Owns the tunnel graph, chambers, brood
 -- (eggs -> larvae -> pupae), food store, upgrades and the objective chain.
 local Players = game:GetService("Players")
 
@@ -6851,6 +8723,10 @@ function Colony.buildChamberVisual(c, ch)
 	Colony.decorateChamber(ch, holder)
 	holder.Parent = c.folder
 	ch.visual = holder
+	local theme = c.store and c.store.eq.theme
+	if theme and G.Shop.has(c, "LightThemes") then
+		light.Color = G.Shop.themeColor(theme) or light.Color
+	end
 end
 
 -- special rooms look different: mushrooms, glowing moss, a golden cradle
@@ -6973,7 +8849,18 @@ local function broodPart(c, b)
 	local mult = b.caste == "Soldier" and 1.3 or b.caste == "SuperSoldier" and 1.65 or b.caste == "Princess" and 1.7 or 1
 	p.Size = look.size * mult
 	p.Color = look.color
+	p.Material = Enum.Material.SmoothPlastic
+	local egg = b.stage == "Egg" and G.Shop.eggLook(c)
+	if egg then
+		p.Color = egg.Color
+		p.Material = egg.Material
+	end
 	return p
+end
+
+-- repaint one brood piece (egg colors changed)
+function Colony.refreshBrood(c, b)
+	broodPart(c, b)
 end
 
 local function broodSlotPos(c, ch, slot: number): Vector3
@@ -7454,6 +9341,7 @@ function Colony.snapshot(c)
 		speciesSpeed = 1 + (((Config.SPECIES[c.species] or Config.SPECIES.Garden).Speed or 1) - 1) * 0.6,
 		free = G.Shop.isFree(c.owner),
 		passes = G.Shop.passesFor(c.owner),
+		store = G.Shop.clientState(c),
 		boostLeft = math.max(0, (c.boostUntil or 0) - os.time()),
 		rivals = G.Rivals.listFor(c),
 		loot = c.lootNest and { id = c.lootNest, taken = math.floor(c.lootTaken or 0), left = math.max(0, math.floor((c.lootUntil or 0) - os.clock())) } or nil,
@@ -7512,7 +9400,7 @@ function Colony.destroy(c)
 end
 
 return Colony
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX34255905698A4EBA919CF86FA8A302D7"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX137E3876729048BC84EFEEBC4BA6F981"><Properties><string name="Name">Digging</string><ProtectedString name="Source"><![CDATA[-- Digging: server-authoritative, continuous digging. While a player holds
 -- the dig button, the server bites soil in front of the queen (speed depends
 -- on the soil), opens the tunnel and records it in the colony's tunnel graph.
 -- Mistakes can be fixed two ways: hold G to put soil back in front of the
@@ -7885,7 +9773,7 @@ function Digging.stop(player: Player)
 end
 
 return Digging
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3D7B276C418F4AF480459AAD0DA030CD"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX55472EE882534E04BACCC4520FCD4618"><Properties><string name="Name">Food</string><ProtectedString name="Source"><![CDATA[-- Food: crumbs, sugar, seeds, fruit and cookies lying on the lawn.
 -- Ants discover them, take pieces home, and they shrink until gone.
 local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -8230,7 +10118,7 @@ function Food.dropCookieNear(c)
 end
 
 return Food
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB659822AAF8947BCBBB71ADDE5C6F0C7"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXEF620B7E62924BF08E8B9E7F901A14FE"><Properties><string name="Name">Ants</string><ProtectedString name="Source"><![CDATA[-- Ants: server simulation of every worker, scout and soldier.
 -- Ants are data, not physics objects: they walk the tunnel graph underground
 -- and sampled ground lines on the surface. Clients get packed snapshots and
 -- draw/animate the ants themselves (distance-based detail).
@@ -8265,6 +10153,7 @@ Ants.speciesOf = sp
 local function maxHpOf(c, caste: string): number
 	return Config.CASTES[caste].HP * (1 + 0.25 * (c.upgrades.Armor or 0)) * (sp(c).HP or 1)
 end
+Ants.maxHpOf = maxHpOf
 
 local Forest = require(game:GetService("ReplicatedStorage"):WaitForChild("Empire"):WaitForChild("Forest"))
 
@@ -8894,7 +10783,7 @@ local function onArrive(ant)
 					ant.task = "ReturnFood"
 					return
 				end
-				Colony.addFood(c, value)
+				Colony.addFood(c, value * G.Shop.foodMult(c))
 				ant.carry = 0
 			end
 		end
@@ -8927,7 +10816,7 @@ local function onArrive(ant)
 	elseif t == "ReturnFood" or t == "LootHome" then
 		if ant.carry > 0 then
 			local stolen = t == "LootHome"
-			Colony.addFood(c, (ant.carryValue or 1) * (stolen and 1 or (1 + 0.3 * (c.upgrades.Carry or 0)) * (sp(c).Carry or 1)))
+			Colony.addFood(c, (ant.carryValue or 1) * (stolen and 1 or (1 + 0.3 * (c.upgrades.Carry or 0)) * (sp(c).Carry or 1) * G.Shop.foodMult(c)))
 			ant.carry = 0
 			ant.carryValue = nil
 			ant.wait = 0.6
@@ -9456,7 +11345,7 @@ function Ants.sendSnapshots()
 		for _, ant in all do
 			if near(ant.pos) then
 				local hp = ant.maxHp or maxHpOf(ant.colony, ant.caste)
-				table.insert(recs, { ant.id, Config.antCode(ant.colony.species, ant.caste), ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
+				table.insert(recs, { ant.id, G.Shop.antCode(ant.colony, ant.caste), ant.carry or 0, ant.pos, ant.yaw, math.clamp(math.ceil(ant.hp / hp * 100), 0, 100) })
 			end
 		end
 		local buf = buffer.create(2 + #recs * RECORD)
@@ -9471,7 +11360,7 @@ function Ants.sendSnapshots()
 end
 
 return Ants
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX734643E8210A4686A027AAEE23616117"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXFFA8070DDEF949FA88B67DAC0FC86320"><Properties><string name="Name">Raiders</string><ProtectedString name="Source"><![CDATA[-- Raiders: ground beetles and wolf spiders that walk in from the lawn to raid
 -- a colony. They bite ants (and the queen) above ground, steal a little food at
 -- the entrance, and run off when badly hurt. Soldier ants hunt them down.
 -- Raiders never go into tunnels, so a colony can lose food or a few ants, but
@@ -9810,7 +11699,7 @@ function Raiders.removeColony(c)
 end
 
 return Raiders
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5292697AF2C14259AFFF89B70372E1EF"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2818F6E8BAF648BA80000FD8C3EFEAFA"><Properties><string name="Name">Critters</string><ProtectedString name="Source"><![CDATA[-- Critters: crickets, grasshoppers, caterpillars, earthworms, ladybugs, pill
 -- bugs and butterflies living in the backyard. They wander, hop, fly, roll up
 -- or burrow. Ants hunt them: soldiers chase anything close, groups of workers
 -- catch the slow ones, the queen bites with E. A caught bug becomes food.
@@ -10272,7 +12161,7 @@ function Critters.damage(b, amount: number, by)
 end
 
 return Critters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX50B3F3EDE9854DD2A3C73763889FB923"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXE436C10FB52C487994078D3997418C42"><Properties><string name="Name">Rivals</string><ProtectedString name="Source"><![CDATA[-- Rivals: wild ant colonies of other species (red fire ants, carpenter ants)
 -- living in the outer lawn. Their foragers compete for the same food, their
 -- guards defend the nest, and from time to time a war party marches on a
 -- player colony. Players can send their soldiers to storm a rival nest: kill
@@ -11313,7 +13202,7 @@ function Rivals.summary()
 end
 
 return Rivals
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX50AB6CF95BE343EB95D446966CF8BAAA"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXC7CB7C59CADE4EB58CABA1DFCEB3C426"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- Flight: the mating flight season. Every few in-game hours the air fills
 -- with winged queens. Princesses raised in your colony climb the ant hill and
 -- fly away to start new colonies (+Legacy). Young queens from other nests
 -- flutter down, drop their wings and dig in somewhere; sometimes one lands
@@ -11549,7 +13438,7 @@ function Flight.status()
 end
 
 return Flight
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX58416F0CFB854A65BF4DDDC9BC457416"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX177ED22352A7408DA32BB4467AA985AB"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[-- Builder: workers dig new rooms by themselves when the colony runs out of
 -- space (housing, brood or food). They plan a tunnel from the nest to a spot
 -- with good soil, scrape it out bite by bite, carry each soil pellet up to the
 -- ant hill (which grows), and finish with a big, roomy chamber.
@@ -11796,7 +13685,7 @@ function Builder.addWork(c, amount: number)
 		return
 	end
 	local sp = Config.SPECIES[c.species] or Config.SPECIES.Garden
-	p.work += amount * (1 + 0.25 * c.upgrades.Digging) * (sp.Dig or 1) * (p.ordered and 2 or 1)
+	p.work += amount * (1 + 0.25 * c.upgrades.Digging) * (sp.Dig or 1) * (p.ordered and 2 or 1) * G.Shop.buildMult(c)
 	while p.i <= #p.balls do
 		local ball = p.balls[p.i]
 		local need = ball.need / math.max(0.25, soilRate(ball.pos))
@@ -11910,7 +13799,7 @@ function Builder.tick(c)
 end
 
 return Builder
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB720721B756B45CCAF9BF6752259B459"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX03B3C4290084444AA9B38A7C64114BF3"><Properties><string name="Name">Mound</string><ProtectedString name="Source"><![CDATA[-- Mound: the ant hill. Soil that workers carry out of the nest piles up around
 -- every entrance as a crater-topped mound that keeps growing with the colony
 -- (more ants and more dug soil = a bigger hill). Rival nests use it too.
 local Mound = {}
@@ -12029,7 +13918,7 @@ function Mound.update(c, force: boolean?)
 end
 
 return Mound
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB5AADFDF6A6C4D47A772B3405C7A47A8"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5E3D555552FC4091A195B3D72669DBF7"><Properties><string name="Name">Enemies</string><ProtectedString name="Source"><![CDATA[-- Enemies: one place to look up and hurt anything ants can fight.
 -- Ids: ants 1-39999, rival ants 40001-49999, backyard bugs 50001-57999,
 -- wild queens 58001-59999, raiders 60001-65000. Every enemy entity has
 -- pos, hp, maxHp, radius and mod (its module, which has damage()).
@@ -12142,7 +14031,7 @@ function Enemies.forget(player: Player)
 end
 
 return Enemies
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX829D62DBA97A4E3B8DD5414D46B7F220"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXD602C0AC7D6B4C16B9BFBB74D1DAFD94"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- Data: saves and loads each colony (tunnels, chambers, brood, ants, food,
 -- upgrades, goals) with DataStores. Positions are stored relative to the
 -- player's plot so a colony can come back on any free plot.
 local DataStoreService = game:GetService("DataStoreService")
@@ -12263,6 +14152,7 @@ function Data.serialize(c)
 		end)(),
 		settings = c.settings,
 		receipts = c.receipts,
+		shop = G.Shop.serialize(c),
 		savedAt = os.time(),
 	}
 end
@@ -12419,6 +14309,7 @@ function Data.restore(c, d)
 			table.insert(c.receipts, id)
 		end
 	end
+	G.Shop.restore(c, d.shop)
 	if type(d.stats) == "table" then
 		for k in c.stats do
 			c.stats[k] = tonumber(d.stats[k]) or c.stats[k]
@@ -12545,44 +14436,60 @@ function Data.restore(c, d)
 end
 
 return Data
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB6F4C8AD1DAB4ADA933A66FBAB73EBC3"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: Robux items. One game pass (Super Soldiers) and three developer
--- products (Order a Room, Helper Queen, Egg Boost). Everything is free for
--- the players in Config.FREE_USERS (Pedro) and for the game's creator.
--- Ids come from the Creator Dashboard; an id of 0 means "not for sale yet".
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX89CB25C7B0E942329C30CCC23F841387"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Shop: everything players can buy with Robux, checked and granted only on
+-- the server. Catalog: ReplicatedStorage.Empire.Store. Ids: Config.PASSES and
+-- Config.PRODUCT_TIERS.
+--
+-- How a purchase works
+-- * Game passes: Roblox's pass prompt; ownership is always checked with
+--   MarketplaceService on the server (cached per session).
+-- * Everything else: one developer product per price. Before the prompt the
+--   server saves which item the player picked for that price (c.store.pend).
+--   ProcessReceipt grants that item. If nothing was picked (or the item can't
+--   be granted any more) the Robux become shop credit, so nothing is lost.
+--   Receipt ids are saved with the colony: one receipt is never granted twice.
+-- * Free users (Pedro) and the game's creator get everything free.
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Store = require(ReplicatedStorage:WaitForChild("Empire"):WaitForChild("Store"))
 
 local Shop = {}
 local G, Config, Colony
 
-local ownsCache = {} -- [userId] = { [passKey] = true/false }
-local pending = {} -- [userId] = { key, arg } for the product being bought
-local granted = {} -- [purchaseId] = true (never grant one receipt twice)
+local passCache = {} -- [userId] = { [passKey] = bool }
+local granted = {} -- [purchaseId] = true this session
+local tierById = {} -- [productId] = price
 
+-- ---------------------------------------------------------------- setup
 function Shop.init(g)
 	G = g
 	Config = g.Config
 	Colony = g.Colony
+	for price, id in Config.PRODUCT_TIERS do
+		if id ~= 0 then
+			tierById[id] = price
+		end
+	end
 	MarketplaceService.ProcessReceipt = Shop.processReceipt
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
 		if not bought then
 			return
 		end
-		for key, d in Config.SHOP do
-			if d.Kind == "Pass" and d.Id == passId then
-				ownsCache[player.UserId] = ownsCache[player.UserId] or {}
-				ownsCache[player.UserId][key] = true
+		for key, d in Config.PASSES do
+			if d.Id == passId then
+				passCache[player.UserId] = passCache[player.UserId] or {}
+				passCache[player.UserId][key] = true
 				local c = Colony.get(player)
 				if c then
-					c.dirty = true
+					Shop.onPassGranted(c, key)
 				end
-				G.toast(player, "Thank you! " .. d.Display .. " unlocked.", "good")
 			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(p)
-		ownsCache[p.UserId] = nil
-		pending[p.UserId] = nil
+		passCache[p.UserId] = nil
 	end)
 end
 
@@ -12593,45 +14500,288 @@ function Shop.isFree(player: Player): boolean
 	return game.CreatorType == Enum.CreatorType.User and game.CreatorId ~= 0 and game.CreatorId == player.UserId
 end
 
-function Shop.owns(player: Player, key: string): boolean
+function Shop.owns(player: Player, passKey: string): boolean
 	if Shop.isFree(player) then
 		return true
 	end
-	local d = Config.SHOP[key]
-	if not d or d.Kind ~= "Pass" or d.Id == 0 then
+	local d = Config.PASSES[passKey]
+	if not d or d.Id == 0 then
 		return false
 	end
-	local cache = ownsCache[player.UserId]
+	local cache = passCache[player.UserId]
 	if not cache then
 		cache = {}
-		ownsCache[player.UserId] = cache
+		passCache[player.UserId] = cache
 	end
-	if cache[key] == nil then
+	if cache[passKey] == nil then
 		local ok, has = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, d.Id)
-		cache[key] = ok and has == true
+		if not ok then
+			return false -- try again next time (do not cache a failure)
+		end
+		cache[passKey] = has == true
 	end
-	return cache[key]
+	return cache[passKey]
 end
 
--- what the HUD shows
 function Shop.passesFor(player: Player)
 	local out = {}
-	for key, d in Config.SHOP do
-		if d.Kind == "Pass" then
-			out[key] = Shop.owns(player, key)
-		end
+	for key in Config.PASSES do
+		out[key] = Shop.owns(player, key)
 	end
 	return out
 end
 
--- can this item be used right now? (checked before taking anyone's Robux)
+-- ---------------------------------------------------------------- colony data
+local function st(c)
+	if not c.store then
+		c.store = { own = {}, eq = {}, decos = {}, boosts = {}, pend = {}, credit = 0, vipClaim = 0, rewards = 0 }
+	end
+	return c.store
+end
+Shop.state = st
+
+local function isVip(c): boolean
+	return Shop.owns(c.owner, "VIP")
+end
+local function isVipColony(c): boolean
+	return isVip(c) or Shop.owns(c.owner, "VIPColony")
+end
+
+-- does this colony have the item (bought, earned or unlocked by a pass)?
+function Shop.has(c, key: string): boolean
+	local d = Store.ITEMS[key]
+	if not d then
+		return false
+	end
+	if d.Kind == "Pass" then
+		return Shop.owns(c.owner, key)
+	end
+	if d.Vip == "Colony" then
+		return isVipColony(c)
+	elseif d.Vip then
+		return isVip(c)
+	end
+	if d.Pass then
+		return Shop.owns(c.owner, d.Pass)
+	end
+	if Shop.isFree(c.owner) and not d.Reward then
+		return true
+	end
+	return st(c).own[key] == true
+end
+
+function Shop.slots(c): number
+	return Store.BASE_DECO_SLOTS + (Shop.has(c, "DecoSlots") and Store.EXTRA_DECO_SLOTS or 0)
+end
+
+-- ---------------------------------------------------------------- multipliers
+local function boostLeft(c, kind: string): number
+	return math.max(0, (st(c).boosts[kind] or 0) - os.time())
+end
+
+-- food your workers bring home (never above 2x: pass and boost don't stack)
+function Shop.foodMult(c): number
+	if Shop.owns(c.owner, "DoubleFood") or boostLeft(c, "food") > 0 then
+		return 2
+	end
+	return 1
+end
+
+function Shop.buildMult(c): number
+	if Shop.owns(c.owner, "DoubleBuild") or boostLeft(c, "build") > 0 then
+		return 2
+	end
+	return 1
+end
+
+-- snapshot code for one of this colony's ants (premium skin or species look)
+function Shop.antCode(c, caste: string): number
+	local skin = c.store and c.store.eq["ant_" .. caste]
+	if skin then
+		local code = Store.skinCode(skin, caste)
+		if code then
+			return code
+		end
+	end
+	return Config.antCode(c.species, caste)
+end
+
+-- ---------------------------------------------------------------- visuals
+local function speciesColors(c)
+	return Config.SPECIES[c.species] or Config.SPECIES.Garden
+end
+
+-- the player's queen: skin, crown, aura and VIP name tag
+function Shop.applyQueen(c)
+	local char = c.owner.Character
+	if not char then
+		return
+	end
+	local s = st(c)
+	local skin = s.eq.queen and Shop.has(c, s.eq.queen) and s.eq.queen or nil
+	local look = skin and Store.ITEMS[skin].Look
+	Store.applyLook(char, look, speciesColors(c), true)
+	local crown = (skin and Store.ITEMS[skin].Crown) or (s.eq.crown and Shop.has(c, "VipCrown"))
+	if crown then
+		Store.addCrown(char)
+	else
+		Store.removeCrown(char)
+	end
+	local aura = s.eq.aura
+	local auraOk = aura and (Shop.owns(c.owner, "ExtraQueen") or (aura == "Blue" and Shop.has(c, "BlueAura")) or (aura == "Pink" and Shop.has(c, "PinkAura")))
+	Store.setAura(char, auraOk and aura or nil)
+	-- VIP tag over the queen and in chat
+	local vip = isVipColony(c)
+	c.owner:SetAttribute("VIP", vip or nil)
+	local head = char:FindFirstChild("Head", true)
+	local old = char:FindFirstChild("VipTag", true)
+	if old then
+		old:Destroy()
+	end
+	if vip and head then
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "VipTag"
+		bb.Size = UDim2.fromOffset(200, 28)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, 4.5, 0)
+		bb.MaxDistance = 90
+		bb.LightInfluence = 0
+		local tl = Instance.new("TextLabel")
+		tl.BackgroundTransparency = 1
+		tl.Size = UDim2.fromScale(1, 1)
+		tl.Text = "VIP  " .. c.owner.DisplayName
+		tl.TextColor3 = Color3.fromRGB(255, 214, 80)
+		tl.TextStrokeTransparency = 0.3
+		tl.FontFace = Font.fromEnum(Enum.Font.BuilderSansBold)
+		tl.TextScaled = true
+		tl.Parent = bb
+		bb.Parent = head
+	end
+end
+
+-- every chamber light in the room theme color (or its normal color)
+function Shop.applyTheme(c)
+	local theme = st(c).eq.theme
+	local col = theme and Shop.has(c, "LightThemes") and Store.THEMES[theme]
+	for _, ch in c.chambers or {} do
+		local holder = ch.visual
+		local light = holder and holder:FindFirstChildOfClass("PointLight")
+		if light then
+			light.Color = col or Config.CHAMBERS[ch.type].Light
+		end
+	end
+end
+
+function Shop.themeColor(key: string): Color3?
+	return Store.THEMES[key]
+end
+
+-- egg color for the brood parts (nil = normal eggs)
+function Shop.eggLook(c)
+	local e = c.store and c.store.eq.egg
+	if e and Shop.has(c, "EggBundle") then
+		return Store.EGGS[e]
+	end
+	return nil
+end
+
+local function decoFolder(c, name: string): Folder
+	local f = c.folder:FindFirstChild(name)
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = name
+		f.Parent = c.folder
+	end
+	return f :: Folder
+end
+
+-- placed decorations: one model each, rebuilt from the saved list
+function Shop.buildDecos(c)
+	local f = decoFolder(c, "Decorations")
+	f:ClearAllChildren()
+	for i, d in st(c).decos do
+		if Shop.has(c, d.k) then
+			local m = Store.buildDeco(d.k)
+			if m then
+				m.Name = "Deco_" .. i
+				m:PivotTo(CFrame.new(c.origin + Vector3.new(d.x, d.y, d.z)) * CFrame.Angles(0, d.r or 0, 0))
+				m.Parent = f
+			end
+		end
+	end
+end
+
+-- an arch over every nest entrance
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+function Shop.buildEntrances(c)
+	local f = decoFolder(c, "Entrances")
+	f:ClearAllChildren()
+	local key = st(c).eq.entrance
+	if not key or not Shop.has(c, key) then
+		c.entranceSig = nil
+		return
+	end
+	local sig = key
+	for _, n in c.nodes or {} do
+		if n.entrance then
+			local top = workspace:Raycast(n.pos + Vector3.new(0, 30, 0), Vector3.new(0, -60, 0), terrainOnly)
+			local base = top and top.Position or n.pos
+			local m = Store.buildDeco(key)
+			if m then
+				local out = Vector3.new(n.pos.X - c.origin.X, 0, n.pos.Z - c.origin.Z)
+				local yaw = out.Magnitude > 0.1 and math.atan2(-out.X, -out.Z) or 0
+				m:PivotTo(CFrame.new(base - Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, yaw, 0))
+				m.Parent = f
+			end
+			sig ..= string.format("|%d", n.id or 0)
+		end
+	end
+	c.entranceSig = sig
+end
+
+function Shop.applyAll(c)
+	Shop.applyQueen(c)
+	Shop.applyTheme(c)
+	Shop.buildDecos(c)
+	Shop.buildEntrances(c)
+	c.dirty = true
+end
+
+-- ---------------------------------------------------------------- granting
+local function toast(c, msg: string, kind: string?)
+	G.toast(c.owner, msg, kind or "good")
+end
+
+-- can the item be bought right now? (checked before anyone is charged)
 local function check(c, key: string, arg): (boolean, string?)
-	if key == "SuperSoldiers" then
+	local d = Store.ITEMS[key]
+	if not d then
+		return false, "Unknown item."
+	end
+	if d.Kind == "Pass" then
 		if Shop.owns(c.owner, key) then
-			return false, "You already have Super Soldiers."
+			return false, "You already have " .. d.Name .. "."
 		end
 		return true
-	elseif key == "OrderRoom" then
+	end
+	if not Store.onSale(key) then
+		return false, d.Limited and (d.Name .. " is not on sale right now.") or (d.Name .. " can't be bought.")
+	end
+	local k = d.Kind
+	if k == "Queen" or k == "Ant" or k == "Deco" or k == "Entrance" or k == "Theme" or k == "Egg" or k == "Slots" then
+		if Shop.has(c, key) then
+			return false, "You already own " .. d.Name .. "."
+		end
+		return true
+	elseif k == "Delivery" then
+		if c.food >= c.foodCap - 1 then
+			return false, "Your food storage is full. Build more Food Storage first."
+		end
+		return true
+	elseif k == "Recovery" or k == "Boost" or k == "EggBoost" then
+		return true
+	elseif k == "OrderRoom" then
 		if type(arg) ~= "string" or not table.find(Config.SHOP_ROOMS, arg) then
 			return false, "Pick a room first."
 		end
@@ -12645,7 +14795,7 @@ local function check(c, key: string, arg): (boolean, string?)
 			return false, "You need at least 4 workers to dig a room."
 		end
 		return G.Builder.canOrder(c, arg)
-	elseif key == "HelperQueen" then
+	elseif k == "HelperQueen" then
 		if not Colony.findChamber(c, "Queen") then
 			return false, "Make your Queen Chamber first."
 		end
@@ -12653,46 +14803,102 @@ local function check(c, key: string, arg): (boolean, string?)
 			return false, "Your colony already has the most helper queens (" .. Config.FLIGHT.MaxHelperQueens .. ")."
 		end
 		return true
-	elseif key == "EggBoost" then
-		return true
 	end
 	return false, "Unknown item."
 end
 
-local function grant(c, key: string, arg)
-	local player = c.owner
-	if key == "SuperSoldiers" then
-		ownsCache[player.UserId] = ownsCache[player.UserId] or {}
-		ownsCache[player.UserId][key] = true
-		G.toast(player, "Super Soldiers unlocked! Tab > Eggs, pick Super soldier, then lay eggs in the Queen Chamber.", "good")
-	elseif key == "OrderRoom" then
+local function heal(c)
+	local char = c.owner.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Health > 0 then
+		hum.Health = hum.MaxHealth
+	end
+	for _, ant in c.ants or {} do
+		ant.hp = ant.maxHp or G.Ants.maxHpOf(c, ant.caste)
+	end
+end
+
+-- give the item. Returns false when it could not be given (no charge kept).
+local function grant(c, key: string, arg): boolean
+	local d = Store.ITEMS[key]
+	local s = st(c)
+	local k = d.Kind
+	if k == "Queen" or k == "Ant" or k == "Deco" or k == "Entrance" or k == "Theme" or k == "Egg" or k == "Slots" then
+		s.own[key] = true
+		-- wear it right away
+		if k == "Queen" then
+			s.eq.queen = key
+		elseif k == "Ant" then
+			for _, caste in d.Castes do
+				s.eq["ant_" .. caste] = key
+			end
+		elseif k == "Entrance" then
+			s.eq.entrance = key
+		elseif k == "Theme" then
+			s.eq.theme = s.eq.theme or "Gold"
+		elseif k == "Egg" then
+			s.eq.egg = s.eq.egg or "Golden"
+		end
+		Shop.applyAll(c)
+		toast(c, d.Name .. " unlocked!" .. (k == "Deco" and " Open Inventory and press Place inside your nest." or ""))
+	elseif k == "Boost" then
+		s.boosts[d.Boost] = math.max(os.time(), s.boosts[d.Boost] or 0) + d.Seconds
+		toast(c, d.Name .. " started! " .. d.Desc)
+	elseif k == "Delivery" then
+		Colony.addFood(c, Store.DELIVERY_FOOD)
+		toast(c, "Special Food Delivery! " .. Store.DELIVERY_FOOD .. " food arrived in your storage.")
+	elseif k == "Recovery" then
+		heal(c)
+		toast(c, "Colony Recovery! Your queen and every ant are back to full health.")
+	elseif k == "EggBoost" then
+		c.boostUntil = math.max(os.time(), c.boostUntil or 0) + Config.EGG_BOOST_SECONDS
+		toast(c, "Egg Boost! Your brood grows twice as fast for 10 minutes.")
+	elseif k == "OrderRoom" then
 		local ok, err = G.Builder.order(c, arg)
 		if not ok then
-			G.toast(player, err or "Workers could not start that room.", "warn")
+			G.toast(c.owner, err or "Workers could not start that room.", "warn")
 			return false
 		end
-	elseif key == "HelperQueen" then
+	elseif k == "HelperQueen" then
 		local qc = Colony.findChamber(c, "Queen")
 		if not qc then
 			return false
 		end
 		G.Ants.spawn(c, "Queen", Colony.floor(c, qc.node), qc.node)
 		G.event("join", qc.floor, "Queen")
-		G.toast(player, "A young queen joined your colony! She lives in your Queen Chamber and lays eggs too.", "good")
+		toast(c, "A young queen joined your colony! She lives in your Queen Chamber and lays eggs too.")
 		Colony.checkObjectives(c)
-	elseif key == "EggBoost" then
-		c.boostUntil = math.max(os.time(), c.boostUntil or 0) + Config.EGG_BOOST_SECONDS
-		G.toast(player, "Egg Boost! Your brood grows twice as fast for 10 minutes.", "good")
+	else
+		return false
 	end
 	c.dirty = true
 	return true
 end
 
--- the player pressed Buy in the shop
+function Shop.onPassGranted(c, key: string)
+	local d = Store.ITEMS[key]
+	local s = st(c)
+	if key == "VIP" then
+		s.eq.crown = true
+		for _, caste in Store.ANT_CASTES do
+			s.eq["ant_" .. caste] = "VIPGold"
+		end
+		s.eq.entrance = "VipEntrance"
+	elseif key == "VIPColony" then
+		s.eq.entrance = s.eq.entrance or "VipEntrance"
+	elseif key == "ExtraQueen" then
+		s.eq.aura = s.eq.aura or "Gold"
+	end
+	Shop.applyAll(c)
+	toast(c, "Thank you! " .. (d and d.Name or key) .. " unlocked." .. (key == "SuperSoldiers" and " Tab > Eggs, pick Super soldier." or ""))
+end
+
+-- ---------------------------------------------------------------- buying
+-- the player pressed Buy
 function Shop.buy(player: Player, key: string, arg)
 	local c = Colony.get(player)
-	local d = Config.SHOP[key]
-	if not c or not d then
+	local d = Store.ITEMS[key]
+	if not c or not c.loaded or not d then
 		return
 	end
 	local ok, why = check(c, key, arg)
@@ -12700,25 +14906,42 @@ function Shop.buy(player: Player, key: string, arg)
 		return G.toast(player, why or "You can't buy that right now.", "warn")
 	end
 	if Shop.isFree(player) then
-		if grant(c, key, arg) then
-			G.toast(player, d.Display .. " is free for you!", "info")
+		if d.Kind == "Pass" then
+			Shop.onPassGranted(c, key)
+		else
+			grant(c, key, arg)
 		end
 		return
 	end
-	if d.Id == 0 then
-		return G.toast(player, d.Display .. " is not for sale yet. It opens when the game is published.", "info")
-	end
-	pending[player.UserId] = { key = key, arg = arg }
+	local s = st(c)
 	if d.Kind == "Pass" then
-		MarketplaceService:PromptGamePassPurchase(player, d.Id)
-	else
-		MarketplaceService:PromptProductPurchase(player, d.Id)
+		local pass = Config.PASSES[key]
+		if not pass or pass.Id == 0 then
+			return G.toast(player, d.Name .. " is not for sale yet.", "info")
+		end
+		MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+		return
 	end
+	-- shop credit from an earlier purchase pays first
+	if (s.credit or 0) >= d.Price then
+		if grant(c, key, arg) then
+			s.credit -= d.Price
+			c.dirty = true
+		end
+		return
+	end
+	local id = Config.PRODUCT_TIERS[d.Price]
+	if not id or id == 0 then
+		return G.toast(player, d.Name .. " is not for sale yet.", "info")
+	end
+	s.pend[tostring(d.Price)] = { k = key, a = type(arg) == "string" and arg or nil }
+	c.dirty = true
+	if G.Data.available then
+		G.Data.save(c) -- remember the pick, even if the player leaves mid-purchase
+	end
+	MarketplaceService:PromptProductPurchase(player, id)
 end
 
--- Roblox calls this for every developer product bought, and again after a
--- crash or rejoin until it returns PurchaseGranted. The purchase id is saved
--- with the colony, so one purchase can never be granted twice.
 local function hasReceipt(c, id: string): boolean
 	return table.find(c.receipts or {}, id) ~= nil
 end
@@ -12731,57 +14954,355 @@ function Shop.processReceipt(info)
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local c = player and Colony.get(player)
 	if not c or not c.loaded then
-		return Enum.ProductPurchaseDecision.NotProcessedYet -- try again when the colony is loaded
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- retried when the colony is loaded
 	end
 	if hasReceipt(c, purchaseId) then
 		granted[purchaseId] = true
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
-	local key
-	for k, d in Config.SHOP do
-		if d.Kind == "Product" and d.Id ~= 0 and d.Id == info.ProductId then
-			key = k
-		end
-	end
-	if not key then
+	local price = tierById[info.ProductId]
+	if not price then
 		warn("[Empire] unknown product id ", info.ProductId)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	local p = pending[info.PlayerId]
-	local arg = p and p.key == key and p.arg or nil
-	if key == "OrderRoom" and not arg then
-		-- no room picked (rejoined): dig whatever the colony needs most
-		arg = G.Builder.need(c) or "Expansion"
-	end
-	local ok, result = pcall(grant, c, key, arg)
-	if not ok then
-		warn("[Empire] grant failed: ", result)
-		return Enum.ProductPurchaseDecision.NotProcessedYet
-	end
-	if result == false and key == "OrderRoom" then
-		-- workers could not start that room: give an Expansion instead
-		local ok2, r2 = pcall(grant, c, key, "Expansion")
-		if not ok2 or r2 == false then
-			-- no room can be dug right now: never take Robux for nothing
-			pcall(grant, c, "EggBoost")
+	local s = st(c)
+	local p = s.pend[tostring(price)]
+	s.pend[tostring(price)] = nil
+	local key = p and p.k
+	local done = false
+	if key and Store.ITEMS[key] and Store.ITEMS[key].Price == price then
+		local okCheck = check(c, key, p.a)
+		if not okCheck and Store.ITEMS[key].Kind == "OrderRoom" then
+			p.a = G.Builder.need(c) or "Expansion"
+			okCheck = check(c, key, p.a)
 		end
+		if okCheck then
+			local ok, r = pcall(grant, c, key, p.a)
+			done = ok and r == true
+			if not ok then
+				warn("[Empire] grant failed: ", r)
+			end
+		end
+	end
+	if not done then
+		-- never take Robux for nothing: keep it as shop credit
+		s.credit = (s.credit or 0) + price
+		G.toast(player, string.format("%d Robux saved as shop credit. Pick any item: it is paid from your credit first.", price), "info")
 	end
 	c.receipts = c.receipts or {}
 	table.insert(c.receipts, purchaseId)
-	while #c.receipts > 60 do
+	while #c.receipts > 80 do
 		table.remove(c.receipts, 1)
 	end
-	pending[info.PlayerId] = nil
-	-- save right away so the purchase survives a crash
+	c.dirty = true
 	if G.Data.available and not G.Data.save(c) then
-		return Enum.ProductPurchaseDecision.NotProcessedYet -- already recorded here, so a retry will not grant it again
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- recorded here, so a retry will not grant twice
 	end
 	granted[purchaseId] = true
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
+-- ---------------------------------------------------------------- equip
+-- slot: queen | ant_<caste> | entrance | theme | egg | aura | crown
+function Shop.equip(player: Player, slot: string, value, offFlag: boolean?)
+	local c = Colony.get(player)
+	if not c or type(slot) ~= "string" then
+		return
+	end
+	local s = st(c)
+	if slot == "ants" then
+		-- an ant look on every caste it covers (off = take it off)
+		local d = Store.ITEMS[value]
+		if not d or d.Kind ~= "Ant" or not Shop.has(c, value) then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		for _, caste in d.Castes do
+			if offFlag then
+				if s.eq["ant_" .. caste] == value then
+					s.eq["ant_" .. caste] = nil
+				end
+			else
+				s.eq["ant_" .. caste] = value
+			end
+		end
+		c.dirty = true
+		return
+	end
+	if value == nil or value == false then
+		s.eq[slot] = nil
+	elseif slot == "queen" or slot == "entrance" then
+		local d = Store.ITEMS[value]
+		local want = slot == "queen" and "Queen" or "Entrance"
+		if not d or d.Kind ~= want or not Shop.has(c, value) then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		s.eq[slot] = value
+	elseif slot:sub(1, 4) == "ant_" then
+		local caste = slot:sub(5)
+		local d = Store.ITEMS[value]
+		if not d or d.Kind ~= "Ant" or not table.find(d.Castes, caste) or not Shop.has(c, value) then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		s.eq[slot] = value
+	elseif slot == "theme" then
+		if not Shop.has(c, "LightThemes") or not Store.THEMES[value] then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		s.eq.theme = value
+	elseif slot == "egg" then
+		if not Shop.has(c, "EggBundle") or not Store.EGGS[value] then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		s.eq.egg = value
+	elseif slot == "aura" then
+		local ok = Store.AURAS[value] and (Shop.owns(player, "ExtraQueen") or (value == "Blue" and Shop.has(c, "BlueAura")) or (value == "Pink" and Shop.has(c, "PinkAura")))
+		if not ok then
+			return G.toast(player, "You don't own that yet.", "warn")
+		end
+		s.eq.aura = value
+	elseif slot == "crown" then
+		if not Shop.has(c, "VipCrown") then
+			return G.toast(player, "The golden crown is for VIP members.", "warn")
+		end
+		s.eq.crown = true
+	else
+		return
+	end
+	if slot == "queen" or slot == "aura" or slot == "crown" then
+		Shop.applyQueen(c)
+	elseif slot == "theme" then
+		Shop.applyTheme(c)
+	elseif slot == "entrance" then
+		Shop.buildEntrances(c)
+	elseif slot == "egg" then
+		for _, b in c.brood do
+			if b.part then
+				Colony.refreshBrood(c, b)
+			end
+		end
+	end
+	c.dirty = true
+end
+
+-- ---------------------------------------------------------------- decorations
+function Shop.place(player: Player, key: string)
+	local c = Colony.get(player)
+	local d = Store.ITEMS[key]
+	if not c or not d or d.Kind ~= "Deco" then
+		return
+	end
+	if not Shop.has(c, key) then
+		return G.toast(player, "You don't own " .. d.Name .. " yet.", "warn")
+	end
+	local s = st(c)
+	if #s.decos >= Shop.slots(c) then
+		return G.toast(player, string.format("All %d decoration slots are used. Remove one, or get Extra Decoration Slots.", Shop.slots(c)), "warn")
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local pos = root.Position
+	-- must be inside your own nest (in a tunnel or room, not outside)
+	local inside = false
+	for _, n in c.nodes or {} do
+		if not n.entrance and (n.pos - pos).Magnitude <= n.r + 3 then
+			inside = true
+			break
+		end
+	end
+	if not inside then
+		return G.toast(player, "Stand inside a room of your own nest to place a decoration.", "warn")
+	end
+	local hit = workspace:Raycast(pos, Vector3.new(0, -14, 0), terrainOnly)
+	local floor = hit and hit.Position or (pos - Vector3.new(0, 3, 0))
+	for _, o in s.decos do
+		if (c.origin + Vector3.new(o.x, o.y, o.z) - floor).Magnitude < 4 then
+			return G.toast(player, "Too close to another decoration. Move a little.", "warn")
+		end
+	end
+	local look = root.CFrame.LookVector
+	local rel = floor - c.origin
+	table.insert(s.decos, { k = key, x = math.floor(rel.X * 10) / 10, y = math.floor(rel.Y * 10) / 10, z = math.floor(rel.Z * 10) / 10, r = math.atan2(-look.X, -look.Z) })
+	Shop.buildDecos(c)
+	c.dirty = true
+	toast(c, d.Name .. " placed! (" .. #s.decos .. " / " .. Shop.slots(c) .. " slots)")
+end
+
+function Shop.removeDeco(player: Player, index: number)
+	local c = Colony.get(player)
+	if not c or type(index) ~= "number" then
+		return
+	end
+	local s = st(c)
+	if s.decos[index] then
+		table.remove(s.decos, index)
+		Shop.buildDecos(c)
+		c.dirty = true
+		G.toast(player, "Decoration picked up. It stays in your Inventory.", "info")
+	end
+end
+
+-- ---------------------------------------------------------------- VIP daily reward
+function Shop.vipWait(c): number
+	return math.max(0, (st(c).vipClaim or 0) + Store.VIP_CLAIM_SECONDS - os.time())
+end
+
+function Shop.claimVip(player: Player)
+	local c = Colony.get(player)
+	if not c then
+		return
+	end
+	if not isVip(c) then
+		return G.toast(player, "Daily rewards are for VIP members.", "warn")
+	end
+	local wait = Shop.vipWait(c)
+	if wait > 0 then
+		return G.toast(player, string.format("Next VIP reward in %dh %02dm.", math.floor(wait / 3600), math.floor(wait % 3600 / 60)), "info")
+	end
+	local s = st(c)
+	local reward
+	for _, key in Store.VIP_REWARDS do
+		if not s.own[key] then
+			reward = key
+			break
+		end
+	end
+	s.vipClaim = os.time()
+	if reward then
+		s.own[reward] = true
+		toast(c, "VIP reward: " .. Store.ITEMS[reward].Name .. "! Find it in your Inventory.")
+	else
+		s.rewards = (s.rewards or 0) + 1
+		Colony.addFood(c, 100)
+		toast(c, "VIP reward: you own every VIP cosmetic, so here are 100 food instead!")
+	end
+	c.dirty = true
+end
+
+-- ---------------------------------------------------------------- tick (1 Hz)
+function Shop.tick(c)
+	local s = st(c)
+	for kind, t in s.boosts do
+		if t > 0 and os.time() >= t then
+			s.boosts[kind] = nil
+			G.toast(c.owner, kind == "food" and "Your 2x Food boost is over." or "Your Building Boost is over.", "info")
+			c.dirty = true
+		end
+	end
+	-- entrances: rebuild when holes are added or closed
+	if s.eq.entrance then
+		local sig = s.eq.entrance
+		for _, n in c.nodes or {} do
+			if n.entrance then
+				sig ..= string.format("|%d", n.id or 0)
+			end
+		end
+		if sig ~= c.entranceSig then
+			Shop.buildEntrances(c)
+		end
+	end
+	-- a VIP pass bought on the website shows up while playing
+	local vip = isVipColony(c)
+	if (c.owner:GetAttribute("VIP") == true) ~= vip then
+		Shop.applyQueen(c)
+	end
+end
+
+-- ---------------------------------------------------------------- client state
+function Shop.clientState(c)
+	local s = st(c)
+	local own = {}
+	for key in Store.ITEMS do
+		if Shop.has(c, key) then
+			table.insert(own, key)
+		end
+	end
+	local decos = {}
+	for i, d in s.decos do
+		decos[i] = d.k
+	end
+	return {
+		own = own,
+		eq = s.eq,
+		decos = decos,
+		slots = Shop.slots(c),
+		food = boostLeft(c, "food"),
+		build = boostLeft(c, "build"),
+		credit = s.credit or 0,
+		vip = isVip(c),
+		vipColony = isVipColony(c),
+		vipWait = Shop.vipWait(c),
+		free = Shop.isFree(c.owner),
+		foodMult = Shop.foodMult(c),
+		buildMult = Shop.buildMult(c),
+	}
+end
+
+-- ---------------------------------------------------------------- saving
+function Shop.serialize(c)
+	local s = st(c)
+	local own = {}
+	for key, v in s.own do
+		if v then
+			table.insert(own, key)
+		end
+	end
+	return {
+		own = own,
+		eq = s.eq,
+		decos = s.decos,
+		boosts = s.boosts,
+		pend = s.pend,
+		credit = s.credit,
+		vipClaim = s.vipClaim,
+		rewards = s.rewards,
+	}
+end
+
+function Shop.restore(c, d)
+	local s = st(c)
+	if type(d) ~= "table" then
+		return
+	end
+	for _, key in (type(d.own) == "table" and d.own or {}) do
+		if Store.ITEMS[key] then
+			s.own[key] = true
+		end
+	end
+	if type(d.eq) == "table" then
+		for k, v in d.eq do
+			if type(k) == "string" and (type(v) == "string" or v == true) then
+				s.eq[k] = v
+			end
+		end
+	end
+	for _, o in (type(d.decos) == "table" and d.decos or {}) do
+		if type(o) == "table" and Store.ITEMS[o.k] and tonumber(o.x) and tonumber(o.y) and tonumber(o.z) then
+			table.insert(s.decos, { k = o.k, x = tonumber(o.x), y = tonumber(o.y), z = tonumber(o.z), r = tonumber(o.r) or 0 })
+		end
+	end
+	if type(d.boosts) == "table" then
+		for k, v in d.boosts do
+			if (k == "food" or k == "build") and tonumber(v) then
+				s.boosts[k] = tonumber(v)
+			end
+		end
+	end
+	if type(d.pend) == "table" then
+		for price, p in d.pend do
+			if type(p) == "table" and Store.ITEMS[p.k] then
+				s.pend[tostring(price)] = { k = p.k, a = type(p.a) == "string" and p.a or nil }
+			end
+		end
+	end
+	s.credit = math.max(0, tonumber(d.credit) or 0)
+	s.vipClaim = tonumber(d.vipClaim) or 0
+	s.rewards = tonumber(d.rewards) or 0
+end
+
 return Shop
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX638B3979C5A24F79832ABCD5E1F40953"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX24F814144D1849688841DE3CE3879FEC"><Properties><string name="Name">Weather</string><ProtectedString name="Source"><![CDATA[-- Weather: the backyard's sky changes every few minutes (sunny, rain,
 -- thunderstorm, wind, heat wave, cold snap, fog). Each kind changes the game
 -- (see Config.WEATHER): ants walk slower outside, fewer workers forage, brood
 -- grows faster or slower, and the colony eats more or less food. Rain and
@@ -12964,7 +15485,7 @@ function Weather.status()
 end
 
 return Weather
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXA36367B0636F42F4A35AE1531EC2B7EF"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7298A8A808D64CF2894FD99ED44D1757"><Properties><string name="Name">Discoveries</string><ProtectedString name="Source"><![CDATA[-- Discoveries: secrets buried in the soil. While the queen digs, every chunk
 -- of soil has a small chance to break into something: buried seeds, old
 -- insect remains, a giant root system, an insect den, a hidden food chamber,
 -- a rare glowing crystal or (very deep and very rare) an ancient ant nest.
@@ -13155,7 +15676,7 @@ function Discoveries.roll(c, at: Vector3, depth: number)
 end
 
 return Discoveries
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1127320C777D474FAB14AE1F84AAB813"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX566166AE7702477FB01110FCAA4131B5"><Properties><string name="Name">Tutorial</string><ProtectedString name="Source"><![CDATA[-- Tutorial: the first-time guide for a new queen. Ten steps, each checked
 -- here on the server so progress saves and rewards are never given twice.
 -- The client shows the step card, the world arrow and the glowing button.
 local Tutorial = {}
@@ -13499,7 +16020,7 @@ function Tutorial.snapshot(c)
 end
 
 return Tutorial
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF53F04BB39164AD296AC29285DB6CFA0"><Properties><string name="Name">ForestGen</string><ProtectedString name="Source"><![CDATA[-- ForestGen: builds the giant forest floor the colonies live in. The layout
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7853E79FF38F479B8753006C76E89312"><Properties><string name="Name">ForestGen</string><ProtectedString name="Source"><![CDATA[-- ForestGen: builds the giant forest floor the colonies live in. The layout
 -- (trees, logs, stream, pond, cave, stumps) comes from Config.FOREST so the
 -- server knows where the obstacles are; plants are scattered per region.
 -- Studio runs the steps one by one in Edit mode (see ForestGen.STEPS); a
@@ -14273,7 +16794,7 @@ function ForestGen.build(WorldGen, Soil, Config)
 end
 
 return ForestGen
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2F4E20D6A454460189D59114F11402A9"><Properties><string name="Name">Regions</string><ProtectedString name="Source"><![CDATA[-- Regions: exploring the forest. When the queen or one of her scouts first
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCB29D6DB243C4E81B709B35C5F8666DA"><Properties><string name="Name">Regions</string><ProtectedString name="Source"><![CDATA[-- Regions: exploring the forest. When the queen or one of her scouts first
 -- walks into a forest region, the colony discovers it: a message, a little
 -- food, and the region appears with its name on the map (saved).
 local Regions = {}
@@ -14341,7 +16862,7 @@ function Regions.snapshot(c)
 end
 
 return Regions
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBXB1F9866537514C56800781C7F3CDC3A9"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXB40F125777304331A89B0A76D3AE2ACC"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBXF5A8ACB1F3EB48EC82636C5593E15D9C"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX0840EE9712044628A3BECE8AEC7CB5BF"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX1DB8CEAE90614E4B9D44633DE95D8801"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerStorage" referent="RBX0F93D4A42974481DA61F2128F4AB6112"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBXF0FACCCB6A3844128ECC6DD0DBB55AD7"><Properties><string name="Name">Templates</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX532D645C82DD447BBF65714CB7593D74"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX5E243551A00549E7ADDF1F7ECFB6FA2E"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX74A44E9AC3854339AB48854D6E971D45"><Properties><string name="Name">EmpireClient</string><ProtectedString name="Source"><![CDATA[-- Empire of Ants: client entry point.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ScriptContext = game:GetService("ScriptContext")
@@ -14361,6 +16882,10 @@ local Controls = require(client:WaitForChild("Controls"))
 local UI = require(client:WaitForChild("UI"))
 
 UI.start({ Config = Config, Net = Net, Cam = Cam, getContext = Controls.getContext })
+local StoreUI = require(client:WaitForChild("StoreUI"))
+StoreUI.start({ Config = Config, Net = Net, Cam = Cam, UI = UI })
+UI.storeOpen = StoreUI.isOpen
+UI.openStore = StoreUI.open
 UI.onMenuOpened = function()
 	Controls.setDigging(false)
 end
@@ -14448,5 +16973,5 @@ ScriptContext.Error:Connect(function(message, trace, src)
 end)
 
 UI.toast("Welcome, Queen! Find a spot in your patch of the forest floor and hold F to dig.", "goal")
-]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX9540D9136B1047C2B4E8E09F0CA5CCAF"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBXE7C49FA22F9F45E6B5ADF69986CF11B5"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX614C1B134B3047B2B09E8E68E26B78B4"><Properties><string name="Name">StarterCharacterScripts</string></Properties><Item class="LocalScript" referent="RBX65E04214B5DC42F596CAE7DFE6F61169"><Properties><string name="Name">Animate</string><ProtectedString name="Source"><![CDATA[-- intentionally empty: Empire of Ants animates its own ant rigs
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

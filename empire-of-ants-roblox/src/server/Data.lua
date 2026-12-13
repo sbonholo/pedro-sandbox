@@ -119,6 +119,7 @@ function Data.serialize(c)
 		end)(),
 		settings = c.settings,
 		receipts = c.receipts,
+		shop = G.Shop.serialize(c),
 		savedAt = os.time(),
 	}
 end
@@ -275,6 +276,7 @@ function Data.restore(c, d)
 			table.insert(c.receipts, id)
 		end
 	end
+	G.Shop.restore(c, d.shop)
 	if type(d.stats) == "table" then
 		for k in c.stats do
 			c.stats[k] = tonumber(d.stats[k]) or c.stats[k]

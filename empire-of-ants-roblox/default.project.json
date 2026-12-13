@@ -16,6 +16,9 @@
         },
         "Forest": {
           "$path": "src/shared/Forest.lua"
+        },
+        "Store": {
+          "$path": "src/shared/Store.lua"
         }
       },
       "EmpireClient": {
@@ -40,6 +43,9 @@
         },
         "Settings": {
           "$path": "src/client/Settings.lua"
+        },
+        "StoreUI": {
+          "$path": "src/client/StoreUI.lua"
         }
       }
     },
