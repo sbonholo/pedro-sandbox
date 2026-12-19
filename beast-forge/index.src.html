@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedro · Beast Forge</title>
-<meta name="claude:search" content="A 3D creature-building fighting game: build your own beast from bodies, legs, heads, tails and skins, then battle rival beasts in a stone arena in a forest at sunset. Win fights to earn gems and unlock hippo bodies, rhino horns, cheetah legs, spike tails and golden or lava skins. Like Spore meets a monster arena brawler, with realistic fur, firelight and dust.">
+<meta name="claude:search" content="A 3D creature-building fighting game: build your own beast from bodies, legs, heads, tails and skins, then battle rival beasts in a stone arena in a forest at sunset with light and heavy attacks, blocks, parries, dodges and part-specific moves against AI rivals with their own fighting styles. Win fights to earn gems and unlock hippo bodies, rhino horns, cheetah legs, spike tails and golden or lava skins. Like Spore meets a monster arena brawler, with realistic fur, firelight and dust.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:dark;--bg:#0d1310;--ink:#f1e8d6;--dim:#c3b8a2;--panel:rgba(16,24,19,.82);--panel2:rgba(28,40,31,.9);--line:rgba(241,232,214,.14);--acc:#d6582f;--gem:#4fd6c6;--hp:#7fcf5a;--ehp:#e0533a}
@@ -37,7 +37,7 @@ svg{width:18px;height:18px;vertical-align:-3px}
 #tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
 #tabs button{flex:1;border:0;background:transparent;padding:0 4px;font-weight:700;font-size:14px}
 #tabs button[aria-selected=true]{background:rgba(241,232,214,.14)}
-#cards{flex:1;overflow-y:auto;display:grid;gap:8px;align-content:start;padding-right:2px;-webkit-overflow-scrolling:touch}
+#cards{flex:1;overflow-y:auto;display:grid;grid-auto-rows:max-content;gap:8px;align-content:start;padding-right:2px;-webkit-overflow-scrolling:touch}
 .card{text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 12px;background:var(--panel);min-height:64px}
 .card .cn{font-weight:800;font-size:16px}.card .cd{grid-column:1/-1;color:var(--dim);font-size:13px}.card .cs{grid-column:1/-1;font-size:12px;color:#9fb39a}
 .card.on{border-color:var(--gem);background:rgba(79,214,198,.12)}
@@ -55,11 +55,15 @@ svg{width:18px;height:18px;vertical-align:-3px}
 .hb b{font-size:15px;text-shadow:0 1px 6px #000}.hb .tr{height:14px;border-radius:10px;background:rgba(0,0,0,.5);border:1px solid var(--line);overflow:hidden;margin-top:4px}
 .hb .tr i{display:block;height:100%;transition:width .15s}#php{background:linear-gradient(90deg,#4f9d36,var(--hp))}#ehp{background:linear-gradient(90deg,var(--ehp),#f08a5a);margin-left:auto}
 .hb.r{text-align:right}
+.hb .tr.s{height:7px;margin-top:3px}.hb .tr.s i{background:linear-gradient(90deg,#b8902c,#f0d27a)}#esta{margin-left:auto}.hb .tr.s.low i{background:#7a6a4a}
+#epers{font-size:12px;color:var(--dim);font-weight:600;margin-left:6px}
 #timer{font-size:28px;font-weight:900;min-width:52px;text-align:center;text-shadow:0 2px 10px #000}
-#acts{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;grid-template-columns:auto auto;gap:10px;align-items:end}
-.ab{--cd:0deg;position:relative;width:78px;height:78px;border-radius:50%;font-weight:800;font-size:14px;padding:0;background:radial-gradient(circle,rgba(30,40,32,.9) 60%,rgba(20,28,22,.9));overflow:hidden}
+#acts{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;grid-template-areas:"sp ch dg" "bl hv li";gap:10px;align-items:center;justify-items:center;touch-action:none}
+.ab{--cd:0deg;position:relative;width:66px;height:66px;border-radius:50%;font-weight:800;font-size:12px;line-height:1.1;padding:0 4px;user-select:none;-webkit-user-select:none;touch-action:none;background:radial-gradient(circle,rgba(30,40,32,.9) 60%,rgba(20,28,22,.9));overflow:hidden}
 .ab::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.62) var(--cd),transparent 0);pointer-events:none}
-#b1{width:96px;height:96px;grid-row:span 2;background:radial-gradient(circle,#b94a26 55%,#8e3519);font-size:16px}
+#b1{grid-area:li;width:90px;height:90px;background:radial-gradient(circle,#b94a26 55%,#8e3519);font-size:16px}#b2{grid-area:hv;background:radial-gradient(circle,#7a3a1e 55%,#5a2a16)}#b3{grid-area:bl}#b4{grid-area:dg}#b5{grid-area:ch}#b6{grid-area:sp}
+.ab.low{opacity:.42}.ab[aria-pressed=true]{box-shadow:0 0 0 3px var(--gem) inset}
+.pop.tag{font-size:21px;white-space:nowrap;letter-spacing:.01em}.tag.good{color:#a6f07f;text-shadow:0 2px 6px #000,0 0 14px rgba(120,220,90,.7)}.tag.bad{color:#ff9070;text-shadow:0 2px 6px #000,0 0 14px rgba(230,80,40,.8)}.tag.info{color:#d6e6ff;font-size:16px}.tag.combo{color:#ffd27a;font-size:24px}.pop.q{font-size:15px;opacity:.85}
 #keys{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font-size:13px;color:var(--dim);text-shadow:0 1px 6px #000;max-width:60vw}
 #stick{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:130px;height:130px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid var(--line);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(241,232,214,.35)}
@@ -68,6 +72,7 @@ svg{width:18px;height:18px;vertical-align:-3px}
 .vsl,.vsr{width:min(300px,38vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:5px}
 .vsx{font-size:clamp(40px,9vw,90px);font-weight:900;color:var(--acc);text-shadow:0 4px 30px rgba(214,88,47,.6)}
 #vs .st{grid-template-columns:62px 1fr}
+#vs .mv{font-size:13px;color:var(--dim);margin:2px 0 6px}#vs .mv b{color:var(--ink)}
 #count{inset:0;display:grid;place-items:center;font-size:clamp(70px,16vw,170px);font-weight:900;text-shadow:0 6px 40px rgba(0,0,0,.7);pointer-events:none}
 #result{grid-auto-flow:row;align-content:center;text-align:center;background:rgba(8,10,9,.45)}
 #result h2{font-size:clamp(48px,10vw,96px);margin:0;font-weight:900;line-height:1}
@@ -84,6 +89,7 @@ svg{width:18px;height:18px;vertical-align:-3px}
   .vsl,.vsr{width:42vw;padding:10px}#vs .st{display:none}#keys{display:none}
   #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
+@media (max-width:430px){#epers{display:none}.ab{width:56px;height:56px;font-size:11px}#b1{width:76px;height:76px;font-size:14px}#acts{gap:8px}#stick{width:118px;height:118px;left:max(14px,env(safe-area-inset-left,0px))}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}#loader{transition:none}}
 </style>
 </head>
@@ -104,10 +110,10 @@ svg{width:18px;height:18px;vertical-align:-3px}
   </div>
 </div>
 <div id="hud" class="ov" hidden>
-  <div class="bars"><div class="hb"><b id="pn"></b><div class="tr"><i id="php"></i></div></div><div id="timer">90</div><div class="hb r"><b id="en"></b><div class="tr"><i id="ehp"></i></div></div></div>
-  <div id="keys">Move: WASD. Attack: J, Space or click. Charge: K or Shift. Special: L or E.</div>
+  <div class="bars"><div class="hb"><b id="pn"></b><div class="tr"><i id="php"></i></div><div class="tr s" id="pst"><i id="psta"></i></div></div><div id="timer">90</div><div class="hb r"><b id="en"></b><span id="epers"></span><div class="tr"><i id="ehp"></i></div><div class="tr s" id="est"><i id="esta"></i></div></div></div>
+  <div id="keys">Move WASD. Light J or click. Heavy K or right-click. Block hold L. Dodge Space. Charge Shift. Special E. Controllers work too.</div>
   <div id="stick" hidden><div id="knob"></div></div>
-  <div id="acts"><button id="b1" class="ab" type="button">Bite</button><button id="b2" class="ab" type="button">Charge</button><button id="b3" class="ab" type="button">Tail spin</button></div>
+  <div id="acts"><button id="b1" class="ab" type="button">Light</button><button id="b2" class="ab" type="button">Heavy</button><button id="b3" class="ab" type="button" aria-pressed="false">Block</button><button id="b4" class="ab" type="button">Dodge</button><button id="b5" class="ab" type="button">Charge</button><button id="b6" class="ab" type="button">Special</button></div>
 </div>
 <div id="vs" class="ov" hidden></div>
 <div id="count" class="ov" hidden></div>

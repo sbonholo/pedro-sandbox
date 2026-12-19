@@ -11,6 +11,7 @@ import { makeFX } from './fx.js';
 import { makeAudio } from './audio.js';
 import { Beast, geoBody, geoHead, geoLeg, makeMaterials } from './creature.js';
 import { PARTS, SLOTS, part, stats, bars, randomName, randomBuild, opponentBuild } from './parts.js';
+import { makeCombat, PERS, HEAVY, SPECIAL, TRAIT_TEXT, pickPers } from './combat.js';
 import { rng } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
@@ -174,7 +175,7 @@ async function start() {
   camera.position.set(4, 2, 5); camera.lookAt(0, 1, 0);
   // precompile every skin (and fur) so swapping parts or starting a fight never hitches
   const pre = new THREE.Group();
-  { const g = new THREE.SphereGeometry(0.2, 8, 6); g.setAttribute('aRest', g.attributes.position.clone());
+  { const g = new THREE.SphereGeometry(0.2, 8, 6); g.setAttribute('aRest', g.attributes.position.clone()); g.setAttribute('aBend', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
     for (const sk of PARTS.skin) { const m = makeMaterials(sk.id, skinTex, envTex); const a = new THREE.Mesh(g, m.skin); a.castShadow = true; pre.add(a); if (m.furMat) pre.add(new THREE.InstancedMesh(g, m.furMat, 2)); pre.add(new THREE.Mesh(g, m.ivory), new THREE.Mesh(g, m.eye)); } }
   pre.position.set(0, 0.5, 0); scene.add(pre);
   try { await renderer.compileAsync(scene, camera); } catch {}
@@ -197,10 +198,10 @@ async function start() {
     if (document.activeElement !== $('bname')) $('bname').value = S.name;
   }
   function partLine(slot, p) {
-    if (slot === 'body') return `Health ${p.hp} · Weight ${p.w} · Power ${p.pow}${p.armor ? ` · Armor ${Math.round(p.armor * 100)}%` : ''}`;
-    if (slot === 'legs') return `Top speed ${p.speed} · Weight +${p.w}${p.claw ? ' · Claws' : ''}${p.grip ? ' · Grip' : ''}`;
-    if (slot === 'head') return `Bite ${p.pow} · Charge x${p.charge} · Knockback x${p.kb}`;
-    if (slot === 'tail') return p.id === 'stub' ? 'Special: ground stomp' : `Tail spin damage ${p.dmg}`;
+    if (slot === 'body') return `Health ${p.hp} · Weight ${p.w} · Power ${p.pow}${p.armor ? ` · Armor ${Math.round(p.armor * 100)}%` : ''} · ${TRAIT_TEXT[p.id]}`;
+    if (slot === 'legs') return `Top speed ${p.speed} · Weight +${p.w} · ${TRAIT_TEXT[p.id]}`;
+    if (slot === 'head') return `Heavy: ${HEAVY[p.id].name} · Bite ${p.pow} · Knockback x${p.kb}`;
+    if (slot === 'tail') return `Special: ${SPECIAL[p.id].name}${p.dmg ? ` · Damage ${p.dmg}` : ''}`;
     return 'Skin';
   }
   function renderParts() {
@@ -242,13 +243,23 @@ async function start() {
   if (S.fresh) { S.fresh = false; save(); setTimeout(() => toast(`Meet ${S.name}, your random starting beast. You start with 100 gems. Win fights to earn 100 more each time!`, 7000), 1500); }
 
   // ---------- fight ----------
-  const F = { on: false };
+  const F = { on: false, slowT: 0, hitstop: 0, shake: 0, slow: 1 };
   const R = rng(Date.now() % 1e9);
-  const mkFighter = (beast, build, name, isAI, x, z, yaw) => {
-    const st = stats(build);
-    return { beast, build, name, ai: isAI, st, hp: st.health, x, z, yaw, vx: 0, vz: 0, kx: 0, kz: 0, spd: 0, cd: { att: 0, charge: 0, special: 0 }, charge: 0, stun: 0, strike: 0, spin: 0, stomp: 0, rad: part('body', build.body).half * 0.55 + 0.25, think: 0, intent: { mx: 0, mz: 0 }, lastStep: 0, dead: false };
+  const pops = [];
+  const popAt = (f, text, cls, dy) => {
+    const el = document.createElement('div'); el.className = 'pop ' + cls; el.textContent = text;
+    $('pops').appendChild(el); el._p = new THREE.Vector3(f.x + (Math.random() - 0.5) * 0.4, f.y + f.beast.ride + f.beast.size * dy, f.z); el._t = 0; el._life = cls.startsWith('tag') ? 1.5 : 1.1; pops.push(el);
+    while (pops.length > 16) pops.shift().remove();
+    return el;
   };
+  const CB = makeCombat({
+    R, F, fx, audio,
+    num: (f, v, big, quiet) => { if (v >= 0.5) popAt(f, Math.round(v), (big ? 'big' : '') + (quiet ? ' q' : ''), 0.8); },
+    tag: (f, text, kind) => { if (f._tag && f._tag._t < 0.7 && f._tag.isConnected) { f._tag.remove(); pops.splice(pops.indexOf(f._tag), 1); } f._tag = popAt(f, text, 'tag ' + kind, 1.3); },
+    onKO: (f) => { F.state = 'ko'; F.t = 0; F.slow = 0.25; F.koF = f; F.koA = Math.atan2(camPos.x - f.x, camPos.z - f.z); audio.roar(f === F.p ? 0.7 : 1.3); },
+  });
   function startFight() {
+    if (F.on) return;
     audio.unlock();
     setPlayerBeast();
     const budget = 120 + S.wins * 160 - (S.lastLoss ? 200 : 0);
@@ -256,18 +267,19 @@ async function start() {
     const oname = randomName(R);
     if (enemy) { scene.remove(enemy.root); enemy.dispose(); }
     enemy = makeBeast(ob);
-    F.p = mkFighter(player, S.build, S.name, false, 0, -6, 0);
-    F.e = mkFighter(enemy, ob, oname, true, 0, 6, Math.PI);
+    F.p = CB.mkFighter(player, S.build, S.name, false, 0, -6, 0, stats(S.build));
+    F.e = CB.mkFighter(enemy, ob, oname, true, 0, 6, Math.PI, stats(ob));
+    F.e.pers = PERS[pickPers(ob, R)];
     F.diff = Math.min(1, 0.25 + S.wins * 0.06 - (S.lastLoss ? 0.12 : 0));
-    F.time = 90; F.state = 'vs'; F.t = 0; F.slow = 1; F.hitstop = 0; F.shake = 0; F.on = true;
+    F.time = 90; F.state = 'vs'; F.t = 0; F.slow = 1; F.slowT = 0; F.hitstop = 0; F.shake = 0; F.on = true; F.koF = null;
     mode = 'fight'; offMode = 'fight'; setOffset();
     $('garage').hidden = true; $('hud').hidden = false; $('result').hidden = true;
     const sp = (f) => { const b = bars(f.st); return Object.entries(b).map(([k, v]) => `<div class="st"><span>${k}</span><i><em style="width:${v.toFixed(0)}%"></em></i></div>`).join(''); };
-    $('vs').innerHTML = `<div class="vsl"><h2>${esc(F.p.name)}</h2>${sp(F.p)}</div><div class="vsx">VS</div><div class="vsr"><h2>${esc(F.e.name)}</h2><p>${rankOf(Math.max(0, S.wins + Math.round(R() * 4 - 2)))} player</p>${sp(F.e)}</div>`;
+    const mv = (f) => `<p class="mv">Heavy: <b>${esc(HEAVY[f.build.head].name)}</b> · Special: <b>${esc(SPECIAL[f.build.tail].name)}</b></p>`;
+    $('vs').innerHTML = `<div class="vsl"><h2>${esc(F.p.name)}</h2>${mv(F.p)}${sp(F.p)}</div><div class="vsx">VS</div><div class="vsr"><h2>${esc(F.e.name)}</h2><p>${rankOf(Math.max(0, S.wins + Math.round(R() * 4 - 2)))} · ${F.e.pers.name} fighter</p>${mv(F.e)}${sp(F.e)}</div>`;
     $('vs').hidden = false;
-    $('pn').textContent = F.p.name; $('en').textContent = F.e.name;
-    $('b1').textContent = ({ jaws: 'Bite', hippo: 'Chomp', croc: 'Snap', horn: 'Gore', tusks: 'Gore', antlers: 'Ram' })[F.p.build.head] || 'Bite';
-    $('b3').textContent = F.p.build.tail === 'stub' ? 'Stomp' : 'Tail spin';
+    $('pn').textContent = F.p.name; $('en').textContent = F.e.name; $('epers').textContent = F.e.pers.name;
+    $('b2').textContent = HEAVY[F.p.build.head].name; $('b6').textContent = SPECIAL[F.p.build.tail].name;
     syncFighters(0); audio.roar(0.9);
     setTimeout(() => audio.roar(1.15), 900);
   }
@@ -275,120 +287,23 @@ async function start() {
   function toGarage() {
     F.on = false; mode = 'garage'; offMode = 'garage'; setOffset();
     if (enemy) { scene.remove(enemy.root); enemy.dispose(); enemy = null; }
-    player.root.position.set(0, 0, 0); player.root.rotation.y = 0; player.ko = 0; player.bodyP.rotation.set(0, 0, 0); player.mats.uni.uKO.value = 0;
+    player.root.position.set(0, 0, 0); player.root.rotation.y = 0; player.reset();
     setPlayerBeast();
     $('hud').hidden = true; $('result').hidden = true; $('vs').hidden = true; $('garage').hidden = false; renderTop(); renderParts();
   }
+  const lookP = new THREE.Vector3(), lookE = new THREE.Vector3();
   const syncFighters = (dt) => {
-    for (const f of [F.p, F.e]) { f.beast.root.position.set(f.x, 0, f.z); f.beast.root.rotation.y = f.yaw; }
-  };
-  const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-  const dmgPop = (f, v, crit) => {
-    const el = document.createElement('div'); el.className = 'pop' + (crit ? ' big' : ''); el.textContent = Math.round(v);
-    $('pops').appendChild(el); el._p = new THREE.Vector3(f.x, f.beast.ride + f.beast.size * 0.8, f.z); el._t = 0; pops.push(el);
-  };
-  const pops = [];
-  function damage(att, def, amount, kb, dirx, dirz, kind) {
-    if (def.dead) return;
-    const a = amount * (1 - def.st.armor) * (0.9 + R() * 0.2);
-    def.hp = Math.max(0, def.hp - a); def.beast.hit();
-    const k = Math.min(18, kb * Math.sqrt(att.st.weight / def.st.weight) / (1 + def.st.grip));
-    def.kx += dirx * k; def.kz += dirz * k;
-    def.stun = Math.max(def.stun, kind === 'charge' ? 0.45 : 0.18);
-    dmgPop(def, a, a > 22);
-    fx.sparks(def.x - dirx * def.rad, def.beast.ride, def.z - dirz * def.rad, a > 20 ? 26 : 12);
-    fx.puff(def.x, def.z, 6, 2, 0.5);
-    F.shake = Math.min(1.2, F.shake + a / 30); F.hitstop = a > 18 ? 0.09 : 0.04;
-    audio.hit(Math.min(1.2, a / 25));
-    if (def.hp <= 0) { def.dead = true; def.beast.ko = 0.01; F.state = 'ko'; F.t = 0; F.slow = 0.25; audio.roar(def === F.p ? 0.7 : 1.3); }
-  }
-  function act(f, o, kind) {
-    if (f.stun > 0 || f.dead || F.state !== 'fight') return;
-    const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
-    if (kind === 'att' && f.cd.att <= 0) {
-      if (Math.abs(angDiff(f.yaw, ang)) < 1.6) f.yaw += angDiff(f.yaw, ang) * 0.85;
-      f.cd.att = 0.8 / (f.st.bite * f.st.agility); f.strike = 0.17; f.beast.bite(); audio.bite();
-    } else if (kind === 'charge' && f.cd.charge <= 0) {
-      if (Math.abs(angDiff(f.yaw, ang)) < 0.9) f.yaw = ang;
-      f.cd.charge = 4.2; f.charge = 0.75; f.beast.charge = 0.75; audio.whoosh(); fx.puff(f.x, f.z, 10, 3, 0.6);
-    } else if (kind === 'special' && f.cd.special <= 0) {
-      if (f.build.tail === 'stub') { f.cd.special = 4.5; f.stomp = 0.3; f.beast.bite(); }
-      else { f.cd.special = 3.5; f.spin = 0.22; f.beast.spin = 1; audio.whoosh(); }
-    }
-  }
-  function resolveStrikes(f, o, dt) {
-    const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1, nx = dx / d, nz = dz / d;
-    if (f.strike > 0) { f.strike -= dt; if (f.strike <= 0) {
-      const reach = f.rad + o.rad + 0.55 * part('body', f.build.body).headScale + 0.35;
-      const fwdx = Math.sin(f.yaw), fwdz = Math.cos(f.yaw);
-      if (d < reach && fwdx * nx + fwdz * nz > 0.45) damage(f, o, f.st.power * 0.42, 3 * f.st.kb, nx, nz, 'bite');
-    } }
-    if (f.spin > 0) { f.spin -= dt; if (f.spin <= 0 && d < f.rad * 2.6 + o.rad + 0.8) damage(f, o, f.st.tail + f.st.weight * 0.008, 6, nx, nz, 'tail'); }
-    if (f.stomp > 0) { f.stomp -= dt; if (f.stomp <= 0) {
-      fx.ring(f.x, f.z, 1.2 + f.st.weight / 400, 40); F.shake += 0.5; audio.slam();
-      if (d < 2.8 + f.st.weight / 220 + o.rad) damage(f, o, 5 + f.st.weight * 0.022, 5, nx, nz, 'stomp');
-    } }
-    if (f.charge > 0 && d < f.rad + o.rad + 0.35 && (Math.sin(f.yaw) * nx + Math.cos(f.yaw) * nz) > 0.3) {
-      damage(f, o, (8 + f.st.weight * 0.034) * f.st.charge, 9 * f.st.charge, nx, nz, 'charge'); f.charge = 0; f.kx -= nx * 2; f.kz -= nz * 2;
-    }
-  }
-  function aiThink(f, o, dt) {
-    f.think -= dt; if (f.think > 0) return;
-    f.think = 0.32 - F.diff * 0.2 + R() * 0.1;
-    const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz), ang = Math.atan2(dx, dz), face = Math.abs(angDiff(f.yaw, ang));
-    const reach = f.rad + o.rad + 0.7;
-    let mx = dx / d, mz = dz / d;
-    if (d < reach * 1.4) { const s = Math.sin(F.t * 0.7 + f.x) > 0 ? 1 : -1; mx = mx * 0.4 + (-dz / d) * s * 0.8; mz = mz * 0.4 + (dx / d) * s * 0.8; }
-    if (o.charge > 0 && d < 8 && R() < F.diff * 0.6) { mx = -dz / d; mz = dx / d; }
-    f.intent.mx = mx; f.intent.mz = mz; f.intent.go = d > reach * 0.85 ? 1 : 0.35;
-    if (d < reach * 1.15 && face < 0.8 && R() < 0.45 + F.diff * 0.4) act(f, o, 'att');
-    if (d > 4 && d < 11 && face < 0.3 && R() < 0.18 + F.diff * 0.25) act(f, o, 'charge');
-    if (d < reach * 1.3 && R() < 0.15 + F.diff * 0.2) act(f, o, 'special');
-  }
-  function moveFighter(f, o, dt, mx, mz, go) {
-    const st = f.st;
-    if (f.stun > 0) { f.stun -= dt; go = 0; }
-    let speed = 0;
-    if (f.charge > 0) {
-      f.charge -= dt; speed = Math.max(st.speed * 1.9, 8);
-      const ang = Math.atan2(o.x - f.x, o.z - f.z); f.yaw += Math.max(-1, Math.min(1, angDiff(f.yaw, ang))) * dt * 1.2;
-      if (R() < dt * 30) fx.puff(f.x, f.z, 1, 1.5, 0.45);
-    } else if (!f.dead && go > 0.05 && (mx || mz)) {
-      const ang = Math.atan2(mx, mz); f.yaw += Math.max(-1, Math.min(1, angDiff(f.yaw, ang))) * Math.min(1, dt * 3.2 * st.agility * 2);
-      speed = st.speed * go * Math.max(0.3, Math.cos(Math.min(1.2, Math.abs(angDiff(f.yaw, ang)))));
-    } else if (!f.dead) {
-      const ang = Math.atan2(o.x - f.x, o.z - f.z); f.yaw += angDiff(f.yaw, ang) * Math.min(1, dt * 2.5 * st.agility);
-    }
-    f.spd += (speed - f.spd) * Math.min(1, dt * (f.charge > 0 ? 8 : 5 * st.agility));
-    const fx_ = Math.sin(f.yaw), fz = Math.cos(f.yaw);
-    f.x += (fx_ * f.spd + f.kx) * dt; f.z += (fz * f.spd + f.kz) * dt;
-    const fr = Math.exp(-dt * (4 + st.grip * 6)); f.kx *= fr; f.kz *= fr;
-    // arena wall
-    const r = Math.hypot(f.x, f.z), lim = ARENA_R - f.rad - 0.3;
-    if (r > lim) {
-      const nx = f.x / r, nz = f.z / r, vn = (fx_ * f.spd + f.kx) * nx + (fz * f.spd + f.kz) * nz;
-      f.x = nx * lim; f.z = nz * lim;
-      if (vn > 6.5) {
-        const dmg = (vn - 5) * 2.2; f.hp = Math.max(0, f.hp - dmg); f.beast.hit(); f.stun = 0.7; f.charge = 0; dmgPop(f, dmg, true);
-        audio.slam(); F.shake += 0.9; fx.puff(f.x, f.z, 18, 4, 0.8); fx.sparks(f.x + nx * f.rad, 0.8, f.z + nz * f.rad, 16, [3, 2.6, 2]);
-        if (f.hp <= 0 && !f.dead) { f.dead = true; f.beast.ko = 0.01; F.state = 'ko'; F.t = 0; F.slow = 0.25; }
+    for (const [f, o, lv] of [[F.p, F.e, lookP], [F.e, F.p, lookE]]) {
+      const b = f.beast;
+      b.root.position.set(f.x, f.y, f.z); b.root.rotation.y = f.yaw;
+      lv.set(o.x, o.y + o.beast.ride * 1.05, o.z);
+      b.update(dt, { vx: f.vx + f.kx * 0.4, vz: f.vz + f.kz * 0.4, yawRate: f.yawRate, y: f.y, pose: CB.poseOf(f), look: lv, tired: f.sta < 30 ? 1 - f.sta / 30 : 0, hurt: 1 - f.hp / f.st.health, land: f.land });
+      if (b.foot !== f.lastFoot) {
+        const n = b.foot - f.lastFoot; f.lastFoot = b.foot;
+        if (n > 0 && b.foot % 2 === 0 && b.speed > 0.8) { audio.step(f.st.weight); if (f.st.weight > 350) F.shake += 0.05; if (b.speed > 3) fx.puff(f.x, f.z, f.st.weight > 300 ? 2 : 1, 1, 0.3); }
       }
-      f.kx -= nx * Math.max(0, f.kx * nx + f.kz * nz) * 1.6; f.kz -= nz * Math.max(0, f.kx * nx + f.kz * nz) * 1.6;
-      if (f.charge > 0) { f.charge = 0; f.stun = 0.6; }
     }
-    // footsteps
-    const ph = f.beast.phase;
-    if (Math.floor(ph / Math.PI) !== f.lastStep) { f.lastStep = Math.floor(ph / Math.PI); if (Math.abs(f.spd) > 1) { audio.step(st.weight); if (st.weight > 350) F.shake += 0.08; fx.puff(f.x, f.z, st.weight > 300 ? 3 : 1, 1, 0.35); } }
-    for (const k in f.cd) f.cd[k] = Math.max(0, f.cd[k] - dt);
-    f.beast.update(dt, f.dead ? 0 : f.spd, 0);
-  }
-  function separate(a, b) {
-    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.001, min = a.rad + b.rad;
-    if (d < min) {
-      const push = min - d, wa = b.st.weight / (a.st.weight + b.st.weight);
-      a.x -= (dx / d) * push * wa; a.z -= (dz / d) * push * wa; b.x += (dx / d) * push * (1 - wa); b.z += (dz / d) * push * (1 - wa);
-    }
-  }
+  };
   function endFight(win) {
     F.on = false; mode = 'result';
     if (win) { S.wins++; S.gems += 100; S.lastLoss = false; audio.coin(); } else { S.losses++; S.lastLoss = true; }
@@ -396,23 +311,35 @@ async function start() {
     $('hud').hidden = true;
     $('result').innerHTML = `<h2>${win ? 'Victory!' : 'Defeated'}</h2>
       <p class="rg">${win ? `${gemSvg}<b>+100 gems</b>` : 'No gems this time'}</p>
-      <p>${win ? `${esc(F.p.name)} beat ${esc(F.e.name)}.` : `${esc(F.e.name)} won this one. Try different parts, or fight again.`} You have ${S.gems.toLocaleString()} gems. Rank: ${rankOf(S.wins)}.</p>
+      <p>${win ? `${esc(F.p.name)} beat ${esc(F.e.name)}.` : `${esc(F.e.name)} won this one. Try blocking their heavy attacks, or dodge at the last moment.`} You have ${S.gems.toLocaleString()} gems. Rank: ${rankOf(S.wins)}.</p>
       <div class="rb"><button id="again2" class="big" type="button">Fight again</button><button id="back2" type="button">Garage</button></div>`;
     $('result').hidden = false;
     $('again2').onclick = startFight; $('back2').onclick = toGarage;
   }
 
-  // ---------- input ----------
+  // ---------- input: keyboard, mouse, touch, controller ----------
   const keys = new Set();
+  const joy = { x: 0, y: 0, id: null };
+  const gp = { x: 0, y: 0, block: false, prev: [], seen: false };
+  let touchBlock = false, mouseBlock = false;
+  function moveVec() {
+    let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x + gp.x;
+    let iy = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y - gp.y;
+    const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; }
+    const cx = camLook.x - camPos.x, cz = camLook.z - camPos.z, cl = Math.hypot(cx, cz) || 1, fx_ = cx / cl, fz = cz / cl;
+    return { mx: fx_ * iy - fz * ix, mz: fz * iy + fx_ * ix, go: Math.min(1, l) };
+  }
+  const dirOf = () => { const v = moveVec(), f = F.p, s = Math.sin(f.yaw), c = Math.cos(f.yaw); return { fwd: s * v.mx + c * v.mz, side: c * v.mx - s * v.mz, wx: v.mx, wz: v.mz }; };
+  const pressP = (k) => { if (mode === 'fight' && F.on && F.state === 'fight') CB.press(F.p, F.e, k, dirOf()); };
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return; keys.add(e.code);
-    if (mode === 'fight' && F.state === 'fight') {
-      if (['KeyJ', 'Space'].includes(e.code)) { act(F.p, F.e, 'att'); e.preventDefault(); }
-      if (['KeyK', 'ShiftLeft', 'ShiftRight'].includes(e.code)) act(F.p, F.e, 'charge');
-      if (['KeyL', 'KeyE'].includes(e.code)) act(F.p, F.e, 'special');
+    if (mode === 'fight' && !e.repeat) {
+      const k = ({ KeyJ: 'light', KeyK: 'heavy', Space: 'dodge', ShiftLeft: 'charge', ShiftRight: 'charge', KeyE: 'special' })[e.code];
+      if (k) { pressP(k); e.preventDefault(); }
     }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('blur', () => { keys.clear(); touchBlock = mouseBlock = false; });
   // perf debug toggles (digits in garage): 1 leaves 2 bark 3 ground cover 4 post 5 volumetric 6 bloom 7 terrain 8 AO
   const dbg = { leaf: true, bark: true, cover: true, post: true, vol: true, bloom: true, terrain: true };
   addEventListener('keydown', (e) => {
@@ -433,7 +360,6 @@ async function start() {
     post.cfg.vol = dbg.vol; post.cfg.bloom = dbg.bloom;
     $('dbg').textContent = Object.entries(dbg).filter(([a, v]) => v === false).map(([a]) => 'no ' + a).join(', ') + (post.cfg.ao ? '' : ' no ao') + ' msaa' + post.cfg.msaa + (post.cfg.dof ? ' dof' : '');
   });
-  const joy = { x: 0, y: 0, id: null };
   const stick = $('stick'), knob = $('knob');
   stick.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; stick.setPointerCapture(e.pointerId); moveJoy(e); });
   stick.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) moveJoy(e); });
@@ -444,15 +370,38 @@ async function start() {
     let x = (e.clientX - cx) / (r.width / 2), y = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`;
   }
-  for (const [id, k] of [['b1', 'att'], ['b2', 'charge'], ['b3', 'special']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); if (mode === 'fight') act(F.p, F.e, k); });
+  for (const [id, k] of [['b1', 'light'], ['b2', 'heavy'], ['b4', 'dodge'], ['b5', 'charge'], ['b6', 'special']]) $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); audio.unlock(); pressP(k); });
+  { const b3 = $('b3'), on = (e) => { e.preventDefault(); touchBlock = true; try { b3.setPointerCapture(e.pointerId); } catch {} }, off = () => { touchBlock = false; };
+    b3.addEventListener('pointerdown', on); b3.addEventListener('pointerup', off); b3.addEventListener('pointercancel', off); b3.addEventListener('lostpointercapture', off); }
+  $('acts').addEventListener('contextmenu', (e) => e.preventDefault());
+  function pollPad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let p = null; for (const q of pads) if (q && q.connected) { p = q; break; }
+    if (!p) { gp.x = gp.y = 0; gp.block = false; return; }
+    if (!gp.seen) { gp.seen = true; toast('Controller connected. X light, Y heavy, A dodge, B charge, RT special, LB or RB block.', 5000); }
+    const b = (i) => !!p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5), down = (i) => b(i) && !gp.prev[i];
+    const dz = (v) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
+    gp.x = dz(p.axes[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0); gp.y = dz(p.axes[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
+    gp.block = b(4) || b(5) || b(6);
+    if (mode === 'fight') { if (down(2)) pressP('light'); if (down(3)) pressP('heavy'); if (down(0)) pressP('dodge'); if (down(1)) pressP('charge'); if (down(7)) pressP('special'); }
+    else if (mode === 'garage') { if (down(9)) startFight(); }
+    else if (mode === 'result') { if (down(0) || down(9)) startFight(); else if (down(1)) toGarage(); }
+    gp.prev = p.buttons.map((_, i) => b(i));
+  }
   // garage orbit drag
   let orbit = { yaw: 0.6, pitch: 0.18, drag: null, auto: true };
-  canvas.addEventListener('pointerdown', (e) => { if (mode === 'garage') { orbit.drag = { x: e.clientX, y: e.clientY }; orbit.auto = false; canvas.setPointerCapture(e.pointerId); } else if (mode === 'fight' && !coarse) act(F.p, F.e, 'att'); });
+  canvas.addEventListener('pointerdown', (e) => { if (mode === 'garage') { orbit.drag = { x: e.clientX, y: e.clientY }; orbit.auto = false; canvas.setPointerCapture(e.pointerId); } else if (mode === 'fight' && e.pointerType === 'mouse') { if (e.button === 0) pressP('light'); else if (e.button === 2) pressP('heavy'); } });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointermove', (e) => { if (orbit.drag) { orbit.yaw -= (e.clientX - orbit.drag.x) * 0.006; orbit.pitch = Math.max(-0.05, Math.min(0.9, orbit.pitch + (e.clientY - orbit.drag.y) * 0.004)); orbit.drag = { x: e.clientX, y: e.clientY }; } });
   canvas.addEventListener('pointerup', () => { orbit.drag = null; setTimeout(() => (orbit.auto = true), 4000); });
   $('stick').hidden = !coarse;
 
   // ---------- loop ----------
+  const hud = {};
+  const hudSet = (id, prop, v) => { const k = id + prop; if (hud[k] !== v) { hud[k] = v; $(id).style[prop] = v; } };
+  const hudVar = (id, v) => { const k = id + 'cd'; if (hud[k] !== v) { hud[k] = v; $(id).style.setProperty('--cd', v); } };
+  const hudCls = (id, c, on) => { const k = id + c; if (hud[k] !== on) { hud[k] = on; $(id).classList.toggle(c, on); } };
+  const hudText = (id, v) => { if (hud[id] !== v) { hud[id] = v; $(id).textContent = v; } };
   const camPos = new THREE.Vector3(5, 2.5, 6), camLook = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   let last = performance.now(), running = true, raf = 0, ftAcc = 0, ftN = 0, idleT = 0, perfT = 0; const fpsHist = [];
   document.addEventListener('visibilitychange', () => {
@@ -466,13 +415,14 @@ async function start() {
   }
   function stepGame(rawDt, now, draw) {
     let dt = rawDt;
-    if (F.on) { if (F.hitstop > 0) { F.hitstop -= rawDt; dt *= 0.05; } dt *= F.slow; }
+    if (F.on) { if (F.hitstop > 0) { F.hitstop -= rawDt; dt *= 0.05; } dt *= F.slow; if (F.slowT > 0) { F.slowT -= rawDt; dt *= 0.35; } }
     U.uTime.value += rawDt;
+    pollPad();
     if (mode === 'result') {
-      player.update(rawDt, 0); if (enemy) enemy.update(rawDt, 0);
+      player.update(rawDt, { look: camera.position }); if (enemy) enemy.update(rawDt, { look: camera.position });
     } else if (mode === 'garage') {
       idleT += rawDt;
-      player.update(rawDt, 0); if (idleT > 6 + Math.random() * 4) { idleT = 0; player.bite(); }
+      player.update(rawDt, { look: orbit.auto ? null : camera.position }); if (idleT > 6 + Math.random() * 4) { idleT = 0; player.bite(); }
       if (orbit.auto) orbit.yaw += rawDt * 0.12;
       const sz = player.size, dist = (3.0 + sz * 2.2) * (innerWidth < innerHeight ? 1.75 : 1);
       tmp.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * dist, player.ride * 0.9 + Math.sin(orbit.pitch) * dist + 0.4, Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * dist);
@@ -484,39 +434,37 @@ async function start() {
       const p = F.p, e = F.e;
       if (F.state === 'vs' && F.t > 2.4) { $('vs').hidden = true; F.state = 'count'; F.t = 0; }
       if (F.state === 'count') { const n = 3 - Math.floor(F.t); $('count').textContent = n > 0 ? n : 'FIGHT!'; $('count').hidden = false; if (F.t > 3.6) { F.state = 'fight'; $('count').hidden = true; } }
-      let mx = 0, mz = 0, go = 0;
       if (F.state === 'fight') {
         F.time -= dt;
-        // camera-relative input (forward = toward opponent from camera)
-        let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + joy.x;
-        let iy = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y;
-        const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; }
-        const cf = tmp.set(camLook.x - camPos.x, 0, camLook.z - camPos.z).normalize(), cr = tmp2.set(-cf.z, 0, cf.x);
-        mx = cf.x * iy + cr.x * ix; mz = cf.z * iy + cr.z * ix; go = Math.min(1, l);
-        aiThink(e, p, dt);
-        if (F.time <= 0) { F.state = 'ko'; F.t = 0; const L = p.hp / p.st.health >= e.hp / e.st.health ? e : p; L.dead = true; L.beast.ko = 0.01; }
-      }
-      moveFighter(p, e, dt, mx, mz, go);
-      moveFighter(e, p, dt, e.intent.mx, e.intent.mz, F.state === 'fight' ? e.intent.go || 0 : 0);
-      if (F.state === 'fight') { resolveStrikes(p, e, dt); resolveStrikes(e, p, dt); }
-      separate(p, e);
+        if (!p.ai) { const mv = moveVec(); p.intent.mx = mv.mx; p.intent.mz = mv.mz; p.intent.go = mv.go; p.wantBlock = keys.has('KeyL') || touchBlock || mouseBlock || gp.block; }
+        if (F.time <= 0) { const L = p.hp / p.st.health >= e.hp / e.st.health ? e : p; L.dead = true; L.act = null; L.beast.ko = 0.01; F.state = 'ko'; F.t = 0; F.koF = L; F.koA = Math.atan2(camPos.x - L.x, camPos.z - L.z); }
+      } else if (!p.ai) { p.intent.go = 0; p.wantBlock = false; }
+      CB.step(p, e, dt); CB.step(e, p, dt); CB.separate(p, e);
       syncFighters(dt);
-      if (F.state === 'ko') { F.slow = Math.min(1, F.slow + rawDt * 0.4); if (F.t > 2.6) endFight(!p.dead); }
-      // camera: behind player, locked on opponent
+      if (F.state === 'ko') { F.slow = Math.min(1, F.slow + rawDt * 0.4); if (F.t > 3.2) endFight(!p.dead); }
+      // camera: behind player, locked on opponent; slow orbit around the loser after a KO
       const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1;
       const sz = p.beast.size, pf = innerWidth < innerHeight ? 1.55 : 1, back = (3.4 + sz * 1.9 + d * 0.22) * pf, up = (1.8 + sz * 1.3 + d * 0.1) * pf, side = (1.2 + sz * 0.9) / pf;
+      let lerpK = 4;
       tmp.set(p.x - (dx / d) * back + (-dz / d) * side, up, p.z - (dz / d) * back + (dx / d) * side);
-      if (F.state === 'vs') tmp.set(e.x + 2.2 + e.beast.size, 1.3 + e.beast.size * 0.7, e.z - 3.2 - e.beast.size * 1.6);
+      if (F.state === 'vs') { tmp.set(e.x + 2.2 + e.beast.size, 1.3 + e.beast.size * 0.7, e.z - 3.2 - e.beast.size * 1.6); lerpK = 2; }
+      if (F.state === 'ko' && F.koF) { const L = F.koF, a = F.koA + F.t * 0.35, r = 3.2 + L.beast.size * 2.2; tmp.set(L.x + Math.sin(a) * r, 1.1 + L.beast.size * 0.9, L.z + Math.cos(a) * r); lerpK = 1.6; }
+      if (F.slowT > 0) lerpK *= 0.5;
       const rr = Math.hypot(tmp.x, tmp.z); if (rr > ARENA_R - 0.8) { const k = (ARENA_R - 0.8) / rr; tmp.x *= k; tmp.z *= k; tmp.y += (rr - ARENA_R + 0.8) * 0.5; }
-      camPos.lerp(tmp, Math.min(1, rawDt * (F.state === 'vs' ? 2 : 4)));
+      camPos.lerp(tmp, Math.min(1, rawDt * lerpK));
       if (F.state === 'vs') camLook.lerp(tmp2.set(e.x, e.beast.ride, e.z), Math.min(1, rawDt * 3));
-      else camLook.lerp(tmp2.set(p.x + dx * 0.55, 0.9 + (p.beast.ride + e.beast.ride) * 0.35, p.z + dz * 0.55), Math.min(1, rawDt * 5));
+      else if (F.state === 'ko' && F.koF) camLook.lerp(tmp2.set(F.koF.x, F.koF.beast.ride * 0.6, F.koF.z), Math.min(1, rawDt * 2));
+      else camLook.lerp(tmp2.set(p.x + dx * 0.55, 0.9 + (p.beast.ride + e.beast.ride) * 0.35 + (p.y + e.y) * 0.3, p.z + dz * 0.55), Math.min(1, rawDt * 5));
       post.u.dof.uAp.value = 0.45; post.cfg.dof = false;
       tmp.set(p.x + dx * 0.5, 1, p.z + dz * 0.5).project(camera); post.u.focus.uFocusUV.value.set(tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5);
-      // HUD
-      $('php').style.width = (p.hp / p.st.health * 100).toFixed(1) + '%'; $('ehp').style.width = (e.hp / e.st.health * 100).toFixed(1) + '%';
-      $('timer').textContent = Math.max(0, Math.ceil(F.time));
-      [['b1', 'att', 0.8 / (p.st.bite * p.st.agility)], ['b2', 'charge', 4.2], ['b3', 'special', p.build.tail === 'stub' ? 4.5 : 3.5]].forEach(([id, k, mxv]) => $(id).style.setProperty('--cd', (p.cd[k] / mxv * 360).toFixed(0) + 'deg'));
+      // HUD (only touch the DOM when something changed)
+      hudSet('php', 'width', (p.hp / p.st.health * 100).toFixed(1) + '%'); hudSet('ehp', 'width', (e.hp / e.st.health * 100).toFixed(1) + '%');
+      hudSet('psta', 'width', p.sta.toFixed(0) + '%'); hudSet('esta', 'width', e.sta.toFixed(0) + '%');
+      hudCls('pst', 'low', p.sta < 22); hudCls('est', 'low', e.sta < 22);
+      hudText('timer', Math.max(0, Math.ceil(F.time)));
+      hudVar('b5', ((p.cd.charge / 3.2) * 360).toFixed(0) + 'deg'); hudVar('b6', ((p.cd.special / SPECIAL[p.build.tail].cd) * 360).toFixed(0) + 'deg');
+      hudCls('b2', 'low', p.sta < 22); hudCls('b4', 'low', p.sta < 22); hudCls('b5', 'low', p.sta < 30); hudCls('b6', 'low', p.sta < 35);
+      if (hud.b3p !== p.block) { hud.b3p = p.block; $('b3').setAttribute('aria-pressed', p.block); }
       F.shake *= Math.exp(-rawDt * 6);
     }
     // tight dynamic shadow around the beasts only
@@ -537,8 +485,8 @@ async function start() {
       const el = pops[i]; el._t += rawDt; el._p.y += rawDt * 0.8;
       tmp.copy(el._p).project(camera);
       el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * innerWidth}px,${(-tmp.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-50%) scale(${1 + Math.max(0, 0.25 - el._t) * 2})`;
-      el.style.opacity = String(Math.max(0, 1 - el._t / 1.1));
-      if (el._t > 1.1) { el.remove(); pops.splice(i, 1); }
+      el.style.opacity = String(Math.max(0, 1 - Math.max(0, el._t - el._life * 0.6) / (el._life * 0.4)));
+      if (el._t > el._life) { el.remove(); pops.splice(i, 1); }
     }
     fx.update(dt, U.uTime.value);
     if (!draw) return;
@@ -567,7 +515,8 @@ async function start() {
   $('loader').classList.add('done'); setTimeout(() => ($('loader').hidden = true), 900);
   $('garage').hidden = false;
   raf = requestAnimationFrame(frame);
-  window.__game = { T, S, F, get player() { return player; }, rebuild(b) { S.build = b; setPlayerBeast(); }, startFight, camera, post, scene, act, keys,
+  window.__game = { T, S, F, get player() { return player; }, rebuild(b) { S.build = b; setPlayerBeast(); }, startFight, camera, post, scene, CB, PERS, press: (k) => pressP(k), keys,
+    shot(px, py, pz, lx, ly, lz) { camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz); camera.updateMatrixWorld(); post.render(scene, U.uTime.value, 1 / 30, far); },
     advance(sec, fn) { cancelAnimationFrame(raf); running = false; let t = performance.now(); for (let i = 0; i < sec * 30; i++) { if (fn) fn(i); t += 33; stepGame(1 / 30, t, false); } post.render(scene, U.uTime.value, 1 / 30, far); } };
 }
 start().catch((e) => { console.error(e); $('status').textContent = 'Could not start: ' + e.message; toast('Could not start: ' + e.message, 9000); });

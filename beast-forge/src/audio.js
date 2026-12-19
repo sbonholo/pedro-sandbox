@@ -46,6 +46,18 @@ export function makeAudio() {
       o.connect(lp); o2.connect(lp); lp.connect(g).connect(master); o.start(t); o2.start(t); o.stop(t + 1.3); o2.stop(t + 1.3);
       burst(1.0, 700, 0.6, 0.15);
     },
+    block() { if (!ctx || !on) return; tone(220, 120, 0.12, 0.22, 'square'); burst(0.12, 1400, 1.2, 0.18, 'bandpass'); },
+    parry() { if (!ctx || !on) return; [0, 0.03].forEach((d, i) => tone(1250 + i * 420, 900 + i * 300, 0.45, 0.16, 'triangle', d)); burst(0.08, 3200, 2, 0.22, 'highpass'); },
+    growl(pitch = 1) {
+      if (!ctx || !on) return;
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), lg = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(70 * pitch, t); o.frequency.linearRampToValueAtTime(95 * pitch, t + 0.35);
+      lfo.frequency.value = 28; lg.gain.value = 18 * pitch; lfo.connect(lg).connect(o.frequency);
+      lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 4;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(lp).connect(g).connect(master); o.start(t); lfo.start(t); o.stop(t + 0.5); lfo.stop(t + 0.5);
+    },
+    yelp(pitch = 1) { if (!ctx || !on) return; tone(520 * pitch, 260 * pitch, 0.18, 0.12, 'sawtooth'); },
     coin() { if (!ctx || !on) return; [0, 0.08, 0.16].forEach((d, i) => tone(880 * (1 + i * 0.25), 1300 * (1 + i * 0.25), 0.18, 0.12, 'triangle', d)); },
     click() { if (!ctx || !on) return; tone(600, 400, 0.05, 0.06, 'triangle'); },
   };
