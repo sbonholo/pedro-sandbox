@@ -127,7 +127,7 @@ function updatePlayer(dt) {
     PL.jumpBuf -= dt; PL.coyote -= dt;
     if (PL.onGround) PL.coyote = .12;
     if (PL.jumpBuf > 0 && PL.coyote > 0 && !locked && st.stam > 6 && !PL.carry) {
-      PL.vel.y = PL.crouch ? 5.6 : 7.2; PL.onGround = false; PL.coyote = 0; PL.jumpBuf = 0; st.stam -= 7; PL.crouch = false; sfx('jump'); PL.regenDelay = .6;
+      PL.vel.y = PL.crouch ? 5.6 : 7.2; PL.onGround = false; PL.coyote = 0; PL.jumpBuf = 0; st.stam -= 7; PL.crouch = false; sfx('jump'); PL.sq = -.18; burst(PL.pos.x, PL.pos.y + .05, PL.pos.z, 6, 2, .8, .4, .12, 1, 1, 1, .7, .4); PL.regenDelay = .6;
     }
     PL.vel.y -= 23 * dt; if (PL.vel.y < -40) PL.vel.y = -40;
     PL.pos.x += PL.vel.x * dt; PL.pos.z += PL.vel.z * dt;
@@ -196,7 +196,7 @@ function updateClimb(dt, ix, iy) {
   if (edge('jump')) { PL.climbing = false; PL.vel.set(_v4.x * 4, 5, _v4.z * 4); PL.onGround = false; PL.pos.y += .1; }
 }
 function onLand(v) {
-  PL.landStr = clamp((v - 3) / 9, .25, 1); if (v > 4) AN.landW = 1;
+  PL.landStr = clamp((v - 3) / 9, .25, 1); if (v > 4) AN.landW = 1; PL.sq = clamp(v / 26, .06, .3);
   if (v > 13.5) { damagePlayer((v - 13.5) * 5.5, 'fall'); CAM.shake = .5; }
   sfx('land', surfaceType()); if (v > 6) burst(PL.pos.x, PL.pos.y + .05, PL.pos.z, 8, 2.5, 1, .6, .12, .45, .38, .28, .3, .6);
 }
@@ -326,7 +326,7 @@ function doUse() {
     startAction('chop', face, () => {
       if (!o.alive) return; const pw = def.power; o.hp -= pw; useDurability(sel); sfx('chop'); CAM.shake = Math.max(CAM.shake, .12); PL.noise = 35;
       const hx = o.x - Math.sin(face) * o.r, hz = o.z - Math.cos(face) * o.r; burst(hx, o.y + 1.1, hz, 10, 2.5, 2, .9, .07, .62, .47, .3);
-      addItem('wood', 1); if (o.tk.startsWith('pine') && Math.random() < .3) addItem('resin', 1); if (Math.random() < .2) addItem('stick', 1);
+      pop3('+1 Wood', hx, o.y + 1.6, hz); addItem('wood', 1, true); if (o.tk.startsWith('pine') && Math.random() < .3) addItem('resin', 1); if (Math.random() < .2) addItem('stick', 1);
       if (o.hp <= 0) fellTree(o, face);
       quest('chop');
     }); return;

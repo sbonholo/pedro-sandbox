@@ -3,152 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0d140f">
+<meta name="theme-color" content="#141a3d">
 <title>Pedro · Wilderness</title>
 <meta name="claude:search" content="A 3D open-world survival adventure game set in an ancient fantasy forest. Explore landmarks, gather wood and stone, craft tools, build a cabin, hunt and befriend wildlife, and survive weather and nights. Third-person, with keyboard, gamepad and touch controls, similar to Valheim or The Forest in a stylized look.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--gold:#e2c47e;--gold2:#b8954a;--ink:#f3ecd9;--dim:#b9b29e;--panel:rgba(14,20,16,.84);--panel2:rgba(28,36,28,.9);--line:rgba(226,196,126,.32);--hp:#d9534a;--food:#e0a03c;--water:#4aa3e0;--stam:#b9d65a;--warm:#ef8a4c;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--navy:#141a3d;--panelc:#1b2253;--panel2c:#2a337a;--gold:#ffd32a;--gold2:#ffb300;--ink:#ffffff;--dim:#aab4ff;--line:#141a3d;--hp:#ff4757;--food:#ffb300;--water:#22d3ee;--stam:#35d64b;--warm:#ff7a1a;
+ --disp:"Arial Black","Arial Rounded MT Bold","Segoe UI Black","Trebuchet MS",system-ui,sans-serif;--serif:var(--disp);--sans:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+ --outl:-3px 0 var(--navy),3px 0 var(--navy),0 -3px var(--navy),0 3px var(--navy),-2px -2px var(--navy),2px -2px var(--navy),-2px 2px var(--navy),2px 2px var(--navy);
+ --outs:-2px 0 var(--navy),2px 0 var(--navy),0 -2px var(--navy),0 2px var(--navy)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0d140f;color:var(--ink);font-family:var(--sans);user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);color:#fff;font-family:var(--sans);font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hidden{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
-.btn{min-height:44px;padding:10px 22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(60,70,50,.55),rgba(25,32,24,.75));color:var(--ink);border-radius:10px;font-family:var(--serif);font-size:17px;letter-spacing:.04em;transition:all .15s}
-.btn:hover,.btn:focus-visible{border-color:var(--gold);box-shadow:0 0 18px rgba(226,196,126,.25);outline:none;transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(180deg,#8a6d33,#5a4520);border-color:var(--gold)}
-.btn.small{min-height:36px;padding:6px 14px;font-size:14px}
-.btn[disabled]{opacity:.4;pointer-events:none}
-h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
+button:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+.btn{font-family:var(--disp);font-weight:900;font-size:16px;letter-spacing:.03em;text-transform:uppercase;color:#fff;min-height:50px;padding:0 22px;border-radius:16px;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);text-shadow:0 2px 0 rgba(20,26,61,.45);background:linear-gradient(#5aa2ff,#2f7bff);touch-action:manipulation}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
+.btn.primary{background:linear-gradient(#5cf06c,#35d64b)}
+.btn.red{background:linear-gradient(#ff7480,#ff4757)}
+.btn.gold{background:linear-gradient(#ffe974,#ffb300);color:var(--navy);text-shadow:none}
+.btn.small{min-height:40px;padding:0 14px;font-size:13px;border-radius:12px;box-shadow:0 4px 0 var(--navy)}
+.btn[disabled]{filter:grayscale(.9);opacity:.6;pointer-events:none}
+h1,h2,h3{font-family:var(--disp);font-weight:900;margin:0}
 /* loading & menu */
-#loading,#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px}
-#loading{background:radial-gradient(ellipse at 50% 40%,#1e3324,#070b08 70%)}
-.logo{font-family:var(--serif);letter-spacing:.18em;color:var(--ink);text-shadow:0 2px 30px rgba(0,0,0,.6)}
-.logo .a{font-size:clamp(30px,6vw,64px);font-weight:600;display:block;line-height:1}
-.logo .b{font-size:clamp(14px,2vw,20px);letter-spacing:.6em;color:var(--gold);display:block;margin-top:12px}
-.logo .rule{width:min(380px,70vw);height:1px;margin:18px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-#loadbar{width:min(360px,70vw);height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:26px}
-#loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .2s}
-#loadtxt{margin-top:12px;color:var(--dim);font-size:13px;letter-spacing:.08em}
-#menu{background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 60%,rgba(0,0,0,.65))}
-#menu .btns{display:flex;flex-direction:column;gap:10px;margin-top:34px;width:min(300px,80vw)}
-#menu .foot{position:absolute;bottom:14px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+#loading,#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;gap:clamp(10px,2.4vh,22px)}
+#loading{background:radial-gradient(ellipse at 50% 40%,#3fa9ff,#1a5fd0 70%)}
+.logo{margin:0;font-family:var(--disp);font-weight:900;font-size:clamp(44px,min(13vw,15vh),112px);line-height:.9;transform:rotate(-4deg);color:var(--gold);text-shadow:var(--outl),0 8px 0 var(--navy),0 13px 0 rgba(20,26,61,.3)}
+.logo .w{color:#fff}
+.ribbon{font-family:var(--disp);font-weight:900;font-size:clamp(13px,min(4.4vw,4.2vh),24px);letter-spacing:.16em;color:#fff;background:#35d64b;border:3px solid var(--navy);border-radius:10px;padding:5px 14px 4px;transform:rotate(-4deg);box-shadow:0 4px 0 var(--navy);text-shadow:0 2px 0 rgba(20,26,61,.5)}
+#loadbar{width:min(360px,70vw);height:22px;background:#3a4494;border:3px solid var(--navy);border-radius:12px;overflow:hidden;margin-top:8px;box-shadow:0 4px 0 var(--navy)}
+#loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9f1a);transition:width .2s}
+#loadtxt{font-family:var(--disp);font-size:14px;color:#fff;text-shadow:var(--outs)}
+#menu{background:radial-gradient(ellipse at 50% 45%,rgba(20,26,61,.38),rgba(20,26,61,0) 68%)}
+#menu .btns{display:flex;flex-direction:column;gap:12px;margin-top:10px;width:min(320px,82vw)}
+#menu .btns .btn.primary{font-size:26px;min-height:66px;animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+#menu .foot{position:absolute;bottom:14px;font-size:13px;color:#fff;background:rgba(20,26,61,.7);border-radius:10px;padding:6px 12px}
 /* hud */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
-#stats{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:rgba(10,14,11,.45);border:1px solid rgba(226,196,126,.15);border-radius:12px;backdrop-filter:blur(4px)}
+#stats{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;padding:9px 11px;background:rgba(20,26,61,.84);border:3px solid var(--navy);border-radius:14px;box-shadow:0 4px 0 rgba(20,26,61,.45)}
 .stat{display:flex;align-items:center;gap:8px;font-size:11px}
-.stat svg{width:16px;height:16px;flex:none}
-.stat .bar{width:120px;height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
-.stat .bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
-.stat.low .bar{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 10px rgba(255,80,60,.8)}}
+.stat svg{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 0 var(--navy))}
+.stat .bar{width:124px;height:12px;background:#3a4494;border:2px solid var(--navy);border-radius:7px;overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:4px;transition:width .25s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35)}
+.stat.low .bar{animation:lowp .7s infinite}
+@keyframes lowp{50%{border-color:#ff4757;box-shadow:0 0 10px #ff4757}}
 #hotbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
-.slot{position:relative;width:54px;height:54px;border-radius:10px;background:rgba(14,20,16,.62);border:1px solid rgba(226,196,126,.2);display:flex;align-items:center;justify-content:center}
-.slot.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(226,196,126,.4);background:rgba(50,46,30,.7)}
-.slot svg{width:34px;height:34px}
-.slot .n{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:600;text-shadow:0 1px 2px #000}
-.slot .k{position:absolute;left:5px;top:2px;font-size:10px;color:var(--dim)}
-.slot .dur{position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:rgba(0,0,0,.5);border-radius:2px}
-.slot .dur i{display:block;height:100%;background:var(--stam);border-radius:2px}
-#compass{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(520px,70vw);height:30px;overflow:hidden;border-radius:15px;background:rgba(10,14,11,.4);border:1px solid rgba(226,196,126,.15);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
-#compass .t{position:absolute;top:6px;font-family:var(--serif);font-size:13px;transform:translateX(-50%);color:var(--ink);white-space:nowrap}
-#compass .t.m{color:var(--gold);font-size:11px;top:8px}
-#compass:after{content:"";position:absolute;left:50%;top:0;width:2px;height:6px;background:var(--gold);transform:translateX(-50%)}
-#clock{position:absolute;right:16px;top:12px;text-align:right;font-family:var(--serif);font-size:15px;padding:6px 12px;background:rgba(10,14,11,.4);border-radius:10px;border:1px solid rgba(226,196,126,.15)}
+.slot{position:relative;width:56px;height:56px;border-radius:13px;background:rgba(27,34,83,.88);border:3px solid var(--navy);box-shadow:0 4px 0 rgba(20,26,61,.6);display:flex;align-items:center;justify-content:center}
+.slot.sel{background:#fff;box-shadow:0 4px 0 var(--navy);transform:translateY(-4px)}
+.slot svg{width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(20,26,61,.35))}
+.slot .n{position:absolute;right:4px;bottom:1px;font-family:var(--disp);font-size:13px;color:#fff;text-shadow:var(--outs)}
+.slot .k{position:absolute;left:5px;top:1px;font-family:var(--disp);font-size:10px;color:var(--dim)}
+.slot.sel .k{color:var(--navy)}
+.slot .dur{position:absolute;left:6px;right:6px;bottom:4px;height:4px;background:rgba(20,26,61,.6);border-radius:2px}
+.slot .dur i{display:block;height:100%;background:#35d64b;border-radius:2px}
+#compass{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(420px,40vw);height:36px;overflow:hidden;border-radius:12px;background:rgba(20,26,61,.84);border:3px solid var(--navy);box-shadow:0 4px 0 rgba(20,26,61,.45)}
+#compass .t{position:absolute;top:7px;font-family:var(--disp);font-size:14px;transform:translateX(-50%);color:#fff;white-space:nowrap}
+#compass .t.m{color:var(--gold);font-size:13px;top:7px}
+#compass:after{content:"";position:absolute;left:50%;top:0;width:0;height:0;border:7px solid transparent;border-top-color:var(--gold);transform:translateX(-50%)}
+#clock{position:absolute;right:14px;top:12px;text-align:right;font-family:var(--disp);font-size:17px;padding:6px 12px;background:rgba(20,26,61,.84);border:3px solid var(--navy);border-radius:12px;box-shadow:0 4px 0 rgba(20,26,61,.45)}
 #clock small{display:block;font-family:var(--sans);font-size:11px;color:var(--dim)}
-#objective{position:absolute;left:16px;top:12px;max-width:300px;padding:8px 12px;background:rgba(10,14,11,.4);border-left:2px solid var(--gold);border-radius:0 10px 10px 0;font-size:13px}
-#objective b{display:block;font-family:var(--serif);color:var(--gold);font-size:12px;letter-spacing:.1em;margin-bottom:2px}
-#prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);padding:7px 14px;background:rgba(10,14,11,.7);border:1px solid var(--line);border-radius:20px;font-size:14px;white-space:nowrap}
-#prompt kbd{display:inline-block;min-width:22px;padding:1px 6px;margin-right:6px;border:1px solid var(--gold);border-radius:5px;color:var(--gold);font-family:var(--sans);font-size:12px;text-align:center}
-#crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 4px #000}
-#feed{position:absolute;right:16px;bottom:90px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-#feed div{padding:4px 10px;background:rgba(10,14,11,.6);border-radius:8px;font-size:13px;animation:feed 3.2s forwards}
-@keyframes feed{0%{opacity:0;transform:translateX(20px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-#banner{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .8s}
-#banner.on{opacity:1}
-#banner small{font-size:12px;letter-spacing:.5em;color:var(--gold)}
-#banner h2{font-size:clamp(26px,4vw,42px);text-shadow:0 2px 20px #000;margin:6px 0}
-#banner p{margin:0;color:var(--dim);font-style:italic;font-family:var(--serif)}
-#actbar{position:absolute;left:50%;top:66%;transform:translateX(-50%);width:200px;height:6px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
-#actbar i{display:block;height:100%;width:0;background:var(--gold)}
-#oxy{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:120px;height:6px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}
-#oxy i{display:block;height:100%;background:#9fe0ff}
-#fps{position:absolute;right:16px;top:64px;font-size:11px;color:var(--dim)}
-#buildbar{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:96vw}
-#buildbar .bp{min-width:64px;height:58px;padding:4px 6px;border-radius:10px;background:rgba(14,20,16,.75);border:1px solid rgba(226,196,126,.2);font-size:11px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#buildbar .bp.sel{border-color:var(--gold);background:rgba(60,52,30,.8)}
-#buildbar .bp.no{opacity:.45}
-#buildbar .bp small{color:var(--dim);font-size:10px}
-#buildhelp{position:absolute;left:50%;bottom:146px;transform:translateX(-50%);font-size:12px;color:var(--dim);background:rgba(10,14,11,.5);padding:4px 12px;border-radius:10px;white-space:nowrap}
-#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(180,20,10,.0);transition:box-shadow .3s;z-index:9}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:40}
+#objective{position:absolute;left:14px;top:12px;max-width:min(270px,27vw);padding:8px 12px;background:rgba(20,26,61,.84);border:3px solid var(--navy);border-radius:12px;box-shadow:0 4px 0 rgba(20,26,61,.45);font-size:13px}
+#objective b{display:inline-block;font-family:var(--disp);color:var(--navy);background:var(--gold);border:2px solid var(--navy);border-radius:7px;padding:1px 7px;font-size:12px;margin-bottom:4px;transform:rotate(-2deg)}
+#prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:8px 14px;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:12px;box-shadow:0 4px 0 var(--navy);font-family:var(--disp);font-size:14px;white-space:nowrap}
+#prompt kbd{display:inline-block;min-width:24px;padding:2px 6px;margin-right:6px;border:2px solid var(--navy);border-radius:7px;background:var(--gold);color:var(--navy);font-family:var(--disp);font-size:12px;text-align:center;box-shadow:0 2px 0 var(--navy)}
+#crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:2px solid var(--navy)}
+#feed{position:absolute;right:14px;bottom:96px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#feed div{padding:5px 11px;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:10px;box-shadow:0 3px 0 var(--navy);font-family:var(--disp);font-size:13px;animation:feed 3.2s forwards}
+@keyframes feed{0%{opacity:0;transform:translateX(30px) scale(.7)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#banner{position:absolute;left:50%;top:22%;transform:translateX(-50%) rotate(-3deg);text-align:center;opacity:0;pointer-events:none;max-width:calc(100% - 32px)}
+#banner.on{opacity:1;animation:bpop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bpop{from{transform:translateX(-50%) rotate(-3deg) scale(.4)}to{transform:translateX(-50%) rotate(-3deg) scale(1)}}
+#banner small{display:inline-block;font-family:var(--disp);font-size:14px;letter-spacing:.14em;color:#fff;background:#ff4757;border:3px solid var(--navy);border-radius:9px;padding:3px 10px;box-shadow:0 3px 0 var(--navy)}
+#banner h2{font-size:clamp(28px,5vw,54px);color:var(--gold);text-shadow:var(--outl),0 6px 0 var(--navy);margin:8px 0 6px;line-height:1}
+#banner p{margin:0 auto;display:inline-block;font-size:14px;color:#fff;background:rgba(20,26,61,.85);border-radius:10px;padding:5px 12px}
+.pop3d{position:fixed;z-index:11;pointer-events:none;font-family:var(--disp);font-size:18px;color:var(--gold);text-shadow:var(--outs),0 3px 0 var(--navy);transform:translate(-50%,-50%);white-space:nowrap}
+#actbar{position:absolute;left:50%;top:68%;transform:translateX(-50%);width:210px;height:16px;background:#3a4494;border:3px solid var(--navy);border-radius:9px;overflow:hidden}
+#actbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9f1a)}
+#oxy{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:140px;height:14px;border-radius:8px;background:#3a4494;border:3px solid var(--navy);overflow:hidden}
+#oxy i{display:block;height:100%;background:#7df9ff}
+#fps{position:absolute;right:14px;top:72px;font-size:11px;color:#fff;text-shadow:var(--outs)}
+#buildbar{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#buildbar .bp{min-width:68px;height:60px;padding:4px 7px;border-radius:12px;background:var(--panelc);border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font-family:var(--disp);font-size:11px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#buildbar .bp.sel{background:#fff;color:var(--navy);transform:translateY(-3px)}
+#buildbar .bp.no{opacity:.5}
+#buildbar .bp small{font-family:var(--sans);color:var(--dim);font-size:10px}
+#buildbar .bp.sel small{color:#4a52a0}
+#buildhelp{position:absolute;left:50%;bottom:156px;transform:translateX(-50%);font-size:12px;color:#fff;background:rgba(20,26,61,.85);padding:5px 12px;border-radius:10px;white-space:nowrap}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(255,40,60,0);transition:box-shadow .3s;z-index:9}
+#fade{position:fixed;inset:0;background:var(--navy);opacity:0;pointer-events:none;transition:opacity .8s;z-index:40}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .35s}
 /* panels */
-.panel{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(5,8,6,.55);backdrop-filter:blur(3px)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:92vh;overflow:auto;position:relative}
-.card .hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel2);z-index:2}
-.card .hd h2{font-size:20px;flex:1;letter-spacing:.06em}
-.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:20px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid transparent;background:transparent;font-family:var(--serif);font-size:15px;color:var(--dim)}
-.tab.on{color:var(--gold);border-color:var(--line);background:rgba(226,196,126,.08)}
-.bd{padding:16px 18px}
-#inv .grid{display:grid;grid-template-columns:repeat(8,54px);gap:6px}
-.sec{font-family:var(--serif);color:var(--gold);font-size:13px;letter-spacing:.12em;margin:14px 0 8px;text-transform:uppercase}
-.invwrap{display:flex;gap:20px;flex-wrap:wrap}
-.detail{min-width:240px;flex:1;padding:12px;border:1px solid rgba(226,196,126,.15);border-radius:12px;background:rgba(0,0,0,.2)}
-.detail h3{font-size:18px}
+.panel{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(14,18,48,.58);padding:14px}
+.card{background:var(--panelc);border:3px solid var(--navy);border-radius:22px;box-shadow:0 8px 0 var(--navy),0 18px 40px rgba(0,0,0,.35);max-height:94vh;overflow:auto;position:relative}
+.card .hd{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;position:sticky;top:0;background:var(--panelc);z-index:2;border-bottom:3px solid var(--navy)}
+.card .hd h2{font-size:24px;flex:1;color:var(--gold);text-shadow:var(--outs),0 3px 0 var(--navy)}
+.x{width:46px;height:46px;border-radius:14px;border:3px solid var(--navy);background:#fff;color:var(--navy);box-shadow:0 4px 0 var(--navy);font-size:22px;font-weight:900;line-height:1}
+.x:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:42px;padding:0 14px;border-radius:12px;border:3px solid var(--navy);background:var(--panel2c);color:var(--dim);font-family:var(--disp);font-size:13px}
+.tab.on{background:#fff;color:var(--navy)}
+.bd{padding:14px 18px 18px;background:var(--panel2c)}
+#inv .grid,.grid{display:grid;grid-template-columns:repeat(8,56px);gap:7px}
+.sec{font-family:var(--disp);color:var(--gold);font-size:13px;letter-spacing:.1em;margin:14px 0 8px;text-transform:uppercase;text-shadow:var(--outs)}
+.invwrap{display:flex;gap:18px;flex-wrap:wrap}
+.detail{min-width:240px;flex:1;padding:14px;border:3px solid var(--navy);border-radius:14px;background:var(--panelc)}
+.detail h3{font-size:19px}
 .detail p{color:var(--dim);font-size:13px;line-height:1.45}
-.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.rec{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid rgba(226,196,126,.15);background:rgba(0,0,0,.2);min-height:56px;text-align:left;color:var(--ink)}
-.rec svg{width:34px;height:34px;flex:none}
-.rec .nm{font-family:var(--serif);font-size:15px}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.rec{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:3px solid var(--navy);background:var(--panelc);min-height:60px;text-align:left;color:#fff;box-shadow:0 4px 0 var(--navy)}
+.rec svg{width:38px;height:38px;flex:none}
+.rec .nm{font-family:var(--disp);font-size:14px}
 .rec .rq{font-size:11px;color:var(--dim)}
-.rec .rq .ok{color:#9fd67a}.rec .rq .bad{color:#e88}
-.rec.can{border-color:rgba(159,214,122,.45)}
-.rec.lock{opacity:.5}
-.rec:hover{border-color:var(--gold)}
-.list .row{padding:10px 12px;border-bottom:1px solid rgba(226,196,126,.1);display:flex;gap:10px;align-items:flex-start}
-.list .row .ic{width:22px;flex:none;text-align:center;color:var(--gold)}
+.rec .rq .ok{color:#7dff8a}.rec .rq .bad{color:#ff8a94}
+.rec.can{background:linear-gradient(#3b8f4a,#2b6e38)}
+.rec.lock{opacity:.55}
+.rec:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.list .row{padding:10px 12px;margin-bottom:8px;border:3px solid var(--navy);border-radius:12px;background:var(--panelc);display:flex;gap:10px;align-items:flex-start}
+.list .row .ic{width:24px;flex:none;text-align:center;color:var(--gold);font-family:var(--disp)}
+.list .row b{font-family:var(--disp)}
 .list .row p{margin:3px 0 0;color:var(--dim);font-size:13px;line-height:1.4}
 .list .row.done{opacity:.6}
 .set{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center;font-size:14px}
-.set select,.set input[type=range]{min-height:36px;min-width:160px;background:#1d241c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
-.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
-.keys kbd{border:1px solid var(--line);border-radius:5px;padding:2px 8px;color:var(--gold);font-size:12px;white-space:nowrap}
-#mapcv{display:block;max-width:min(88vw,80vh);max-height:min(88vw,80vh);width:100%;border-radius:10px;cursor:grab}
-.lore{font-family:var(--serif);font-size:17px;line-height:1.65;color:#eadfc4;white-space:pre-line}
-#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100;padding:10px 18px;border-radius:10px;background:#3a1f1a;border:1px solid #c66;color:#fde;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.set select,.set input[type=range]{min-height:38px;min-width:170px;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:10px;padding:4px 8px;font-weight:800;accent-color:#35d64b}
+.set input[type=checkbox]{width:26px;height:26px;accent-color:#35d64b}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;align-items:center}
+.keys kbd{border:2px solid var(--navy);border-radius:8px;padding:3px 9px;background:var(--gold);color:var(--navy);font-family:var(--disp);font-size:12px;white-space:nowrap;box-shadow:0 2px 0 var(--navy)}
+#mapcv{display:block;max-width:min(88vw,78vh);max-height:min(88vw,78vh);width:100%;border-radius:14px;border:3px solid var(--navy)}
+.lore{font-size:17px;line-height:1.6;color:#fff;white-space:pre-line;background:var(--panelc);border:3px solid var(--navy);border-radius:14px;padding:14px 16px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100;padding:10px 18px;border-radius:12px;background:#fff;border:3px solid var(--navy);color:var(--navy);box-shadow:0 4px 0 var(--navy);font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 /* touch */
 #touch{position:fixed;inset:0;z-index:12;pointer-events:none}
 #touch .zone{position:absolute;pointer-events:auto}
 #joy{left:0;bottom:0;width:45%;height:60%}
 #look{right:0;top:0;width:55%;height:100%}
-#joybase{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.15);display:none}
-#joyknob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.35);left:33px;top:33px}
-.tb{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:rgba(14,20,16,.55);border:1px solid rgba(226,196,126,.35);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink)}
-.tb.big{width:78px;height:78px;font-size:13px}
-.tb:active,.tb.on{background:rgba(226,196,126,.35)}
+#joybase{position:absolute;width:124px;height:124px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(20,26,61,.4);display:none}
+#joyknob{position:absolute;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--navy);left:31px;top:31px;box-shadow:0 4px 0 var(--navy)}
+.tb{position:absolute;pointer-events:auto;width:64px;height:64px;border-radius:50%;background:linear-gradient(#5aa2ff,#2f7bff);border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:12px;color:#fff;text-shadow:0 2px 0 rgba(20,26,61,.45)}
+.tb.big{width:84px;height:84px;font-size:15px;background:linear-gradient(#5cf06c,#35d64b)}
+#tJump{background:linear-gradient(#ffe974,#ffb300);color:var(--navy);text-shadow:none}
+#tAct{background:linear-gradient(#ff7480,#ff4757)}
+.tb:active,.tb.on{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
 #tTop{position:absolute;top:10px;right:10px;display:flex;gap:8px;pointer-events:auto}
-#tTop .tb{position:static;width:48px;height:48px;border-radius:12px}
-body.touch #stats{bottom:auto;top:56px;left:10px;padding:6px 8px;transform:scale(.85);transform-origin:top left}
-body.touch #objective{top:10px;left:10px;font-size:11px;max-width:200px}
-body.touch #clock{top:66px;right:10px}
-body.touch #compass{top:10px;width:40vw}
-body.touch #hotbar{bottom:8px;left:42%;transform:translateX(-50%) scale(.82);transform-origin:bottom center}
-body.touch #prompt{top:auto;bottom:180px;font-size:13px}
-body.touch #buildbar{bottom:70px}
+#tTop .tb{position:static;width:auto;min-width:50px;padding:0 10px;height:46px;border-radius:14px;font-size:11px;background:#fff;color:var(--navy);text-shadow:none}
+body.touch #stats{bottom:auto;top:62px;left:10px;padding:6px 8px;transform:scale(.8);transform-origin:top left}
+body.touch #objective{top:10px;left:10px;font-size:11px;max-width:210px}
+body.touch #clock{top:66px;right:10px;font-size:13px}
+body.touch #compass{top:10px;width:34vw}
+body.touch #hotbar{bottom:8px;left:42%;transform:translateX(-50%) scale(.8);transform-origin:bottom center}
+body.touch #prompt{top:auto;bottom:178px;font-size:13px}
+body.touch #buildbar{bottom:74px}
 body.touch #buildhelp{display:none}
 body.touch #crosshair{display:none}
-@media (max-height:520px),(max-width:820px){#stats{transform:scale(.72);transform-origin:bottom left;left:8px;bottom:8px}#objective{font-size:11px;max-width:210px;top:8px;left:8px;padding:5px 9px}#clock{font-size:12px;top:8px;right:8px}#compass{width:34vw;top:8px}#hotbar{transform:translateX(-50%) scale(.72);transform-origin:bottom center;bottom:4px}#prompt{top:auto;bottom:70px;font-size:12px}#feed{bottom:64px;right:8px}#banner h2{font-size:22px}}
-@media (max-width:700px){#inv .grid{grid-template-columns:repeat(6,48px)}.slot{width:48px;height:48px}.slot svg{width:30px;height:30px}.card{border-radius:0;max-height:100vh;width:100vw!important;height:100vh}}
+@media (max-height:520px),(max-width:820px){#stats{transform:scale(.72);transform-origin:bottom left;left:8px;bottom:8px}#objective{font-size:11px;max-width:210px;top:8px;left:8px;padding:5px 9px}#clock{font-size:13px;top:8px;right:8px}#compass{width:34vw;top:8px}#hotbar{transform:translateX(-50%) scale(.72);transform-origin:bottom center;bottom:4px}#prompt{top:auto;bottom:74px;font-size:12px}#feed{bottom:68px;right:8px}#banner h2{font-size:26px}}
+@media (max-width:700px){.grid,#inv .grid{grid-template-columns:repeat(6,48px)}.slot{width:48px;height:48px}.slot svg{width:30px;height:30px}.card{border-radius:0;max-height:100vh;width:100vw!important;height:100vh}.panel{padding:0}}
+@media (prefers-reduced-motion:reduce){#menu .btns .btn.primary,#banner.on,#feed div{animation:none}}
 </style>
 </head>
 <body>
-<div id="loading"><div class="logo"><span class="a">WILDERNESS</span><div class="rule"></div><span class="b">ETERNAL EARTH</span></div><div id="loadbar"><i></i></div><div id="loadtxt">Preparing the world</div></div>
-<div id="menu" class="hidden"><div class="logo"><span class="a">WILDERNESS</span><div class="rule"></div><span class="b">ETERNAL EARTH</span></div>
- <div class="btns"><button class="btn primary" id="bContinue">Continue</button><button class="btn" id="bNew">New Game</button><button class="btn" id="bSettings">Settings</button><button class="btn" id="bControls">Controls</button></div>
+<div id="loading"><h1 class="logo">WILDER<span class="w">NESS</span></h1><div class="ribbon">ETERNAL EARTH</div><div id="loadbar"><i></i></div><div id="loadtxt">Preparing the world</div></div>
+<div id="menu" class="hidden"><h1 class="logo">WILDER<span class="w">NESS</span></h1><div class="ribbon">ETERNAL EARTH</div>
+ <div class="btns"><button class="btn primary" id="bContinue">Continue</button><button class="btn primary" id="bNew">Play</button><button class="btn" id="bSettings">Settings</button><button class="btn gold" id="bControls">Controls</button></div>
  <div class="foot">Chapter I — The Ancient Wilderness</div></div>
 <div id="hud" class="hidden">
  <div id="objective"></div>
@@ -177,7 +195,7 @@ body.touch #crosshair{display:none}
  <div class="tb" id="tSprint" style="right:200px;bottom:40px">RUN</div>
  <div id="tTop"><div class="tb" id="tBuild">BUILD</div><div class="tb" id="tBag">BAG</div><div class="tb" id="tMap">MAP</div><div class="tb" id="tPause">II</div></div>
 </div>
-<div id="fade"></div>
+<div id="fade"></div><div id="flash"></div>
 <div id="toast"></div>
 <div id="panels"></div>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
@@ -219,6 +237,9 @@ const N1 = makeSimplex(1337), N2 = makeSimplex(4242), N3 = makeSimplex(97);
 function fbm(x, z, oct = 5) { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { s += a * N1(x * f, z * f); n += a; a *= .5; f *= 2.03; } return s / n; }
 function ridged(x, z, oct = 4) { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { let v = 1 - Math.abs(N2(x * f, z * f)); v *= v; s += a * v; n += a; a *= .5; f *= 2.1; } return s / n; }
 
+// Cel-shaded material used everywhere (bright arcade look)
+const TOON_GRAD = (() => { const t = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })();
+class ToonStd extends THREE.MeshToonMaterial { constructor(p = {}) { const { roughness, metalness, flatShading, ...rest } = p; super(rest); this.gradientMap = TOON_GRAD; } }
 // Temp objects (avoid per-frame allocations)
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3();
 const _q1 = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _e1 = new THREE.Euler(), _c1 = new THREE.Color(), _s1 = new THREE.Vector3(1, 1, 1);
@@ -460,7 +481,7 @@ async function buildTerrain(progress) {
   const hd = new Uint16Array(W * W); for (let k = 0; k < W * W; k++) hd[k] = THREE.DataUtils.toHalfFloat(HM[k]);
   heightTex = new THREE.DataTexture(hd, W, W, THREE.RedFormat, THREE.HalfFloatType); heightTex.minFilter = heightTex.magFilter = THREE.LinearFilter; heightTex.needsUpdate = true;
   const detail = canvasTex(256, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = .5 + .25 * N1(x / 9, y / 9) + .15 * N2(x / 3, y / 3) + .1 * (Math.random() - .5); const v = clamp(n, 0, 1) * 255; const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }, true, false);
-  terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .94, metalness: 0 });
+  terrainMat = new ToonStd({ color: 0xffffff, roughness: .94, metalness: 0 });
   terrainMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: G.uniforms.uTime, uWet: G.uniforms.uWet, uSnow: G.uniforms.uSnow, uDetail: { value: detail }, uLake: { value: new THREE.Vector4(LAKES[0].x, LAKES[0].z, LAKES[0].r, LAKES[0].level) }, uSunCol: G.uniforms.uSunCol });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMask; varying vec3 vWPos; varying vec3 vWN; varying vec2 vMask;')
@@ -472,11 +493,11 @@ async function buildTerrain(progress) {
         vec2 p=vWPos.xz; float slope=1.-clamp(vWN.y,0.,1.);
         float n=fbm3(p*.07), n2=vnoise(p*.55), big=vnoise(p*.011);
         float det=texture2D(uDetail,p*.21).r, det2=texture2D(uDetail,p*.043).r;
-        vec3 gA=vec3(.115,.25,.055), gB=vec3(.21,.36,.085), dry=vec3(.36,.36,.14), moss=vec3(.09,.19,.07);
+        vec3 gA=vec3(.13,.46,.05), gB=vec3(.3,.62,.07), dry=vec3(.55,.6,.12), moss=vec3(.08,.34,.06);
         vec3 grass=mix(gA,gB,n); grass=mix(grass,dry,smoothstep(.55,.85,big)*.55); grass=mix(grass,moss,smoothstep(.6,.9,n2)*.35);
-        vec3 dirt=mix(vec3(.24,.17,.10),vec3(.33,.25,.15),n2);
-        vec3 rock=mix(vec3(.23,.21,.19),vec3(.37,.34,.30),det2)*(.8+.4*n);
-        vec3 sand=mix(vec3(.55,.48,.33),vec3(.42,.36,.25),n2);
+        vec3 dirt=mix(vec3(.5,.3,.13),vec3(.62,.42,.2),n2);
+        vec3 rock=mix(vec3(.4,.4,.46),vec3(.6,.6,.66),det2)*(.8+.4*n);
+        vec3 sand=mix(vec3(.9,.76,.42),vec3(.78,.64,.34),n2);
         vec3 snow=vec3(.86,.9,.96);
         float rockW=smoothstep(.27,.42,slope+n2*.09-.04);
         float dirtW=max(smoothstep(.15,.26,slope+n*.08)*(1.-rockW), vMask.y*.92);
@@ -484,7 +505,7 @@ async function buildTerrain(progress) {
         vec3 c=grass; c=mix(c,dirt,dirtW); c=mix(c,sand,sandW); c=mix(c,rock,rockW);
         float snowW=smoothstep(50.,64.,vWPos.y+n*8.)*(1.-rockW*.55) + uSnow*smoothstep(.55,.85,vWN.y)*(1.-sandW*.5);
         c=mix(c,snow,clamp(snowW,0.,1.));
-        c*= .72+.56*det; c*= mix(1.,.62,uWet*(1.-clamp(snowW,0.,1.)));
+        c*= .85+.3*det; c*= mix(1.,.62,uWet*(1.-clamp(snowW,0.,1.)));
         // underwater darkening + caustics
         float dl=length(p-uLake.xy);
         if(vWPos.y<uLake.w && dl<uLake.z*1.05){ float dep=uLake.w-vWPos.y; c*=mix(vec3(1.),vec3(.45,.75,.7),clamp(dep*.25,0.,1.));
@@ -553,8 +574,8 @@ function applyShadowQuality() {
 
 // Colour keys for the day cycle
 const CK = {
-  dayZ: new THREE.Color(.16, .36, .78), dayH: new THREE.Color(.62, .76, .9), daySun: new THREE.Color(1, .93, .82),
-  setZ: new THREE.Color(.2, .26, .5), setH: new THREE.Color(1, .55, .3), setSun: new THREE.Color(1, .55, .25),
+  dayZ: new THREE.Color(.03, .3, 1.0), dayH: new THREE.Color(.52, .82, 1.0), daySun: new THREE.Color(1, .93, .82),
+  setZ: new THREE.Color(.18, .12, .75), setH: new THREE.Color(1, .5, .25), setSun: new THREE.Color(1, .55, .25),
   nZ: new THREE.Color(.014, .024, .062), nH: new THREE.Color(.05, .075, .13), nMoon: new THREE.Color(.45, .55, .85),
   grey: new THREE.Color(.42, .45, .5), fogDay: new THREE.Color(.62, .74, .84)
 };
@@ -580,13 +601,13 @@ function updateSky(dt) {
   sun.color.copy(useMoon ? CK.nMoon : sc);
   sun.intensity = useMoon ? .62 * night * (1 - ENV.cloud * .6) : 3.0 * sunVis * (1 - dark * .78);
   hemi.color.copy(z).lerp(h, .5).multiplyScalar(1.4); hemi.groundColor.setRGB(.2, .17, .11).multiplyScalar(.25 + day * .75);
-  hemi.intensity = lerp(.42, 1.15, day) * (1 - dark * .25) + ENV.flash * 2;
+  hemi.intensity = lerp(.5, 1.5, day) * (1 - dark * .25) + ENV.flash * 2;
   G.light = ld;
   // fog
   ENV.fogCol.copy(h).lerp(z, .15);
   if (ENV.fog > 0) ENV.fogCol.lerp(_c1.setRGB(.6, .64, .66).multiplyScalar(.15 + .85 * day), ENV.fog * .7);
   const morning = smoothstep(4.5, 6.5, tod) * (1 - smoothstep(7.5, 10, tod));
-  ENV.fogDen = .0032 + ENV.fog * .02 + ENV.rain * .004 + ENV.snow * .008 + morning * .004 + night * .0015;
+  ENV.fogDen = .0016 + ENV.fog * .02 + ENV.rain * .004 + ENV.snow * .008 + morning * .004 + night * .0015;
 }
 
 // ===================== SPATIAL GRID (colliders + interactables) =====================
@@ -691,7 +712,7 @@ function makeOak(seed, giant = false) {
   leaves.push(blob(cr, 1, topX, cy, topZ, seed + 99));
   for (let k = 0; k < 3; k++) { const a = rnd() * TAU; leaves.push(blob(cr * .75, 1, topX + Math.cos(a) * cr * .7, cy - .4 + rnd(), topZ + Math.sin(a) * cr * .7, seed + 40 + k)); }
   const lg = mergeGeos(leaves); lg.computeBoundingBox(); const bb = lg.boundingBox;
-  finishFoliage(lg, topX, cy - .5, topZ, bb.min.y, bb.max.y, (bb.max.x - bb.min.x) * .5, .65, .42);
+  finishFoliage(lg, topX, cy - .5, topZ, bb.min.y, bb.max.y, (bb.max.x - bb.min.x) * .5, .75, .62);
   return { trunk: mergeGeos(tparts), leaves: lg, r: R0 * .85, h: bb.max.y };
 }
 function makePine(seed) {
@@ -708,7 +729,7 @@ function makePine(seed) {
     }
     c.computeVertexNormals(); c.translate(0, y + hh / 2, 0); tiers.push(c);
   }
-  const lg = mergeGeos(tiers); finishFoliage(lg, 0, H * .5, 0, 1.5, H + 1, 2.6, .35, .45);
+  const lg = mergeGeos(tiers); finishFoliage(lg, 0, H * .5, 0, 1.5, H + 1, 2.6, .45, .6);
   return { trunk: mergeGeos([trunk]), leaves: lg, r: .38, h: H + 1 };
 }
 function makeBirch(seed) {
@@ -810,15 +831,15 @@ function isBlocked(x, z, extra = 0) {
   return false;
 }
 async function buildVegetation(progress) {
-  leafMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: 0 }), 1, 1, true);
-  const ob = barkTextures([.17, .12, .08], [.42, .33, .24]); barkMat = addWind(new THREE.MeshStandardMaterial({ map: ob.map, normalMap: ob.nrm, vertexColors: true, roughness: .95 }), 1, 0);
-  const bb = barkTextures(0, 0, true); birchMat = addWind(new THREE.MeshStandardMaterial({ map: bb.map, normalMap: bb.nrm, vertexColors: true, roughness: .8 }), 1, 0);
-  const pb = barkTextures([.2, .13, .09], [.38, .26, .18]); pineBarkMat = addWind(new THREE.MeshStandardMaterial({ map: pb.map, normalMap: pb.nrm, vertexColors: true, roughness: .95 }), 1, 0);
+  leafMat = addWind(new ToonStd({ vertexColors: true, roughness: .82, metalness: 0 }), 1, 1, true);
+  const ob = barkTextures([.35, .2, .1], [.62, .42, .26]); barkMat = addWind(new ToonStd({ map: ob.map, normalMap: ob.nrm, vertexColors: true, roughness: .95 }), 1, 0);
+  const bb = barkTextures(0, 0, true); birchMat = addWind(new ToonStd({ map: bb.map, normalMap: bb.nrm, vertexColors: true, roughness: .8 }), 1, 0);
+  const pb = barkTextures([.38, .2, .12], [.6, .36, .22]); pineBarkMat = addWind(new ToonStd({ map: pb.map, normalMap: pb.nrm, vertexColors: true, roughness: .95 }), 1, 0);
   [ob, bb, pb].forEach(t => { t.map.repeat.set(2, 3); t.nrm.repeat.set(2, 3); });
-  fernMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), 6, 1.5, true);
-  flowerMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: THREE.DoubleSide }), 10, 2);
-  plantMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), 6, 1.5, true);
-  rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, flatShading: false });
+  fernMat = addWind(new ToonStd({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), 6, 1.5, true);
+  flowerMat = addWind(new ToonStd({ vertexColors: true, roughness: .7, side: THREE.DoubleSide }), 10, 2);
+  plantMat = addWind(new ToonStd({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), 6, 1.5, true);
+  rockMat = new ToonStd({ vertexColors: true, roughness: .92, flatShading: false });
   rockMat.onBeforeCompile = (sh) => { sh.uniforms.uSnow = G.uniforms.uSnow; sh.uniforms.uWet = G.uniforms.uWet;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUpN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUpN=objectNormal.y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow,uWet; varying float vUpN;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(1.,.6,uWet); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.97),uSnow*smoothstep(.3,.7,vUpN));')
@@ -834,10 +855,10 @@ async function buildVegetation(progress) {
   progress(.3); await yieldFrame();
 
   const rnd = mulberry32(2024);
-  const hueOak = [new THREE.Color(.36, .6, .16), new THREE.Color(.3, .55, .14), new THREE.Color(.42, .62, .18), new THREE.Color(.28, .5, .17)];
-  const huePine = [new THREE.Color(.18, .36, .2), new THREE.Color(.16, .32, .19), new THREE.Color(.2, .4, .22)];
-  const hueBirch = [new THREE.Color(.55, .7, .22), new THREE.Color(.62, .68, .2)];
-  const autumn = [new THREE.Color(.75, .45, .12), new THREE.Color(.8, .6, .15)];
+  const hueOak = [new THREE.Color(.3, .78, .14), new THREE.Color(.2, .66, .12), new THREE.Color(.5, .84, .14), new THREE.Color(.16, .6, .2)];
+  const huePine = [new THREE.Color(.06, .5, .26), new THREE.Color(.08, .44, .32), new THREE.Color(.1, .56, .28)];
+  const hueBirch = [new THREE.Color(.62, .88, .18), new THREE.Color(.8, .88, .14)];
+  const autumn = [new THREE.Color(1, .5, .1), new THREE.Color(1, .74, .1)];
   const nrm = new THREE.Vector3();
   // ---- Trees ----
   const step = 6.2;
@@ -881,7 +902,7 @@ async function buildVegetation(progress) {
   VEG.fern = new Scatter('fern', [{ geo: fernG, mat: fernMat }], 100, .45); VEG.flower = new Scatter('flower', [{ geo: flowerG, mat: flowerMat }], 100, .4);
   // berry bushes (interactive)
   const berryG = mergeGeos(Array.from({ length: 14 }, (_, k) => { const a = k * 2.4, r = .35 + (k % 3) * .12; const g = new THREE.IcosahedronGeometry(.07, 1); g.translate(Math.cos(a) * r, .45 + (k % 4) * .14, Math.sin(a) * r); return g; }));
-  const berryMat = new THREE.MeshStandardMaterial({ color: 0xb01830, roughness: .35 });
+  const berryMat = new ToonStd({ color: 0xb01830, roughness: .35 });
   VEG.berry = new Scatter('berry', [{ geo: makeBush(31, .65), mat: leafMat, shadow: true }, { geo: berryG, mat: berryMat, color: false }], 100, .6);
   // rocks (minable)
   const rockGs = [makeRock(1), makeRock(2), makeRock(3, false)];
@@ -895,9 +916,9 @@ async function buildVegetation(progress) {
   const herbG = mergeGeos([{ geo: herbLeaf, color: new THREE.Color(.22, .45, .16) }, ...Array.from({ length: 5 }, (_, k) => ({ geo: xf(new THREE.IcosahedronGeometry(.05, 0), Math.cos(k * 1.3) * .15, .3 + k * .02, Math.sin(k * 1.3) * .15), color: new THREE.Color(.62, .35, .85) }))]);
   const mushG = mergeGeos([{ geo: cylAlong(.035, .03, .12, 6, 1), color: new THREE.Color(.92, .88, .8) }, { geo: xf(new THREE.SphereGeometry(.09, 9, 5, 0, TAU, 0, Math.PI / 2), 0, .1, 0, 0, 0, 0, 1, .7, 1), color: new THREE.Color(1, 1, 1) }]);
   const pk = (name, geo, mat, dm = .35) => new Scatter(name, [{ geo, mat, shadow: false }], 100, dm);
-  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
-  VEG.stick = pk('stick', stickG, solidMat); VEG.stone = pk('stone', stoneG, rockMat); VEG.flint = pk('flint', flintG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3 }));
-  VEG.fiber = pk('fiber', fiberG, plantMat, .5); VEG.herb = pk('herb', herbG, plantMat); VEG.mush = pk('mush', mushG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }));
+  const solidMat = new ToonStd({ vertexColors: true, roughness: .8 });
+  VEG.stick = pk('stick', stickG, solidMat); VEG.stone = pk('stone', stoneG, rockMat); VEG.flint = pk('flint', flintG, new ToonStd({ vertexColors: true, roughness: .3 }));
+  VEG.fiber = pk('fiber', fiberG, plantMat, .5); VEG.herb = pk('herb', herbG, plantMat); VEG.mush = pk('mush', mushG, new ToonStd({ vertexColors: true, roughness: .6 }));
   const mushCols = { brown: new THREE.Color(.55, .38, .22), red: new THREE.Color(.85, .12, .1) };
   const flowerCols = [new THREE.Color(.95, .95, .9), new THREE.Color(.95, .8, .2), new THREE.Color(.75, .45, .95), new THREE.Color(.95, .45, .55), new THREE.Color(.4, .6, 1)];
   let lastY = 0;
@@ -950,7 +971,7 @@ function setBerries(it, on) { it.picked = !on; const m = it.ch.meshes[1]; _m1.co
 // ===================== STREAMED GRASS =====================
 const GRASS = { size: 24, map: new Map(), pool: [], geo: null, max: 0 };
 function buildGrassMat() {
-  grassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide });
+  grassMat = new ToonStd({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide });
   grassMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: G.uniforms.uTime, uWind: G.uniforms.uWind, uWindDir: G.uniforms.uWindDir, uPlayer: G.uniforms.uPlayer, uSnow: G.uniforms.uSnow, uWet: G.uniforms.uWet, uSunCol: G.uniforms.uSunCol, uNight: G.uniforms.uNight, uSunDir: G.uniforms.uSunDir });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + NOISE_GLSL + 'uniform float uTime,uWind; uniform vec2 uWindDir; uniform vec3 uPlayer; varying float vH; varying vec3 vGW;')
@@ -966,9 +987,9 @@ function buildGrassMat() {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE_GLSL + 'uniform float uSnow,uWet,uNight; uniform vec3 uSunCol,uSunDir; varying float vH; varying vec3 vGW;')
       .replace('#include <color_fragment>', `#include <color_fragment>
       float pn=vnoise(vGW.xz*.06), pn2=vnoise(vGW.xz*.5);
-      vec3 base=mix(vec3(.1,.2,.05),vec3(.15,.26,.06),pn);
-      vec3 tip=mix(vec3(.34,.52,.13),vec3(.52,.56,.2),smoothstep(.5,.9,vnoise(vGW.xz*.011))*.8);
-      tip=mix(tip,vec3(.24,.44,.11),pn2*.5);
+      vec3 base=mix(vec3(.16,.42,.05),vec3(.22,.5,.07),pn);
+      vec3 tip=mix(vec3(.45,.85,.12),vec3(.75,.9,.18),smoothstep(.5,.9,vnoise(vGW.xz*.011))*.8);
+      tip=mix(tip,vec3(.3,.72,.1),pn2*.5);
       diffuseColor.rgb=mix(base,tip,smoothstep(0.,1.,vH)); diffuseColor.rgb*=mix(1.,.7,uWet);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.97),uSnow*smoothstep(.3,1.,vH));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -1016,7 +1037,7 @@ let waterMat, fallMat, mistPts;
 const waterU = { uRain: { value: 0 } };
 function buildWater() {
   waterMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
+    transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
     vertexShader: `attribute vec2 flow; varying vec3 vW; varying vec2 vFlow;
       #include <fog_pars_vertex>
@@ -1046,7 +1067,7 @@ function buildWater() {
         float sd=max(dot(R,uSunDir),0.); float spec=pow(sd,260.)*7.+pow(sd,22.)*.18;
         float ab=1.-exp(-depth*.42);
         vec3 lightAmt=uSunCol*max(uSunDir.y,0.)*.55+uZen*.55+vec3(.015);
-        vec3 body=mix(vec3(.10,.30,.26),vec3(.015,.07,.09),ab)*lightAmt*1.4;
+        vec3 body=mix(vec3(.08,.6,.62),vec3(.01,.16,.38),ab)*lightAmt*1.5;
         vec3 col=below?mix(vec3(.04,.18,.2),sky,.35):mix(body,sky,fres)+uSunCol*spec*(1.-uNight*.9);
         float fn=vnoise(vW.xz*3.+vFlow*uTime*1.5)*.6+vnoise(vW.xz*7.-uTime*.3)*.4;
         float flowF=length(vFlow);
@@ -1139,7 +1160,7 @@ function buildMarshPlants() {
   for (let i = 0; i < 260; i++) { const a = rnd() * TAU, d = LAKES[0].r * (.9 + rnd() * .2); const x = LAKES[0].x + Math.cos(a) * d, z = LAKES[0].z + Math.sin(a) * d; const h = getH(x, z); if (h < -.6 || h > .9) continue; reeds.add(x, h - .05, z, rnd() * TAU, .6 + rnd() * .4, null); }
   reeds.build();
   const padG = new THREE.CircleGeometry(.45, 12, .3, TAU - .6); padG.rotateX(-Math.PI / 2); const pc = new Float32Array(padG.attributes.position.count * 3); for (let i = 0; i < pc.length; i += 3) { pc[i] = .2; pc[i + 1] = .42; pc[i + 2] = .14; } padG.setAttribute('color', new THREE.BufferAttribute(pc, 3));
-  const pads = new Scatter('pads', [{ geo: padG, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: THREE.DoubleSide }) }], 100, .5);
+  const pads = new Scatter('pads', [{ geo: padG, mat: new ToonStd({ vertexColors: true, roughness: .5, side: THREE.DoubleSide }) }], 100, .5);
   for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = L.r * rnd() * .8; const x = L.x + Math.cos(a) * d, z = L.z + Math.sin(a) * d; if (getH(x, z) > L.level - .2) continue; pads.add(x, L.level + .02, z, rnd() * TAU, .7 + rnd() * .8, null); }
   pads.build();
 }
@@ -1187,19 +1208,19 @@ function lw(L, lx, lz, ry) { const c = Math.cos(ry), s = Math.sin(ry); return [L
 
 function buildPropMaterials() {
   const ob = barkTextures([.2, .14, .09], [.45, .34, .23]); ob.map.repeat.set(1, 4); ob.nrm.repeat.set(1, 4);
-  logMat = new THREE.MeshStandardMaterial({ map: ob.map, normalMap: ob.nrm, roughness: .9, vertexColors: true });
+  logMat = new ToonStd({ map: ob.map, normalMap: ob.nrm, roughness: .9, vertexColors: true });
   const planks = canvasTex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { const c = 70 + (i * 37 % 30); g.fillStyle = `rgb(${c + 40},${c + 18},${c - 5})`; g.fillRect(0, i * 32, w, 32); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 32, w, 2); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(40,25,10,${Math.random() * .25})`; g.fillRect(Math.random() * w, i * 32 + Math.random() * 30, 40 + Math.random() * 80, 1); } } });
-  plankMat = new THREE.MeshStandardMaterial({ map: planks, roughness: .85, vertexColors: true });
-  darkWoodMat = new THREE.MeshStandardMaterial({ map: planks, roughness: .8, color: 0x6a5a4a, vertexColors: true });
+  plankMat = new ToonStd({ map: planks, roughness: .85, vertexColors: true });
+  darkWoodMat = new ToonStd({ map: planks, roughness: .8, color: 0x6a5a4a, vertexColors: true });
   const stoneHF = (x, y) => { const bx = (x + ((y / 32 | 0) % 2) * 24) % 48, by = y % 32; const mort = (bx < 2 || by < 2) ? 0 : 1; return mort * (.6 + N1(x / 6, y / 6) * .3); };
   const stoneTex = canvasTex(256, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = stoneHF(x, y); const n = .78 + N2(x / 14, y / 14) * .15; const i = (y * w + x) * 4; im.data[i] = (v ? n * .95 : .45) * 255; im.data[i + 1] = (v ? n * .93 : .44) * 255; im.data[i + 2] = (v ? n * .88 : .4) * 255; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
-  stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: heightToNormalTex(256, 256, stoneHF, 1), roughness: .9, vertexColors: true });
+  stoneMat = new ToonStd({ map: stoneTex, normalMap: heightToNormalTex(256, 256, stoneHF, 1), roughness: .9, vertexColors: true });
   mossStoneMat = rockMat;
   const rune = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; const r = mulberry32(8); for (let i = 0; i < 9; i++) { const cx = 40 + (i % 3) * 88, cy = 40 + (i / 3 | 0) * 88; g.beginPath(); g.moveTo(cx, cy - 26); for (let k = 0; k < 4; k++) g.lineTo(cx + (r() - .5) * 52, cy + (r() - .5) * 52); g.stroke(); g.beginPath(); g.arc(cx, cy, 6 + r() * 10, 0, TAU * r()); g.stroke(); } }, true);
-  runeMat = new THREE.MeshStandardMaterial({ color: 0x8a8a86, roughness: .8, emissive: 0x55e0ff, emissiveMap: rune, emissiveIntensity: 1.2 });
-  crystalMat = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, roughness: .15, metalness: .1, emissive: 0x3fb7ff, emissiveIntensity: 2.4, transparent: true, opacity: .92 });
-  metalMat = new THREE.MeshStandardMaterial({ color: 0x8a8070, roughness: .45, metalness: .8 });
-  clothMat = new THREE.MeshStandardMaterial({ color: 0x9a2f22, roughness: .95, side: THREE.DoubleSide });
+  runeMat = new ToonStd({ color: 0x8a8a86, roughness: .8, emissive: 0x55e0ff, emissiveMap: rune, emissiveIntensity: 1.2 });
+  crystalMat = new ToonStd({ color: 0x9fe8ff, roughness: .15, metalness: .1, emissive: 0x3fb7ff, emissiveIntensity: 2.4, transparent: true, opacity: .92 });
+  metalMat = new ToonStd({ color: 0x8a8070, roughness: .45, metalness: .8 });
+  clothMat = new ToonStd({ color: 0x9a2f22, roughness: .95, side: THREE.DoubleSide });
 }
 function logWallG(len, rows, r = .17, gapFrom = null, gapTo = null, gapRows = 0) {
   const parts = [];
@@ -1255,7 +1276,7 @@ function buildCabin() {
   add(mergeGeos([boxG(1, .35, 2.1, 0, .18, 0), { geo: boxG(.9, .12, 1.9, 0, .4, 0), color: new THREE.Color(.95, .85, .5) }]), darkWoodMat, -2.4, 0, .9);
   add(mergeGeos([boxG(1.6, .05, .35, 0, 1.6, 0), boxG(1.6, .05, .35, 0, 1.1, 0)]), darkWoodMat, 0, 0, 2.35);
   // lantern
-  const lan = add(mergeGeos([boxG(.16, .22, .16, 0, 0, 0), { geo: boxG(.2, .03, .2, 0, .12, 0), color: new THREE.Color(.3, .3, .3) }]), new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 1.5, .93, -1);
+  const lan = add(mergeGeos([boxG(.16, .22, .16, 0, 0, 0), { geo: boxG(.2, .03, .2, 0, .12, 0), color: new THREE.Color(.3, .3, .3) }]), new ToonStd({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 1.5, .93, -1);
   const pl = new THREE.PointLight(0xffaa55, 20, 10, 1.5); pl.position.set(1.5, 1.3, -1); grp.add(pl); PROPS.lights.push({ light: pl, base: 20, flicker: true });
   grp.updateMatrixWorld(true); void lan;
   // colliders (world space)
@@ -1311,10 +1332,10 @@ function buildElderTree() {
   leaves.push(blob(7, 2, 0, H + 4, 0, 3)); leaves.push(blob(5.5, 2, 2, H + 7, -1, 5));
   const tg = mergeGeos(tparts); const lg = mergeGeos(leaves); lg.computeBoundingBox(); finishFoliage(lg, 0, H + 3, 0, lg.boundingBox.min.y, lg.boundingBox.max.y, 12, .6, .35);
   const tm = new THREE.Mesh(tg, logMat); tm.position.set(L.x, y, L.z); tm.castShadow = tm.receiveShadow = true; G.scene.add(tm);
-  const lm = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, color: 0x5f9a3a })); addWind(lm.material, .25, .7, true); lm.position.copy(tm.position); lm.castShadow = true; lm.receiveShadow = true; G.scene.add(lm);
+  const lm = new THREE.Mesh(lg, new ToonStd({ vertexColors: true, roughness: .8, color: 0x5f9a3a })); addWind(lm.material, .25, .7, true); lm.position.copy(tm.position); lm.castShadow = true; lm.receiveShadow = true; G.scene.add(lm);
   // vines
   const vines = []; for (let k = 0; k < 26; k++) { const a = rnd() * TAU, r = 5 + rnd() * 8, l = 3 + rnd() * 6; vines.push(xf(cylAlong(.03, .02, l, 4, 1), Math.cos(a) * r, H + 2 - l, Math.sin(a) * r)); }
-  const vm = new THREE.Mesh(mergeGeos(vines), new THREE.MeshStandardMaterial({ color: 0x3c5a22, roughness: .9 })); vm.position.copy(tm.position); G.scene.add(vm);
+  const vm = new THREE.Mesh(mergeGeos(vines), new ToonStd({ color: 0x3c5a22, roughness: .9 })); vm.position.copy(tm.position); G.scene.add(vm);
   // glowing motes
   const n = 90, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = Math.random(); a[i * 3 + 1] = Math.random(); a[i * 3 + 2] = Math.random(); }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(a, 3));
@@ -1337,7 +1358,7 @@ function buildCave() {
     const a = Math.atan2(cz, cx); const da = Math.abs(wrapAngle(a - entA)); const hgt = cy / Hh; if (da < win * (1 - hgt * .9) && hgt < .62) continue; keep.push(idx[i], idx[i + 1], idx[i + 2]); }
   g.setIndex(keep); g.computeVertexNormals();
   const col = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const n = .55 + N1(P.getX(i) * .4, P.getZ(i) * .4 + P.getY(i)) * .2; const m = smoothstep(.55, .9, P.getY(i) / Hh) * .6; col[i * 3] = lerp(n * .85, .22, m); col[i * 3 + 1] = lerp(n * .8, .3, m); col[i * 3 + 2] = lerp(n * .75, .16, m); } g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const dome = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide })); dome.position.set(L.x, y - .3, L.z); dome.castShadow = dome.receiveShadow = true; G.scene.add(dome);
+  const dome = new THREE.Mesh(g, new ToonStd({ vertexColors: true, roughness: .95, side: THREE.DoubleSide })); dome.position.set(L.x, y - .3, L.z); dome.castShadow = dome.receiveShadow = true; G.scene.add(dome);
   PROPS.cave = { x: L.x, z: L.z, R, entA, win, y };
   PROPS.indoorZones.push({ x: L.x, z: L.z, circle: R - 1, dark: .78, y0: y - 2, y1: y + 7 });
   // crystals
@@ -1438,12 +1459,12 @@ const CARRY = P_({ rSh: 2.3, rShOut: .35, rEl: 2.4, lSh: .9, lEl: 1.5, lShOut: -
 const RIG = {};
 const AN = { cur: new Float32Array(NC), out: new Float32Array(NC), tmp: new Float32Array(NC), tmp2: new Float32Array(NC), ph: 0, swimW: 0, climbW: 0, airW: 0, landW: 0, crouchW: 0, carryW: 0, blink: 0, tail: 0, tailV: 0, act: null };
 function buildCharacter() {
-  const M = (c, r = .8, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, extra));
+  const M = (c, r = .8, extra = {}) => new ToonStd(Object.assign({ color: c, roughness: r }, extra));
   const fabric = canvasTex(64, 64, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 200 + ((x + y) % 4 < 2 ? 25 : 0) + Math.random() * 30; const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.min(255, v); im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
   fabric.repeat.set(3, 3);
   const mat = {
-    skin: M(0xc99272, .55), tunic: M(0x3d6b3c, .88, { map: fabric }), tunicDark: M(0x2c4f2c, .9, { map: fabric }), pants: M(0x4d3d2e, .9, { map: fabric }),
-    leather: M(0x6e4527, .62), boot: M(0x3b2a1d, .7), scarf: M(0x9b3426, .9, { map: fabric }), hair: M(0x3a2418, .65), eye: M(0x1a120c, .2), white: M(0xf4efe6, .3), metal: M(0x9a9184, .4, { metalness: .7 }), fur: M(0x8c7a64, 1), roll: M(0x7a6a4a, .95, { map: fabric })
+    skin: M(0xffc28f, .55), tunic: M(0x2fc24a, .88, { map: fabric }), tunicDark: M(0x1f9a38, .9, { map: fabric }), pants: M(0x2f6bff, .9, { map: fabric }),
+    leather: M(0x9a5a2a, .62), boot: M(0x5a3418, .7), scarf: M(0xff4757, .9, { map: fabric }), hair: M(0x4a2a14, .65), eye: M(0x1a120c, .2), white: M(0xf4efe6, .3), metal: M(0x9a9184, .4, { metalness: .7 }), fur: M(0x8c7a64, 1), roll: M(0x7a6a4a, .95, { map: fabric })
   };
   RIG.mat = mat;
   const mesh = (g, m, x = 0, y = 0, z = 0, parent) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
@@ -1519,6 +1540,10 @@ function buildCharacter() {
     mesh(new THREE.CapsuleGeometry(.014, .04, 2, 6), mat.leather, side * -.035, -.03, .02, hand).rotation.z = side * .6;
     if (side < 0) { const hold = grp(0, -.05, .01, hand); RIG.hold = hold; }
   }
+  // chunky, friendly proportions (arcade look)
+  head.scale.setScalar(1.3); head.position.y += .02;
+  for (const j of [RIG.lSh, RIG.rSh, RIG.lEl, RIG.rEl, RIG.lHip, RIG.rHip, RIG.lKnee, RIG.rKnee]) for (const c of j.children) if (c.isMesh) { c.scale.x *= 1.3; c.scale.z *= 1.3; }
+  for (const c of spine.children) if (c.isMesh) { c.scale.x *= 1.12; c.scale.z *= 1.12; }
   root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   G.scene.add(root);
   // torch light (shared)
@@ -1529,7 +1554,7 @@ function buildCharacter() {
 // ----- held item meshes -----
 function heldMesh(id) {
   if (RIG.heldCache[id] !== undefined) return RIG.heldCache[id];
-  const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: .8 }); const stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: .7 }); const iron = RIG.mat.metal; const cord = RIG.mat.leather;
+  const g = new THREE.Group(); const wood = new ToonStd({ color: 0x7a5636, roughness: .8 }); const stone = new ToonStd({ color: 0x77736c, roughness: .7 }); const iron = RIG.mat.metal; const cord = RIG.mat.leather;
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
   const handle = (len) => add(new THREE.CylinderGeometry(.018, .022, len, 8), wood, 0, 0, len / 2 - .08, Math.PI / 2);
   if (id === 'axe' || id === 'iron_axe') { handle(.62); const hm = id === 'axe' ? stone : iron; add(new THREE.BoxGeometry(.035, .13, .14), hm, 0, .03, .48); add(new THREE.BoxGeometry(.02, .17, .05), hm, 0, .05, .54); add(new THREE.TorusGeometry(.028, .01, 5, 10), cord, 0, 0, .47, 0, Math.PI / 2); }
@@ -1537,12 +1562,12 @@ function heldMesh(id) {
   else if (id === 'spear') { add(new THREE.CylinderGeometry(.017, .02, 1.7, 8), wood, 0, 0, .55, Math.PI / 2); add(new THREE.ConeGeometry(.04, .2, 5), stone, 0, 0, 1.45, Math.PI / 2); }
   else if (id === 'torch' || id === 'lantern') {
     if (id === 'torch') { add(new THREE.CylinderGeometry(.022, .018, .5, 8), wood, 0, 0, .18, Math.PI / 2 - .7); add(new THREE.CylinderGeometry(.035, .03, .1, 8), cord, 0, .25, .37, Math.PI / 2 - .7); }
-    else { add(new THREE.BoxGeometry(.12, .16, .12), new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 0, -.12, .05); }
+    else { add(new THREE.BoxGeometry(.12, .16, .12), new ToonStd({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 0, -.12, .05); }
     const fl = add(new THREE.SphereGeometry(.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb050, transparent: true, opacity: .9 }), 0, id === 'torch' ? .3 : -.12, id === 'torch' ? .42 : .05); fl.userData.flame = true; g.userData.flame = fl;
   }
   else if (id === 'rod') { add(new THREE.CylinderGeometry(.01, .018, 1.6, 6), wood, 0, 0, .7, Math.PI / 2 - .3); }
   else if (id === 'hammer') { handle(.35); add(new THREE.BoxGeometry(.05, .06, .12), stone, 0, 0, .25, 0, Math.PI / 2); }
-  else if (id === 'food') { add(new THREE.SphereGeometry(.045, 8, 6), new THREE.MeshStandardMaterial({ color: 0x9a3a2a, roughness: .6 }), 0, -.02, .05); }
+  else if (id === 'food') { add(new THREE.SphereGeometry(.045, 8, 6), new ToonStd({ color: 0x9a3a2a, roughness: .6 }), 0, -.02, .05); }
   else if (id === 'waterskin') { add(new THREE.SphereGeometry(.07, 10, 8), cord, 0, -.04, .05).scale.set(1, 1.3, .7); }
   else { RIG.heldCache[id] = null; return null; }
   g.visible = false; RIG.hold.add(g); RIG.heldCache[id] = g; return g;
@@ -1800,7 +1825,7 @@ function updatePlayer(dt) {
     PL.jumpBuf -= dt; PL.coyote -= dt;
     if (PL.onGround) PL.coyote = .12;
     if (PL.jumpBuf > 0 && PL.coyote > 0 && !locked && st.stam > 6 && !PL.carry) {
-      PL.vel.y = PL.crouch ? 5.6 : 7.2; PL.onGround = false; PL.coyote = 0; PL.jumpBuf = 0; st.stam -= 7; PL.crouch = false; sfx('jump'); PL.regenDelay = .6;
+      PL.vel.y = PL.crouch ? 5.6 : 7.2; PL.onGround = false; PL.coyote = 0; PL.jumpBuf = 0; st.stam -= 7; PL.crouch = false; sfx('jump'); PL.sq = -.18; burst(PL.pos.x, PL.pos.y + .05, PL.pos.z, 6, 2, .8, .4, .12, 1, 1, 1, .7, .4); PL.regenDelay = .6;
     }
     PL.vel.y -= 23 * dt; if (PL.vel.y < -40) PL.vel.y = -40;
     PL.pos.x += PL.vel.x * dt; PL.pos.z += PL.vel.z * dt;
@@ -1869,7 +1894,7 @@ function updateClimb(dt, ix, iy) {
   if (edge('jump')) { PL.climbing = false; PL.vel.set(_v4.x * 4, 5, _v4.z * 4); PL.onGround = false; PL.pos.y += .1; }
 }
 function onLand(v) {
-  PL.landStr = clamp((v - 3) / 9, .25, 1); if (v > 4) AN.landW = 1;
+  PL.landStr = clamp((v - 3) / 9, .25, 1); if (v > 4) AN.landW = 1; PL.sq = clamp(v / 26, .06, .3);
   if (v > 13.5) { damagePlayer((v - 13.5) * 5.5, 'fall'); CAM.shake = .5; }
   sfx('land', surfaceType()); if (v > 6) burst(PL.pos.x, PL.pos.y + .05, PL.pos.z, 8, 2.5, 1, .6, .12, .45, .38, .28, .3, .6);
 }
@@ -1999,7 +2024,7 @@ function doUse() {
     startAction('chop', face, () => {
       if (!o.alive) return; const pw = def.power; o.hp -= pw; useDurability(sel); sfx('chop'); CAM.shake = Math.max(CAM.shake, .12); PL.noise = 35;
       const hx = o.x - Math.sin(face) * o.r, hz = o.z - Math.cos(face) * o.r; burst(hx, o.y + 1.1, hz, 10, 2.5, 2, .9, .07, .62, .47, .3);
-      addItem('wood', 1); if (o.tk.startsWith('pine') && Math.random() < .3) addItem('resin', 1); if (Math.random() < .2) addItem('stick', 1);
+      pop3('+1 Wood', hx, o.y + 1.6, hz); addItem('wood', 1, true); if (o.tk.startsWith('pine') && Math.random() < .3) addItem('resin', 1); if (Math.random() < .2) addItem('stick', 1);
       if (o.hp <= 0) fellTree(o, face);
       quest('chop');
     }); return;
@@ -2106,7 +2131,7 @@ const ANIMALS = [];
 const SPECIES = {};
 const AMAT = {};
 function colGrad(geo, top, bot, y0, y1) { const P = geo.attributes.position; const c = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const t = smoothstep(y0, y1, P.getY(i)); c[i * 3] = lerp(bot.r, top.r, t); c[i * 3 + 1] = lerp(bot.g, top.g, t); c[i * 3 + 2] = lerp(bot.b, top.b, t); } geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); return geo; }
-function amat(key, color, rough = .85, extra = {}) { if (!AMAT[key]) AMAT[key] = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: rough, vertexColors: true }, extra)); return AMAT[key]; }
+function amat(key, color, rough = .85, extra = {}) { if (!AMAT[key]) AMAT[key] = new ToonStd(Object.assign({ color, roughness: rough, vertexColors: true }, extra)); return AMAT[key]; }
 
 function buildQuad(sp, opts = {}) {
   const { bl, br, legH, legR, neckL, neckR, headL, headR, col, belly } = sp; const mat = opts.mat || amat(sp.key, 0xffffff, sp.rough || .9);
@@ -2123,9 +2148,9 @@ function buildQuad(sp, opts = {}) {
   const hg = new THREE.CapsuleGeometry(headR, headL, 5, 12); hg.rotateX(Math.PI / 2); hg.scale(1, .9, 1); hg.translate(0, 0, headL * .35); colGrad(hg, cT, cB, -headR, headR * .5);
   const hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { const z = hp.getZ(i); const t = smoothstep(-.1, headL, z); hp.setX(i, hp.getX(i) * (1 - t * (sp.snoutTaper || .45))); hp.setY(i, hp.getY(i) * (1 - t * (sp.snoutTaper || .45) * .7) - t * headR * .2); } hg.computeVertexNormals();
   M(hg, mat, 0, 0, 0, head);
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(headR * .3, 8, 6), AMAT.nose || (AMAT.nose = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .35 }))); nose.position.set(0, -headR * .15, headL * .92 + headR * .1); head.add(nose);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(headR * .3, 8, 6), AMAT.nose || (AMAT.nose = new ToonStd({ color: 0x1a1410, roughness: .35 }))); nose.position.set(0, -headR * .15, headL * .92 + headR * .1); head.add(nose);
   for (const s of [1, -1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(headR * .16, 8, 6), AMAT.eye || (AMAT.eye = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * headR * .62, headR * .3, headL * .3); head.add(e);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(headR * .16, 8, 6), AMAT.eye || (AMAT.eye = new ToonStd({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * headR * .62, headR * .3, headL * .3); head.add(e);
     const spec = new THREE.Mesh(new THREE.SphereGeometry(headR * .05, 6, 4), AMAT.spec || (AMAT.spec = new THREE.MeshBasicMaterial({ color: 0xffffff }))); spec.position.set(s * headR * .7, headR * .36, headL * .34); head.add(spec);
     const eg = new THREE.ConeGeometry(sp.earR || headR * .35, sp.earL || headR * 1.1, 6); eg.translate(0, (sp.earL || headR * 1.1) / 2, 0); colGrad(eg, sp.earTip ? new THREE.Color(sp.earTip) : cT, cT, 0, sp.earL || .1);
     const ear = new THREE.Group(); ear.position.set(s * headR * .55, headR * .7, 0); ear.rotation.set(-.2, 0, -s * (sp.earSpread || .45)); head.add(ear); M(eg, mat, 0, 0, 0, ear).scale.set(1, 1, .45); rig['ear' + s] = ear;
@@ -2149,14 +2174,14 @@ function buildQuad(sp, opts = {}) {
   return rig;
 }
 function buildRabbit() {
-  const mat = amat('rabbit', 0xffffff, .95); const c = new THREE.Color(0x8b7660), b = new THREE.Color(0xe6ddd0);
+  const mat = amat('rabbit', 0xffffff, .95); const c = new THREE.Color(0xc8a07a), b = new THREE.Color(0xffffff);
   const root = new THREE.Group(); const rig = { root, legs: [], hop: true };
   const body = new THREE.Group(); body.position.y = .17; root.add(body); rig.body = body;
   const bg = new THREE.SphereGeometry(.15, 14, 10); bg.scale(.85, .85, 1.25); colGrad(bg, c, b, -.1, .05); const bm = new THREE.Mesh(bg, mat); bm.castShadow = true; body.add(bm);
   const head = new THREE.Group(); head.position.set(0, .1, .16); body.add(head); rig.head = head; rig.neck = head;
   const hg = new THREE.SphereGeometry(.085, 12, 10); hg.scale(.9, .9, 1.15); colGrad(hg, c, b, -.06, .03); head.add(new THREE.Mesh(hg, mat));
   for (const s of [1, -1]) { const eg = new THREE.CapsuleGeometry(.025, .14, 3, 6); eg.translate(0, .08, 0); colGrad(eg, c, c, 0, 1); const ear = new THREE.Group(); ear.position.set(s * .035, .06, -.02); ear.rotation.set(-.35, 0, -s * .15); ear.add(new THREE.Mesh(eg, mat)).scale.set(1, 1, .45); head.add(ear); rig['ear' + s] = ear;
-    const e = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), AMAT.eye || (AMAT.eye = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * .055, .02, .06); head.add(e); }
+    const e = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), AMAT.eye || (AMAT.eye = new ToonStd({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * .055, .02, .06); head.add(e); }
   [[.07, .1, 1], [-.07, .1, 1], [.08, -.1, -1], [-.08, -.1, -1]].forEach(([x, z, f]) => { const hip = new THREE.Group(); hip.position.set(x, -.06, z); body.add(hip); const g = new THREE.CapsuleGeometry(f > 0 ? .022 : .04, f > 0 ? .06 : .09, 3, 6); g.translate(0, -.05, f > 0 ? 0 : .03); colGrad(g, c, b, -.1, 0); hip.add(new THREE.Mesh(g, mat)); const knee = new THREE.Group(); hip.add(knee); rig.legs.push({ hip, knee, front: f }); });
   const tail = new THREE.Group(); tail.position.set(0, .03, -.19); body.add(tail); rig.tail = tail; const tg = new THREE.SphereGeometry(.045, 8, 6); colGrad(tg, b, b, 0, 1); tail.add(new THREE.Mesh(tg, mat));
   return rig;
@@ -2183,13 +2208,13 @@ function buildMossback() {
   rig.neck.rotation.x = .9; return rig;
 }
 function buildGlimmer() {
-  const gm = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: .3, emissive: 0x8fd8ff, emissiveIntensity: 1.4, vertexColors: true });
-  const am = new THREE.MeshStandardMaterial({ color: 0xbff4ff, emissive: 0x6fe0ff, emissiveIntensity: 3, roughness: .1, transparent: true, opacity: .9 });
+  const gm = new ToonStd({ color: 0xe8f6ff, roughness: .3, emissive: 0x8fd8ff, emissiveIntensity: 1.4, vertexColors: true });
+  const am = new ToonStd({ color: 0xbff4ff, emissive: 0x6fe0ff, emissiveIntensity: 3, roughness: .1, transparent: true, opacity: .9 });
   const rig = buildQuad(Object.assign({}, SPECIES.deer.shape, { key: 'glimmer', col: 0xffffff, belly: 0xd8eeff, antlers: true }), { mat: gm, antlerMat: am });
   rig.root.scale.setScalar(1.25); const l = new THREE.PointLight(0x9fdcff, 6, 14, 1.5); l.position.y = 1.4; rig.root.add(l); rig.light = l; rig.glowMat = gm; return rig;
 }
 function defineSpecies() {
-  const deerShape = { key: 'deer', bl: .82, br: .27, legH: .82, legR: .045, neckL: .5, neckR: .085, headL: .26, headR: .085, col: 0x93633a, belly: 0xe2cfb0, earL: .17, earR: .05, earSpread: .7, tailL: .12, tailR: .05, tailTip: 0xffffff, tailUp: -2.2, foot: 0x3a2a1e };
+  const deerShape = { key: 'deer', bl: .82, br: .27, legH: .82, legR: .045, neckL: .5, neckR: .085, headL: .26, headR: .085, col: 0xd0803a, belly: 0xfff0d8, earL: .17, earR: .05, earSpread: .7, tailL: .12, tailR: .05, tailTip: 0xffffff, tailUp: -2.2, foot: 0x3a2a1e };
   const zones = {
     meadow: (x, z) => fbm(x * .0065 + 50, z * .0065 - 20, 3) < .15 && z > -95,
     forest: (x, z) => fbm(x * .0065 + 50, z * .0065 - 20, 3) > 0,
@@ -2201,11 +2226,11 @@ function defineSpecies() {
       lore: 'Shy grazers of the meadows. Approach crouched and slow, and a patient offering of berries may earn their trust.' },
     rabbit: { name: 'Hare', key: 'rabbit', hp: 8, radius: .2, height: .35, walk: .9, run: 7.5, prey: true, fleeR: 12, sight: 18, hearing: 1, count: 16, zone: zones.any, build: buildRabbit, drops: [['meat', 1], ['hide', 1]], gaitS: [.6, 1.2, 1.6], sound: 'squeak', diurnal: true, lore: 'Quick and wary. Foxes and wolves follow their trails.' },
     wolf: { name: 'Grey Wolf', key: 'wolf', shape: null, hp: 60, radius: .45, height: .9, walk: 1.7, run: 8.6, predator: true, preys: ['deer', 'rabbit'], dmg: 9, sight: 40, hearing: 1.3, count: 6, pack: 3, zone: zones.forest, nocturnal: true,
-      build: () => buildQuad({ key: 'wolf', bl: .78, br: .23, legH: .55, legR: .05, neckL: .26, neckR: .11, headL: .3, headR: .105, col: 0x6c6862, belly: 0xcfc8ba, earL: .12, earR: .045, earSpread: .25, tailL: .42, tailR: .06, tailFluff: true, tailUp: -2.6, ruff: true, foot: 0x3a3632 }), drops: [['meat', 2], ['fur', 2]], gaitS: [1.2, 2.2, 3.8], sound: 'wolf', lore: 'They hunt as one. Bolder at night; most will keep away from fire and torchlight.' },
+      build: () => buildQuad({ key: 'wolf', bl: .78, br: .23, legH: .55, legR: .05, neckL: .26, neckR: .11, headL: .3, headR: .105, col: 0x8f97a8, belly: 0xeef0f4, earL: .12, earR: .045, earSpread: .25, tailL: .42, tailR: .06, tailFluff: true, tailUp: -2.6, ruff: true, foot: 0x3a3632 }), drops: [['meat', 2], ['fur', 2]], gaitS: [1.2, 2.2, 3.8], sound: 'wolf', lore: 'They hunt as one. Bolder at night; most will keep away from fire and torchlight.' },
     fox: { name: 'Red Fox', key: 'fox', hp: 20, radius: .3, height: .5, walk: 1.4, run: 8, predator: true, preys: ['rabbit'], prey: true, fleeR: 16, sight: 26, hearing: 1.3, count: 4, zone: zones.forest,
-      build: () => buildQuad({ key: 'fox', bl: .46, br: .13, legH: .3, legR: .028, neckL: .16, neckR: .06, headL: .2, headR: .068, col: 0xc5561a, belly: 0xf3eadf, earL: .11, earR: .04, earSpread: .3, earTip: 0x1a1410, tailL: .38, tailR: .07, tailFluff: true, tailTip: 0xffffff, tailUp: -2.3, foot: 0x1a1410, snoutTaper: .6 }), drops: [['meat', 1], ['fur', 1]], gaitS: [.9, 1.7, 3], sound: 'fox', lore: 'A clever hunter of hares, curious about travellers but never careless.' },
+      build: () => buildQuad({ key: 'fox', bl: .46, br: .13, legH: .3, legR: .028, neckL: .16, neckR: .06, headL: .2, headR: .068, col: 0xff6a12, belly: 0xffffff, earL: .11, earR: .04, earSpread: .3, earTip: 0x1a1410, tailL: .38, tailR: .07, tailFluff: true, tailTip: 0xffffff, tailUp: -2.3, foot: 0x1a1410, snoutTaper: .6 }), drops: [['meat', 1], ['fur', 1]], gaitS: [.9, 1.7, 3], sound: 'fox', lore: 'A clever hunter of hares, curious about travellers but never careless.' },
     bear: { name: 'Brown Bear', key: 'bear', hp: 180, radius: .95, height: 1.5, walk: 1.3, run: 8.2, predator: true, territorial: true, dmg: 22, sight: 26, hearing: 1, count: 2, zone: zones.east, diurnal: true,
-      build: () => buildQuad({ key: 'bear', bl: 1.15, br: .5, legH: .58, legR: .12, neckL: .28, neckR: .25, headL: .32, headR: .2, col: 0x55392a, belly: 0x3d2a1f, earL: .09, earR: .06, earSpread: .2, tailL: .08, tailR: .07, hump: true, snoutTaper: .35, foot: 0x2a1c14 }), drops: [['meat', 6], ['fur', 4]], gaitS: [1.6, 2.8, 4.4], sound: 'bear', lore: 'Lord of the eastern hills. Gives warning before it charges — back away, crouched.' },
+      build: () => buildQuad({ key: 'bear', bl: 1.15, br: .5, legH: .58, legR: .12, neckL: .28, neckR: .25, headL: .32, headR: .2, col: 0x8a5228, belly: 0x6a3c1e, earL: .09, earR: .06, earSpread: .2, tailL: .08, tailR: .07, hump: true, snoutTaper: .35, foot: 0x2a1c14 }), drops: [['meat', 6], ['fur', 4]], gaitS: [1.6, 2.8, 4.4], sound: 'bear', lore: 'Lord of the eastern hills. Gives warning before it charges — back away, crouched.' },
     mossback: { name: 'Mossback', key: 'mossback', hp: 1e9, invuln: true, radius: 1.5, height: 2, walk: .55, run: .55, count: 1, zone: zones.lake, build: buildMossback, gaitS: [2, 2, 2], sound: 'moss', amphibious: true,
       interact: true, interactR: 3.6, interactVerb: (a) => a.mossReady ? 'Gather from Mossback\'s garden' : 'Mossback\'s garden is regrowing', interactFn: harvestMoss, lore: 'A gentle giant carrying a garden on its back. It wanders between the lake and the marsh, and shares its harvest once a day.' },
     lizard: { name: 'Sun Lizard', key: 'lizard', hp: 4, radius: .1, height: .1, walk: .6, run: 6, prey: true, fleeR: 6, sight: 8, hearing: .6, count: 8, zone: zones.any, build: buildLizard, drops: [['meat', 1]], gaitS: [.25, .4, .6], diurnal: true, lore: 'Basks on warm stones and vanishes in a blink.' },
@@ -2457,7 +2482,7 @@ function buildBirds() {
   const tail = new THREE.BufferGeometry(); tail.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.08, .05, 0, -.2, -.05, 0, -.2], 3)); tail.computeVertexNormals();
   const geo = mergeGeos([{ geo: body, color: new THREE.Color(.35, .3, .28) }, { geo: head, color: new THREE.Color(.25, .22, .2) }, { geo: beak, color: new THREE.Color(.8, .6, .2) }, { geo: wing(1), color: new THREE.Color(.3, .26, .24) }, { geo: wing(-1), color: new THREE.Color(.3, .26, .24) }, { geo: tail, color: new THREE.Color(.28, .24, .22) }]);
   const flap = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS.n), 1); geo.setAttribute('aFlap', flap);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide });
+  const mat = new ToonStd({ vertexColors: true, roughness: .8, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = G.uniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFlap; uniform float uTime;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n float wx=abs(position.x); if(wx>.06){ float ph=uTime*(aFlap>.5?18.:2.)+float(gl_InstanceID)*1.7; transformed.y+=sin(ph)*wx*(aFlap>.5?1.3:.05); }'); };
   const m = new THREE.InstancedMesh(geo, mat, BIRDS.n); m.castShadow = false; m.frustumCulled = false; G.scene.add(m); BIRDS.mesh = m; BIRDS.flap = flap;
@@ -2500,7 +2525,7 @@ const FISH = { n: 26, list: [] };
 function buildFish() {
   const body = new THREE.SphereGeometry(.12, 10, 6); body.scale(.45, .7, 1.6); const tail = new THREE.ConeGeometry(.09, .14, 4); tail.rotateX(Math.PI / 2); tail.scale(.2, 1, 1); tail.translate(0, 0, -.24);
   const geo = mergeGeos([{ geo: body, color: new THREE.Color(.55, .6, .58) }, { geo: tail, color: new THREE.Color(.4, .45, .45) }]);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .4 });
+  const mat = new ToonStd({ vertexColors: true, roughness: .3, metalness: .4 });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = G.uniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(uTime*9.+float(gl_InstanceID)*2.1)*max(0.,-position.z)*.35;'); };
   FISH.mesh = new THREE.InstancedMesh(geo, mat, FISH.n); FISH.mesh.frustumCulled = false; G.scene.add(FISH.mesh);
   const L = LAKES[0];
@@ -2622,7 +2647,7 @@ function removeItem(id, n = 1) {
   invDirty(); return true;
 }
 function useDurability(slot) { if (!slot || !slot.dur) return; slot.dur -= 1; if (slot.dur <= 0) { const i = INV.slots.indexOf(slot); if (i >= 0) INV.slots[i] = null; feed(ITEMS[slot.id].name + ' broke!'); sfx('break'); } invDirty(); }
-function feedItem(id, n) { const a = feedAgg[id]; const now = performance.now(); if (a && now - a.t < 1400 && a.el.isConnected) { a.n += n; a.t = now; a.el.textContent = '+' + a.n + ' ' + ITEMS[id].name; return; } const el = feed('+' + n + ' ' + ITEMS[id].name); feedAgg[id] = { n, t: now, el }; }
+function feedItem(id, n) { const a = feedAgg[id]; const now = performance.now(); if (a && now - a.t < 1400 && a.el.isConnected) { a.n += n; a.t = now; a.el.textContent = '+' + a.n + ' ' + ITEMS[id].name; if (G.mode === 'play') pop3('+' + n, PL.pos.x, PL.pos.y + 2.2, PL.pos.z); return; } const el = feed('+' + n + ' ' + ITEMS[id].name); feedAgg[id] = { n, t: now, el }; if (G.mode === 'play') pop3('+' + n + ' ' + ITEMS[id].name, PL.pos.x, PL.pos.y + 2.2, PL.pos.z); }
 function consume(def) {
   const f = def.food, s = PL.stats; if (f.food) s.food = clamp(s.food + f.food, 0, 100); if (f.water) s.water = clamp(s.water + f.water, 0, 100);
   if (f.hp) { if (f.hp < 0) { damagePlayer(-f.hp, 'food'); feed('That didn\'t agree with you…'); } else s.hp = clamp(s.hp + f.hp, 0, 100); }
@@ -2767,7 +2792,7 @@ function buildGeos() {
   ghostOk = new THREE.MeshBasicMaterial({ color: 0x7dffa0, transparent: true, opacity: .35, depthWrite: false });
   ghostBad = new THREE.MeshBasicMaterial({ color: 0xff6a5a, transparent: true, opacity: .35, depthWrite: false });
   fireMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
-  emberMat = new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: 0xff5010, emissiveIntensity: 0, roughness: 1 });
+  emberMat = new ToonStd({ color: 0x2a1a10, emissive: 0xff5010, emissiveIntensity: 0, roughness: 1 });
   const logRows = (gapA, gapB, rowA, rowB) => { const parts = []; const r = .165; for (let k = 0; k < 9; k++) { const y = r + k * r * 1.85; const inGap = k >= rowA && k < rowB; const segs = inGap ? [[-1.5, gapA], [gapB, 1.5]] : [[-1.5, 1.5]]; for (const [a, b] of segs) { if (b - a < .05) continue; const g = new THREE.CylinderGeometry(r * (.94 + (k % 3) * .03), r, b - a, 8, 1); g.rotateZ(Math.PI / 2); g.translate((a + b) / 2, y, 0); parts.push(g); } } const g = mergeGeos(parts); shadeByHeight(g, new THREE.Color(.8, .8, .8), new THREE.Color(1, 1, 1), 0, 1); return g; };
   GEO.wall = logRows(0, 0, 0, 0); GEO.doorway = mergeGeos([logRows(-.6, .6, 0, 7), boxG(1.4, .25, .34, 0, 2.35, 0)]); GEO.window = logRows(-.5, .5, 3, 6);
   const sw = (gap) => { const g = gap === 'door' ? mergeGeos([boxG(.9, 3, .3, -1.05, 1.5, 0), boxG(.9, 3, .3, 1.05, 1.5, 0), boxG(1.2, .7, .3, 0, 2.65, 0)]) : gap === 'win' ? mergeGeos([boxG(1, 3, .3, -1, 1.5, 0), boxG(1, 3, .3, 1, 1.5, 0), boxG(1, 1, .3, 0, .5, 0), boxG(1, .9, .3, 0, 2.55, 0)]) : boxG(3, 3, .3, 0, 1.5, 0); const U = g.attributes.uv, P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < U.count; i++) { const ax = Math.abs(N.getX(i)) > .5; U.setXY(i, (ax ? P.getZ(i) : P.getX(i)) / 1.5, P.getY(i) / 1.5); } return g; };
@@ -3325,8 +3350,18 @@ function tempWord() { const w = PL.stats.warm; return w < 15 ? 'Freezing' : w < 
 function questTarget() { const q = QUESTS[G.world.quest]; if (!q) return null; return { 'Echoes in Stone': 'ruins', 'Light Under the Hill': 'cave', 'The Old Promise': 'elder', 'Skyreach': 'summit', 'Fresh Water': 'lake' }[q.title] || null; }
 function updateObjective() { const q = QUESTS[G.world.quest]; $('objective').innerHTML = q ? `<b>${q.title.toUpperCase()}</b>${q.text}` : '<b>WARDEN OF THE WILD</b>Explore freely. More of the world awaits beyond the mountains.'; }
 function feed(msg) { const f = $('feed'); const d = document.createElement('div'); d.textContent = msg; f.appendChild(d); while (f.children.length > 6) f.firstChild.remove(); setTimeout(() => d.remove(), 3300); return d; }
+const POPS = [];
+function pop3(text, x, y, z, color) { const el = document.createElement('div'); el.className = 'pop3d'; el.textContent = text; if (color) el.style.color = color; document.body.appendChild(el); POPS.push({ el, x: x + (Math.random() - .5) * .4, y, z, t: 0 }); if (POPS.length > 14) POPS.shift().el.remove(); }
+function updatePops(dt) {
+  for (let i = POPS.length - 1; i >= 0; i--) { const p = POPS[i]; p.t += dt; p.y += dt * 1.2; if (p.t > 1.15) { p.el.remove(); POPS.splice(i, 1); continue; }
+    _v1.set(p.x, p.y, p.z).project(G.camera); if (_v1.z > 1 || G.panelOpen) { p.el.style.display = 'none'; continue; } p.el.style.display = '';
+    const s = p.t < .14 ? .4 + p.t / .14 * .8 : 1.2 - Math.min(.2, (p.t - .14) * .6);
+    p.el.style.left = ((_v1.x * .5 + .5) * innerWidth) + 'px'; p.el.style.top = ((-_v1.y * .5 + .5) * innerHeight) + 'px'; p.el.style.transform = `translate(-50%,-50%) scale(${s.toFixed(2)})`; p.el.style.opacity = p.t > .8 ? ((1.15 - p.t) / .35).toFixed(2) : 1; }
+}
+function flash(a = .45) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; })); }
+function confetti() { const cols = [[1, .83, .16], [1, .28, .34], [.21, .84, .29], [.18, .48, 1], [1, 1, 1]]; for (const c of cols) burst(PL.pos.x, PL.pos.y + 1.2, PL.pos.z, 10, 5, 4, 1.4, .06, c[0], c[1], c[2], 1, 1); }
 let bannerT = 0;
-function banner(small, title, sub) { const b = $('banner'); b.querySelector('small').textContent = small; b.querySelector('h2').textContent = title; b.querySelector('p').textContent = sub || ''; b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 4800); }
+function banner(small, title, sub) { const b = $('banner'); b.querySelector('small').textContent = small; b.querySelector('h2').textContent = title; b.querySelector('p').textContent = sub || ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); if (G.mode === 'play' && /DISCOVERED|QUEST|LEGENDARY|PROMISE|CHAPTER/.test(small)) { flash(.4); confetti(); } clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 4800); }
 function updateBuildBar() {
   const bb = $('buildbar'), help = $('buildhelp'); bb.classList.toggle('hidden', !G.buildMode); help.classList.toggle('hidden', !G.buildMode); if (!G.buildMode) return;
   const key = BUILD.sel + BUILD.stone + JSON.stringify(INV.slots.map(s => s && s.n)); if (bb.dataset.k === key) return; bb.dataset.k = key;
@@ -3700,7 +3735,7 @@ let bobber = null;
 function startFishing() {
   const wp = waterAhead(6) || { x: PL.pos.x + Math.sin(PL.yaw) * 3, z: PL.pos.z + Math.cos(PL.yaw) * 3, y: waterLevel(PL.pos.x, PL.pos.z) };
   startAction('cast', PL.yaw, () => {
-    if (!bobber) { bobber = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd03030, roughness: .4 })); G.scene.add(bobber); }
+    if (!bobber) { bobber = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new ToonStd({ color: 0xd03030, roughness: .4 })); G.scene.add(bobber); }
     bobber.position.set(wp.x, wp.y, wp.z); bobber.visible = true; addRipple(wp.x, wp.z, 1); sfx('splash');
     PL.fishing = { x: wp.x, y: wp.y, z: wp.z, t: 0, biteAt: 3 + Math.random() * 7, bite: false, sel: selItem() };
   });
@@ -3741,9 +3776,10 @@ function startGame(load) {
   if (!load) setTimeout(() => banner('CHAPTER I', 'The Ancient Wilderness', 'You wake beside a cold fire ring. The forest is listening.'), 600);
   saveGame(true);
 }
-function toMenu() { G.mode = 'menu'; G.buildMode = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); $('bContinue').classList.toggle('hidden', !hasSave()); if (document.pointerLockElement) document.exitPointerLock(); }
+function toMenu() { G.mode = 'menu'; G.buildMode = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); menuLabels(); if (document.pointerLockElement) document.exitPointerLock(); }
+function menuLabels() { const s = hasSave(); $('bContinue').classList.toggle('hidden', !s); $('bNew').textContent = s ? 'New game' : 'Play'; $('bNew').className = s ? 'btn' : 'btn primary'; }
 function setupMenu() {
-  $('bContinue').classList.toggle('hidden', !hasSave());
+  menuLabels();
   $('bContinue').onclick = () => startGame(true);
   $('bNew').onclick = () => { if (hasSave()) { PANEL = { name: 'confirm', data: { title: 'Start a new journey?', text: 'Your current saved world will be replaced.', ok: 'Start fresh', fn: () => { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BAK); } catch (e) { } startGame(false); } } }; G.panelOpen = 'confirm'; refreshPanel(); } else startGame(false); };
   $('bSettings').onclick = () => { G.panelOpen = 'settings'; PANEL = { name: 'settings' }; refreshPanel(); };
@@ -3760,15 +3796,22 @@ function setupPost() {
   POST.bright = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: vs, fragmentShader: `uniform sampler2D t; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb; float l=max(c.r,max(c.g,c.b)); float k=smoothstep(.9,2.2,l); gl_FragColor=vec4(c*k,1.); }`, depthTest: false, depthWrite: false });
   POST.blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs, fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb*.227; c+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316; c+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07; gl_FragColor=vec4(c,1.); }`, depthTest: false, depthWrite: false });
   POST.comp = new THREE.ShaderMaterial({
-    uniforms: { tColor: { value: null }, tDepth: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uRayCol: { value: new THREE.Color() }, uUnder: { value: 0 }, uTime: G.uniforms.uTime, uFlash: skyU.uFlash, uSat: { value: 1.06 }, uIndoor: { value: 0 } },
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uRayCol: { value: new THREE.Color() }, uUnder: { value: 0 }, uTime: G.uniforms.uTime, uFlash: skyU.uFlash, uSat: { value: 1.32 }, uIndoor: { value: 0 }, uNF: { value: new THREE.Vector2(.1, 1400) }, uTexel: { value: new THREE.Vector2() }, uBloomOn: { value: 1 }, uInk: { value: new THREE.Color(0x141a3d) } },
     vertexShader: vs, depthTest: false, depthWrite: false,
-    fragmentShader: `uniform sampler2D tColor,tDepth,tBloom,tBloom2; uniform vec2 uSun; uniform float uSunVis,uUnder,uTime,uFlash,uSat,uIndoor; uniform vec3 uRayCol; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tColor,tDepth,tBloom,tBloom2; uniform vec2 uSun,uNF,uTexel; uniform float uSunVis,uUnder,uTime,uFlash,uSat,uIndoor,uBloomOn; uniform vec3 uRayCol,uInk; varying vec2 vUv;
+      float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
       void main(){ vec2 uv=vUv;
         if(uUnder>0.){ uv+=vec2(sin(uv.y*24.+uTime*2.)*.003,cos(uv.x*20.+uTime*1.7)*.003)*uUnder; }
         vec3 c=texture2D(tColor,uv).rgb;
         if(uSunVis>.001){ vec2 dl=(uSun-uv)/40.; vec2 p=uv; float acc=0.,w=1.; for(int i=0;i<40;i++){ p+=dl; vec2 q=clamp(p,0.,1.); float d=texture2D(tDepth,q).r; acc+=step(.99999,d)*w; w*=.965; } acc/=18.;
           float fall=1.-smoothstep(0.,.9,length((uv-uSun)*vec2(1.6,1.))); c+=uRayCol*acc*uSunVis*fall; }
-        c+=texture2D(tBloom,uv).rgb*.45+texture2D(tBloom2,uv).rgb*.35;
+        c+=(texture2D(tBloom,uv).rgb*.45+texture2D(tBloom2,uv).rgb*.35)*uBloomOn;
+        // ink outlines from depth discontinuities (cartoon look)
+        { vec2 o=uTexel*1.25; float dc=lin(texture2D(tDepth,uv).r);
+          float dl=lin(texture2D(tDepth,uv-vec2(o.x,0.)).r), dr=lin(texture2D(tDepth,uv+vec2(o.x,0.)).r), du=lin(texture2D(tDepth,uv+vec2(0.,o.y)).r), dd=lin(texture2D(tDepth,uv-vec2(0.,o.y)).r);
+          float lap=min(dl,1e4)+min(dr,1e4)+min(du,1e4)+min(dd,1e4)-4.*min(dc,1e4);
+          float thr=.45+.11*dc; float e=smoothstep(thr,thr*1.8,lap)*(1.-smoothstep(90.,260.,dc))*(1.-uUnder);
+          c=mix(c,uInk*.03,e*.92); }
         if(uUnder>0.){ float l=dot(c,vec3(.3,.5,.2)); c=mix(c,vec3(.04,.22,.25)*(.6+l*2.),.55*uUnder); }
         float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat);
         c*=1.-.32*dot(vUv-.5,vUv-.5)*(1.+uIndoor+uUnder*2.);
@@ -3784,18 +3827,20 @@ function resizePost() {
   const dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType;
   POST.rt = makeRT(w, h, { depthBuffer: true, depthTexture: dt, samples: Q().msaa });
   const hw = Math.max(2, w >> 2), hh = Math.max(2, h >> 2), qw = Math.max(2, w >> 3), qh = Math.max(2, h >> 3);
+  if (POST.comp) POST.comp.uniforms.uTexel.value.set(1 / w, 1 / h);
   POST.b1 = makeRT(hw, hh); POST.b2 = makeRT(hw, hh); POST.b3 = makeRT(qw, qh); POST.b4 = makeRT(qw, qh); POST.hw = hw; POST.hh = hh; POST.qw = qw; POST.qh = qh;
 }
 function pass(mat, target) { POST.quad.material = mat; G.renderer.setRenderTarget(target); G.renderer.render(POST.scene, POST.cam); }
 function renderFrame() {
   const r = G.renderer, cam = G.camera;
-  if (!(S.post && Q().post)) { r.setRenderTarget(null); r.render(G.scene, cam); return; }
+  const bloom = S.post && Q().post;
   r.setRenderTarget(POST.rt); r.render(G.scene, cam);
-  POST.bright.uniforms.t.value = POST.rt.texture; pass(POST.bright, POST.b1);
+  if (bloom) { POST.bright.uniforms.t.value = POST.rt.texture; pass(POST.bright, POST.b1);
   POST.blur.uniforms.t.value = POST.b1.texture; POST.blur.uniforms.dir.value.set(1 / POST.hw, 0); pass(POST.blur, POST.b2);
   POST.blur.uniforms.t.value = POST.b2.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.hh); pass(POST.blur, POST.b1);
   POST.blur.uniforms.t.value = POST.b1.texture; POST.blur.uniforms.dir.value.set(1 / POST.qw, 0); pass(POST.blur, POST.b3);
-  POST.blur.uniforms.t.value = POST.b3.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.qh); pass(POST.blur, POST.b4);
+  POST.blur.uniforms.t.value = POST.b3.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.qh); pass(POST.blur, POST.b4); }
+  POST.comp.uniforms.uBloomOn.value = bloom ? 1 : 0; POST.comp.uniforms.uNF.value.set(cam.near, cam.far);
   const u = POST.comp.uniforms; u.tColor.value = POST.rt.texture; u.tDepth.value = POST.rt.depthTexture; u.tBloom.value = POST.b1.texture; u.tBloom2.value = POST.b4.texture;
   // sun screen position for light shafts
   const sd = G.uniforms.uSunDir.value; cam.getWorldDirection(_v1); const facing = _v1.dot(sd);
@@ -3846,7 +3891,7 @@ function frame() {
     tick.resp -= dt; if (tick.resp <= 0) { tick.resp = 5; respawnTick(); }
     tick.auto -= dt; if (tick.auto <= 0) { tick.auto = 90; saveGame(true); }
     animateCharacter(dt, G.uniforms.uTime.value);
-    RIG.root.position.copy(PL.pos); RIG.root.rotation.y = PL.yaw;
+    RIG.root.position.copy(PL.pos); RIG.root.rotation.y = PL.yaw; PL.sq = damp(PL.sq || 0, 0, 9, dt); RIG.root.scale.set(1 + PL.sq * .55, 1 - PL.sq, 1 + PL.sq * .55); updatePops(dt);
     updateCamera(dt);
   } else if (G.mode === 'play') { updateCamera(0.0001); }
   if (G.mode === 'menu') updateWeather(dt, 0);
@@ -3856,7 +3901,7 @@ function frame() {
   hemi.intensity *= 1 - G.indoor * .75; sun.intensity *= 1 - G.indoor * .5;
   const fog = G.scene.fog;
   if (ENV.underwater) { fog.color.setRGB(.03, .16, .18).multiplyScalar(.3 + (1 - ENV.night) * .7); fog.density = .075; }
-  else { fog.color.copy(ENV.fogCol); fog.density = Math.max(ENV.fogDen, 1.6 / Q().draw); }
+  else { fog.color.copy(ENV.fogCol); fog.density = Math.max(ENV.fogDen, .85 / Q().draw); }
   const c = G.mode === 'play' ? PL.pos : G.camera.position; const ld = G.light || G.uniforms.uSunDir.value;
   const snap = 124 / (sun.shadow.mapSize.x || 2048); const sx = Math.round(c.x / snap) * snap, sz = Math.round(c.z / snap) * snap;
   sun.target.position.set(sx, c.y, sz); sun.position.set(sx + ld.x * 180, c.y + ld.y * 180, sz + ld.z * 180); sun.target.updateMatrixWorld();
@@ -3879,7 +3924,7 @@ async function boot() {
   const prog = (v, m) => { bar.style.width = (v * 100).toFixed(0) + '%'; if (m) txt.textContent = m; };
   try {
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.id = 'c'; document.body.prepend(renderer.domElement);
     G.renderer = renderer; G.scene = new THREE.Scene(); G.camera = new THREE.PerspectiveCamera(S.fov, innerWidth / innerHeight, .1, 1400);

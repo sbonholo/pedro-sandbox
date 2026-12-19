@@ -35,6 +35,9 @@ const N1 = makeSimplex(1337), N2 = makeSimplex(4242), N3 = makeSimplex(97);
 function fbm(x, z, oct = 5) { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { s += a * N1(x * f, z * f); n += a; a *= .5; f *= 2.03; } return s / n; }
 function ridged(x, z, oct = 4) { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { let v = 1 - Math.abs(N2(x * f, z * f)); v *= v; s += a * v; n += a; a *= .5; f *= 2.1; } return s / n; }
 
+// Cel-shaded material used everywhere (bright arcade look)
+const TOON_GRAD = (() => { const t = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })();
+class ToonStd extends THREE.MeshToonMaterial { constructor(p = {}) { const { roughness, metalness, flatShading, ...rest } = p; super(rest); this.gradientMap = TOON_GRAD; } }
 // Temp objects (avoid per-frame allocations)
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3();
 const _q1 = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _e1 = new THREE.Euler(), _c1 = new THREE.Color(), _s1 = new THREE.Vector3(1, 1, 1);

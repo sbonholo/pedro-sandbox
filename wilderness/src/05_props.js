@@ -11,19 +11,19 @@ function lw(L, lx, lz, ry) { const c = Math.cos(ry), s = Math.sin(ry); return [L
 
 function buildPropMaterials() {
   const ob = barkTextures([.2, .14, .09], [.45, .34, .23]); ob.map.repeat.set(1, 4); ob.nrm.repeat.set(1, 4);
-  logMat = new THREE.MeshStandardMaterial({ map: ob.map, normalMap: ob.nrm, roughness: .9, vertexColors: true });
+  logMat = new ToonStd({ map: ob.map, normalMap: ob.nrm, roughness: .9, vertexColors: true });
   const planks = canvasTex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { const c = 70 + (i * 37 % 30); g.fillStyle = `rgb(${c + 40},${c + 18},${c - 5})`; g.fillRect(0, i * 32, w, 32); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, i * 32, w, 2); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(40,25,10,${Math.random() * .25})`; g.fillRect(Math.random() * w, i * 32 + Math.random() * 30, 40 + Math.random() * 80, 1); } } });
-  plankMat = new THREE.MeshStandardMaterial({ map: planks, roughness: .85, vertexColors: true });
-  darkWoodMat = new THREE.MeshStandardMaterial({ map: planks, roughness: .8, color: 0x6a5a4a, vertexColors: true });
+  plankMat = new ToonStd({ map: planks, roughness: .85, vertexColors: true });
+  darkWoodMat = new ToonStd({ map: planks, roughness: .8, color: 0x6a5a4a, vertexColors: true });
   const stoneHF = (x, y) => { const bx = (x + ((y / 32 | 0) % 2) * 24) % 48, by = y % 32; const mort = (bx < 2 || by < 2) ? 0 : 1; return mort * (.6 + N1(x / 6, y / 6) * .3); };
   const stoneTex = canvasTex(256, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = stoneHF(x, y); const n = .78 + N2(x / 14, y / 14) * .15; const i = (y * w + x) * 4; im.data[i] = (v ? n * .95 : .45) * 255; im.data[i + 1] = (v ? n * .93 : .44) * 255; im.data[i + 2] = (v ? n * .88 : .4) * 255; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
-  stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: heightToNormalTex(256, 256, stoneHF, 1), roughness: .9, vertexColors: true });
+  stoneMat = new ToonStd({ map: stoneTex, normalMap: heightToNormalTex(256, 256, stoneHF, 1), roughness: .9, vertexColors: true });
   mossStoneMat = rockMat;
   const rune = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; const r = mulberry32(8); for (let i = 0; i < 9; i++) { const cx = 40 + (i % 3) * 88, cy = 40 + (i / 3 | 0) * 88; g.beginPath(); g.moveTo(cx, cy - 26); for (let k = 0; k < 4; k++) g.lineTo(cx + (r() - .5) * 52, cy + (r() - .5) * 52); g.stroke(); g.beginPath(); g.arc(cx, cy, 6 + r() * 10, 0, TAU * r()); g.stroke(); } }, true);
-  runeMat = new THREE.MeshStandardMaterial({ color: 0x8a8a86, roughness: .8, emissive: 0x55e0ff, emissiveMap: rune, emissiveIntensity: 1.2 });
-  crystalMat = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, roughness: .15, metalness: .1, emissive: 0x3fb7ff, emissiveIntensity: 2.4, transparent: true, opacity: .92 });
-  metalMat = new THREE.MeshStandardMaterial({ color: 0x8a8070, roughness: .45, metalness: .8 });
-  clothMat = new THREE.MeshStandardMaterial({ color: 0x9a2f22, roughness: .95, side: THREE.DoubleSide });
+  runeMat = new ToonStd({ color: 0x8a8a86, roughness: .8, emissive: 0x55e0ff, emissiveMap: rune, emissiveIntensity: 1.2 });
+  crystalMat = new ToonStd({ color: 0x9fe8ff, roughness: .15, metalness: .1, emissive: 0x3fb7ff, emissiveIntensity: 2.4, transparent: true, opacity: .92 });
+  metalMat = new ToonStd({ color: 0x8a8070, roughness: .45, metalness: .8 });
+  clothMat = new ToonStd({ color: 0x9a2f22, roughness: .95, side: THREE.DoubleSide });
 }
 function logWallG(len, rows, r = .17, gapFrom = null, gapTo = null, gapRows = 0) {
   const parts = [];
@@ -79,7 +79,7 @@ function buildCabin() {
   add(mergeGeos([boxG(1, .35, 2.1, 0, .18, 0), { geo: boxG(.9, .12, 1.9, 0, .4, 0), color: new THREE.Color(.95, .85, .5) }]), darkWoodMat, -2.4, 0, .9);
   add(mergeGeos([boxG(1.6, .05, .35, 0, 1.6, 0), boxG(1.6, .05, .35, 0, 1.1, 0)]), darkWoodMat, 0, 0, 2.35);
   // lantern
-  const lan = add(mergeGeos([boxG(.16, .22, .16, 0, 0, 0), { geo: boxG(.2, .03, .2, 0, .12, 0), color: new THREE.Color(.3, .3, .3) }]), new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 1.5, .93, -1);
+  const lan = add(mergeGeos([boxG(.16, .22, .16, 0, 0, 0), { geo: boxG(.2, .03, .2, 0, .12, 0), color: new THREE.Color(.3, .3, .3) }]), new ToonStd({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 1.5, .93, -1);
   const pl = new THREE.PointLight(0xffaa55, 20, 10, 1.5); pl.position.set(1.5, 1.3, -1); grp.add(pl); PROPS.lights.push({ light: pl, base: 20, flicker: true });
   grp.updateMatrixWorld(true); void lan;
   // colliders (world space)
@@ -135,10 +135,10 @@ function buildElderTree() {
   leaves.push(blob(7, 2, 0, H + 4, 0, 3)); leaves.push(blob(5.5, 2, 2, H + 7, -1, 5));
   const tg = mergeGeos(tparts); const lg = mergeGeos(leaves); lg.computeBoundingBox(); finishFoliage(lg, 0, H + 3, 0, lg.boundingBox.min.y, lg.boundingBox.max.y, 12, .6, .35);
   const tm = new THREE.Mesh(tg, logMat); tm.position.set(L.x, y, L.z); tm.castShadow = tm.receiveShadow = true; G.scene.add(tm);
-  const lm = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, color: 0x5f9a3a })); addWind(lm.material, .25, .7, true); lm.position.copy(tm.position); lm.castShadow = true; lm.receiveShadow = true; G.scene.add(lm);
+  const lm = new THREE.Mesh(lg, new ToonStd({ vertexColors: true, roughness: .8, color: 0x5f9a3a })); addWind(lm.material, .25, .7, true); lm.position.copy(tm.position); lm.castShadow = true; lm.receiveShadow = true; G.scene.add(lm);
   // vines
   const vines = []; for (let k = 0; k < 26; k++) { const a = rnd() * TAU, r = 5 + rnd() * 8, l = 3 + rnd() * 6; vines.push(xf(cylAlong(.03, .02, l, 4, 1), Math.cos(a) * r, H + 2 - l, Math.sin(a) * r)); }
-  const vm = new THREE.Mesh(mergeGeos(vines), new THREE.MeshStandardMaterial({ color: 0x3c5a22, roughness: .9 })); vm.position.copy(tm.position); G.scene.add(vm);
+  const vm = new THREE.Mesh(mergeGeos(vines), new ToonStd({ color: 0x3c5a22, roughness: .9 })); vm.position.copy(tm.position); G.scene.add(vm);
   // glowing motes
   const n = 90, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = Math.random(); a[i * 3 + 1] = Math.random(); a[i * 3 + 2] = Math.random(); }
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(a, 3));
@@ -161,7 +161,7 @@ function buildCave() {
     const a = Math.atan2(cz, cx); const da = Math.abs(wrapAngle(a - entA)); const hgt = cy / Hh; if (da < win * (1 - hgt * .9) && hgt < .62) continue; keep.push(idx[i], idx[i + 1], idx[i + 2]); }
   g.setIndex(keep); g.computeVertexNormals();
   const col = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const n = .55 + N1(P.getX(i) * .4, P.getZ(i) * .4 + P.getY(i)) * .2; const m = smoothstep(.55, .9, P.getY(i) / Hh) * .6; col[i * 3] = lerp(n * .85, .22, m); col[i * 3 + 1] = lerp(n * .8, .3, m); col[i * 3 + 2] = lerp(n * .75, .16, m); } g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const dome = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide })); dome.position.set(L.x, y - .3, L.z); dome.castShadow = dome.receiveShadow = true; G.scene.add(dome);
+  const dome = new THREE.Mesh(g, new ToonStd({ vertexColors: true, roughness: .95, side: THREE.DoubleSide })); dome.position.set(L.x, y - .3, L.z); dome.castShadow = dome.receiveShadow = true; G.scene.add(dome);
   PROPS.cave = { x: L.x, z: L.z, R, entA, win, y };
   PROPS.indoorZones.push({ x: L.x, z: L.z, circle: R - 1, dark: .78, y0: y - 2, y1: y + 7 });
   // crystals

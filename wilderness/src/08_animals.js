@@ -3,7 +3,7 @@ const ANIMALS = [];
 const SPECIES = {};
 const AMAT = {};
 function colGrad(geo, top, bot, y0, y1) { const P = geo.attributes.position; const c = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const t = smoothstep(y0, y1, P.getY(i)); c[i * 3] = lerp(bot.r, top.r, t); c[i * 3 + 1] = lerp(bot.g, top.g, t); c[i * 3 + 2] = lerp(bot.b, top.b, t); } geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); return geo; }
-function amat(key, color, rough = .85, extra = {}) { if (!AMAT[key]) AMAT[key] = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: rough, vertexColors: true }, extra)); return AMAT[key]; }
+function amat(key, color, rough = .85, extra = {}) { if (!AMAT[key]) AMAT[key] = new ToonStd(Object.assign({ color, roughness: rough, vertexColors: true }, extra)); return AMAT[key]; }
 
 function buildQuad(sp, opts = {}) {
   const { bl, br, legH, legR, neckL, neckR, headL, headR, col, belly } = sp; const mat = opts.mat || amat(sp.key, 0xffffff, sp.rough || .9);
@@ -20,9 +20,9 @@ function buildQuad(sp, opts = {}) {
   const hg = new THREE.CapsuleGeometry(headR, headL, 5, 12); hg.rotateX(Math.PI / 2); hg.scale(1, .9, 1); hg.translate(0, 0, headL * .35); colGrad(hg, cT, cB, -headR, headR * .5);
   const hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { const z = hp.getZ(i); const t = smoothstep(-.1, headL, z); hp.setX(i, hp.getX(i) * (1 - t * (sp.snoutTaper || .45))); hp.setY(i, hp.getY(i) * (1 - t * (sp.snoutTaper || .45) * .7) - t * headR * .2); } hg.computeVertexNormals();
   M(hg, mat, 0, 0, 0, head);
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(headR * .3, 8, 6), AMAT.nose || (AMAT.nose = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .35 }))); nose.position.set(0, -headR * .15, headL * .92 + headR * .1); head.add(nose);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(headR * .3, 8, 6), AMAT.nose || (AMAT.nose = new ToonStd({ color: 0x1a1410, roughness: .35 }))); nose.position.set(0, -headR * .15, headL * .92 + headR * .1); head.add(nose);
   for (const s of [1, -1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(headR * .16, 8, 6), AMAT.eye || (AMAT.eye = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * headR * .62, headR * .3, headL * .3); head.add(e);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(headR * .16, 8, 6), AMAT.eye || (AMAT.eye = new ToonStd({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * headR * .62, headR * .3, headL * .3); head.add(e);
     const spec = new THREE.Mesh(new THREE.SphereGeometry(headR * .05, 6, 4), AMAT.spec || (AMAT.spec = new THREE.MeshBasicMaterial({ color: 0xffffff }))); spec.position.set(s * headR * .7, headR * .36, headL * .34); head.add(spec);
     const eg = new THREE.ConeGeometry(sp.earR || headR * .35, sp.earL || headR * 1.1, 6); eg.translate(0, (sp.earL || headR * 1.1) / 2, 0); colGrad(eg, sp.earTip ? new THREE.Color(sp.earTip) : cT, cT, 0, sp.earL || .1);
     const ear = new THREE.Group(); ear.position.set(s * headR * .55, headR * .7, 0); ear.rotation.set(-.2, 0, -s * (sp.earSpread || .45)); head.add(ear); M(eg, mat, 0, 0, 0, ear).scale.set(1, 1, .45); rig['ear' + s] = ear;
@@ -46,14 +46,14 @@ function buildQuad(sp, opts = {}) {
   return rig;
 }
 function buildRabbit() {
-  const mat = amat('rabbit', 0xffffff, .95); const c = new THREE.Color(0x8b7660), b = new THREE.Color(0xe6ddd0);
+  const mat = amat('rabbit', 0xffffff, .95); const c = new THREE.Color(0xc8a07a), b = new THREE.Color(0xffffff);
   const root = new THREE.Group(); const rig = { root, legs: [], hop: true };
   const body = new THREE.Group(); body.position.y = .17; root.add(body); rig.body = body;
   const bg = new THREE.SphereGeometry(.15, 14, 10); bg.scale(.85, .85, 1.25); colGrad(bg, c, b, -.1, .05); const bm = new THREE.Mesh(bg, mat); bm.castShadow = true; body.add(bm);
   const head = new THREE.Group(); head.position.set(0, .1, .16); body.add(head); rig.head = head; rig.neck = head;
   const hg = new THREE.SphereGeometry(.085, 12, 10); hg.scale(.9, .9, 1.15); colGrad(hg, c, b, -.06, .03); head.add(new THREE.Mesh(hg, mat));
   for (const s of [1, -1]) { const eg = new THREE.CapsuleGeometry(.025, .14, 3, 6); eg.translate(0, .08, 0); colGrad(eg, c, c, 0, 1); const ear = new THREE.Group(); ear.position.set(s * .035, .06, -.02); ear.rotation.set(-.35, 0, -s * .15); ear.add(new THREE.Mesh(eg, mat)).scale.set(1, 1, .45); head.add(ear); rig['ear' + s] = ear;
-    const e = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), AMAT.eye || (AMAT.eye = new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * .055, .02, .06); head.add(e); }
+    const e = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), AMAT.eye || (AMAT.eye = new ToonStd({ color: 0x0c0806, roughness: .1 }))); e.position.set(s * .055, .02, .06); head.add(e); }
   [[.07, .1, 1], [-.07, .1, 1], [.08, -.1, -1], [-.08, -.1, -1]].forEach(([x, z, f]) => { const hip = new THREE.Group(); hip.position.set(x, -.06, z); body.add(hip); const g = new THREE.CapsuleGeometry(f > 0 ? .022 : .04, f > 0 ? .06 : .09, 3, 6); g.translate(0, -.05, f > 0 ? 0 : .03); colGrad(g, c, b, -.1, 0); hip.add(new THREE.Mesh(g, mat)); const knee = new THREE.Group(); hip.add(knee); rig.legs.push({ hip, knee, front: f }); });
   const tail = new THREE.Group(); tail.position.set(0, .03, -.19); body.add(tail); rig.tail = tail; const tg = new THREE.SphereGeometry(.045, 8, 6); colGrad(tg, b, b, 0, 1); tail.add(new THREE.Mesh(tg, mat));
   return rig;
@@ -80,13 +80,13 @@ function buildMossback() {
   rig.neck.rotation.x = .9; return rig;
 }
 function buildGlimmer() {
-  const gm = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: .3, emissive: 0x8fd8ff, emissiveIntensity: 1.4, vertexColors: true });
-  const am = new THREE.MeshStandardMaterial({ color: 0xbff4ff, emissive: 0x6fe0ff, emissiveIntensity: 3, roughness: .1, transparent: true, opacity: .9 });
+  const gm = new ToonStd({ color: 0xe8f6ff, roughness: .3, emissive: 0x8fd8ff, emissiveIntensity: 1.4, vertexColors: true });
+  const am = new ToonStd({ color: 0xbff4ff, emissive: 0x6fe0ff, emissiveIntensity: 3, roughness: .1, transparent: true, opacity: .9 });
   const rig = buildQuad(Object.assign({}, SPECIES.deer.shape, { key: 'glimmer', col: 0xffffff, belly: 0xd8eeff, antlers: true }), { mat: gm, antlerMat: am });
   rig.root.scale.setScalar(1.25); const l = new THREE.PointLight(0x9fdcff, 6, 14, 1.5); l.position.y = 1.4; rig.root.add(l); rig.light = l; rig.glowMat = gm; return rig;
 }
 function defineSpecies() {
-  const deerShape = { key: 'deer', bl: .82, br: .27, legH: .82, legR: .045, neckL: .5, neckR: .085, headL: .26, headR: .085, col: 0x93633a, belly: 0xe2cfb0, earL: .17, earR: .05, earSpread: .7, tailL: .12, tailR: .05, tailTip: 0xffffff, tailUp: -2.2, foot: 0x3a2a1e };
+  const deerShape = { key: 'deer', bl: .82, br: .27, legH: .82, legR: .045, neckL: .5, neckR: .085, headL: .26, headR: .085, col: 0xd0803a, belly: 0xfff0d8, earL: .17, earR: .05, earSpread: .7, tailL: .12, tailR: .05, tailTip: 0xffffff, tailUp: -2.2, foot: 0x3a2a1e };
   const zones = {
     meadow: (x, z) => fbm(x * .0065 + 50, z * .0065 - 20, 3) < .15 && z > -95,
     forest: (x, z) => fbm(x * .0065 + 50, z * .0065 - 20, 3) > 0,
@@ -98,11 +98,11 @@ function defineSpecies() {
       lore: 'Shy grazers of the meadows. Approach crouched and slow, and a patient offering of berries may earn their trust.' },
     rabbit: { name: 'Hare', key: 'rabbit', hp: 8, radius: .2, height: .35, walk: .9, run: 7.5, prey: true, fleeR: 12, sight: 18, hearing: 1, count: 16, zone: zones.any, build: buildRabbit, drops: [['meat', 1], ['hide', 1]], gaitS: [.6, 1.2, 1.6], sound: 'squeak', diurnal: true, lore: 'Quick and wary. Foxes and wolves follow their trails.' },
     wolf: { name: 'Grey Wolf', key: 'wolf', shape: null, hp: 60, radius: .45, height: .9, walk: 1.7, run: 8.6, predator: true, preys: ['deer', 'rabbit'], dmg: 9, sight: 40, hearing: 1.3, count: 6, pack: 3, zone: zones.forest, nocturnal: true,
-      build: () => buildQuad({ key: 'wolf', bl: .78, br: .23, legH: .55, legR: .05, neckL: .26, neckR: .11, headL: .3, headR: .105, col: 0x6c6862, belly: 0xcfc8ba, earL: .12, earR: .045, earSpread: .25, tailL: .42, tailR: .06, tailFluff: true, tailUp: -2.6, ruff: true, foot: 0x3a3632 }), drops: [['meat', 2], ['fur', 2]], gaitS: [1.2, 2.2, 3.8], sound: 'wolf', lore: 'They hunt as one. Bolder at night; most will keep away from fire and torchlight.' },
+      build: () => buildQuad({ key: 'wolf', bl: .78, br: .23, legH: .55, legR: .05, neckL: .26, neckR: .11, headL: .3, headR: .105, col: 0x8f97a8, belly: 0xeef0f4, earL: .12, earR: .045, earSpread: .25, tailL: .42, tailR: .06, tailFluff: true, tailUp: -2.6, ruff: true, foot: 0x3a3632 }), drops: [['meat', 2], ['fur', 2]], gaitS: [1.2, 2.2, 3.8], sound: 'wolf', lore: 'They hunt as one. Bolder at night; most will keep away from fire and torchlight.' },
     fox: { name: 'Red Fox', key: 'fox', hp: 20, radius: .3, height: .5, walk: 1.4, run: 8, predator: true, preys: ['rabbit'], prey: true, fleeR: 16, sight: 26, hearing: 1.3, count: 4, zone: zones.forest,
-      build: () => buildQuad({ key: 'fox', bl: .46, br: .13, legH: .3, legR: .028, neckL: .16, neckR: .06, headL: .2, headR: .068, col: 0xc5561a, belly: 0xf3eadf, earL: .11, earR: .04, earSpread: .3, earTip: 0x1a1410, tailL: .38, tailR: .07, tailFluff: true, tailTip: 0xffffff, tailUp: -2.3, foot: 0x1a1410, snoutTaper: .6 }), drops: [['meat', 1], ['fur', 1]], gaitS: [.9, 1.7, 3], sound: 'fox', lore: 'A clever hunter of hares, curious about travellers but never careless.' },
+      build: () => buildQuad({ key: 'fox', bl: .46, br: .13, legH: .3, legR: .028, neckL: .16, neckR: .06, headL: .2, headR: .068, col: 0xff6a12, belly: 0xffffff, earL: .11, earR: .04, earSpread: .3, earTip: 0x1a1410, tailL: .38, tailR: .07, tailFluff: true, tailTip: 0xffffff, tailUp: -2.3, foot: 0x1a1410, snoutTaper: .6 }), drops: [['meat', 1], ['fur', 1]], gaitS: [.9, 1.7, 3], sound: 'fox', lore: 'A clever hunter of hares, curious about travellers but never careless.' },
     bear: { name: 'Brown Bear', key: 'bear', hp: 180, radius: .95, height: 1.5, walk: 1.3, run: 8.2, predator: true, territorial: true, dmg: 22, sight: 26, hearing: 1, count: 2, zone: zones.east, diurnal: true,
-      build: () => buildQuad({ key: 'bear', bl: 1.15, br: .5, legH: .58, legR: .12, neckL: .28, neckR: .25, headL: .32, headR: .2, col: 0x55392a, belly: 0x3d2a1f, earL: .09, earR: .06, earSpread: .2, tailL: .08, tailR: .07, hump: true, snoutTaper: .35, foot: 0x2a1c14 }), drops: [['meat', 6], ['fur', 4]], gaitS: [1.6, 2.8, 4.4], sound: 'bear', lore: 'Lord of the eastern hills. Gives warning before it charges — back away, crouched.' },
+      build: () => buildQuad({ key: 'bear', bl: 1.15, br: .5, legH: .58, legR: .12, neckL: .28, neckR: .25, headL: .32, headR: .2, col: 0x8a5228, belly: 0x6a3c1e, earL: .09, earR: .06, earSpread: .2, tailL: .08, tailR: .07, hump: true, snoutTaper: .35, foot: 0x2a1c14 }), drops: [['meat', 6], ['fur', 4]], gaitS: [1.6, 2.8, 4.4], sound: 'bear', lore: 'Lord of the eastern hills. Gives warning before it charges — back away, crouched.' },
     mossback: { name: 'Mossback', key: 'mossback', hp: 1e9, invuln: true, radius: 1.5, height: 2, walk: .55, run: .55, count: 1, zone: zones.lake, build: buildMossback, gaitS: [2, 2, 2], sound: 'moss', amphibious: true,
       interact: true, interactR: 3.6, interactVerb: (a) => a.mossReady ? 'Gather from Mossback\'s garden' : 'Mossback\'s garden is regrowing', interactFn: harvestMoss, lore: 'A gentle giant carrying a garden on its back. It wanders between the lake and the marsh, and shares its harvest once a day.' },
     lizard: { name: 'Sun Lizard', key: 'lizard', hp: 4, radius: .1, height: .1, walk: .6, run: 6, prey: true, fleeR: 6, sight: 8, hearing: .6, count: 8, zone: zones.any, build: buildLizard, drops: [['meat', 1]], gaitS: [.25, .4, .6], diurnal: true, lore: 'Basks on warm stones and vanishes in a blink.' },
@@ -354,7 +354,7 @@ function buildBirds() {
   const tail = new THREE.BufferGeometry(); tail.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.08, .05, 0, -.2, -.05, 0, -.2], 3)); tail.computeVertexNormals();
   const geo = mergeGeos([{ geo: body, color: new THREE.Color(.35, .3, .28) }, { geo: head, color: new THREE.Color(.25, .22, .2) }, { geo: beak, color: new THREE.Color(.8, .6, .2) }, { geo: wing(1), color: new THREE.Color(.3, .26, .24) }, { geo: wing(-1), color: new THREE.Color(.3, .26, .24) }, { geo: tail, color: new THREE.Color(.28, .24, .22) }]);
   const flap = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS.n), 1); geo.setAttribute('aFlap', flap);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide });
+  const mat = new ToonStd({ vertexColors: true, roughness: .8, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = G.uniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFlap; uniform float uTime;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n float wx=abs(position.x); if(wx>.06){ float ph=uTime*(aFlap>.5?18.:2.)+float(gl_InstanceID)*1.7; transformed.y+=sin(ph)*wx*(aFlap>.5?1.3:.05); }'); };
   const m = new THREE.InstancedMesh(geo, mat, BIRDS.n); m.castShadow = false; m.frustumCulled = false; G.scene.add(m); BIRDS.mesh = m; BIRDS.flap = flap;
@@ -397,7 +397,7 @@ const FISH = { n: 26, list: [] };
 function buildFish() {
   const body = new THREE.SphereGeometry(.12, 10, 6); body.scale(.45, .7, 1.6); const tail = new THREE.ConeGeometry(.09, .14, 4); tail.rotateX(Math.PI / 2); tail.scale(.2, 1, 1); tail.translate(0, 0, -.24);
   const geo = mergeGeos([{ geo: body, color: new THREE.Color(.55, .6, .58) }, { geo: tail, color: new THREE.Color(.4, .45, .45) }]);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .4 });
+  const mat = new ToonStd({ vertexColors: true, roughness: .3, metalness: .4 });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = G.uniforms.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(uTime*9.+float(gl_InstanceID)*2.1)*max(0.,-position.z)*.35;'); };
   FISH.mesh = new THREE.InstancedMesh(geo, mat, FISH.n); FISH.mesh.frustumCulled = false; G.scene.add(FISH.mesh);
   const L = LAKES[0];

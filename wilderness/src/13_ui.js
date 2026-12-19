@@ -53,8 +53,18 @@ function tempWord() { const w = PL.stats.warm; return w < 15 ? 'Freezing' : w < 
 function questTarget() { const q = QUESTS[G.world.quest]; if (!q) return null; return { 'Echoes in Stone': 'ruins', 'Light Under the Hill': 'cave', 'The Old Promise': 'elder', 'Skyreach': 'summit', 'Fresh Water': 'lake' }[q.title] || null; }
 function updateObjective() { const q = QUESTS[G.world.quest]; $('objective').innerHTML = q ? `<b>${q.title.toUpperCase()}</b>${q.text}` : '<b>WARDEN OF THE WILD</b>Explore freely. More of the world awaits beyond the mountains.'; }
 function feed(msg) { const f = $('feed'); const d = document.createElement('div'); d.textContent = msg; f.appendChild(d); while (f.children.length > 6) f.firstChild.remove(); setTimeout(() => d.remove(), 3300); return d; }
+const POPS = [];
+function pop3(text, x, y, z, color) { const el = document.createElement('div'); el.className = 'pop3d'; el.textContent = text; if (color) el.style.color = color; document.body.appendChild(el); POPS.push({ el, x: x + (Math.random() - .5) * .4, y, z, t: 0 }); if (POPS.length > 14) POPS.shift().el.remove(); }
+function updatePops(dt) {
+  for (let i = POPS.length - 1; i >= 0; i--) { const p = POPS[i]; p.t += dt; p.y += dt * 1.2; if (p.t > 1.15) { p.el.remove(); POPS.splice(i, 1); continue; }
+    _v1.set(p.x, p.y, p.z).project(G.camera); if (_v1.z > 1 || G.panelOpen) { p.el.style.display = 'none'; continue; } p.el.style.display = '';
+    const s = p.t < .14 ? .4 + p.t / .14 * .8 : 1.2 - Math.min(.2, (p.t - .14) * .6);
+    p.el.style.left = ((_v1.x * .5 + .5) * innerWidth) + 'px'; p.el.style.top = ((-_v1.y * .5 + .5) * innerHeight) + 'px'; p.el.style.transform = `translate(-50%,-50%) scale(${s.toFixed(2)})`; p.el.style.opacity = p.t > .8 ? ((1.15 - p.t) / .35).toFixed(2) : 1; }
+}
+function flash(a = .45) { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; })); }
+function confetti() { const cols = [[1, .83, .16], [1, .28, .34], [.21, .84, .29], [.18, .48, 1], [1, 1, 1]]; for (const c of cols) burst(PL.pos.x, PL.pos.y + 1.2, PL.pos.z, 10, 5, 4, 1.4, .06, c[0], c[1], c[2], 1, 1); }
 let bannerT = 0;
-function banner(small, title, sub) { const b = $('banner'); b.querySelector('small').textContent = small; b.querySelector('h2').textContent = title; b.querySelector('p').textContent = sub || ''; b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 4800); }
+function banner(small, title, sub) { const b = $('banner'); b.querySelector('small').textContent = small; b.querySelector('h2').textContent = title; b.querySelector('p').textContent = sub || ''; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); if (G.mode === 'play' && /DISCOVERED|QUEST|LEGENDARY|PROMISE|CHAPTER/.test(small)) { flash(.4); confetti(); } clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 4800); }
 function updateBuildBar() {
   const bb = $('buildbar'), help = $('buildhelp'); bb.classList.toggle('hidden', !G.buildMode); help.classList.toggle('hidden', !G.buildMode); if (!G.buildMode) return;
   const key = BUILD.sel + BUILD.stone + JSON.stringify(INV.slots.map(s => s && s.n)); if (bb.dataset.k === key) return; bb.dataset.k = key;

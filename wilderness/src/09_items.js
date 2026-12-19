@@ -99,7 +99,7 @@ function removeItem(id, n = 1) {
   invDirty(); return true;
 }
 function useDurability(slot) { if (!slot || !slot.dur) return; slot.dur -= 1; if (slot.dur <= 0) { const i = INV.slots.indexOf(slot); if (i >= 0) INV.slots[i] = null; feed(ITEMS[slot.id].name + ' broke!'); sfx('break'); } invDirty(); }
-function feedItem(id, n) { const a = feedAgg[id]; const now = performance.now(); if (a && now - a.t < 1400 && a.el.isConnected) { a.n += n; a.t = now; a.el.textContent = '+' + a.n + ' ' + ITEMS[id].name; return; } const el = feed('+' + n + ' ' + ITEMS[id].name); feedAgg[id] = { n, t: now, el }; }
+function feedItem(id, n) { const a = feedAgg[id]; const now = performance.now(); if (a && now - a.t < 1400 && a.el.isConnected) { a.n += n; a.t = now; a.el.textContent = '+' + a.n + ' ' + ITEMS[id].name; if (G.mode === 'play') pop3('+' + n, PL.pos.x, PL.pos.y + 2.2, PL.pos.z); return; } const el = feed('+' + n + ' ' + ITEMS[id].name); feedAgg[id] = { n, t: now, el }; if (G.mode === 'play') pop3('+' + n + ' ' + ITEMS[id].name, PL.pos.x, PL.pos.y + 2.2, PL.pos.z); }
 function consume(def) {
   const f = def.food, s = PL.stats; if (f.food) s.food = clamp(s.food + f.food, 0, 100); if (f.water) s.water = clamp(s.water + f.water, 0, 100);
   if (f.hp) { if (f.hp < 0) { damagePlayer(-f.hp, 'food'); feed('That didn\'t agree with you…'); } else s.hp = clamp(s.hp + f.hp, 0, 100); }

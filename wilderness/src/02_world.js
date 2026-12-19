@@ -132,7 +132,7 @@ async function buildTerrain(progress) {
   const hd = new Uint16Array(W * W); for (let k = 0; k < W * W; k++) hd[k] = THREE.DataUtils.toHalfFloat(HM[k]);
   heightTex = new THREE.DataTexture(hd, W, W, THREE.RedFormat, THREE.HalfFloatType); heightTex.minFilter = heightTex.magFilter = THREE.LinearFilter; heightTex.needsUpdate = true;
   const detail = canvasTex(256, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = .5 + .25 * N1(x / 9, y / 9) + .15 * N2(x / 3, y / 3) + .1 * (Math.random() - .5); const v = clamp(n, 0, 1) * 255; const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }, true, false);
-  terrainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .94, metalness: 0 });
+  terrainMat = new ToonStd({ color: 0xffffff, roughness: .94, metalness: 0 });
   terrainMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: G.uniforms.uTime, uWet: G.uniforms.uWet, uSnow: G.uniforms.uSnow, uDetail: { value: detail }, uLake: { value: new THREE.Vector4(LAKES[0].x, LAKES[0].z, LAKES[0].r, LAKES[0].level) }, uSunCol: G.uniforms.uSunCol });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMask; varying vec3 vWPos; varying vec3 vWN; varying vec2 vMask;')
@@ -144,11 +144,11 @@ async function buildTerrain(progress) {
         vec2 p=vWPos.xz; float slope=1.-clamp(vWN.y,0.,1.);
         float n=fbm3(p*.07), n2=vnoise(p*.55), big=vnoise(p*.011);
         float det=texture2D(uDetail,p*.21).r, det2=texture2D(uDetail,p*.043).r;
-        vec3 gA=vec3(.115,.25,.055), gB=vec3(.21,.36,.085), dry=vec3(.36,.36,.14), moss=vec3(.09,.19,.07);
+        vec3 gA=vec3(.13,.46,.05), gB=vec3(.3,.62,.07), dry=vec3(.55,.6,.12), moss=vec3(.08,.34,.06);
         vec3 grass=mix(gA,gB,n); grass=mix(grass,dry,smoothstep(.55,.85,big)*.55); grass=mix(grass,moss,smoothstep(.6,.9,n2)*.35);
-        vec3 dirt=mix(vec3(.24,.17,.10),vec3(.33,.25,.15),n2);
-        vec3 rock=mix(vec3(.23,.21,.19),vec3(.37,.34,.30),det2)*(.8+.4*n);
-        vec3 sand=mix(vec3(.55,.48,.33),vec3(.42,.36,.25),n2);
+        vec3 dirt=mix(vec3(.5,.3,.13),vec3(.62,.42,.2),n2);
+        vec3 rock=mix(vec3(.4,.4,.46),vec3(.6,.6,.66),det2)*(.8+.4*n);
+        vec3 sand=mix(vec3(.9,.76,.42),vec3(.78,.64,.34),n2);
         vec3 snow=vec3(.86,.9,.96);
         float rockW=smoothstep(.27,.42,slope+n2*.09-.04);
         float dirtW=max(smoothstep(.15,.26,slope+n*.08)*(1.-rockW), vMask.y*.92);
@@ -156,7 +156,7 @@ async function buildTerrain(progress) {
         vec3 c=grass; c=mix(c,dirt,dirtW); c=mix(c,sand,sandW); c=mix(c,rock,rockW);
         float snowW=smoothstep(50.,64.,vWPos.y+n*8.)*(1.-rockW*.55) + uSnow*smoothstep(.55,.85,vWN.y)*(1.-sandW*.5);
         c=mix(c,snow,clamp(snowW,0.,1.));
-        c*= .72+.56*det; c*= mix(1.,.62,uWet*(1.-clamp(snowW,0.,1.)));
+        c*= .85+.3*det; c*= mix(1.,.62,uWet*(1.-clamp(snowW,0.,1.)));
         // underwater darkening + caustics
         float dl=length(p-uLake.xy);
         if(vWPos.y<uLake.w && dl<uLake.z*1.05){ float dep=uLake.w-vWPos.y; c*=mix(vec3(1.),vec3(.45,.75,.7),clamp(dep*.25,0.,1.));
@@ -225,8 +225,8 @@ function applyShadowQuality() {
 
 // Colour keys for the day cycle
 const CK = {
-  dayZ: new THREE.Color(.16, .36, .78), dayH: new THREE.Color(.62, .76, .9), daySun: new THREE.Color(1, .93, .82),
-  setZ: new THREE.Color(.2, .26, .5), setH: new THREE.Color(1, .55, .3), setSun: new THREE.Color(1, .55, .25),
+  dayZ: new THREE.Color(.03, .3, 1.0), dayH: new THREE.Color(.52, .82, 1.0), daySun: new THREE.Color(1, .93, .82),
+  setZ: new THREE.Color(.18, .12, .75), setH: new THREE.Color(1, .5, .25), setSun: new THREE.Color(1, .55, .25),
   nZ: new THREE.Color(.014, .024, .062), nH: new THREE.Color(.05, .075, .13), nMoon: new THREE.Color(.45, .55, .85),
   grey: new THREE.Color(.42, .45, .5), fogDay: new THREE.Color(.62, .74, .84)
 };
@@ -252,11 +252,11 @@ function updateSky(dt) {
   sun.color.copy(useMoon ? CK.nMoon : sc);
   sun.intensity = useMoon ? .62 * night * (1 - ENV.cloud * .6) : 3.0 * sunVis * (1 - dark * .78);
   hemi.color.copy(z).lerp(h, .5).multiplyScalar(1.4); hemi.groundColor.setRGB(.2, .17, .11).multiplyScalar(.25 + day * .75);
-  hemi.intensity = lerp(.42, 1.15, day) * (1 - dark * .25) + ENV.flash * 2;
+  hemi.intensity = lerp(.5, 1.5, day) * (1 - dark * .25) + ENV.flash * 2;
   G.light = ld;
   // fog
   ENV.fogCol.copy(h).lerp(z, .15);
   if (ENV.fog > 0) ENV.fogCol.lerp(_c1.setRGB(.6, .64, .66).multiplyScalar(.15 + .85 * day), ENV.fog * .7);
   const morning = smoothstep(4.5, 6.5, tod) * (1 - smoothstep(7.5, 10, tod));
-  ENV.fogDen = .0032 + ENV.fog * .02 + ENV.rain * .004 + ENV.snow * .008 + morning * .004 + night * .0015;
+  ENV.fogDen = .0016 + ENV.fog * .02 + ENV.rain * .004 + ENV.snow * .008 + morning * .004 + night * .0015;
 }

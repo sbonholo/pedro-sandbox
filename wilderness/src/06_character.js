@@ -25,12 +25,12 @@ const CARRY = P_({ rSh: 2.3, rShOut: .35, rEl: 2.4, lSh: .9, lEl: 1.5, lShOut: -
 const RIG = {};
 const AN = { cur: new Float32Array(NC), out: new Float32Array(NC), tmp: new Float32Array(NC), tmp2: new Float32Array(NC), ph: 0, swimW: 0, climbW: 0, airW: 0, landW: 0, crouchW: 0, carryW: 0, blink: 0, tail: 0, tailV: 0, act: null };
 function buildCharacter() {
-  const M = (c, r = .8, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, extra));
+  const M = (c, r = .8, extra = {}) => new ToonStd(Object.assign({ color: c, roughness: r }, extra));
   const fabric = canvasTex(64, 64, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 200 + ((x + y) % 4 < 2 ? 25 : 0) + Math.random() * 30; const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.min(255, v); im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
   fabric.repeat.set(3, 3);
   const mat = {
-    skin: M(0xc99272, .55), tunic: M(0x3d6b3c, .88, { map: fabric }), tunicDark: M(0x2c4f2c, .9, { map: fabric }), pants: M(0x4d3d2e, .9, { map: fabric }),
-    leather: M(0x6e4527, .62), boot: M(0x3b2a1d, .7), scarf: M(0x9b3426, .9, { map: fabric }), hair: M(0x3a2418, .65), eye: M(0x1a120c, .2), white: M(0xf4efe6, .3), metal: M(0x9a9184, .4, { metalness: .7 }), fur: M(0x8c7a64, 1), roll: M(0x7a6a4a, .95, { map: fabric })
+    skin: M(0xffc28f, .55), tunic: M(0x2fc24a, .88, { map: fabric }), tunicDark: M(0x1f9a38, .9, { map: fabric }), pants: M(0x2f6bff, .9, { map: fabric }),
+    leather: M(0x9a5a2a, .62), boot: M(0x5a3418, .7), scarf: M(0xff4757, .9, { map: fabric }), hair: M(0x4a2a14, .65), eye: M(0x1a120c, .2), white: M(0xf4efe6, .3), metal: M(0x9a9184, .4, { metalness: .7 }), fur: M(0x8c7a64, 1), roll: M(0x7a6a4a, .95, { map: fabric })
   };
   RIG.mat = mat;
   const mesh = (g, m, x = 0, y = 0, z = 0, parent) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
@@ -106,6 +106,10 @@ function buildCharacter() {
     mesh(new THREE.CapsuleGeometry(.014, .04, 2, 6), mat.leather, side * -.035, -.03, .02, hand).rotation.z = side * .6;
     if (side < 0) { const hold = grp(0, -.05, .01, hand); RIG.hold = hold; }
   }
+  // chunky, friendly proportions (arcade look)
+  head.scale.setScalar(1.3); head.position.y += .02;
+  for (const j of [RIG.lSh, RIG.rSh, RIG.lEl, RIG.rEl, RIG.lHip, RIG.rHip, RIG.lKnee, RIG.rKnee]) for (const c of j.children) if (c.isMesh) { c.scale.x *= 1.3; c.scale.z *= 1.3; }
+  for (const c of spine.children) if (c.isMesh) { c.scale.x *= 1.12; c.scale.z *= 1.12; }
   root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   G.scene.add(root);
   // torch light (shared)
@@ -116,7 +120,7 @@ function buildCharacter() {
 // ----- held item meshes -----
 function heldMesh(id) {
   if (RIG.heldCache[id] !== undefined) return RIG.heldCache[id];
-  const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: .8 }); const stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: .7 }); const iron = RIG.mat.metal; const cord = RIG.mat.leather;
+  const g = new THREE.Group(); const wood = new ToonStd({ color: 0x7a5636, roughness: .8 }); const stone = new ToonStd({ color: 0x77736c, roughness: .7 }); const iron = RIG.mat.metal; const cord = RIG.mat.leather;
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; g.add(o); return o; };
   const handle = (len) => add(new THREE.CylinderGeometry(.018, .022, len, 8), wood, 0, 0, len / 2 - .08, Math.PI / 2);
   if (id === 'axe' || id === 'iron_axe') { handle(.62); const hm = id === 'axe' ? stone : iron; add(new THREE.BoxGeometry(.035, .13, .14), hm, 0, .03, .48); add(new THREE.BoxGeometry(.02, .17, .05), hm, 0, .05, .54); add(new THREE.TorusGeometry(.028, .01, 5, 10), cord, 0, 0, .47, 0, Math.PI / 2); }
@@ -124,12 +128,12 @@ function heldMesh(id) {
   else if (id === 'spear') { add(new THREE.CylinderGeometry(.017, .02, 1.7, 8), wood, 0, 0, .55, Math.PI / 2); add(new THREE.ConeGeometry(.04, .2, 5), stone, 0, 0, 1.45, Math.PI / 2); }
   else if (id === 'torch' || id === 'lantern') {
     if (id === 'torch') { add(new THREE.CylinderGeometry(.022, .018, .5, 8), wood, 0, 0, .18, Math.PI / 2 - .7); add(new THREE.CylinderGeometry(.035, .03, .1, 8), cord, 0, .25, .37, Math.PI / 2 - .7); }
-    else { add(new THREE.BoxGeometry(.12, .16, .12), new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 0, -.12, .05); }
+    else { add(new THREE.BoxGeometry(.12, .16, .12), new ToonStd({ color: 0xffd28a, emissive: 0xffa040, emissiveIntensity: 3 }), 0, -.12, .05); }
     const fl = add(new THREE.SphereGeometry(.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb050, transparent: true, opacity: .9 }), 0, id === 'torch' ? .3 : -.12, id === 'torch' ? .42 : .05); fl.userData.flame = true; g.userData.flame = fl;
   }
   else if (id === 'rod') { add(new THREE.CylinderGeometry(.01, .018, 1.6, 6), wood, 0, 0, .7, Math.PI / 2 - .3); }
   else if (id === 'hammer') { handle(.35); add(new THREE.BoxGeometry(.05, .06, .12), stone, 0, 0, .25, 0, Math.PI / 2); }
-  else if (id === 'food') { add(new THREE.SphereGeometry(.045, 8, 6), new THREE.MeshStandardMaterial({ color: 0x9a3a2a, roughness: .6 }), 0, -.02, .05); }
+  else if (id === 'food') { add(new THREE.SphereGeometry(.045, 8, 6), new ToonStd({ color: 0x9a3a2a, roughness: .6 }), 0, -.02, .05); }
   else if (id === 'waterskin') { add(new THREE.SphereGeometry(.07, 10, 8), cord, 0, -.04, .05).scale.set(1, 1.3, .7); }
   else { RIG.heldCache[id] = null; return null; }
   g.visible = false; RIG.hold.add(g); RIG.heldCache[id] = g; return g;

@@ -5,7 +5,7 @@ let waterMat, fallMat, mistPts;
 const waterU = { uRain: { value: 0 } };
 function buildWater() {
   waterMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
+    transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
     vertexShader: `attribute vec2 flow; varying vec3 vW; varying vec2 vFlow;
       #include <fog_pars_vertex>
@@ -35,7 +35,7 @@ function buildWater() {
         float sd=max(dot(R,uSunDir),0.); float spec=pow(sd,260.)*7.+pow(sd,22.)*.18;
         float ab=1.-exp(-depth*.42);
         vec3 lightAmt=uSunCol*max(uSunDir.y,0.)*.55+uZen*.55+vec3(.015);
-        vec3 body=mix(vec3(.10,.30,.26),vec3(.015,.07,.09),ab)*lightAmt*1.4;
+        vec3 body=mix(vec3(.08,.6,.62),vec3(.01,.16,.38),ab)*lightAmt*1.5;
         vec3 col=below?mix(vec3(.04,.18,.2),sky,.35):mix(body,sky,fres)+uSunCol*spec*(1.-uNight*.9);
         float fn=vnoise(vW.xz*3.+vFlow*uTime*1.5)*.6+vnoise(vW.xz*7.-uTime*.3)*.4;
         float flowF=length(vFlow);
@@ -128,7 +128,7 @@ function buildMarshPlants() {
   for (let i = 0; i < 260; i++) { const a = rnd() * TAU, d = LAKES[0].r * (.9 + rnd() * .2); const x = LAKES[0].x + Math.cos(a) * d, z = LAKES[0].z + Math.sin(a) * d; const h = getH(x, z); if (h < -.6 || h > .9) continue; reeds.add(x, h - .05, z, rnd() * TAU, .6 + rnd() * .4, null); }
   reeds.build();
   const padG = new THREE.CircleGeometry(.45, 12, .3, TAU - .6); padG.rotateX(-Math.PI / 2); const pc = new Float32Array(padG.attributes.position.count * 3); for (let i = 0; i < pc.length; i += 3) { pc[i] = .2; pc[i + 1] = .42; pc[i + 2] = .14; } padG.setAttribute('color', new THREE.BufferAttribute(pc, 3));
-  const pads = new Scatter('pads', [{ geo: padG, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: THREE.DoubleSide }) }], 100, .5);
+  const pads = new Scatter('pads', [{ geo: padG, mat: new ToonStd({ vertexColors: true, roughness: .5, side: THREE.DoubleSide }) }], 100, .5);
   for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = L.r * rnd() * .8; const x = L.x + Math.cos(a) * d, z = L.z + Math.sin(a) * d; if (getH(x, z) > L.level - .2) continue; pads.add(x, L.level + .02, z, rnd() * TAU, .7 + rnd() * .8, null); }
   pads.build();
 }

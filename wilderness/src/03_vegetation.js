@@ -100,7 +100,7 @@ function makeOak(seed, giant = false) {
   leaves.push(blob(cr, 1, topX, cy, topZ, seed + 99));
   for (let k = 0; k < 3; k++) { const a = rnd() * TAU; leaves.push(blob(cr * .75, 1, topX + Math.cos(a) * cr * .7, cy - .4 + rnd(), topZ + Math.sin(a) * cr * .7, seed + 40 + k)); }
   const lg = mergeGeos(leaves); lg.computeBoundingBox(); const bb = lg.boundingBox;
-  finishFoliage(lg, topX, cy - .5, topZ, bb.min.y, bb.max.y, (bb.max.x - bb.min.x) * .5, .65, .42);
+  finishFoliage(lg, topX, cy - .5, topZ, bb.min.y, bb.max.y, (bb.max.x - bb.min.x) * .5, .75, .62);
   return { trunk: mergeGeos(tparts), leaves: lg, r: R0 * .85, h: bb.max.y };
 }
 function makePine(seed) {
@@ -117,7 +117,7 @@ function makePine(seed) {
     }
     c.computeVertexNormals(); c.translate(0, y + hh / 2, 0); tiers.push(c);
   }
-  const lg = mergeGeos(tiers); finishFoliage(lg, 0, H * .5, 0, 1.5, H + 1, 2.6, .35, .45);
+  const lg = mergeGeos(tiers); finishFoliage(lg, 0, H * .5, 0, 1.5, H + 1, 2.6, .45, .6);
   return { trunk: mergeGeos([trunk]), leaves: lg, r: .38, h: H + 1 };
 }
 function makeBirch(seed) {
@@ -219,15 +219,15 @@ function isBlocked(x, z, extra = 0) {
   return false;
 }
 async function buildVegetation(progress) {
-  leafMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: 0 }), 1, 1, true);
-  const ob = barkTextures([.17, .12, .08], [.42, .33, .24]); barkMat = addWind(new THREE.MeshStandardMaterial({ map: ob.map, normalMap: ob.nrm, vertexColors: true, roughness: .95 }), 1, 0);
-  const bb = barkTextures(0, 0, true); birchMat = addWind(new THREE.MeshStandardMaterial({ map: bb.map, normalMap: bb.nrm, vertexColors: true, roughness: .8 }), 1, 0);
-  const pb = barkTextures([.2, .13, .09], [.38, .26, .18]); pineBarkMat = addWind(new THREE.MeshStandardMaterial({ map: pb.map, normalMap: pb.nrm, vertexColors: true, roughness: .95 }), 1, 0);
+  leafMat = addWind(new ToonStd({ vertexColors: true, roughness: .82, metalness: 0 }), 1, 1, true);
+  const ob = barkTextures([.35, .2, .1], [.62, .42, .26]); barkMat = addWind(new ToonStd({ map: ob.map, normalMap: ob.nrm, vertexColors: true, roughness: .95 }), 1, 0);
+  const bb = barkTextures(0, 0, true); birchMat = addWind(new ToonStd({ map: bb.map, normalMap: bb.nrm, vertexColors: true, roughness: .8 }), 1, 0);
+  const pb = barkTextures([.38, .2, .12], [.6, .36, .22]); pineBarkMat = addWind(new ToonStd({ map: pb.map, normalMap: pb.nrm, vertexColors: true, roughness: .95 }), 1, 0);
   [ob, bb, pb].forEach(t => { t.map.repeat.set(2, 3); t.nrm.repeat.set(2, 3); });
-  fernMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), 6, 1.5, true);
-  flowerMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: THREE.DoubleSide }), 10, 2);
-  plantMat = addWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), 6, 1.5, true);
-  rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, flatShading: false });
+  fernMat = addWind(new ToonStd({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), 6, 1.5, true);
+  flowerMat = addWind(new ToonStd({ vertexColors: true, roughness: .7, side: THREE.DoubleSide }), 10, 2);
+  plantMat = addWind(new ToonStd({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), 6, 1.5, true);
+  rockMat = new ToonStd({ vertexColors: true, roughness: .92, flatShading: false });
   rockMat.onBeforeCompile = (sh) => { sh.uniforms.uSnow = G.uniforms.uSnow; sh.uniforms.uWet = G.uniforms.uWet;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUpN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUpN=objectNormal.y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow,uWet; varying float vUpN;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(1.,.6,uWet); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.97),uSnow*smoothstep(.3,.7,vUpN));')
@@ -243,10 +243,10 @@ async function buildVegetation(progress) {
   progress(.3); await yieldFrame();
 
   const rnd = mulberry32(2024);
-  const hueOak = [new THREE.Color(.36, .6, .16), new THREE.Color(.3, .55, .14), new THREE.Color(.42, .62, .18), new THREE.Color(.28, .5, .17)];
-  const huePine = [new THREE.Color(.18, .36, .2), new THREE.Color(.16, .32, .19), new THREE.Color(.2, .4, .22)];
-  const hueBirch = [new THREE.Color(.55, .7, .22), new THREE.Color(.62, .68, .2)];
-  const autumn = [new THREE.Color(.75, .45, .12), new THREE.Color(.8, .6, .15)];
+  const hueOak = [new THREE.Color(.3, .78, .14), new THREE.Color(.2, .66, .12), new THREE.Color(.5, .84, .14), new THREE.Color(.16, .6, .2)];
+  const huePine = [new THREE.Color(.06, .5, .26), new THREE.Color(.08, .44, .32), new THREE.Color(.1, .56, .28)];
+  const hueBirch = [new THREE.Color(.62, .88, .18), new THREE.Color(.8, .88, .14)];
+  const autumn = [new THREE.Color(1, .5, .1), new THREE.Color(1, .74, .1)];
   const nrm = new THREE.Vector3();
   // ---- Trees ----
   const step = 6.2;
@@ -290,7 +290,7 @@ async function buildVegetation(progress) {
   VEG.fern = new Scatter('fern', [{ geo: fernG, mat: fernMat }], 100, .45); VEG.flower = new Scatter('flower', [{ geo: flowerG, mat: flowerMat }], 100, .4);
   // berry bushes (interactive)
   const berryG = mergeGeos(Array.from({ length: 14 }, (_, k) => { const a = k * 2.4, r = .35 + (k % 3) * .12; const g = new THREE.IcosahedronGeometry(.07, 1); g.translate(Math.cos(a) * r, .45 + (k % 4) * .14, Math.sin(a) * r); return g; }));
-  const berryMat = new THREE.MeshStandardMaterial({ color: 0xb01830, roughness: .35 });
+  const berryMat = new ToonStd({ color: 0xb01830, roughness: .35 });
   VEG.berry = new Scatter('berry', [{ geo: makeBush(31, .65), mat: leafMat, shadow: true }, { geo: berryG, mat: berryMat, color: false }], 100, .6);
   // rocks (minable)
   const rockGs = [makeRock(1), makeRock(2), makeRock(3, false)];
@@ -304,9 +304,9 @@ async function buildVegetation(progress) {
   const herbG = mergeGeos([{ geo: herbLeaf, color: new THREE.Color(.22, .45, .16) }, ...Array.from({ length: 5 }, (_, k) => ({ geo: xf(new THREE.IcosahedronGeometry(.05, 0), Math.cos(k * 1.3) * .15, .3 + k * .02, Math.sin(k * 1.3) * .15), color: new THREE.Color(.62, .35, .85) }))]);
   const mushG = mergeGeos([{ geo: cylAlong(.035, .03, .12, 6, 1), color: new THREE.Color(.92, .88, .8) }, { geo: xf(new THREE.SphereGeometry(.09, 9, 5, 0, TAU, 0, Math.PI / 2), 0, .1, 0, 0, 0, 0, 1, .7, 1), color: new THREE.Color(1, 1, 1) }]);
   const pk = (name, geo, mat, dm = .35) => new Scatter(name, [{ geo, mat, shadow: false }], 100, dm);
-  const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
-  VEG.stick = pk('stick', stickG, solidMat); VEG.stone = pk('stone', stoneG, rockMat); VEG.flint = pk('flint', flintG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3 }));
-  VEG.fiber = pk('fiber', fiberG, plantMat, .5); VEG.herb = pk('herb', herbG, plantMat); VEG.mush = pk('mush', mushG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }));
+  const solidMat = new ToonStd({ vertexColors: true, roughness: .8 });
+  VEG.stick = pk('stick', stickG, solidMat); VEG.stone = pk('stone', stoneG, rockMat); VEG.flint = pk('flint', flintG, new ToonStd({ vertexColors: true, roughness: .3 }));
+  VEG.fiber = pk('fiber', fiberG, plantMat, .5); VEG.herb = pk('herb', herbG, plantMat); VEG.mush = pk('mush', mushG, new ToonStd({ vertexColors: true, roughness: .6 }));
   const mushCols = { brown: new THREE.Color(.55, .38, .22), red: new THREE.Color(.85, .12, .1) };
   const flowerCols = [new THREE.Color(.95, .95, .9), new THREE.Color(.95, .8, .2), new THREE.Color(.75, .45, .95), new THREE.Color(.95, .45, .55), new THREE.Color(.4, .6, 1)];
   let lastY = 0;
@@ -359,7 +359,7 @@ function setBerries(it, on) { it.picked = !on; const m = it.ch.meshes[1]; _m1.co
 // ===================== STREAMED GRASS =====================
 const GRASS = { size: 24, map: new Map(), pool: [], geo: null, max: 0 };
 function buildGrassMat() {
-  grassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide });
+  grassMat = new ToonStd({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide });
   grassMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uTime: G.uniforms.uTime, uWind: G.uniforms.uWind, uWindDir: G.uniforms.uWindDir, uPlayer: G.uniforms.uPlayer, uSnow: G.uniforms.uSnow, uWet: G.uniforms.uWet, uSunCol: G.uniforms.uSunCol, uNight: G.uniforms.uNight, uSunDir: G.uniforms.uSunDir });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + NOISE_GLSL + 'uniform float uTime,uWind; uniform vec2 uWindDir; uniform vec3 uPlayer; varying float vH; varying vec3 vGW;')
@@ -375,9 +375,9 @@ function buildGrassMat() {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE_GLSL + 'uniform float uSnow,uWet,uNight; uniform vec3 uSunCol,uSunDir; varying float vH; varying vec3 vGW;')
       .replace('#include <color_fragment>', `#include <color_fragment>
       float pn=vnoise(vGW.xz*.06), pn2=vnoise(vGW.xz*.5);
-      vec3 base=mix(vec3(.1,.2,.05),vec3(.15,.26,.06),pn);
-      vec3 tip=mix(vec3(.34,.52,.13),vec3(.52,.56,.2),smoothstep(.5,.9,vnoise(vGW.xz*.011))*.8);
-      tip=mix(tip,vec3(.24,.44,.11),pn2*.5);
+      vec3 base=mix(vec3(.16,.42,.05),vec3(.22,.5,.07),pn);
+      vec3 tip=mix(vec3(.45,.85,.12),vec3(.75,.9,.18),smoothstep(.5,.9,vnoise(vGW.xz*.011))*.8);
+      tip=mix(tip,vec3(.3,.72,.1),pn2*.5);
       diffuseColor.rgb=mix(base,tip,smoothstep(0.,1.,vH)); diffuseColor.rgb*=mix(1.,.7,uWet);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.97),uSnow*smoothstep(.3,1.,vH));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

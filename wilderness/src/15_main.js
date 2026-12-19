@@ -3,7 +3,7 @@ let bobber = null;
 function startFishing() {
   const wp = waterAhead(6) || { x: PL.pos.x + Math.sin(PL.yaw) * 3, z: PL.pos.z + Math.cos(PL.yaw) * 3, y: waterLevel(PL.pos.x, PL.pos.z) };
   startAction('cast', PL.yaw, () => {
-    if (!bobber) { bobber = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd03030, roughness: .4 })); G.scene.add(bobber); }
+    if (!bobber) { bobber = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new ToonStd({ color: 0xd03030, roughness: .4 })); G.scene.add(bobber); }
     bobber.position.set(wp.x, wp.y, wp.z); bobber.visible = true; addRipple(wp.x, wp.z, 1); sfx('splash');
     PL.fishing = { x: wp.x, y: wp.y, z: wp.z, t: 0, biteAt: 3 + Math.random() * 7, bite: false, sel: selItem() };
   });
@@ -44,9 +44,10 @@ function startGame(load) {
   if (!load) setTimeout(() => banner('CHAPTER I', 'The Ancient Wilderness', 'You wake beside a cold fire ring. The forest is listening.'), 600);
   saveGame(true);
 }
-function toMenu() { G.mode = 'menu'; G.buildMode = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); $('bContinue').classList.toggle('hidden', !hasSave()); if (document.pointerLockElement) document.exitPointerLock(); }
+function toMenu() { G.mode = 'menu'; G.buildMode = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); menuLabels(); if (document.pointerLockElement) document.exitPointerLock(); }
+function menuLabels() { const s = hasSave(); $('bContinue').classList.toggle('hidden', !s); $('bNew').textContent = s ? 'New game' : 'Play'; $('bNew').className = s ? 'btn' : 'btn primary'; }
 function setupMenu() {
-  $('bContinue').classList.toggle('hidden', !hasSave());
+  menuLabels();
   $('bContinue').onclick = () => startGame(true);
   $('bNew').onclick = () => { if (hasSave()) { PANEL = { name: 'confirm', data: { title: 'Start a new journey?', text: 'Your current saved world will be replaced.', ok: 'Start fresh', fn: () => { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BAK); } catch (e) { } startGame(false); } } }; G.panelOpen = 'confirm'; refreshPanel(); } else startGame(false); };
   $('bSettings').onclick = () => { G.panelOpen = 'settings'; PANEL = { name: 'settings' }; refreshPanel(); };
@@ -63,15 +64,22 @@ function setupPost() {
   POST.bright = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: vs, fragmentShader: `uniform sampler2D t; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb; float l=max(c.r,max(c.g,c.b)); float k=smoothstep(.9,2.2,l); gl_FragColor=vec4(c*k,1.); }`, depthTest: false, depthWrite: false });
   POST.blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs, fragmentShader: `uniform sampler2D t; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb*.227; c+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316; c+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07; gl_FragColor=vec4(c,1.); }`, depthTest: false, depthWrite: false });
   POST.comp = new THREE.ShaderMaterial({
-    uniforms: { tColor: { value: null }, tDepth: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uRayCol: { value: new THREE.Color() }, uUnder: { value: 0 }, uTime: G.uniforms.uTime, uFlash: skyU.uFlash, uSat: { value: 1.06 }, uIndoor: { value: 0 } },
+    uniforms: { tColor: { value: null }, tDepth: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uRayCol: { value: new THREE.Color() }, uUnder: { value: 0 }, uTime: G.uniforms.uTime, uFlash: skyU.uFlash, uSat: { value: 1.32 }, uIndoor: { value: 0 }, uNF: { value: new THREE.Vector2(.1, 1400) }, uTexel: { value: new THREE.Vector2() }, uBloomOn: { value: 1 }, uInk: { value: new THREE.Color(0x141a3d) } },
     vertexShader: vs, depthTest: false, depthWrite: false,
-    fragmentShader: `uniform sampler2D tColor,tDepth,tBloom,tBloom2; uniform vec2 uSun; uniform float uSunVis,uUnder,uTime,uFlash,uSat,uIndoor; uniform vec3 uRayCol; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tColor,tDepth,tBloom,tBloom2; uniform vec2 uSun,uNF,uTexel; uniform float uSunVis,uUnder,uTime,uFlash,uSat,uIndoor,uBloomOn; uniform vec3 uRayCol,uInk; varying vec2 vUv;
+      float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
       void main(){ vec2 uv=vUv;
         if(uUnder>0.){ uv+=vec2(sin(uv.y*24.+uTime*2.)*.003,cos(uv.x*20.+uTime*1.7)*.003)*uUnder; }
         vec3 c=texture2D(tColor,uv).rgb;
         if(uSunVis>.001){ vec2 dl=(uSun-uv)/40.; vec2 p=uv; float acc=0.,w=1.; for(int i=0;i<40;i++){ p+=dl; vec2 q=clamp(p,0.,1.); float d=texture2D(tDepth,q).r; acc+=step(.99999,d)*w; w*=.965; } acc/=18.;
           float fall=1.-smoothstep(0.,.9,length((uv-uSun)*vec2(1.6,1.))); c+=uRayCol*acc*uSunVis*fall; }
-        c+=texture2D(tBloom,uv).rgb*.45+texture2D(tBloom2,uv).rgb*.35;
+        c+=(texture2D(tBloom,uv).rgb*.45+texture2D(tBloom2,uv).rgb*.35)*uBloomOn;
+        // ink outlines from depth discontinuities (cartoon look)
+        { vec2 o=uTexel*1.25; float dc=lin(texture2D(tDepth,uv).r);
+          float dl=lin(texture2D(tDepth,uv-vec2(o.x,0.)).r), dr=lin(texture2D(tDepth,uv+vec2(o.x,0.)).r), du=lin(texture2D(tDepth,uv+vec2(0.,o.y)).r), dd=lin(texture2D(tDepth,uv-vec2(0.,o.y)).r);
+          float lap=min(dl,1e4)+min(dr,1e4)+min(du,1e4)+min(dd,1e4)-4.*min(dc,1e4);
+          float thr=.45+.11*dc; float e=smoothstep(thr,thr*1.8,lap)*(1.-smoothstep(90.,260.,dc))*(1.-uUnder);
+          c=mix(c,uInk*.03,e*.92); }
         if(uUnder>0.){ float l=dot(c,vec3(.3,.5,.2)); c=mix(c,vec3(.04,.22,.25)*(.6+l*2.),.55*uUnder); }
         float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat);
         c*=1.-.32*dot(vUv-.5,vUv-.5)*(1.+uIndoor+uUnder*2.);
@@ -87,18 +95,20 @@ function resizePost() {
   const dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType;
   POST.rt = makeRT(w, h, { depthBuffer: true, depthTexture: dt, samples: Q().msaa });
   const hw = Math.max(2, w >> 2), hh = Math.max(2, h >> 2), qw = Math.max(2, w >> 3), qh = Math.max(2, h >> 3);
+  if (POST.comp) POST.comp.uniforms.uTexel.value.set(1 / w, 1 / h);
   POST.b1 = makeRT(hw, hh); POST.b2 = makeRT(hw, hh); POST.b3 = makeRT(qw, qh); POST.b4 = makeRT(qw, qh); POST.hw = hw; POST.hh = hh; POST.qw = qw; POST.qh = qh;
 }
 function pass(mat, target) { POST.quad.material = mat; G.renderer.setRenderTarget(target); G.renderer.render(POST.scene, POST.cam); }
 function renderFrame() {
   const r = G.renderer, cam = G.camera;
-  if (!(S.post && Q().post)) { r.setRenderTarget(null); r.render(G.scene, cam); return; }
+  const bloom = S.post && Q().post;
   r.setRenderTarget(POST.rt); r.render(G.scene, cam);
-  POST.bright.uniforms.t.value = POST.rt.texture; pass(POST.bright, POST.b1);
+  if (bloom) { POST.bright.uniforms.t.value = POST.rt.texture; pass(POST.bright, POST.b1);
   POST.blur.uniforms.t.value = POST.b1.texture; POST.blur.uniforms.dir.value.set(1 / POST.hw, 0); pass(POST.blur, POST.b2);
   POST.blur.uniforms.t.value = POST.b2.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.hh); pass(POST.blur, POST.b1);
   POST.blur.uniforms.t.value = POST.b1.texture; POST.blur.uniforms.dir.value.set(1 / POST.qw, 0); pass(POST.blur, POST.b3);
-  POST.blur.uniforms.t.value = POST.b3.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.qh); pass(POST.blur, POST.b4);
+  POST.blur.uniforms.t.value = POST.b3.texture; POST.blur.uniforms.dir.value.set(0, 1 / POST.qh); pass(POST.blur, POST.b4); }
+  POST.comp.uniforms.uBloomOn.value = bloom ? 1 : 0; POST.comp.uniforms.uNF.value.set(cam.near, cam.far);
   const u = POST.comp.uniforms; u.tColor.value = POST.rt.texture; u.tDepth.value = POST.rt.depthTexture; u.tBloom.value = POST.b1.texture; u.tBloom2.value = POST.b4.texture;
   // sun screen position for light shafts
   const sd = G.uniforms.uSunDir.value; cam.getWorldDirection(_v1); const facing = _v1.dot(sd);
@@ -149,7 +159,7 @@ function frame() {
     tick.resp -= dt; if (tick.resp <= 0) { tick.resp = 5; respawnTick(); }
     tick.auto -= dt; if (tick.auto <= 0) { tick.auto = 90; saveGame(true); }
     animateCharacter(dt, G.uniforms.uTime.value);
-    RIG.root.position.copy(PL.pos); RIG.root.rotation.y = PL.yaw;
+    RIG.root.position.copy(PL.pos); RIG.root.rotation.y = PL.yaw; PL.sq = damp(PL.sq || 0, 0, 9, dt); RIG.root.scale.set(1 + PL.sq * .55, 1 - PL.sq, 1 + PL.sq * .55); updatePops(dt);
     updateCamera(dt);
   } else if (G.mode === 'play') { updateCamera(0.0001); }
   if (G.mode === 'menu') updateWeather(dt, 0);
@@ -159,7 +169,7 @@ function frame() {
   hemi.intensity *= 1 - G.indoor * .75; sun.intensity *= 1 - G.indoor * .5;
   const fog = G.scene.fog;
   if (ENV.underwater) { fog.color.setRGB(.03, .16, .18).multiplyScalar(.3 + (1 - ENV.night) * .7); fog.density = .075; }
-  else { fog.color.copy(ENV.fogCol); fog.density = Math.max(ENV.fogDen, 1.6 / Q().draw); }
+  else { fog.color.copy(ENV.fogCol); fog.density = Math.max(ENV.fogDen, .85 / Q().draw); }
   const c = G.mode === 'play' ? PL.pos : G.camera.position; const ld = G.light || G.uniforms.uSunDir.value;
   const snap = 124 / (sun.shadow.mapSize.x || 2048); const sx = Math.round(c.x / snap) * snap, sz = Math.round(c.z / snap) * snap;
   sun.target.position.set(sx, c.y, sz); sun.position.set(sx + ld.x * 180, c.y + ld.y * 180, sz + ld.z * 180); sun.target.updateMatrixWorld();
@@ -182,7 +192,7 @@ async function boot() {
   const prog = (v, m) => { bar.style.width = (v * 100).toFixed(0) + '%'; if (m) txt.textContent = m; };
   try {
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.id = 'c'; document.body.prepend(renderer.domElement);
     G.renderer = renderer; G.scene = new THREE.Scene(); G.camera = new THREE.PerspectiveCamera(S.fov, innerWidth / innerHeight, .1, 1400);
