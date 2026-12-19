@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
 const VERT = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const COMMON = /* glsl */`
@@ -52,9 +53,9 @@ export function makePost(renderer, camera, sun) {
     uniform sampler2D tIn; uniform vec2 uDir; uniform float uDepthK;
     void main(){
       float z0=linD(vUv); vec4 acc=vec4(0.0); float wsum=0.0;
-      for(int i=-6;i<=6;i++){
-        vec2 uv=vUv+uDir*float(i); float z=linD(uv);
-        float w=exp(-float(i*i)/18.0)*exp(-abs(z-z0)/max(z0,0.1)*uDepthK);
+      for(int i=-3;i<=3;i++){
+        vec2 uv=vUv+uDir*float(i)*1.6; float z=linD(uv);
+        float w=exp(-float(i*i)/5.0)*exp(-abs(z-z0)/max(z0,0.1)*uDepthK);
         acc+=texture2D(tIn,uv)*w; wsum+=w;
       }
       gl_FragColor=acc/wsum;
@@ -74,7 +75,7 @@ export function makePost(renderer, camera, sun) {
         if(i>=uSteps) break;
         float t=(float(i)+jit)*dtt; vec3 p=uCamPos+rd*t;
         vec4 s=uShadowMat*vec4(p,1.0); vec3 sp=s.xyz/s.w; float lit;
-        if(sp.x>0.002&&sp.x<0.998&&sp.y>0.002&&sp.y<0.998&&sp.z<1.0) lit=step(sp.z-0.0006, unpackRGBAToDepth(texture2D(tShadow,sp.xy)));
+        if(sp.x>0.002&&sp.x<0.998&&sp.y>0.002&&sp.y<0.998&&sp.z<1.0) lit=step(sp.z-0.0004, texture2D(tShadow,sp.xy).x);
         else { vec4 f=uFarMat*vec4(p,1.0); lit=step(f.z-0.002, texture2D(tFar,f.xy).x); }
         float dens=exp(-max(p.y,0.0)*0.03);
         acc+=lit*dens*dtt*exp(-t*uDensity*0.5);
@@ -87,13 +88,14 @@ export function makePost(renderer, camera, sun) {
     uCamPos: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3() }, uDensity: { value: 0.03 }, uMaxDist: { value: 120 }, uSteps: { value: 48 } });
 
   const compMat = mk(`${COMMON}
-    uniform sampler2D tScene, tAO, tVol; uniform vec3 uSunCol; uniform float uAO, uVol;
+    uniform sampler2D tScene, tAO, tVol, tFocus; uniform vec3 uSunCol; uniform float uAO, uVol, uAp, uMax;
     void main(){
       vec3 c=texture2D(tScene,vUv).rgb; float ao=texture2D(tAO,vUv).r;
       c*=mix(1.0,ao,uAO);
       c+=uSunCol*texture2D(tVol,vUv).r*uVol;
-      gl_FragColor=vec4(c,1.0);
-    }`, { ...shared, tScene: { value: null }, tAO: { value: null }, tVol: { value: null }, uSunCol: { value: new THREE.Color() }, uAO: { value: 0.85 }, uVol: { value: 1 } });
+      float f=texture2D(tFocus,vec2(0.5)).r, z=linD(vUv);
+      gl_FragColor=vec4(c, uMax*clamp(abs(1.0-f/z)*uAp*0.35, 0.0, 1.0));
+    }`, { ...shared, tScene: { value: null }, tFocus: { value: null }, uAp: { value: 1 }, uMax: { value: 8 }, tAO: { value: null }, tVol: { value: null }, uSunCol: { value: new THREE.Color() }, uAO: { value: 0.85 }, uVol: { value: 1 } });
 
   const focusMat = mk(`${COMMON}
     uniform sampler2D tPrev; uniform vec2 uFocusUV; uniform float uK;
@@ -108,27 +110,25 @@ export function makePost(renderer, camera, sun) {
 
   const dofMat = mk(`${COMMON}
     uniform sampler2D tIn, tFocus; uniform vec2 uPx; uniform float uAp, uMax;
-    float coc(float z, float f){ return uMax*clamp(abs(1.0/f-1.0/z)*uAp*f*0.35, 0.0, 1.0); }
     void main(){
-      float f=texture2D(tFocus,vec2(0.5)).r;
-      float zc=linD(vUv); float cs=coc(zc,f);
-      vec3 col=texture2D(tIn,vUv).rgb; float tot=1.0;
+      vec4 c0=texture2D(tIn,vUv); float cs=c0.a; float zc=linD(vUv);
+      vec3 col=c0.rgb; float tot=1.0;
       if(uMax<0.5){ gl_FragColor=vec4(col,1.0); return; }
       float r=1.0; float ang=ign(gl_FragCoord.xy)*6.28;
-      for(int i=0;i<160;i++){
+      for(int i=0;i<64;i++){
         if(r>=uMax) break;
         vec2 uv=vUv+vec2(cos(ang),sin(ang))*uPx*r;
-        vec3 sc=texture2D(tIn,uv).rgb; float z=linD(uv); float ss=coc(z,f);
-        if(z>zc) ss=clamp(ss,0.0,cs*2.0);
+        vec4 s4=texture2D(tIn,uv); vec3 sc=s4.rgb; float ss=s4.a;
+        if(ss<cs) ss=min(ss,cs*2.0);
         float m=smoothstep(r-0.5,r+0.5,ss);
         col+=mix(col/tot,sc,m); tot+=1.0;
-        ang+=2.39996323; r+=1.0/r*1.1;
+        ang+=2.39996323; r+=1.6/r+0.12;
       }
       gl_FragColor=vec4(col/tot,1.0);
     }`, { ...shared, tIn: { value: null }, tFocus: { value: null }, uPx: { value: new THREE.Vector2() }, uAp: { value: 1 }, uMax: { value: 10 } });
 
   const finalMat = mk(`
-    varying vec2 vUv; uniform sampler2D tIn; uniform float uExp, uTime, uCA; uniform vec2 uRes;
+    varying vec2 vUv; uniform sampler2D tIn; uniform float uExp, uTime, uCA, uSharp; uniform vec2 uRes;
     vec3 aces(vec3 v){ v*=0.6; float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14; return clamp((v*(a*v+b))/(v*(c*v+d)+e),0.0,1.0); }
     vec3 toSRGB(vec3 c){ return mix(c*12.92, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(0.0031308,c)); }
     float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -136,6 +136,10 @@ export function makePost(renderer, camera, sun) {
       vec2 dc=vUv-0.5; float r2=dot(dc,dc);
       vec2 o=dc*r2*uCA;
       vec3 c=vec3(texture2D(tIn,vUv-o).r, texture2D(tIn,vUv).g, texture2D(tIn,vUv+o).b)*uExp;
+      // contrast-adaptive sharpen: keeps detail crisp when the render scale drops
+      vec2 px = 1.0/uRes;
+      vec3 nb = (texture2D(tIn,vUv+vec2(px.x,0.0)).rgb + texture2D(tIn,vUv-vec2(px.x,0.0)).rgb + texture2D(tIn,vUv+vec2(0.0,px.y)).rgb + texture2D(tIn,vUv-vec2(0.0,px.y)).rgb)*0.25*uExp;
+      c = max(c + (c - nb)*uSharp, vec3(0.0));
       // white balance + split tone (pre-tonemap)
       float lum=dot(c,vec3(0.2126,0.7152,0.0722));
       c=mix(c, c*vec3(1.06,1.0,0.9), smoothstep(0.3,2.0,lum));
@@ -148,20 +152,24 @@ export function makePost(renderer, camera, sun) {
       c=toSRGB(clamp(c,0.0,1.0));
       c+=(hash(vUv*uRes+fract(uTime)*91.7)-0.5)*0.022;
       gl_FragColor=vec4(c,1.0);
-    }`, { tIn: { value: null }, uExp: { value: 1 }, uTime: { value: 0 }, uCA: { value: 0.006 }, uRes: { value: new THREE.Vector2() } });
+    }`, { tIn: { value: null }, uExp: { value: 1 }, uTime: { value: 0 }, uCA: { value: 0.006 }, uSharp: { value: 0.35 }, uRes: { value: new THREE.Vector2() } });
 
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.18, 0.6, 1.7);
   S.bloom = bloom;
 
-  S.cfg = { ao: true, vol: true, dof: true, bloom: true, half: 0.5 };
+  S.cfg = { ao: true, vol: true, dof: true, bloom: true, half: 0.5, msaa: 4 };
+  S.ldr = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+  const fxaa = new THREE.ShaderMaterial({ ...FXAAShader, uniforms: THREE.UniformsUtils.clone(FXAAShader.uniforms), depthTest: false, depthWrite: false });
   S.setSize = (w, h) => {
     S.w = w; S.h = h;
-    S.scene.setSize(w, h); S.comp.setSize(w, h); S.dof.setSize(w, h);
+    S.scene.setSize(w, h); S.comp.setSize(w, h); S.dof.setSize(w, h); S.ldr.setSize(w, h); fxaa.uniforms.resolution.value.set(1 / w, 1 / h);
     const hw = Math.max(1, Math.round(w * S.cfg.half)), hh = Math.max(1, Math.round(h * S.cfg.half));
-    for (const r of [S.ao, S.ao2, S.vol, S.vol2]) r.setSize(hw, hh);
+    for (const r of [S.ao, S.ao2]) r.setSize(hw, hh);
+    for (const r of [S.vol, S.vol2]) r.setSize(Math.max(1, Math.round(w * 0.3)), Math.max(1, Math.round(h * 0.3)));
     aoMat.uniforms.uRes.value.set(hw, hh);
     dofMat.uniforms.uPx.value.set(1 / w, 1 / h);
-    dofMat.uniforms.uMax.value = S.cfg.dof ? Math.max(4, 11 * h / 1080) : 0;
+    dofMat.uniforms.uMax.value = Math.max(4, 9 * h / 1080);
+    if (S.scene.samples !== S.cfg.msaa) { S.scene.samples = S.cfg.msaa; S.scene.dispose(); }
     finalMat.uniforms.uRes.value.set(w, h);
     bloom.setSize(Math.round(w / 2), Math.round(h / 2));
   };
@@ -181,21 +189,22 @@ export function makePost(renderer, camera, sun) {
       aoMat.uniforms.uProj.value.copy(camera.projectionMatrix);
       pass(aoMat, S.ao); blur(S.ao, S.ao2, hw, hh);
     }
-    if (S.cfg.vol && sun.shadow.map) {
+    if (S.cfg.vol && far.mid) {
       const u = volMat.uniforms;
-      u.tShadow.value = sun.shadow.map.texture; u.uShadowMat.value.copy(sun.shadow.matrix);
+      u.tShadow.value = far.mid.texture; u.uShadowMat.value.copy(far.mid.matrix);
       u.tFar.value = far.texture; u.uFarMat.value.copy(far.matrix);
       u.uCamWorld.value.copy(camera.matrixWorld); u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
-      pass(volMat, S.vol); blur(S.vol, S.vol2, hw, hh);
+      pass(volMat, S.vol); blur(S.vol, S.vol2, S.vol.width, S.vol.height);
     }
-    compMat.uniforms.tScene.value = S.scene.texture;
-    compMat.uniforms.tAO.value = S.ao.texture; compMat.uniforms.uAO.value = S.cfg.ao ? 0.85 : 0;
-    compMat.uniforms.tVol.value = S.vol.texture; compMat.uniforms.uVol.value = S.cfg.vol ? 1 : 0;
-    pass(compMat, S.comp);
     // focus
     const [fa, fb] = flip ? [S.f1, S.f0] : [S.f0, S.f1]; flip = !flip;
     focusMat.uniforms.tPrev.value = fa.texture; focusMat.uniforms.uK.value = frames++ < 3 ? 1 : 1 - Math.exp(-dtSec * 3.0);
     pass(focusMat, fb);
+    compMat.uniforms.tScene.value = S.scene.texture; compMat.uniforms.tFocus.value = fb.texture;
+    compMat.uniforms.uAp.value = dofMat.uniforms.uAp.value; compMat.uniforms.uMax.value = dofMat.uniforms.uMax.value;
+    compMat.uniforms.tAO.value = S.ao.texture; compMat.uniforms.uAO.value = S.cfg.ao ? 0.85 : 0;
+    compMat.uniforms.tVol.value = S.vol.texture; compMat.uniforms.uVol.value = S.cfg.vol ? 1 : 0;
+    pass(compMat, S.comp);
     let out = S.comp;
     if (S.cfg.dof) {
       dofMat.uniforms.tIn.value = S.comp.texture; dofMat.uniforms.tFocus.value = fb.texture;
@@ -203,7 +212,8 @@ export function makePost(renderer, camera, sun) {
     }
     if (S.cfg.bloom) bloom.render(renderer, null, out, 0, false);
     finalMat.uniforms.tIn.value = out.texture; finalMat.uniforms.uTime.value = t;
-    pass(finalMat, null);
+    if (S.cfg.msaa) pass(finalMat, null);
+    else { pass(finalMat, S.ldr); fxaa.uniforms.tDiffuse.value = S.ldr.texture; pass(fxaa, null); }
   };
   S.u = { ao: aoMat.uniforms, vol: volMat.uniforms, comp: compMat.uniforms, focus: focusMat.uniforms, dof: dofMat.uniforms, final: finalMat.uniforms };
   return S;

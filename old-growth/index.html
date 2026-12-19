@@ -4256,7 +4256,7 @@ vec3 vor(vec2 p, vec2 per){
   }
   return vec3(sqrt(F1), sqrt(F2), id);
 }
-`,Yc="varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }";function Zc(i){let t=new jn,e=i.capabilities.getMaxAnisotropy(),n=(l,c)=>{let h=new me(l,l,{type:Je,depthBuffer:!1,generateMipmaps:!0,minFilter:cn,magFilter:nn,wrapS:qi,wrapT:qi,colorSpace:c?Pe:vn});return h.texture.anisotropy=e,h},s=()=>new Promise(l=>setTimeout(l,0));async function r(l,c,h){let f=h>=2048?8:h>=1024?2:1;i.setRenderTarget(c),i.setScissorTest(!0);for(let u=0;u<f;u++){let p=h/f;i.setScissor(0,u*p,h,p),t.material=l,t.render(i),f>1&&await s()}i.setScissorTest(!1),i.setRenderTarget(null)}async function o({size:l,surf:c,nstr:h=.01}){let f=new se({vertexShader:Yc,uniforms:{uMode:{value:0},uTexel:{value:1/l},uNStr:{value:h}},fragmentShader:`precision highp float; precision highp int;
+`,Yc="varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }";function Zc(i){let t=new jn,e=i.capabilities.getMaxAnisotropy(),n=(l,c)=>{let h=new me(l,l,{type:Je,depthBuffer:!1,generateMipmaps:!0,minFilter:cn,magFilter:nn,wrapS:qi,wrapT:qi,colorSpace:c?Pe:vn});return h.texture.anisotropy=e,h},s=()=>new Promise(l=>setTimeout(l,0));async function r(l,c){i.setRenderTarget(c),t.material=l,t.render(i),i.setRenderTarget(null),await s()}async function o({size:l,surf:c,nstr:h=.01}){let f=new se({vertexShader:Yc,uniforms:{uMode:{value:0},uTexel:{value:1/l},uNStr:{value:h}},fragmentShader:`precision highp float; precision highp int;
         uniform int uMode; uniform float uTexel; uniform float uNStr; varying vec2 vUv;
         ${qc}
         ${c}

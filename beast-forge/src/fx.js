@@ -59,7 +59,7 @@ export function makeFX(scene, fires) {
   scene.add(dust.points, flame.points, spark.points);
   const lights = [];
   fires.forEach((f, i) => {
-    if (i % 2) return;
+    return; // point lights removed: too costly per pixel on laptop GPUs; flames glow through bloom
     const L = new THREE.PointLight(0xff8a3c, 14, 20, 2); L.position.copy(f).multiplyScalar(0.88); L.position.y = f.y + 0.9; scene.add(L); lights.push(L);
   });
   const R = Math.random;

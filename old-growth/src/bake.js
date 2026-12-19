@@ -54,19 +54,13 @@ export function makeBaker(renderer) {
   };
   const yieldUI = () => new Promise((r) => setTimeout(r, 0));
 
-  async function run(mat, rt, size) {
-    const strips = size >= 2048 ? 8 : size >= 1024 ? 2 : 1;
+  // one full pass per map (scissored strips left seam rows on some GPUs)
+  async function run(mat, rt) {
     renderer.setRenderTarget(rt);
-    renderer.setScissorTest(true);
-    for (let s = 0; s < strips; s++) {
-      const h = size / strips;
-      renderer.setScissor(0, s * h, size, h);
-      quad.material = mat;
-      quad.render(renderer);
-      if (strips > 1) await yieldUI();
-    }
-    renderer.setScissorTest(false);
+    quad.material = mat;
+    quad.render(renderer);
     renderer.setRenderTarget(null);
+    await yieldUI();
   }
 
   // surf: GLSL defining void surf(vec2 uv, out vec3 alb, out float h, out float rough, out float ao)

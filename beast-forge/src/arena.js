@@ -30,21 +30,38 @@ export async function buildArena({ scene, T, atlases, density, progress }) {
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('aRiv', new THREE.BufferAttribute(riv, 1));
   tg.setIndex(new THREE.BufferAttribute(idx, 1)); tg.computeVertexNormals();
-  const terrain = new THREE.Mesh(tg, groundMaterial(T)); terrain.receiveShadow = true; scene.add(terrain);
+  const terrain = new THREE.Mesh(tg, groundMaterial(T)); terrain.receiveShadow = true; terrain.userData.cat = 'terrain'; scene.add(terrain);
 
   // sand floor
-  const floorG = new THREE.CircleGeometry(ARENA_R + 1.2, 128); floorG.rotateX(-Math.PI / 2);
-  const sandM = new THREE.MeshStandardMaterial({ map: T.sand.map, normalMap: T.sand.normalMap, roughnessMap: T.sand.ormMap, aoMap: T.sand.ormMap, normalScale: new THREE.Vector2(1.4, 1.4) });
+  const floorG = new THREE.PlaneGeometry((ARENA_R + 1.3) * 2, (ARENA_R + 1.3) * 2, 48, 48); floorG.rotateX(-Math.PI / 2);
+  const sandM = new THREE.MeshStandardMaterial({ map: T.sand.map, roughnessMap: T.sand.ormMap, aoMap: T.sand.ormMap });
   for (const tx of [T.sand.map, T.sand.normalMap, T.sand.ormMap]) tx.repeat.set(9, 9);
+  // the floor samples its textures away from the outermost texels (textureGrad keeps mipmaps seamless)
+  const SZ = (T.sand.map.image?.width || 2048).toFixed(1);
   patch(sandM, 'sand', {
     uniforms: { tMac: { value: T.macro } },
     vhead: 'varying vec3 vWP;',
     vert: { '#include <worldpos_vertex>': '#include <worldpos_vertex>\n vWP = (modelMatrix*vec4(transformed,1.0)).xyz;' },
-    fhead: 'varying vec3 vWP; uniform sampler2D tMac;',
-    frag: { '#include <map_fragment>': `#include <map_fragment>
+    fhead: `varying vec3 vWP; uniform sampler2D tMac; vec2 sUV, sGX, sGY;
+      vec4 sTex(sampler2D t, vec2 o){ return textureGrad(t, (fract(sUV + o)*(${SZ}-4.0)+2.0)/${SZ}, sGX, sGY); }`,
+    frag: {
+      '#include <map_fragment>': `
+      sUV = vMapUv; sGX = dFdx(vMapUv)*(${SZ}-4.0)/${SZ}; sGY = dFdy(vMapUv)*(${SZ}-4.0)/${SZ};
+      vec4 sCol = sTex(map, vec2(0.0));
+      diffuseColor *= sCol;
       { vec4 m = texture2D(tMac, vWP.xz/30.0); float r = length(vWP.xz);
+        if (r > ${(ARENA_R + 1.2).toFixed(2)}) discard;
         diffuseColor.rgb *= mix(0.82, 1.1, m.r) * mix(1.0, 0.72, smoothstep(${(ARENA_R - 2).toFixed(1)}, ${(ARENA_R + 0.8).toFixed(1)}, r));
-        diffuseColor.rgb *= 1.0 - 0.18*smoothstep(0.55,0.75,m.g); }` },
+        diffuseColor.rgb *= 1.0 - 0.18*smoothstep(0.55,0.75,m.g); }`,
+      '#include <roughnessmap_fragment>': 'vec4 sOrm = sTex(roughnessMap, vec2(0.0)); float roughnessFactor = sOrm.g;',
+      '#include <aomap_fragment>': 'reflectedLight.indirectDiffuse *= sOrm.r; reflectedLight.indirectSpecular *= sOrm.r;',
+      '#include <normal_fragment_maps>': `{
+        vec2 e = vec2(2.0/${SZ}, 0.0);
+        float h0 = sCol.a, hx = sTex(map, e.xy).a, hv = sTex(map, e.yx).a;
+        vec3 nW = normalize(vec3(-(hx - h0)*18.0, 1.0, (hv - h0)*18.0));
+        normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
+      }`,
+    },
   });
   const floor = new THREE.Mesh(floorG, sandM); floor.receiveShadow = true; floor.position.y = 0.002; scene.add(floor);
   A.floor = floor;
@@ -123,6 +140,7 @@ export async function buildArena({ scene, T, atlases, density, progress }) {
     b.customDepthMaterial = barkM.userData.depth; f.customDepthMaterial = leafD;
     b.castShadow = f.castShadow = l < 2; b.receiveShadow = f.receiveShadow = true;
     b.computeBoundingSphere(); f.computeBoundingSphere();
+    b.userData.cat = 'bark'; f.userData.cat = 'leaf';
     scene.add(b, f);
   }
 
@@ -154,7 +172,7 @@ export async function buildArena({ scene, T, atlases, density, progress }) {
     if (simplex(x * 0.08 + 40, z * 0.08) < 0.25) continue;
     wl[i % 3].push(compose(x, height(x, z) - 0.01, z, RG() * 6.28, RG.range(0.8, 1.3), RG.range(0.8, 1.3), normalAt(x, z, 0.3), 0.3));
   }
-  const layer1 = (im) => { if (im) im.layers.set(1); };
+  const layer1 = (im) => { if (im) { im.layers.set(1); im.userData.cat = 'cover'; } };
   tufts.forEach((g, i) => layer1(inst(g, grassM, gl[i], false)));
   ferns.forEach((g, i) => { const im = inst(g, fernM, fl[i], true); if (im) { im.customDepthMaterial = depthMat('fern', fernO, atlases.fern, 0.42); layer1(im); } });
   flw.forEach((g, i) => layer1(inst(g, flowerM, wl[i], false)));

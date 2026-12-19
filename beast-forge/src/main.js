@@ -6,9 +6,10 @@ import { makeBaker, SURF_FLOOR, SURF_MOSS, SURF_BARK, SURF_ROCK, SURF_PEBBLE, RA
 import { leafAtlas, fernTexture, flowerAtlas } from './canvasTex.js';
 import { buildArena } from './arena.js';
 import { makePost } from './post.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { makeFX } from './fx.js';
 import { makeAudio } from './audio.js';
-import { Beast, geoBody, geoHead, geoLeg } from './creature.js';
+import { Beast, geoBody, geoHead, geoLeg, makeMaterials } from './creature.js';
 import { PARTS, SLOTS, part, stats, bars, randomName, randomBuild, opponentBuild } from './parts.js';
 import { rng } from './noise.js';
 
@@ -32,15 +33,18 @@ window.claude?.hot?.snapshot?.(() => ({ S }));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
+if (S.qv !== 3) { S.quality = null; S.qv = 3; }
 if (params.get('q')) S.quality = params.get('q');
-if (!S.quality) S.quality = coarse ? 'balanced' : 'ultra';
-const DENSITY = +(params.get('density') || (coarse ? 0.5 : 1));
+if (!S.quality) { S.quality = coarse ? 'balanced' : 'high'; S.autoQ = true; }
+const DENSITY = +(params.get('density') || ({ ultra: 1, high: 0.8, balanced: 0.5 })[S.quality || (coarse ? 'balanced' : 'high')] || 0.8);
 const TEX = +(params.get('tex') || (coarse ? 1024 : 2048));
+// pixel budget (render pixels), not device pixel ratio, so a Retina laptop doesn't render 4.5M pixels
 const QUALITY = {
-  ultra: { pr: Math.min(devicePixelRatio, 2), shadow: 4096, vol: 44, shells: 16, ao: true },
-  high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, vol: 30, shells: 12, ao: true },
-  balanced: { pr: Math.min(devicePixelRatio, 1), shadow: 2048, vol: 18, shells: 6, ao: false },
+  ultra: { px: 2.6e6, msaa: 4, shadow: 2048, vol: 24, shells: 12, ao: true, dof: true },
+  high: { px: 1.6e6, msaa: 0, shadow: 2048, vol: 16, shells: 8, ao: true, dof: true },
+  balanced: { px: 1.1e6, msaa: 0, shadow: 1024, vol: 10, shells: 4, ao: false, dof: false },
 };
+const prFor = (q, k = 1) => Math.max(0.5, Math.min(devicePixelRatio, Math.sqrt((q.px * k) / (innerWidth * innerHeight))));
 const RANKS = [[0, 'Rookie'], [3, 'Brawler'], [8, 'Champion'], [15, 'Legend'], [25, 'Mythic']];
 const rankOf = (w) => RANKS.filter((r) => w >= r[0]).at(-1)[1];
 
@@ -49,8 +53,8 @@ async function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
   if (!renderer.capabilities.isWebGL2) throw new Error('This game needs WebGL2.');
   renderer.toneMapping = THREE.NoToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(QUALITY[S.quality].pr); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setPixelRatio(prFor(QUALITY[S.quality])); renderer.setSize(innerWidth, innerHeight, false);
   patchGlobalChunks();
   let step = 0; const steps = 14;
   const tick = (s) => { $('status').textContent = s; $('bar').style.width = Math.round((++step / steps) * 100) + '%'; console.log('[progress]', s); };
@@ -86,16 +90,16 @@ async function start() {
   const env = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(900); Object.assign(sky2.material.uniforms, THREE.UniformsUtils.clone(su)); sky2.material.uniforms.sunPosition.value.copy(SUN_DIR); env.add(sky2);
   env.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16, 0, Math.PI * 2, Math.PI / 2 - 0.05, Math.PI / 2 + 0.05), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.07, 0.07, 0.04), side: THREE.BackSide })));
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(env, 0, 0.1, 2000).texture; scene.environmentIntensity = 0.38;
+  const envTex = pmrem.fromScene(env, 0, 0.1, 2000).texture; // used only by the beasts (glossy eyes, horns, gold, obsidian)
   scene.fog = new THREE.FogExp2(new THREE.Color(0.2, 0.17, 0.15), 0.0075);
   const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.78, 0.52), 5.4);
   sun.castShadow = true; const q0 = QUALITY[S.quality];
   sun.shadow.mapSize.setScalar(q0.shadow);
-  const SB = 30; Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 300 });
-  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.03;
+  const SB = 8; Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 80 });
+  sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.06;
   sun.position.copy(SUN_DIR).multiplyScalar(150); sun.target.position.set(0, 0, 0);
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(new THREE.Color(0.6, 0.62, 0.7), new THREE.Color(0.25, 0.19, 0.12), 0.5));
+  scene.add(new THREE.HemisphereLight(new THREE.Color(0.62, 0.66, 0.74), new THREE.Color(0.3, 0.22, 0.13), 0.85));
 
   const arena = await buildArena({ scene, T, atlases, density: DENSITY, progress: tick });
   const fx = makeFX(scene, arena.fires);
@@ -110,13 +114,28 @@ async function start() {
   const white = new THREE.DataTexture(new Float32Array([1, 1, 1, 1]), 1, 1, THREE.RGBAFormat, THREE.FloatType); white.needsUpdate = true;
   U.tFar.value = white; sky.visible = false;
   renderer.setRenderTarget(farRT); renderer.render(scene, farCam); renderer.setRenderTarget(null);
-  sky.visible = true; U.tFar.value = farRT.depthTexture; U.uFarMat.value.copy(far.matrix);
+  // high-res static shadow for the arena and nearby forest (baked once: no per-frame tree shadow cost)
+  const MID = 4096, midRT = new THREE.WebGLRenderTarget(MID, MID, { depthTexture: new THREE.DepthTexture(MID, MID, THREE.FloatType) });
+  const midCam = new THREE.OrthographicCamera(-48, 48, 48, -48, 150, 450);
+  midCam.position.copy(SUN_DIR).multiplyScalar(300); midCam.lookAt(0, 0, 0); midCam.updateMatrixWorld(); midCam.updateProjectionMatrix();
+  far.mid = { texture: midRT.depthTexture, matrix: new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(midCam.projectionMatrix).multiply(midCam.matrixWorldInverse) };
+  U.tMid.value = white;
+  renderer.setRenderTarget(midRT); renderer.render(scene, midCam); renderer.setRenderTarget(null);
+  U.tFar.value = farRT.depthTexture; U.uFarMat.value.copy(far.matrix);
+  { // bake the sky once into a cube map: the per-pixel sky shader is costly on laptop GPUs
+    const cubeRT = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
+    const cs = new THREE.Scene(); const sky3 = new Sky(); sky3.scale.setScalar(500); Object.assign(sky3.material.uniforms, THREE.UniformsUtils.clone(su)); sky3.material.uniforms.sunPosition.value.copy(SUN_DIR); cs.add(sky3);
+    new THREE.CubeCamera(1, 1000, cubeRT).update(renderer, cs);
+    scene.remove(sky); scene.background = cubeRT.texture;
+  }
+  U.tMid.value = midRT.depthTexture; U.uMidMat.value.copy(far.mid.matrix);
+  scene.traverse((o) => { if (!o.isLight) o.castShadow = false; });
 
   // ---------- post ----------
   const post = makePost(renderer, camera, sun);
   post.u.comp.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.65);
   post.u.vol.uSun.value.copy(SUN_DIR); post.u.vol.uDensity.value = 0.014; post.u.vol.uMaxDist.value = 90;
-  post.u.final.uExp.value = 1.2; post.u.final.uCA.value = 0.004;
+  post.u.final.uExp.value = 1.2; post.u.final.uCA.value = 0.003;
   let dyn = 1; // dynamic resolution factor
   let offMode = 'garage';
   function setOffset() {
@@ -128,30 +147,39 @@ async function start() {
     camera.updateProjectionMatrix();
   }
   function resize() {
-    const pr = QUALITY[S.quality].pr * dyn;
+    const pr = prFor(QUALITY[S.quality], dyn);
     renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight; setOffset();
     post.setSize(Math.round(innerWidth * pr), Math.round(innerHeight * pr));
     fx.setPR(pr * innerHeight / 1080);
+    $('res').textContent = Math.round(innerWidth * pr) + 'x' + Math.round(innerHeight * pr);
+    post.u.final.uSharp.value = 0.25 + Math.max(0, Math.min(0.5, (devicePixelRatio / pr - 1) * 0.35));
   }
   let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(resize, 120); });
   function applyQuality(name) {
     S.quality = name; const q = QUALITY[name];
     if (sun.shadow.mapSize.x !== q.shadow) { sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.setScalar(q.shadow); }
-    post.u.vol.uSteps.value = q.vol; post.cfg.ao = q.ao; dyn = 1; resize();
+    post.u.vol.uSteps.value = q.vol; post.cfg.ao = q.ao; post.cfg.dof = q.dof; post.cfg.msaa = q.msaa; dyn = 1; resize();
     document.querySelectorAll('[data-q]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.q === name));
   }
   applyQuality(S.quality);
 
   // ---------- beasts ----------
   let player = null, enemy = null;
-  const makeBeast = (b) => { const x = new Beast(b, skinTex, { shells: QUALITY[S.quality].shells }); scene.add(x.root); return x; };
+  const makeBeast = (b) => { const x = new Beast(b, skinTex, { shells: QUALITY[S.quality].shells, env: envTex }); scene.add(x.root); return x; };
   const setPlayerBeast = () => { if (player) { scene.remove(player.root); player.dispose(); } player = makeBeast(S.build); player.root.position.set(0, 0, 0); };
   tick('Bringing your beast to life');
   setPlayerBeast();
   tick('Compiling shaders');
   camera.position.set(4, 2, 5); camera.lookAt(0, 1, 0);
+  // precompile every skin (and fur) so swapping parts or starting a fight never hitches
+  const pre = new THREE.Group();
+  { const g = new THREE.SphereGeometry(0.2, 8, 6); g.setAttribute('aRest', g.attributes.position.clone());
+    for (const sk of PARTS.skin) { const m = makeMaterials(sk.id, skinTex, envTex); const a = new THREE.Mesh(g, m.skin); a.castShadow = true; pre.add(a); if (m.furMat) pre.add(new THREE.InstancedMesh(g, m.furMat, 2)); pre.add(new THREE.Mesh(g, m.ivory), new THREE.Mesh(g, m.eye)); } }
+  pre.position.set(0, 0.5, 0); scene.add(pre);
   try { await renderer.compileAsync(scene, camera); } catch {}
+  post.render(scene, 0, 0.016, far);
+  scene.remove(pre);
   // warm every part's geometry in the background so swaps are instant
   const warm = [...PARTS.body.map((p) => () => geoBody(p.id)), ...PARTS.head.map((p) => () => geoHead(p.id)), ...PARTS.legs.map((p) => () => geoLeg(p.id))];
   const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 60));
@@ -385,6 +413,26 @@ async function start() {
     }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
+  // perf debug toggles (digits in garage): 1 leaves 2 bark 3 ground cover 4 post 5 volumetric 6 bloom 7 terrain 8 AO
+  const dbg = { leaf: true, bark: true, cover: true, post: true, vol: true, bloom: true, terrain: true };
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || mode !== 'garage') return;
+    const k = ({ Backslash: 'tex', Minus: 'midsh', Equal: 'dynsh', BracketLeft: 'floor', BracketRight: 'fmaps', Digit1: 'leaf', Digit2: 'bark', Digit3: 'cover', Digit4: 'post', Digit5: 'vol', Digit6: 'bloom', Digit7: 'terrain', Digit8: 'ao', Digit9: 'msaa', Digit0: 'dof' })[e.code];
+    if (!k) return;
+    dbg.on = true;
+    if (k === 'ao') { post.cfg.ao = !post.cfg.ao; }
+    else if (k === 'dynsh') { dbg.dynsh = !dbg.dynsh; sun.shadow.camera.far = dbg.dynsh ? 1.01 : 80; sun.shadow.camera.updateProjectionMatrix(); }
+    else if (k === 'floor') { arena.floor.visible = !arena.floor.visible; }
+    else if (k === 'fmaps') { dbg.fr = !dbg.fr; for (const t of [T.sand.map, T.sand.ormMap]) t.repeat.setScalar(dbg.fr ? 1 : 9); $('dbg').textContent = 'floor repeat ' + (dbg.fr ? 1 : 9); }
+    else if (k === 'tex') { dbg.tex = ((dbg.tex || 0) + 1) % 4; }
+    else if (k === 'midsh') { dbg.midsh = !dbg.midsh; U.tMid.value = dbg.midsh ? white : far.mid.texture; }
+    else if (k === 'msaa') { post.cfg.msaa = post.cfg.msaa ? 0 : 4; resize(); }
+    else if (k === 'dof') { dbg.nodof = !dbg.nodof; }
+    else dbg[k] = !dbg[k];
+    scene.traverse((o) => { if (o.userData.cat && dbg[o.userData.cat] !== undefined) o.visible = dbg[o.userData.cat]; });
+    post.cfg.vol = dbg.vol; post.cfg.bloom = dbg.bloom;
+    $('dbg').textContent = Object.entries(dbg).filter(([a, v]) => v === false).map(([a]) => 'no ' + a).join(', ') + (post.cfg.ao ? '' : ' no ao') + ' msaa' + post.cfg.msaa + (post.cfg.dof ? ' dof' : '');
+  });
   const joy = { x: 0, y: 0, id: null };
   const stick = $('stick'), knob = $('knob');
   stick.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; stick.setPointerCapture(e.pointerId); moveJoy(e); });
@@ -406,7 +454,7 @@ async function start() {
 
   // ---------- loop ----------
   const camPos = new THREE.Vector3(5, 2.5, 6), camLook = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
-  let last = performance.now(), running = true, raf = 0, ftAcc = 0, ftN = 0, idleT = 0;
+  let last = performance.now(), running = true, raf = 0, ftAcc = 0, ftN = 0, idleT = 0, perfT = 0; const fpsHist = [];
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { running = false; cancelAnimationFrame(raf); audio.pause(); }
     else if (!running) { running = true; last = performance.now(); audio.resume(); raf = requestAnimationFrame(frame); }
@@ -426,10 +474,10 @@ async function start() {
       idleT += rawDt;
       player.update(rawDt, 0); if (idleT > 6 + Math.random() * 4) { idleT = 0; player.bite(); }
       if (orbit.auto) orbit.yaw += rawDt * 0.12;
-      const sz = player.size, dist = (2.6 + sz * 1.7) * (innerWidth < innerHeight ? 1.75 : 1);
+      const sz = player.size, dist = (3.0 + sz * 2.2) * (innerWidth < innerHeight ? 1.75 : 1);
       tmp.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * dist, player.ride * 0.9 + Math.sin(orbit.pitch) * dist + 0.4, Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * dist);
       camPos.lerp(tmp, Math.min(1, rawDt * 3)); camLook.lerp(tmp2.set(0, player.ride * 0.85, 0.2), Math.min(1, rawDt * 3));
-      post.u.dof.uAp.value = 1.5;
+      post.u.dof.uAp.value = 1.1; post.cfg.dof = QUALITY[S.quality].dof && !dbg.nodof;
       tmp.copy(camLook).project(camera); post.u.focus.uFocusUV.value.set(tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5);
     } else if (F.on) {
       F.t += dt;
@@ -456,20 +504,29 @@ async function start() {
       if (F.state === 'ko') { F.slow = Math.min(1, F.slow + rawDt * 0.4); if (F.t > 2.6) endFight(!p.dead); }
       // camera: behind player, locked on opponent
       const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1;
-      const sz = p.beast.size, pf = innerWidth < innerHeight ? 1.55 : 1, back = (4.2 + sz * 2.2 + d * 0.25) * pf, up = (2.4 + sz * 1.6 + d * 0.12) * pf, side = (1.4 + sz * 1.1) / pf;
+      const sz = p.beast.size, pf = innerWidth < innerHeight ? 1.55 : 1, back = (3.4 + sz * 1.9 + d * 0.22) * pf, up = (1.8 + sz * 1.3 + d * 0.1) * pf, side = (1.2 + sz * 0.9) / pf;
       tmp.set(p.x - (dx / d) * back + (-dz / d) * side, up, p.z - (dz / d) * back + (dx / d) * side);
       if (F.state === 'vs') tmp.set(e.x + 2.2 + e.beast.size, 1.3 + e.beast.size * 0.7, e.z - 3.2 - e.beast.size * 1.6);
-      const rr = Math.hypot(tmp.x, tmp.z); if (rr > ARENA_R + 6) tmp.multiplyScalar((ARENA_R + 6) / rr);
+      const rr = Math.hypot(tmp.x, tmp.z); if (rr > ARENA_R - 0.8) { const k = (ARENA_R - 0.8) / rr; tmp.x *= k; tmp.z *= k; tmp.y += (rr - ARENA_R + 0.8) * 0.5; }
       camPos.lerp(tmp, Math.min(1, rawDt * (F.state === 'vs' ? 2 : 4)));
       if (F.state === 'vs') camLook.lerp(tmp2.set(e.x, e.beast.ride, e.z), Math.min(1, rawDt * 3));
       else camLook.lerp(tmp2.set(p.x + dx * 0.55, 0.9 + (p.beast.ride + e.beast.ride) * 0.35, p.z + dz * 0.55), Math.min(1, rawDt * 5));
-      post.u.dof.uAp.value = 0.45;
+      post.u.dof.uAp.value = 0.45; post.cfg.dof = false;
       tmp.set(p.x + dx * 0.5, 1, p.z + dz * 0.5).project(camera); post.u.focus.uFocusUV.value.set(tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5);
       // HUD
       $('php').style.width = (p.hp / p.st.health * 100).toFixed(1) + '%'; $('ehp').style.width = (e.hp / e.st.health * 100).toFixed(1) + '%';
       $('timer').textContent = Math.max(0, Math.ceil(F.time));
       [['b1', 'att', 0.8 / (p.st.bite * p.st.agility)], ['b2', 'charge', 4.2], ['b3', 'special', p.build.tail === 'stub' ? 4.5 : 3.5]].forEach(([id, k, mxv]) => $(id).style.setProperty('--cd', (p.cd[k] / mxv * 360).toFixed(0) + 'deg'));
       F.shake *= Math.exp(-rawDt * 6);
+    }
+    // tight dynamic shadow around the beasts only
+    {
+      let cx = 0, cz = 0, ext = 3 + (player ? player.size * 2 : 3);
+      if (F.on || mode === 'result') { cx = (F.p.x + F.e.x) / 2; cz = (F.p.z + F.e.z) / 2; ext = Math.hypot(F.p.x - F.e.x, F.p.z - F.e.z) / 2 + Math.max(F.p.beast.size, F.e.beast.size) * 2 + 1.5; }
+      ext = Math.ceil(ext);
+      const sc = sun.shadow.camera;
+      if (sc.right !== ext) { sc.left = sc.bottom = -ext; sc.right = sc.top = ext; sc.updateProjectionMatrix(); }
+      sun.target.position.set(cx, 0, cz); sun.position.set(cx, 0, cz).addScaledVector(SUN_DIR, 40); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     }
     // camera shake
     camera.position.copy(camPos);
@@ -485,20 +542,32 @@ async function start() {
     }
     fx.update(dt, U.uTime.value);
     if (!draw) return;
-    post.render(scene, U.uTime.value, rawDt, far);
+    if (dbg.tex) {
+      const tq = stepGame.tq || (stepGame.tq = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: null }, m: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv*2.0; gl_Position=vec4(position.xy,0.,1.); }',
+        fragmentShader: 'varying vec2 vUv; uniform sampler2D t; uniform int m; void main(){ vec4 c=texture(t,vUv); gl_FragColor = m==1 ? vec4(pow(c.rgb,vec3(1.0/2.2)),1.0) : m==2 ? vec4(vec3(c.a),1.0) : vec4(c.rgb,1.0); }' })));
+      tq.material.uniforms.t.value = dbg.tex === 3 ? T.sand.normalMap : T.sand.map; tq.material.uniforms.m.value = dbg.tex;
+      renderer.setRenderTarget(null); tq.render(renderer); return;
+    }
+    if (dbg.post) post.render(scene, U.uTime.value, rawDt, far);
+    else { renderer.setRenderTarget(null); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.render(scene, camera); renderer.toneMapping = THREE.NoToneMapping; }
     // dynamic resolution keeps it smooth
-    ftAcc += rawDt; ftN++;
-    if (ftAcc > 2) {
-      const ms = (ftAcc / ftN) * 1000; $('fps').textContent = Math.round(1000 / ms) + ' fps';
-      if (ms > 19 && dyn > 0.55) { dyn = Math.max(0.55, dyn - 0.1); resize(); }
-      else if (ms < 13.5 && dyn < 1) { dyn = Math.min(1, dyn + 0.05); resize(); }
+    ftAcc += rawDt; ftN++; perfT += rawDt;
+    if (ftAcc > 1) {
+      const fps = ftN / ftAcc; $('fps').textContent = Math.round(fps) + ' fps';
+      fpsHist.push(fps); if (fpsHist.length > 2) fpsHist.shift();
       ftAcc = 0; ftN = 0;
+      const avg = fpsHist.reduce((a, b) => a + b, 0) / fpsHist.length;
+      if (perfT > 3 && fpsHist.length === 2 && !dbg.on) {
+        if (S.autoQ && avg < 42 && S.quality !== 'balanced') { applyQuality(S.quality === 'ultra' ? 'high' : 'balanced'); setPlayerBeast(); fpsHist.length = 0; perfT = 0; toast('Picked ' + S.quality + ' quality for smooth play'); }
+        else if (avg < 55 && dyn > 0.5) { dyn = Math.max(0.5, dyn * (avg < 40 ? 0.75 : 0.88)); resize(); fpsHist.length = 0; perfT = 1; }
+        else if (avg > 59 && dyn < 1 && Math.min(...fpsHist) > 58) { dyn = Math.min(1, dyn * 1.1); resize(); fpsHist.length = 0; perfT = 0; }
+      }
     }
   }
   $('loader').classList.add('done'); setTimeout(() => ($('loader').hidden = true), 900);
   $('garage').hidden = false;
   raf = requestAnimationFrame(frame);
-  window.__game = { S, F, get player() { return player; }, rebuild(b) { S.build = b; setPlayerBeast(); }, startFight, camera, post, scene, act, keys,
+  window.__game = { T, S, F, get player() { return player; }, rebuild(b) { S.build = b; setPlayerBeast(); }, startFight, camera, post, scene, act, keys,
     advance(sec, fn) { cancelAnimationFrame(raf); running = false; let t = performance.now(); for (let i = 0; i < sec * 30; i++) { if (fn) fn(i); t += 33; stepGame(1 / 30, t, false); } post.render(scene, U.uTime.value, 1 / 30, far); } };
 }
 start().catch((e) => { console.error(e); $('status').textContent = 'Could not start: ' + e.message; toast('Could not start: ' + e.message, 9000); });

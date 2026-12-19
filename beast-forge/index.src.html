@@ -60,7 +60,7 @@ svg{width:18px;height:18px;vertical-align:-3px}
 .ab{--cd:0deg;position:relative;width:78px;height:78px;border-radius:50%;font-weight:800;font-size:14px;padding:0;background:radial-gradient(circle,rgba(30,40,32,.9) 60%,rgba(20,28,22,.9));overflow:hidden}
 .ab::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.62) var(--cd),transparent 0);pointer-events:none}
 #b1{width:96px;height:96px;grid-row:span 2;background:radial-gradient(circle,#b94a26 55%,#8e3519);font-size:16px}
-#keys{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);font-size:13px;color:var(--dim);text-shadow:0 1px 6px #000;max-width:60vw}
+#keys{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font-size:13px;color:var(--dim);text-shadow:0 1px 6px #000;max-width:60vw}
 #stick{position:absolute;left:max(24px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:130px;height:130px;border-radius:50%;background:rgba(0,0,0,.28);border:1px solid var(--line);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(241,232,214,.35)}
 #vs,#result{inset:0;display:grid;place-items:center;grid-auto-flow:column;gap:clamp(12px,4vw,48px);padding:max(5vw,16px);background:rgba(8,10,9,.35)}
@@ -74,15 +74,15 @@ svg{width:18px;height:18px;vertical-align:-3px}
 #result p{margin:6px 0;color:var(--dim);max-width:46ch}.rg{font-size:24px;color:var(--ink)!important}.rg svg{width:26px;height:26px}
 .rb{display:flex;gap:10px;justify-content:center;margin-top:14px}
 #pops{inset:0;pointer-events:none}#pops .pop{pointer-events:none}.pop{position:absolute;left:0;top:0;font-weight:900;font-size:22px;color:#fff3d6;text-shadow:0 2px 6px #000,0 0 12px rgba(214,88,47,.8)}.pop.big{font-size:32px;color:#ffd08a}
-#fps{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:6px;font-size:11px;color:var(--dim);z-index:4;opacity:.7}
-#toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 74px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;max-width:calc(100% - 32px);font-size:14px;text-align:center}
+#perf{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 4px);font-size:11px;color:var(--dim);z-index:4;opacity:.75;pointer-events:none}
+#toast{position:fixed;z-index:30;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 28px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;max-width:min(440px,calc(100% - 32px));font-size:14px}
 @media (max-width:760px){
   #panel{top:auto;left:0;width:100%;height:58vh;gap:8px;padding-top:12px;background:linear-gradient(180deg,transparent,rgba(10,14,11,.88) 10%)}
   #cards{grid-template-columns:1fr 1fr}
   #stats{grid-template-columns:1fr 1fr;gap:6px 12px;padding:8px 10px}.st{grid-template-columns:58px 1fr}.st b{display:none}
   .big{min-height:50px}.card .cs{display:none}.card{min-height:58px;padding:9px}
   .vsl,.vsr{width:42vw;padding:10px}#vs .st{display:none}#keys{display:none}
-  #toast{top:calc(env(safe-area-inset-top,0px) + 110px)}
+  #toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
 @media (prefers-reduced-motion:reduce){.shake{animation:none}#loader{transition:none}}
 </style>
@@ -113,7 +113,7 @@ svg{width:18px;height:18px;vertical-align:-3px}
 <div id="count" class="ov" hidden></div>
 <div id="result" class="ov" hidden></div>
 <div id="pops" class="ov"></div>
-<div id="fps"></div>
+<div id="perf"><span id="fps"></span> · <span id="res"></span> <span id="dbg"></span></div>
 <div id="toast" role="status" hidden></div>
 <script>/*BUNDLE*/</script>
 </body>

@@ -3,23 +3,23 @@ import * as THREE from 'three';
 import { SUN_DIR, RIVER_GLSL } from './world.js';
 
 export const U = {
-  uTime: { value: 0 }, uWind: { value: 1 }, tFar: { value: null }, uFarMat: { value: new THREE.Matrix4() },
+  uTime: { value: 0 }, uWind: { value: 1 }, tFar: { value: null }, uFarMat: { value: new THREE.Matrix4() }, tMid: { value: null }, uMidMat: { value: new THREE.Matrix4() },
 };
-const FAR_FN = `uniform sampler2D tFar; uniform mat4 uFarMat;
-float farSh(){
-  float m = 1.0;
-#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-  vec3 sc = vDirectionalShadowCoord[0].xyz / vDirectionalShadowCoord[0].w;
-  float e = max(abs(sc.x-0.5), abs(sc.y-0.5));
-  m = smoothstep(0.40, 0.48, e);
-#endif
-  if (m <= 0.0) return 1.0;
-  vec3 wp = cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition;
+const FAR_FN = `uniform sampler2D tFar, tMid; uniform mat4 uFarMat, uMidMat;
+float pcf2(sampler2D t, vec2 uv, float z, float tx){
+  vec2 g = uv/tx - 0.5; vec2 f = fract(g); vec2 b = (floor(g) + 0.5)*tx;
+  float a = step(z, texture2D(t, b).x), c = step(z, texture2D(t, b + vec2(tx,0.0)).x);
+  float d = step(z, texture2D(t, b + vec2(0.0,tx)).x), e = step(z, texture2D(t, b + vec2(tx,tx)).x);
+  return mix(mix(a,c,f.x), mix(d,e,f.x), f.y);
+}
+float farSh(vec3 nV){
+  vec3 nW = transpose(mat3(viewMatrix)) * nV;
+  vec3 wp = cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition + nW*0.05;
+  vec4 m = uMidMat * vec4(wp, 1.0);
+  if (m.x>0.001 && m.x<0.999 && m.y>0.001 && m.y<0.999 && m.z<1.0) return pcf2(tMid, m.xy, m.z - 0.0007, 1.0/4096.0);
   vec4 f = uFarMat * vec4(wp, 1.0);
   if (f.x<0.0||f.x>1.0||f.y<0.0||f.y>1.0||f.z>1.0) return 1.0;
-  float acc = 0.0;
-  for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) acc += step(f.z - 0.0012, texture2D(tFar, f.xy + vec2(i,j)*0.00035).x);
-  return mix(1.0, acc/9.0, m);
+  return pcf2(tFar, f.xy, f.z - 0.0012, 1.0/4096.0);
 }`;
 const RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
 const v3 = (v) => `vec3(${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)})`;
@@ -103,7 +103,7 @@ export const WIND = {
 // far shadow + translucency (light passing through thin foliage)
 function translucentLights(strength) {
   return THREE.ShaderChunk.lights_fragment_begin.replaceAll(RE,
-    `directLight.color *= farSh();
+    `directLight.color *= farSh(geometryNormal);
      ${RE}
      ${strength ? `{ float bt = pow(clamp(dot(geometryViewDir, -directLight.direction), 0.0, 1.0), 4.0);
        float wrap = clamp(dot(-geometryNormal, directLight.direction)*0.6+0.4, 0.0, 1.0);
@@ -117,7 +117,7 @@ export function patch(mat, key, o = {}) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = U.uTime; sh.uniforms.uWind = U.uWind;
     const lit = sh.fragmentShader.includes('#include <lights_fragment_begin>');
-    if (lit) { sh.uniforms.tFar = U.tFar; sh.uniforms.uFarMat = U.uFarMat; }
+    if (lit) { sh.uniforms.tFar = U.tFar; sh.uniforms.uFarMat = U.uFarMat; sh.uniforms.tMid = U.tMid; sh.uniforms.uMidMat = U.uMidMat; }
     Object.assign(sh.uniforms, o.uniforms || {});
     sh.vertexShader = 'uniform float uTime; uniform float uWind;\n' + (o.attrs || []).map((a) => `attribute float ${a};`).join('\n') + '\n' + (o.vhead || '') + '\n' + sh.vertexShader;
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', PROJECT(WIND[o.wind || 'none']));
@@ -168,11 +168,11 @@ export function groundMaterial(T) {
         float camD = length(cameraPosition - vWPos);
         vec4 mac = texture(tMacro, vWPos.xz/160.0);
         vec4 mac2 = texture(tMacro, vWPos.xz/21.0 + 0.37);
-        float pScale = 0.012 * (1.0 - smoothstep(6.0, 18.0, camD));
+        
         vec2 uvA = vWPos.xz/3.0;
         const mat2 RB = mat2(0.8,-0.6,0.6,0.8);
         vec2 uvB = RB*(vWPos.xz/3.0)*0.87 + vec2(0.31,0.71);
-        uvA = pom(tFloor, uvA, Vw, pScale);
+        
         vec4 fA = texture(tFloor, uvA), fB = texture(tFloor, uvB);
         float bw = smoothstep(0.35, 0.65, mac2.r);
         float ha = fA.a + (1.0-bw), hb = fB.a + bw; float hm = max(ha,hb)-0.15;

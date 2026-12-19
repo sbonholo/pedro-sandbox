@@ -21,7 +21,8 @@ Play: https://claude.ai/artifact/7W8KZ1XNUeMRs9ij6ikmFt
 Everything is generated on the device, no image or model files.
 - Beasts: signed-distance shapes turned into smooth meshes (marching cubes), a procedural skeleton with walk, gallop, bite, charge, tail spin and knock-out animation. Real fur using shell rendering. Skins: hide, wolf, tiger, leopard, zebra, croc scales, gold, lava obsidian.
 - Arena: GPU-baked sand, stone, moss and bark textures, mossy megaliths, fire braziers with flickering light, forest with a sun gap, volumetric sunbeams, SSAO, depth of field, bloom.
-- Smooth: automatic resolution scaling keeps the frame rate up.
+- Smooth: tested on an Apple M1 laptop at 60 fps. Speed comes from a pixel budget (not the full Retina resolution), FXAA instead of slow MSAA, a baked shadow map for the arena and forest (only the beasts cast live shadows), a baked sky, beast-only reflections, and automatic resolution scaling with sharpening.
+- Picks Balanced or High by itself on first run. The bottom-left corner shows fps and render size.
 
 ## Build
 ```

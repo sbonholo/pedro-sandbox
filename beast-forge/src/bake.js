@@ -54,19 +54,14 @@ export function makeBaker(renderer) {
   };
   const yieldUI = () => new Promise((r) => setTimeout(r, 0));
 
-  async function run(mat, rt, size) {
-    const strips = size >= 2048 ? 8 : size >= 1024 ? 2 : 1;
+  // one full pass per map. (Scissored strips left seam rows on some GPUs: three scales the
+  // scissor by the screen pixel ratio even when drawing into a render target.)
+  async function run(mat, rt) {
     renderer.setRenderTarget(rt);
-    renderer.setScissorTest(true);
-    for (let s = 0; s < strips; s++) {
-      const h = size / strips;
-      renderer.setScissor(0, s * h, size, h);
-      quad.material = mat;
-      quad.render(renderer);
-      if (strips > 1) await yieldUI();
-    }
-    renderer.setScissorTest(false);
+    quad.material = mat;
+    quad.render(renderer);
     renderer.setRenderTarget(null);
+    await yieldUI();
   }
 
   // surf: GLSL defining void surf(vec2 uv, out vec3 alb, out float h, out float rough, out float ao)
@@ -262,13 +257,13 @@ vec4 raw(vec2 uv){
 
 export const SURF_WRINKLE = /* glsl */`
 void surf(vec2 uv, out vec3 alb, out float h, out float rough, out float ao){
-  vec2 w = vec2(fbm(uv*4.0,vec2(4.0),3), fbm(uv*4.0+vec2(5.0),vec2(4.0),3))*0.35;
-  vec3 v = vor(uv*14.0+w*3.0, vec2(14.0));
-  float edge = 1.0-smoothstep(0.0,0.09,v.y-v.x);
-  vec3 v2 = vor(uv*38.0+w*5.0, vec2(38.0));
-  float edge2 = 1.0-smoothstep(0.0,0.08,v2.y-v2.x);
-  float pores = smoothstep(0.18,0.0,vor(uv*150.0,vec2(150.0)).x)*step(0.6,h1(floor(uv*150.0)));
-  h = 0.65 - edge*0.4 - edge2*0.15 + fbm(uv*30.0,vec2(30.0),4)*0.12 - pores*0.1;
+  vec2 w = vec2(fbm(uv*3.0,vec2(3.0),3), fbm(uv*3.0+vec2(5.0),vec2(3.0),3))*0.25;
+  float folds = 1.0-abs(gn((uv+w)*vec2(5.0,16.0), vec2(5.0,16.0)));
+  float folds2 = 1.0-abs(gn((uv+w*1.7)*vec2(13.0,5.0)+vec2(3.0), vec2(13.0,5.0)));
+  vec3 v2 = vor(uv*40.0+w*6.0, vec2(40.0));
+  float edge2 = 1.0-smoothstep(0.0,0.07,v2.y-v2.x);
+  float pores = smoothstep(0.16,0.0,vor(uv*160.0,vec2(160.0)).x)*step(0.55,h1(floor(uv*160.0)));
+  h = 0.5 - pow(folds,6.0)*0.25 - pow(folds2,8.0)*0.15 - edge2*0.07 + fbm(uv*28.0,vec2(28.0),4)*0.1 - pores*0.06;
   alb=vec3(0.5); rough=0.5; ao=1.0;
 }`;
 export const SURF_SCALES = /* glsl */`
@@ -288,15 +283,15 @@ vec4 raw(vec2 uv){
 export const SURF_SAND = /* glsl */`
 void surf(vec2 uv, out vec3 alb, out float h, out float rough, out float ao){
   float b = fbm(uv*6.0, vec2(6.0), 6);
-  float rip = sin((uv.x*40.0 + fbm(uv*3.0,vec2(3.0),3)*6.0))*0.5+0.5;
+  float rip = sin(uv.x*6.2831853*7.0 + fbm(uv*3.0,vec2(3.0),3)*6.0)*0.5+0.5;
   vec3 pv = vor(uv*55.0, vec2(55.0));
-  float peb = smoothstep(0.3,0.0,pv.x)*step(0.9,pv.z)*0.7;
+  float peb = 0.0;
   float grain = h1(floor(uv*1400.0));
   float scuff = smoothstep(0.1,0.35, fbm(uv*12.0+vec2(4.0),vec2(12.0),4));
   h = 0.35 + b*0.18 + rip*0.04*scuff + peb*0.3 + grain*0.03;
   vec3 c = mix(vec3(0.52,0.42,0.30), vec3(0.62,0.52,0.38), b+0.5);
   c = mix(c, vec3(0.40,0.31,0.22), (1.0-scuff)*0.45);
-  vec3 pc = peb>0.0 ? mix(vec3(0.45,0.43,0.40), vec3(0.6,0.55,0.48), fract(pv.z*13.0)) : c;
+  vec3 pc = peb>0.0 ? mix(vec3(0.33,0.30,0.27), vec3(0.42,0.38,0.32), fract(pv.z*13.0)) : c;
   c = mix(c, pc, smoothstep(0.0,0.2,peb));
   c *= 0.9 + grain*0.2;
   alb = srgb(c); rough = 0.92 - peb*0.25; ao = 0.5+0.5*smoothstep(0.1,0.6,h);
