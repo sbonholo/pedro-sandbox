@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedro · Old Growth</title>
+<meta name="claude:search" content="A real-time photorealistic 3D forest you can watch or walk through: ancient mossy oaks and beeches, ferns, wildflowers, mushrooms and a clear stream, with sunbeams cutting through the canopy. A cinematic camera glides along the riverbank, or you can drag to look and walk with WASD. Rendered in the browser with procedural textures, volumetric light, depth of field and reflections, like a next-gen game environment or nature walk.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#0c140e;--ink:#eef3e6;--dim:#b9c6ad;--panel:rgba(9,15,11,.62);--line:rgba(220,235,200,.16);--acc:#f2c46b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font:15px/1.45 "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#loader{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 90% at 70% 20%,#2a3a1c 0%,#101a10 55%,#070b07 100%);transition:opacity 1.1s ease;z-index:5;padding:max(5vw,16px)}
+#loader.done{opacity:0;pointer-events:none}
+.lb{width:min(560px,100%)}
+.lb h1{font-weight:600;font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;letter-spacing:-.01em}
+.lb p{margin:0 0 26px;color:var(--dim);font-size:16px;max-width:46ch}
+.track{height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#9bbf5a,var(--acc));transition:width .4s ease}
+#status{margin-top:12px;color:var(--dim);font-size:14px;min-height:1.4em}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.name{font-weight:600;font-size:17px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.name span{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+#fps{font-size:13px;color:var(--dim);text-shadow:0 1px 6px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.bot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px))}
+button{pointer-events:auto;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:rgba(242,196,107,.5)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:rgba(242,196,107,.18);border-color:rgba(242,196,107,.65)}
+.seg{display:flex;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:rgba(242,196,107,.2)}
+#hint{flex-basis:100%;order:-1;font-size:13px;color:var(--dim);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#walk{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 132px);width:76px;height:76px;border-radius:50%;z-index:4;font-weight:600}
+#showui{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 14px);z-index:4;opacity:.55}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:6;max-width:calc(100% - 32px);font-size:14px}
+@media (max-width:600px){.name span{display:none}.bot{gap:6px}button{padding:0 11px}}
+@media (prefers-reduced-motion:reduce){#loader,#bar{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D forest scene"></canvas>
+<div id="loader" role="status">
+  <div class="lb">
+    <h1>Old Growth</h1>
+    <p>Building an ancient forest from scratch: every texture, tree and leaf is generated on your device.</p>
+    <div class="track"><div id="bar"></div></div>
+    <div id="status">Starting</div>
+  </div>
+</div>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="name">Old Growth<span>Real-time forest</span></div>
+    <div id="fps"></div>
+  </div>
+  <div class="bot">
+    <div id="hint"></div>
+    <button id="mode" type="button" aria-pressed="false">Explore</button>
+    <div class="seg" role="group" aria-label="Quality">
+      <button type="button" data-q="ultra">Ultra</button><button type="button" data-q="high">High</button><button type="button" data-q="balanced">Balanced</button>
+    </div>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    <button id="hideui" type="button">Hide interface</button>
+  </div>
+</div>
+<button id="walk" type="button" hidden>Walk</button>
+<button id="showui" type="button" hidden>Show interface</button>
+<div id="toast" role="status" hidden></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
