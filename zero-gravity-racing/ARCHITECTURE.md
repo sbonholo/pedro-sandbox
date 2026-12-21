@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.5.0, 5 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.5.1, 21 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -44,6 +44,12 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.5.1: smoother, sharper, no zoom on phones
+
+- **No page zoom.** iPhones ignore the page's "no zoom" setting, so two fingers at once (steer and boost) zoomed the page. The zoom gesture is now cancelled in `main.js` (gesture events, two-finger moves, double taps), and the page styles block pinch and double-tap zoom everywhere (`touch-action`), while panels still scroll.
+- **Smooth motion.** The physics runs 120 steps a second, but ships were drawn at the last step, so they shook slightly when frames came unevenly. `sim.js` now keeps each racer's previous step and `viewOf()` in `main.js` draws ships and points the camera between the two. In a test with uneven frame times the shake in on-screen speed fell from 24% to 4%.
+- **Sharper on phones.** Phones start at full sharpness (the automatic resolution still steps down if a phone is slow, now to 60% at most), and when the graphics chip cannot smooth edges itself an FXAA pass removes jagged edges.
 
 ## Version 0.5.0: build your own track
 

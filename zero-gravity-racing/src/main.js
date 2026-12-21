@@ -22,12 +22,36 @@ import { Board, boardKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
   high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
 };
+// Edge smoothing (FXAA) for when the graphics chip cannot smooth edges itself (most phones): removes the
+// jagged stair-steps on the track edges and ship outlines for very little cost.
+const FXAA = {
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1 / 1024, 1 / 512) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;
+    void main(){
+      vec2 r = resolution; vec3 L = vec3(0.299, 0.587, 0.114);
+      vec3 nw = texture2D(tDiffuse, vUv + vec2(-1.0, -1.0) * r).rgb, ne = texture2D(tDiffuse, vUv + vec2(1.0, -1.0) * r).rgb;
+      vec3 sw = texture2D(tDiffuse, vUv + vec2(-1.0, 1.0) * r).rgb, se = texture2D(tDiffuse, vUv + vec2(1.0, 1.0) * r).rgb;
+      vec4 m4 = texture2D(tDiffuse, vUv); vec3 m = m4.rgb;
+      float lnw = dot(nw, L), lne = dot(ne, L), lsw = dot(sw, L), lse = dot(se, L), lm = dot(m, L);
+      float lmin = min(lm, min(min(lnw, lne), min(lsw, lse))), lmax = max(lm, max(max(lnw, lne), max(lsw, lse)));
+      vec2 dir = vec2(-((lnw + lne) - (lsw + lse)), (lnw + lsw) - (lne + lse));
+      float red = max((lnw + lne + lsw + lse) * 0.03125, 1.0 / 128.0);
+      float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+      dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * r;
+      vec3 a = 0.5 * (texture2D(tDiffuse, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tDiffuse, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+      vec3 b = a * 0.5 + 0.25 * (texture2D(tDiffuse, vUv - dir * 0.5).rgb + texture2D(tDiffuse, vUv + dir * 0.5).rgb);
+      float lb = dot(b, L);
+      gl_FragColor = vec4((lb < lmin || lb > lmax) ? a : b, m4.a);
+    }`,
+};
+let fxaaPass = null;
 const RadialBlur = {
   uniforms: { tDiffuse: { value: null }, uAmount: { value: 0 }, uCenter: { value: new THREE.Vector2(0.5, 0.4) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -43,7 +67,7 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less shake and no speed blur for players who ask for it
 const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
 // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
-const perf = { t: 0, frames: 0, scale: touchDevice ? 0.85 : 1, min: 0.55, lock: false, lastFps: 0, good: 0 };
+const perf = { t: 0, frames: 0, scale: 1, min: 0.6, lock: false, lastFps: 0, good: 0 };
 let builder;
 let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, quality, Q, sun, hemi;
 const board = new Board();
@@ -267,6 +291,12 @@ function buildComposer() {
   blurPass.enabled = false;
   composer.addPass(blurPass);
   composer.addPass(new OutputPass());
+  fxaaPass = null;
+  if (!samples) {
+    fxaaPass = new ShaderPass(FXAA);
+    fxaaPass.uniforms.resolution.value.set(1 / Math.max(size.x, 2), 1 / Math.max(size.y, 2));
+    composer.addPass(fxaaPass);
+  }
 }
 
 let vw = 0, vh = 0;
@@ -278,6 +308,7 @@ function resize() {
   renderer.setSize(w, h, false);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   if (composer) composer.setSize(size.x, size.y);
+  if (fxaaPass) fxaaPass.uniforms.resolution.value.set(1 / Math.max(size.x, 2), 1 / Math.max(size.y, 2));
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (hud) hud.fit();
 }
@@ -449,13 +480,22 @@ function sparkAt(r, type) {
 }
 
 // ---------- per-frame update ----------
+// Where to draw a racer: between its last two physics steps, so motion is smooth whatever the screen's refresh rate.
+function viewOf(r, live) {
+  const a = live && sim.alpha != null ? sim.alpha : 1;
+  if (r.ps == null || a >= 1) { r.rs = r.s; r.rd = r.d; r.rphi = r.phi; r.rvphi = r.vphi; return; }
+  r.rs = td.wrap(r.ps + td.delta(r.s, r.ps) * a);
+  r.rd = r.pd + (r.d - r.pd) * a;
+  r.rphi = r.pphi + (r.phi - r.pphi) * a;
+  r.rvphi = r.pvphi + (r.vphi - r.pvphi) * a;
+}
 function placeShip(i, r, dt, gasOn) {
   const ship = ships[i];
-  td.frame(r.s, P, T, R, N);
+  td.frame(r.rs, P, T, R, N);
   const hover = 0.95 + 0.06 * Math.sin(G.time * 3.1 + i * 1.7);
-  pos.copy(P).addScaledVector(R, r.d).addScaledVector(N, hover);
+  pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, hover);
   // The nose is drawn turned a bit further than the physics says, so a turn reads clearly on screen.
-  const yawShown = r.phi * 1.6 + (r.drifting ? r.slip * 0.7 : 0);
+  const yawShown = r.rphi * 1.6 + (r.drifting ? r.slip * 0.7 : 0);
   const c = Math.cos(yawShown), s = Math.sin(yawShown);
   fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
   right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
@@ -481,19 +521,19 @@ function placeShip(i, r, dt, gasOn) {
 
 function updateCamera(dt) {
   const p = sim.player;
-  td.frame(p.s, P, T, R, N);
+  td.frame(p.rs, P, T, R, N);
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45), portrait = camera.aspect < 1;
   let fov;
   if (cam.mode === 'chase') {
-    cam.d = damp(cam.d, p.d, 5.5, dt);
+    cam.d = damp(cam.d, p.rd, 5.5, dt);
     cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
-    cam.ang = damp(cam.ang, p.phi * 0.45 + p.vphi * 0.35, 4.5, dt);
+    cam.ang = damp(cam.ang, p.rphi * 0.45 + p.rvphi * 0.35, 4.5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
     const dist = 9.6 + 1.4 * sf + 2.8 * cam.bv + (portrait ? 3 : 0), height = 3.3 + 0.4 * sf + (portrait ? 0.8 : 0);
     const c = Math.cos(cam.ang), s = Math.sin(cam.ang);
     fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
     pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height).addScaledVector(fwd, -dist);
-    look.copy(P).addScaledVector(R, p.d).addScaledVector(N, 1.4).addScaledVector(fwd, 17);
+    look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 1.4).addScaledVector(fwd, 17);
     fov = (portrait ? 84 : 66) + 12 * Math.min(sf, 1) + 11 * cam.bv;
   } else {
     if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
@@ -575,6 +615,7 @@ function update(dt) {
   if (G.online && live) updateRemotes(dt, p);
   for (let k = 0; k < R_.length; k++) {
     const r = R_[k];
+    viewOf(r, live);
     const gasOn = sim.running ? r.ctl.gas : (r.isPlayer && G.state === 'countdown' ? inp.gas : false);
     placeShip(r.id, r, dt, gasOn);
   }
@@ -771,7 +812,7 @@ function setupOnline(go) {
   const me = friends.me(), p = sim.player;
   const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
   const g = td.grid(k);
-  p.dist = g.dist; p.s = td.wrap(g.dist); p.d = g.d; cam.d = p.d;
+  p.dist = g.dist; p.s = td.wrap(g.dist); p.d = g.d; p.ps = null; cam.d = p.d;
   let i = 1;
   for (const peer of go.order) {
     if (me && peer === me.peer) continue;
@@ -810,7 +851,7 @@ function updateRemotes(dt, p) {
     r.ddPrev = st.dd; r.dashT = Math.max(0, r.dashT - dt);
     r.fin = st.fin; r.lapDone = st.lap;
   }
-  for (const r of remotes.values()) if (r.present) placeShip(r.id, r, dt, true);
+  for (const r of remotes.values()) if (r.present) { viewOf(r, false); placeShip(r.id, r, dt, true); }
   // Send this player's state about 30 times a second.
   if (sendTick++ % 2 === 0) {
     const f = (p.boosting ? 1 : 0) | (p.drifting ? 2 : 0) | (p.padT > 0 ? 4 : 0) | (p.hitT > 0.3 ? 8 : 0);
@@ -868,5 +909,11 @@ function bindCanvas() {
   for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, () => { cam.drag = null; });
   addEventListener('keydown', () => audio.unlock(), { once: true });
 }
+
+// Two fingers on the screen at once (gas and steer, say) must never zoom the page. iPhones ignore the page's
+// "no zoom" setting, so the zoom gesture itself is cancelled here.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 boot().catch((e) => { console.error(e); fail('The game could not start. Reload the page to try again.'); });

@@ -31,14 +31,15 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; touch-action: pan-y; overscroll-behavior: none; }
 html { background: var(--ink); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body {
   margin: 0; background: var(--ink); color: var(--text); font: 600 15px/1.35 var(--display);
   overflow: hidden; position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: pan-y; }
+#hud, #hud *, #touch, #touch * { touch-action: none; }
 button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .num { font-variant-numeric: tabular-nums; }
 

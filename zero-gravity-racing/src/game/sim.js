@@ -99,8 +99,13 @@ export class Sim {
     if (input.dash) this.pendDash = input.dash;
     this.acc += dt;
     let nsub = 0;
-    while (this.acc >= H && nsub < 14) { this.sub(H, input); this.acc -= H; nsub++; }
+    while (this.acc >= H && nsub < 14) {
+      for (const r of this.racers) { r.ps = r.s; r.pd = r.d; r.pphi = r.phi; r.pvphi = r.vphi; }
+      this.sub(H, input); this.acc -= H; nsub++;
+    }
     if (nsub === 14) this.acc = 0;
+    // How far the clock is between the last two physics steps (0..1). The picture is drawn at that point.
+    this.alpha = Math.min(1, this.acc / H);
     this.standings();
   }
 
