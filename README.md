@@ -30,3 +30,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Empire of Ants (Roblox, Stage 6: bugs, rivals, flight season, ant hill, bigger backyard) | `empire-of-ants-roblox/` | Roblox Studio: open `dist/EmpireOfAnts.rbxlx` and press Play |
 | Old Growth (photoreal forest, AAA graphics challenge) | `old-growth/` | https://claude.ai/artifact/LxhE37WKuAPR9Qru2HpmWq |
 | Beast Forge (build-a-beast arena fighter) | `beast-forge/` | https://claude.ai/artifact/7W8KZ1XNUeMRs9ij6ikmFt |
+| Ink Boss (tattoo studio: design it, ink it, get paid) | `ink-boss/` | https://claude.ai/artifact/ARD5CYnortx9MViiZKYRgs |
