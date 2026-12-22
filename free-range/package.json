@@ -1,0 +1,1 @@
+{"name":"free-range","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"three":"0.170.0","@fontsource/bree-serif":"^5","@fontsource-variable/figtree":"^5"},"devDependencies":{"esbuild":"*"}}
