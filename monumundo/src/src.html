@@ -1,4 +1,4 @@
-<title>Pedro · Arranha-Céu</title>
+<title>Pedro · Monumundo</title>
 <meta name="claude:search" content="A 3D falling-piece puzzle about building the world's famous landmarks, in Portuguese and English. A crane lowers pieces into the outline of the Great Pyramid, Eiffel Tower, Taj Mahal, Empire State and eight more. Clean placements build a combo, misfits fill a rubble skip, coins buy upgrades. Similar in genre to Tetris. Jogo de construir prédios famosos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -26,7 +26,7 @@ svg{width:26px;height:26px;display:block}
 .go{background:var(--yel);font-size:25px;min-height:62px;box-shadow:0 5px 0 #b98508;display:flex;align-items:center;justify-content:center;gap:10px}.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b98508}.go:disabled{background:#d8cdb6;box-shadow:none;opacity:.7}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.row button,.sq{background:#eadfc8;display:grid;place-items:center;min-height:54px}.sq{width:46px;min-height:46px;background:var(--paper);box-shadow:0 3px 0 rgba(20,38,58,.28)}
 #purse{position:fixed;z-index:3;top:calc(var(--st) + 14px);right:max(16px,var(--sr));height:46px}
-#home{align-content:space-between;align-items:start}#home h1{font-size:clamp(46px,19vw,104px);white-space:nowrap;line-height:1.05}#home .tp{width:100%;display:flex;gap:8px}#home .ti{margin-top:4px}#home .card{align-self:end}#home>div:nth-child(2){flex:1}
+#home{align-content:space-between;align-items:start}#home h1{font-size:clamp(46px,19.4vw,104px);white-space:nowrap;line-height:1.05}#home .tp{width:100%;display:flex;gap:8px}#home .ti{margin-top:4px}#home .card{align-self:end}#home>div:nth-child(2){flex:1}
 .nmx{text-align:center}.nmx b{font-size:28px;line-height:1.05;display:block}.nmx span{font-size:17px;opacity:.8}
 .stars{display:flex;justify-content:center;gap:8px}.stars i,.st i{background:#d9ccb1;clip-path:polygon(50% 0,63% 34%,100% 37%,72% 60%,81% 97%,50% 77%,19% 97%,28% 60%,0 37%,37% 34%)}.stars i{width:58px;height:58px}.stars i.on{background:#f0a500;animation:pp .45s backwards}@keyframes pp{0%{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.25)}}
 #win .card,#lose .card{text-align:center}#win h2,#lose h2{font-size:38px}#wr{display:flex;justify-content:center;align-items:center;gap:20px;font-size:26px}
@@ -39,7 +39,7 @@ ol{list-style:none;margin:0;padding:0;width:100%;max-width:480px}li{display:grid
 @media(max-height:620px){#ctl button{height:48px}#home h1{font-size:44px}.stars i{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<canvas id="cv" aria-label="Arranha-Céu"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+<canvas id="cv" aria-label="Monumundo"></canvas><canvas id="ov" aria-hidden="true"></canvas>
 <div id="purse" class="pl"><span class="coin num" id="coinP"><span data-i="coin"></span><span id="c2"></span></span></div>
 <div id="hud" class="wrap" hidden>
  <div class="pl"><span class="coin num" id="coinH"><span data-i="coin"></span><span id="c1"></span></span></div>
