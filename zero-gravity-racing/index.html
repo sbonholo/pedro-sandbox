@@ -160,6 +160,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .boost-lbl { font-size: 10px; letter-spacing: .3em; color: var(--muted); }
 #msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .14em; white-space: nowrap; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
 #msg.show { opacity: 1; }
+.tut #msg { top: 44%; } /* first race: the tutorial bubble is above */
 #msg small { display: block; font-size: .5em; letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; white-space: normal; width: max-content; max-width: 90vw; margin-inline: auto; }
 #msg.warn { color: var(--amber); text-shadow: 0 0 22px rgba(255, 182, 39, .7), 0 2px 8px #000; }
 #msg.bad { color: var(--red); text-shadow: 0 0 22px rgba(255, 66, 87, .7), 0 2px 8px #000; }
@@ -344,7 +345,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
         <li>Race friends: press Race friends, make a race and send the code. Up to 10 players. In friend races the ships pass through each other.</li>
       </ul>
     </div>
-    <div class="actions"><button class="btn" data-close>Got it</button></div>
+    <div class="actions"><button class="btn" id="hTut" hidden>Show me</button><button class="btn" data-close>Got it</button></div>
   </div>
   <div class="card" id="pPause" hidden>
     <h2>PAUSED</h2>

@@ -153,7 +153,7 @@ Kit.init({key:'arranha.tutorial',lang:()=>lang,theme:{font:'"Barlow Condensed","
 const veteran=()=>!!(saved()||store.get('tut4')||store.get('rank3',[]).length||store.get('seen')||store.get('name'));
 function startTut(replay){mode='tut';show('game');
  const keys=!matchMedia('(pointer:coarse)').matches,at=()=>{const a=G?.a;if(!a)return null;const[x,y]=px(vis.x+a.s[0].length/2-4,vis.y-.6,F);return{x,y,w:0,h:0}},ready=()=>mode==='tut'&&!paused;
- const step=i=>({text:()=>{if(tut<i){tut=i;tutSet()}return t(keys?'tutk':'tut')[i]},done:()=>tut>i,at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:112,ready,wait:i===2?20:12});
+ const step=i=>({text:()=>{if(tut<i){tut=i;tutSet()}return t(keys?'tutk':'tut')[i]},done:()=>tut>i,at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:innerHeight<500?8:112,ready,wait:i===2?20:12});
  tut=-1;if(!Kit.run([0,1,2].map(step),{replay,onDone:goPlay})){tut=Kit.step()-1;tutSet()}} /* left for the menu halfway: go on from there */
 /* the ground floor with one gap, two bays wide, and a piece that fits it once it is turned */
 function tutSet(){tutN=0;const g=G=fresh();g.b=mkB(1,0);g.p=1;g.g=grid(g);drop=trans=rep=null;wait=0;glow=[];dirty=true;world.ground(2,false);cam.y=0;$('ban').classList.remove('on');

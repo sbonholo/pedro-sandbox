@@ -39,6 +39,8 @@ Press **Race friends**, then **Make a race**. You get a 5-letter code: send it t
 - Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.
 - Where the road splits, the left lane has boost pads and the right lane refills boost.
 
+The first race shows this in three steps. **How to play, Show me** plays them again.
+
 ## For the next session
 
 - Read `ARCHITECTURE.md` first. It lists every module and what is and is not built.

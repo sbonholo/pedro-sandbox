@@ -23,9 +23,12 @@ src/ships/ship.js       three ship designs built from code, flames, glow, soft s
 src/world/space.js      baked nebula sky (also used for reflections), stars, planets, asteroid fields
 src/world/rocks.js      asteroid shapes
 src/fx/fx.js            engine trails, sparks and fireworks, speed streaks
+src/ui/tutorial.js      the first race teaches itself in three steps: steer, boost, orange arrows (the store version has the same file)
+src/ui/tutorial-kit.js  draws the tutorial (shared file, do not edit here)
 src/ui/hud.js           race HUD, minimap, menu and the sheet with every panel
 vendor/                 Three.js r170, its post-processing add-ons, and the Oxanium font (no CDN at runtime)
 tools/sim-test.mjs      runs whole races in Node and checks nobody gets stuck
+tools/tutorial.test.mjs plays the tutorial in a real browser (runner: scripts/tutorial-test in sbonholo/formigo)
 tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 ```
 

@@ -20,6 +20,8 @@ import { load, store, addTime } from './core/save.js';
 import { Hud, LAP_CHOICES } from './ui/hud.js';
 import { Board, boardKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
+import './ui/tutorial-kit.js';
+import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
 const VERSION = '0.5.1';
@@ -69,7 +71,7 @@ const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, count
 // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
 const perf = { t: 0, frames: 0, scale: 1, min: 0.6, lock: false, lastFps: 0, good: 0 };
 let builder;
-let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, quality, Q, sun, hemi;
+let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, tutorial, quality, Q, sun, hemi;
 const board = new Board();
 const friends = new Friends();
 // Friend races: G.online is true during one; G.go is the host's start order; remotes are the other players' ships.
@@ -147,6 +149,7 @@ async function boot() {
     setSetting, setLook, sheetChanged,
   }, input, td, board, save);
   builder = new Builder({ click: () => { audio.unlock(); audio.sfx('click'); }, save: saveDesign, race: raceDesign, remove: removeDesign });
+  tutorial = initTutorial({ G, save, input, hud, startRace, click: () => audio.sfx('click'), sim: () => sim, td: () => td, camera: () => camera });
   input.onMenuKey = (k) => {
     if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
     if (k === 'confirm' && G.state === 'menu' && !hud.sheet) { audio.unlock(); startRace('race'); }
@@ -344,14 +347,14 @@ function startRace(mode, go) {
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
-  const tip = save.stats.races > 0 ? '' : hud.touch ? '<small>ARROWS STEER. ROLL HOPS SIDEWAYS. BOOST IS ON THE RIGHT.</small>' : '<small>A D STEER. SPACE = BOOST. SHIFT = DRIFT. Q E = ROLL.</small>';
   if (G.online) setupOnline(go);
-  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : (G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY') + tip, G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
+  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
   cam.d = sim.player.d; cam.ang = 0;
   setCam('chase');
   perf.t = 0; perf.frames = 0;
+  tutorial.start(mode);
 }
 function pause() {
   if (G.state !== 'race' && G.state !== 'countdown') return;
