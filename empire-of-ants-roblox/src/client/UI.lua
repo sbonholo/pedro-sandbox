@@ -247,8 +247,23 @@ local function buildHUD()
 	local row = new("Frame", { Parent = tut, LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, {
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	button({ Parent = row, Text = "Skip tutorial", TextSize = 14, Size = UDim2.fromOffset(130, 44), BackgroundColor3 = GREEN_DARK }, function()
+	row:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, 8)
+	refs.tutNext = button({ Parent = row, LayoutOrder = 1, Text = "Next", TextSize = 14, Size = UDim2.fromOffset(110, 44), BackgroundColor3 = GREEN_DARK, Visible = false }, function()
+		Net.get("Interact"):FireServer("Tutorial", "next")
+	end)
+	refs.tutSkip = button({ Parent = row, LayoutOrder = 2, Text = "Skip tutorial", TextSize = 14, Size = UDim2.fromOffset(150, 44), BackgroundColor3 = GREEN_DARK }, function()
 		Net.get("Interact"):FireServer("Tutorial", "skip")
+	end)
+	-- the mouse is locked while you play, so Skip and Next also have a key
+	UserInputService.InputBegan:Connect(function(input)
+		if not (state and state.tutorial) or UI.isMenuOpen() or UserInputService:GetFocusedTextBox() then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.K or input.KeyCode == Enum.KeyCode.ButtonL1 then
+			Net.get("Interact"):FireServer("Tutorial", "skip")
+		elseif state.tutorial.next and (input.KeyCode == Enum.KeyCode.N or input.KeyCode == Enum.KeyCode.ButtonR1) then
+			Net.get("Interact"):FireServer("Tutorial", "next")
+		end
 	end)
 
 	-- toasts
@@ -383,7 +398,11 @@ local function refreshTutorial(): boolean
 	refs.goalText.Text = "<b>" .. st.Title .. "</b>\n" .. st.Text
 	refs.tutBox.Visible = true
 	refs.tutBar.Size = UDim2.fromScale((t.step - 1) / t.count, 1)
-	local keys = UI.isTouch() and st.Touch or st.Keys
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local keys = UI.isTouch() and st.Touch or (pad and st.Pad) or st.Keys
+	refs.tutSkip.Text = UI.isTouch() and "Skip tutorial" or (pad and "Skip tutorial (L1)" or "Skip tutorial (K)")
+	refs.tutNext.Text = UI.isTouch() and "Next" or (pad and "Next (R1)" or "Next (N)")
+	refs.tutNext.Visible = t.next == true
 	refs.tutKeys.Text = keys or ""
 	refs.tutKeys.Visible = keys ~= nil
 	glow(st.Button)
@@ -899,7 +918,7 @@ local function renderColonyTab()
 				Net.get("Interact"):FireServer("Tutorial", "skip")
 			end)
 		else
-			text({ Parent = ts, Text = "Play the 10-step guide again. Steps you already did finish by themselves (rewards are only given once).", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
+			text({ Parent = ts, Text = "Play the 3-step guide again. Steps you already did finish by themselves (rewards are only given once).", TextColor3 = SUB, TextSize = 14, ZIndex = 12 })
 			button({ Parent = ts, Text = "Start tutorial", Size = UDim2.fromOffset(170, 44), ZIndex = 12 }, function()
 				Net.get("Interact"):FireServer("Tutorial", "restart")
 				closePanels()
@@ -1372,6 +1391,15 @@ function UI.applyLayout()
 	local left = cardW + 24
 	local middle = vp.X - left - toastW - 24
 	refs.help.Visible = not UI.isTouch()
+	if refs.touchMenu then
+		-- on a short screen (a phone) COLONY and MAP go in a row under the round
+		-- buttons: beside them they would cover DIG
+		local short = vp.Y < 600
+		refs.touchMenu:FindFirstChildOfClass("UIListLayout").FillDirection = short and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
+		refs.touchMenu.AnchorPoint = short and Vector2.new(1, 0) or Vector2.new(1, 0.5)
+		refs.touchMenu.Position = short and UDim2.new(1, -12, 1, -162) or UDim2.new(1, -12, 0.45, 0)
+		refs.touchMenu.Size = short and UDim2.fromOffset(138, 56) or UDim2.fromOffset(64, 140)
+	end
 	refs.toasts.AnchorPoint = Vector2.new(1, 0)
 	if middle >= 300 then
 		-- room between the card and the toasts

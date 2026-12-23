@@ -873,7 +873,9 @@ function Colony.checkObjectives(c)
 		changed = true
 	end
 	if changed then
-		G.toast(c.owner, "New goal: " .. OBJECTIVES[c.objective].text, "goal")
+		if not G.Tutorial.active(c) then -- one guide at a time
+			G.toast(c.owner, "New goal: " .. OBJECTIVES[c.objective].text, "goal")
+		end
 		c.dirty = true
 	end
 	Colony.updateLevel(c)

@@ -378,11 +378,12 @@ function UI.build(playerGui, touch)
 			end)
 			return b
 		end
-		hold("gas", "GAS", UDim2.new(1, -20, 1, -20), UDim2.fromOffset(96, 120), C.good:Lerp(C.bg, 0.4))
+		ui.gasBtn = hold("gas", "GAS", UDim2.new(1, -20, 1, -20), UDim2.fromOffset(96, 120), C.good:Lerp(C.bg, 0.4))
 		hold("brake", "BRAKE", UDim2.new(1, -126, 1, -20), UDim2.fromOffset(86, 70), C.bad:Lerp(C.bg, 0.4))
-		hold("hand", "HAND\nBRAKE", UDim2.new(1, -126, 1, -100), UDim2.fromOffset(86, 70), C.accent2:Lerp(C.bg, 0.4))
+		ui.handBtn = hold("hand", "HAND\nBRAKE", UDim2.new(1, -126, 1, -100), UDim2.fromOffset(86, 70), C.accent2:Lerp(C.bg, 0.4))
 		hold("kick", "CLUTCH", UDim2.new(1, -20, 1, -150), UDim2.fromOffset(96, 54), C.blue:Lerp(C.bg, 0.4))
-		ui.resetBtn = UI.button(tf, "RESET", function() if ui.onHud then ui.onHud("reset") end end, {AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 290), Size = UDim2.fromOffset(90, 44), TextSize = 13})
+		-- Beside the pause and camera buttons: lower down it covered GAS on a phone.
+		ui.resetBtn = UI.button(tf, "RESET", function() if ui.onHud then ui.onHud("reset") end end, {AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 107, 0, 10), Size = UDim2.fromOffset(82, 44), TextSize = 13})
 		-- On phones the speedometer and chain move up above the controls.
 		sp2.Position = UDim2.new(1, -240, 1, -150)
 		sp2.Size = UDim2.fromOffset(200, 110)

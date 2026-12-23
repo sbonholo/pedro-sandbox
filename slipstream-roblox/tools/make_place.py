@@ -52,10 +52,10 @@ with open(os.path.join(SRC, "shared", "MapData.lua"), "w", encoding="utf-8") as 
 
 shared = Node("Folder", "Slipstream").add(*[script("ModuleScript", n, read(f"shared/{n}.lua")) for n in
                                            ("Config", "CarSim", "DriftScore", "CarBuilder", "MapData")])
-client_mods = Node("Folder", "Client").add(*[script("ModuleScript", n, read(f"client/{n}.lua")) for n in ("UI", "Effects", "Audio")])
+client_mods = Node("Folder", "Client").add(*[script("ModuleScript", n, read(f"client/{n}.lua")) for n in ("UI", "Effects", "Audio", "Coach")])
 shared.add(client_mods)
 remotes = Node("Folder", "Remotes").add(*[Node("RemoteFunction", n) for n in ("GetProfile", "SpawnCar", "BuyCar", "SubmitResult", "GetBoard")],
-                                        *[Node("RemoteEvent", n) for n in ("SaveSettings", "SaveCustom", "Despawn", "Toast")])
+                                        *[Node("RemoteEvent", n) for n in ("SaveSettings", "SaveCustom", "Despawn", "Toast", "TutorialSeen")])
 
 workspace = Node("Workspace", "Workspace").add(Node("Folder", "Maps").add(circuit, city, touge), garage, Node("Folder", "Cars"))
 services = [

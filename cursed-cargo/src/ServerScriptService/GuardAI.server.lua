@@ -49,7 +49,7 @@ local function pickTarget()
 		local c = player.Character
 		local hum = c and c:FindFirstChildOfClass("Humanoid")
 		local r = c and c:FindFirstChild("HumanoidRootPart")
-		if hum and hum.Health > 0 and r and inside(r.Position) and (ignoreUntil[player] or 0) < os.clock() then
+		if hum and hum.Health > 0 and r and not player:GetAttribute("Learning") and inside(r.Position) and (ignoreUntil[player] or 0) < os.clock() then
 			local dist = (r.Position - root.Position).Magnitude
 			local noisy = (player:GetAttribute("NoiseUntil") or 0) > now()
 			local carrying = (player:GetAttribute("Carrying") or 0) > 0

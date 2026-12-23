@@ -68,4 +68,7 @@ Config.Guard = {
 
 Config.AutoSaveSeconds = 60
 
+-- The Guard leaves a brand-new player alone while they learn, for at most this many seconds.
+Config.LearningSeconds = 240
+
 return Config

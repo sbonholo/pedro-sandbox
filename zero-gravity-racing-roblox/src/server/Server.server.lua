@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local DSS = game:GetService("DataStoreService")
+local IS_STUDIO = game:GetService("RunService"):IsStudio()
 
 Players.CharacterAutoLoads = false
 
@@ -25,6 +26,7 @@ end
 local GetSave = remote("GetSave", "RemoteFunction")
 local SetSave = remote("SetSave")
 local LapTime = remote("LapTime")
+local TutorialSeen = remote("TutorialSeen")
 local GetBoard = remote("GetBoard", "RemoteFunction")
 local Lobby = remote("Lobby")
 local State = remote("State", "UnreliableRemoteEvent")
@@ -37,14 +39,16 @@ pcall(function() playerStore = DSS:GetDataStore("ZG_Player_v1") end)
 local saves, loaded, dirty = {}, {}, {}
 
 local function defaultSave()
-	return {settings = {track = 1, level = 2, laps = 2, paint = 1, engine = 1, autoGas = 0}, best = {}, wins = 0, races = 0}
+	return {settings = {track = 1, level = 2, laps = 2, paint = 1, engine = 1, autoGas = 0}, best = {}, wins = 0, races = 0, tut = false} -- tut: the tutorial was finished or skipped
 end
 
 local function load(plr)
 	local data
+	local failed = false
 	if playerStore then
 		local ok, res = pcall(function() return playerStore:GetAsync("u" .. plr.UserId) end)
 		if ok and type(res) == "table" then data = res end
+		failed = not ok
 	end
 	local d = defaultSave()
 	if data then
@@ -52,6 +56,10 @@ local function load(plr)
 		d.best = type(data.best) == "table" and data.best or {}
 		d.wins = tonumber(data.wins) or 0
 		d.races = tonumber(data.races) or 0
+		-- Any save from before the tutorial, or with a race in it, belongs to a player who knows the game.
+		d.tut = data.tut ~= false or d.races > 0 or next(d.best) ~= nil
+	elseif failed and not IS_STUDIO then
+		d.tut = true -- the save could not be read: this may be a returning player
 	end
 	saves[plr.UserId] = d
 	loaded[plr.UserId] = true
@@ -87,6 +95,13 @@ SetSave.OnServerEvent:Connect(function(plr, settings, result)
 		d.races += 1
 		if result.won == true then d.wins += 1 end
 	end
+	dirty[plr.UserId] = true
+end)
+
+TutorialSeen.OnServerEvent:Connect(function(plr)
+	local d = saves[plr.UserId]
+	if not d or d.tut then return end
+	d.tut = true
 	dirty[plr.UserId] = true
 end)
 

@@ -10,6 +10,9 @@ The Roblox version of Zero Gravity Racing. Same five tracks, same ship physics a
 ## Controls
 W gas, S brake, A/D steer, Space boost, Shift drift, Q/E barrel roll, R reset, P pause. Phones get on-screen buttons. Game controllers work.
 
+## First-play tutorial
+New players get 3 short steps: press RACE, fly and steer, boost. It moves on when they really do it; Skip (K, X on a controller, or the button), and a Next button if they get stuck. Finished or skipped is saved with the player (`tut`); older saves never see it. Play it again from HOW TO PLAY. Code: `src/client/Coach.lua` (the box) and the end of `Client.client.lua` (the steps).
+
 ## For the next session
 - Code: `src/shared` (Util, Tracks, TrackData, Sim: pure maths), `src/client` (World, Ships, Client), `src/server`.
 - Rebuild the place file: `python3 tools/make_place.py`.

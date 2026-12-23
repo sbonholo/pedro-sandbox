@@ -10,7 +10,8 @@
         "TrackData": { "$path": "src/shared/TrackData.lua" },
         "Sim": { "$path": "src/shared/Sim.lua" },
         "World": { "$path": "src/client/World.lua" },
-        "Ships": { "$path": "src/client/Ships.lua" }
+        "Ships": { "$path": "src/client/Ships.lua" },
+        "Coach": { "$path": "src/client/Coach.lua" }
       }
     },
     "ServerScriptService": {

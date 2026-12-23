@@ -16,6 +16,7 @@ Publish: File > Publish to Roblox, then File > Experience Settings > Security > 
 - **Time and weather**: day, golden hour, sunset, night; clear, cloudy, rain (wet shiny roads, less grip), fog; optional changing cycle.
 - **Camera**: chase, drift, close, wide, hood (C).
 - **Progression**: cash, XP and levels, cars and tracks unlock by level, 8 achievements, personal bests, a Drift Challenge leaderboard per track.
+- **Tutorial**: brand-new drivers get 3 short steps (PLAY > FREE ROAM > a track, drive and steer, hold the handbrake to drift). It moves on when they really do it; Skip (K, L1 or the button), and a Next button if they get stuck. Finished or skipped is saved in the profile (`tut`); older saves never see it. Play it again in Settings. Code: `src/client/Coach.lua` (the box) and the last part of `Client.client.lua` (the steps).
 - **Controls**: keyboard (WASD, Space handbrake, Shift clutch kick, C camera, R reset, P pause), gamepad, phone (steering pad, GAS, BRAKE, HANDBRAKE, CLUTCH).
 
 ## Sound

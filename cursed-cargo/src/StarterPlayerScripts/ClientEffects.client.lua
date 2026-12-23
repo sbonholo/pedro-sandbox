@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local CollectionService = game:GetService("CollectionService")
 
 local player = Players.LocalPlayer
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -107,10 +108,11 @@ task.spawn(function()
 end)
 
 -- ---------- Curse banner ----------
+local learning = false -- the tutorial box is in this place on the screen
 local function refreshBanner()
 	local text = player:GetAttribute("CurseText") or ""
 	local count = player:GetAttribute("Carrying") or 0
-	banner.Visible = count > 0
+	banner.Visible = count > 0 and not learning
 	bannerTitle.Text = string.format("CURSED CARGO x%d  ($%d)", count, player:GetAttribute("CarryValue") or 0)
 	bannerText.Text = text
 end
@@ -228,5 +230,104 @@ RunService:BindToRenderStep("CursedCamera", Enum.RenderPriority.Camera.Value + 1
 		cooldownLabel.Text = string.format("Baton ready in %.1f s", cooldownUntil - t)
 	elseif cooldownLabel.Text ~= "" then
 		cooldownLabel.Text = ""
+	end
+end)
+
+-- ---------- First-play tutorial: go to the warehouse, grab a package, bring it to your van ----------
+local function startTutorial()
+	local Coach = require(ReplicatedStorage:WaitForChild("Coach"))
+	local cash = player.leaderstats.Cash
+	local cashAtStart = cash.Value
+	local function root()
+		return player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	end
+	local function carrying() return (player:GetAttribute("Carrying") or 0) > 0 end
+	local function warehousePart(name)
+		local wh = workspace:FindFirstChild("Warehouse")
+		return wh and wh:FindFirstChild(name)
+	end
+	local function entrance()
+		local p = warehousePart("Entrance")
+		return (p and p.Position or Vector3.new(100, 0, 0)) + Vector3.new(0, 4, 0), "WAREHOUSE"
+	end
+	local function inWarehouse()
+		local r, bounds = root(), warehousePart("Bounds")
+		if not r then return false end
+		if not bounds then return r.Position.X > 102 end
+		local rel = bounds.CFrame:PointToObjectSpace(r.Position)
+		return math.abs(rel.X) < bounds.Size.X / 2 and math.abs(rel.Z) < bounds.Size.Z / 2
+	end
+	-- The closest package nobody holds, easy ones first.
+	local function package()
+		local r = root()
+		local best, bestScore
+		for _, pkg in ipairs(CollectionService:GetTagged("CursedPackage")) do
+			if r and pkg:IsA("BasePart") and pkg:IsDescendantOf(workspace) and (pkg:GetAttribute("Carrier") or 0) == 0 then
+				local score = (pkg.Position - r.Position).Magnitude + (pkg:GetAttribute("Tier") == "Common" and 0 or 1000)
+				if not bestScore or score < bestScore then best, bestScore = pkg, score end
+			end
+		end
+		if best then return best.Position, "GRAB THIS" end
+		return entrance()
+	end
+	local function van()
+		local bay = workspace:FindFirstChild("LoadingBay")
+		local plots = bay and bay:FindFirstChild("Plots")
+		for _, plot in ipairs(plots and plots:GetChildren() or {}) do
+			local zone = plot:GetAttribute("OwnerId") == player.UserId and plot:FindFirstChild("DepositZone")
+			if zone then return zone.Position + Vector3.new(0, 3, 0), "YOUR VAN" end
+		end
+		return nil
+	end
+	learning = true
+	Coach.start({
+		keys = {Enum.KeyCode.K, Enum.KeyCode.N}, padKeys = {Enum.KeyCode.DPadDown, Enum.KeyCode.DPadUp}, padNames = {"Skip (Down)", "Next (Up)"},
+		style = {bg = Color3.fromRGB(16, 18, 24), text = Color3.new(1, 1, 1), accent = Color3.fromRGB(110, 255, 150), onAccent = Color3.fromRGB(16, 18, 24),
+			button = Color3.fromRGB(50, 56, 70), fontBold = Enum.Font.GothamBold, corner = 12},
+		steps = {
+			{
+				say = {keys = "Follow the arrow to the warehouse. Hold Shift to run.", pad = "Follow the arrow to the warehouse. Hold the left stick in to run.",
+					touch = "Follow the arrow to the warehouse. Tap RUN to go faster."},
+				done = function() return inWarehouse() or carrying() end,
+				world = entrance,
+				wait = 40,
+			},
+			{
+				say = {keys = "Hold E to grab a cursed package.", pad = "Hold X to grab a cursed package.", touch = "Hold the button on a package to grab it."},
+				done = carrying,
+				world = package,
+				wait = 40,
+			},
+			{
+				say = function()
+					return carrying() and "Carry it to your van's glowing zone to get paid." or "You dropped it. Grab a package again."
+				end,
+				done = function() return cash.Value > cashAtStart end,
+				world = function()
+					if carrying() then return van() end
+					return package()
+				end,
+				wait = 60,
+			},
+		},
+		byeTitle = "YOU KNOW THE JOB!",
+		bye = "Deeper packages pay more. Watch out for the Guard!",
+		place = function(size)
+			-- On a phone it stays clear of the RUN button.
+			local w = touch and math.clamp(size.X - 448, math.min(300, size.X - 24), 460) or math.min(460, size.X - 24)
+			return (size.X - w) / 2, 70, w
+		end,
+		onEnd = function() Remotes.TutorialSeen:FireServer() end,
+		onClose = function()
+			learning = false
+			refreshBanner()
+		end,
+	})
+	refreshBanner()
+end
+task.spawn(function()
+	if player:WaitForChild("leaderstats", 60) and player:GetAttribute("Learning") then
+		player.leaderstats:WaitForChild("Cash", 10)
+		startTutorial()
 	end
 end)

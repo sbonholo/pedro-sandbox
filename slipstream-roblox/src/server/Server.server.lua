@@ -25,6 +25,7 @@ local function newProfile()
 		cash = Config.StartingCash, xp = 0, owned = {kitsune = true}, selected = "kitsune", custom = {},
 		settings = table.clone(Config.DefaultSettings), records = {}, achievements = {},
 		stats = {totalScore = 0, bestDrift = 0, races = 0, wins = 0, driveTime = 0},
+		tut = false, -- the tutorial was finished or skipped
 	}
 	return p
 end
@@ -59,19 +60,26 @@ local function cleanProfile(data)
 	if type(data.stats) == "table" then
 		for k in pairs(p.stats) do p.stats[k] = tonumber(data.stats[k]) or 0 end
 	end
+	-- Any save from before the tutorial, or with a run in it, belongs to a driver who knows the game.
+	p.tut = data.tut ~= false or p.stats.races > 0
 	return p
 end
 
 local function load(player)
 	local data
+	local failed = false
 	if store then
+		failed = true
 		for attempt = 1, 3 do
 			local ok, res = pcall(function() return store:GetAsync("p" .. player.UserId) end)
-			if ok then data = res break end
+			if ok then data = res failed = false break end
 			task.wait(attempt)
 		end
 	end
-	profiles[player.UserId] = cleanProfile(data)
+	local p = cleanProfile(data)
+	-- The save could not be read: this may be a returning driver, so no tutorial (Studio without data stores still shows it).
+	if failed and not game:GetService("RunService"):IsStudio() then p.tut = true end
+	profiles[player.UserId] = p
 end
 
 local function save(userId)
@@ -117,6 +125,13 @@ Remotes.SaveSettings.OnServerEvent:Connect(function(player, settings)
 			p.settings[k] = type(v) == "number" and math.clamp(settings[k], 0, 10) or settings[k]
 		end
 	end
+	touch(player)
+end)
+
+Remotes.TutorialSeen.OnServerEvent:Connect(function(player)
+	local p = profiles[player.UserId]
+	if not p or p.tut then return end
+	p.tut = true
 	touch(player)
 end)
 

@@ -107,5 +107,3 @@ ScriptContext.Error:Connect(function(message, trace, src)
 		UI.toast("Oops, something glitched. Keep playing; it should fix itself.", "warn")
 	end
 end)
-
-UI.toast("Welcome, Queen! Find a spot in your patch of the forest floor and hold F to dig.", "goal")

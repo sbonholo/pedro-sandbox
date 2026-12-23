@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX8C9BF3EAE9C04C5A857C37DC3CE8C339"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBX0A7FA4B1A50D44D6B7EBAEE02CBDE2E9"><Properties><string name="Name">Lighting</string><float name="ClockTime">0</float><bool name="GlobalShadows">false</bool></Properties></Item><Item class="Players" referent="RBX46F5187CD6734EA7B11A6151B53318E2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBXEC5AB12EFE1B485CA0552729B558BABA"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX2E6F5D88FAA94C4B97FC4113BB99F660"><Properties><string name="Name">ZG</string></Properties><Item class="ModuleScript" referent="RBXCE775CA5332A4AFC848B183A501585DA"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Small maths helpers shared by the server and the client.
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBXB5112827C74049618A6B0247C9765173"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBXAC3676A271E548BCA1104CA26320DCF7"><Properties><string name="Name">Lighting</string><float name="ClockTime">0</float><bool name="GlobalShadows">false</bool></Properties></Item><Item class="Players" referent="RBXF72E69E8B3D343FFBFA8B7489A9B0FF9"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX1A48ADB2C9434851A2187A4F17420126"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBXA730CE9419B24886ADF3ADC5DC3BAECB"><Properties><string name="Name">ZG</string></Properties><Item class="ModuleScript" referent="RBXA87DD704B9BB4E52AD7F3103B9FD4F37"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Small maths helpers shared by the server and the client.
 local U = {}
 
 U.TAU = math.pi * 2
@@ -45,7 +45,7 @@ function U.ordinal(n)
 end
 
 return U
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX229F5C2E2A144C15AB668E6A1F0BDA37"><Properties><string name="Name">Tracks</string><ProtectedString name="Source"><![CDATA[-- Every track: its shape (control points of a closed loop, in studs: x, height, z),
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8B6BA59666024402810B75E2AB8A2D1B"><Properties><string name="Name">Tracks</string><ProtectedString name="Source"><![CDATA[-- Every track: its shape (control points of a closed loop, in studs: x, height, z),
 -- the special sections on it, and the look of the space around it.
 -- Positions along a track are fractions of a lap (0..1). Tracks with auto = true get their pads,
 -- recharge strips, rocks, debris and energy curtains placed by autoFeatures() in TrackData.
@@ -202,7 +202,7 @@ function Tracks.index(id)
 end
 
 return Tracks
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX12450D5485554EAF9A35F7E2CC8AF874"><Properties><string name="Name">TrackData</string><ProtectedString name="Source"><![CDATA[-- The shape of a track as pure maths (no parts). Same method as the browser game's data.js.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXDBB6ABA6903A48B392D6DA0BC625CDF3"><Properties><string name="Name">TrackData</string><ProtectedString name="Source"><![CDATA[-- The shape of a track as pure maths (no parts). Same method as the browser game's data.js.
 -- A position on the track is (s, d): s = studs along the lap, d = studs to the right of the centre line.
 -- Arrays here are 0-based (index 0 .. n-1) to match the original code.
 local U = require(script.Parent.Util)
@@ -514,7 +514,7 @@ function TrackData.get(id)
 end
 
 return TrackData
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8DEDD1E443D1444C98DFEB0E78A6F6D5"><Properties><string name="Name">Sim</string><ProtectedString name="Source"><![CDATA[-- The race itself: ship physics, AI drivers, collisions, laps and positions.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXCC53451E11EA4F77BCE8E86BBDC64936"><Properties><string name="Name">Sim</string><ProtectedString name="Source"><![CDATA[-- The race itself: ship physics, AI drivers, collisions, laps and positions.
 -- Pure maths on track coordinates (s along, d across). A line-by-line port of the browser game's sim.js.
 local U = require(script.Parent.Util)
 local clamp, damp, lerp, smooth = U.clamp, U.damp, U.lerp, U.smooth
@@ -1077,7 +1077,7 @@ function Sim:ai(r)
 end
 
 return Sim
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX22EB2A87E9E84C43B9DFEB05B7C07A4F"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the track you see out of Roblox parts, plus the space around it, from TrackData.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXB2B3134419AA4401B3CAC1EBA06964DD"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the track you see out of Roblox parts, plus the space around it, from TrackData.
 -- Everything is made on this player's screen only (the server never builds tracks).
 local Lighting = game:GetService("Lighting")
 local U = require(script.Parent.Util)
@@ -1335,7 +1335,7 @@ function World.build(td, parent)
 end
 
 return World
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBXF0196526ECF34B51BC08383605B91121"><Properties><string name="Name">Ships</string><ProtectedString name="Source"><![CDATA[-- Rocket ships built from parts. Each ship faces -Z (forward) with its centre at the origin.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX17F73656F8104740B353E0C94AAA110C"><Properties><string name="Name">Ships</string><ProtectedString name="Source"><![CDATA[-- Rocket ships built from parts. Each ship faces -Z (forward) with its centre at the origin.
 local Ships = {}
 
 Ships.PAINTS = {
@@ -1465,12 +1465,235 @@ function Ships.place(ship, cf)
 end
 
 return Ships
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX05404352D1EF4100A5550817EA98C986"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0804F8421D1A4A3888DEB15ED7B81670"><Properties><string name="Name">ZeroGravityServer</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing server: saves each player's progress, keeps the best-lap leaderboard,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2F06CD1F405A4110969C8403E1A50AE7"><Properties><string name="Name">Coach</string><ProtectedString name="Source"><![CDATA[-- Coach: the first-play tutorial box. A few short steps that move on by themselves when the player really does
+-- the thing. It only adds a small box, a glowing ring and an arrow: it never takes over the controls or stops play.
+--
+-- Coach.start({
+--   steps = {{
+--     say = {keys = "...", pad = "...", touch = "..."},   (or a function(device) that returns the words)
+--     done = function(dt, device) return true end,        moves on when this is true
+--     show = function() return true end,                  optional: hide the box while this is false
+--     at = function(device) return button end,            optional: glowing ring on one or two buttons (a list)
+--     pick = true,                                        optional: on a controller, select the button from `at`
+--     world = function() return position, "label" end,    optional: bouncing arrow in the world
+--     wait = 25,                                          seconds until the Next button shows (never stuck)
+--   }},
+--   bye = "last words", style = {...}, ignoreInset = true, keys = {skip, next}, padKeys = {skip, next},
+--   padNames = {"Skip (...)", "Next (...)"}, onClose = function() end,
+--   place = function(screenSize, step, boxHeight, origin) return x, y, width end,
+--   onStep = function() end, onEnd = function(skipped) end,   (saves "seen": called once, on the last step or Skip)
+-- })
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+
+local Coach = {}
+
+-- What the player is using right now: "pad", "touch" or "keys".
+function Coach.device()
+	local last = UIS:GetLastInputType()
+	if last and last.Name:sub(1, 7) == "Gamepad" then return "pad" end
+	if UIS.TouchEnabled and not UIS.KeyboardEnabled then return "touch" end
+	return "keys"
+end
+
+local function new(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do o[k] = v end
+	o.Parent = parent
+	return o
+end
+
+function Coach.start(o)
+	local st = o.style
+	local steps = o.steps
+	local index, shownT, cheerT, ended, over = 1, 0, 0, false, false
+	local conns = {}
+	local arrow, picked
+
+	local gui = new("ScreenGui", {Name = "Coach", ResetOnSpawn = false, IgnoreGuiInset = o.ignoreInset == true, DisplayOrder = 50,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, Players.LocalPlayer:WaitForChild("PlayerGui"))
+	local full = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1}, gui)
+	local rings = {}
+	for i = 1, 2 do
+		local r = new("Frame", {BackgroundTransparency = 1, Visible = false}, full)
+		new("UICorner", {CornerRadius = UDim.new(0, st.corner + 4)}, r)
+		rings[i] = {frame = r, stroke = new("UIStroke", {Color = st.accent, Thickness = 4}, r)}
+	end
+	local box = new("Frame", {Name = "Box", BackgroundColor3 = st.bg, BackgroundTransparency = 0.08, BorderSizePixel = 0, Visible = false,
+		AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 2}, full)
+	new("UICorner", {CornerRadius = UDim.new(0, st.corner)}, box)
+	new("UIStroke", {Color = st.accent, Thickness = 2, Transparency = 0.15}, box)
+	new("UIPadding", {PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 10)}, box)
+	local head = new("TextLabel", {Name = "Head", BackgroundTransparency = 1, Font = st.fontBold, TextSize = 13, TextColor3 = st.accent, Text = "",
+		TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -10, 0, 16)}, box)
+	local words = new("TextLabel", {Name = "Words", BackgroundTransparency = 1, Font = st.fontBold, TextSize = 18, TextColor3 = st.text, Text = "",
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true,
+		Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, -96, 0, 40), AutomaticSize = Enum.AutomaticSize.Y}, box)
+	local function small(name, x)
+		local b = new("TextButton", {Name = name, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, x, 0, 6), Size = UDim2.fromOffset(82, 44),
+			BackgroundColor3 = st.button, Font = st.fontBold, TextSize = 14, TextColor3 = st.text, Text = name, AutoButtonColor = true, BorderSizePixel = 0}, box)
+		new("UICorner", {CornerRadius = UDim.new(0, math.max(4, st.corner - 4))}, b)
+		return b
+	end
+	local skipB, nextB = small("Skip", 0), small("Next", -90)
+	nextB.Visible = false
+	nextB.BackgroundColor3 = st.accent
+	nextB.TextColor3 = st.onAccent
+
+	local function unpick()
+		if picked and GuiService.SelectedObject == picked then GuiService.SelectedObject = nil end
+		picked = nil
+	end
+	local function setArrow(pos, label)
+		if not pos then
+			if arrow then arrow.part.Parent = nil end
+			return
+		end
+		if not arrow then
+			local part = new("Part", {Name = "CoachArrow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(1, 1, 1)}, nil)
+			local bb = new("BillboardGui", {Size = UDim2.fromOffset(180, 86), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 5000}, part)
+			local t = new("TextLabel", {BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 24), Font = st.fontBold, TextSize = 18, TextColor3 = st.accent, TextStrokeTransparency = 0.2, Text = ""}, bb)
+			new("TextLabel", {BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 60), Font = Enum.Font.Arial, TextSize = 52, TextColor3 = st.accent, TextStrokeTransparency = 0.2, Text = "\u{25BC}"}, bb)
+			arrow = {part = part, bb = bb, text = t}
+		end
+		arrow.part.Position = pos
+		arrow.text.Text = label or ""
+		arrow.bb.StudsOffset = Vector3.new(0, 6 + math.sin(os.clock() * 4) * 0.8, 0)
+		arrow.part.Parent = workspace.CurrentCamera
+	end
+
+	local function close()
+		if over then return end
+		over = true
+		unpick()
+		for _, c in ipairs(conns) do c:Disconnect() end
+		if arrow then arrow.part:Destroy() end
+		gui:Destroy()
+		if o.onClose then o.onClose() end
+	end
+	local function finish(skipped)
+		if ended then return end
+		ended = true
+		if o.onEnd then o.onEnd(skipped) end
+	end
+	local function skip()
+		if over then return end
+		finish(true)
+		close()
+	end
+	-- Goes to the next step. The last one saves at once, then says goodbye for a moment.
+	local function advance(cheer)
+		if over or ended or cheerT > 0 then return end
+		unpick()
+		if index >= #steps then
+			finish(false)
+			cheerT = 3
+			return
+		end
+		if cheer and o.onStep then o.onStep() end
+		cheerT = cheer and 0.8 or 0.01
+	end
+	table.insert(conns, skipB.Activated:Connect(skip))
+	table.insert(conns, nextB.Activated:Connect(function() advance(false) end))
+	table.insert(conns, UIS.InputBegan:Connect(function(io)
+		if UIS:GetFocusedTextBox() or not box.Visible then return end
+		if io.KeyCode == o.keys[1] or io.KeyCode == o.padKeys[1] then skip()
+		elseif (io.KeyCode == o.keys[2] or io.KeyCode == o.padKeys[2]) and nextB.Visible then advance(false) end
+	end))
+
+	local function tick(dt)
+		local step = steps[index]
+		local dev = Coach.device()
+		if cheerT > 0 then
+			cheerT -= dt
+			if cheerT <= 0 then
+				if ended then close() return end
+				index += 1
+				shownT = 0
+				step = steps[index]
+			end
+		elseif step.done(dt, dev) then
+			advance(true)
+		end
+		local cheering = cheerT > 0
+		local visible = not step.show or step.show() == true
+		box.Visible = visible
+		if visible then
+			if not cheering then shownT += dt end
+			if ended then
+				head.Text = o.byeTitle or "YOU ARE READY!"
+				words.Text = o.bye
+			else
+				head.Text = cheering and "NICE!" or string.format("TUTORIAL  %d OF %d", index, #steps)
+				if not cheering then words.Text = type(step.say) == "function" and step.say(dev) or step.say[dev] end
+			end
+			nextB.Visible = not cheering and shownT >= (step.wait or 25)
+			skipB.Visible = not ended
+			skipB.Text = dev == "keys" and "Skip (" .. o.keys[1].Name .. ")" or (dev == "pad" and o.padNames[1] or "Skip")
+			nextB.Text = dev == "keys" and "Next (" .. o.keys[2].Name .. ")" or (dev == "pad" and o.padNames[2] or "Next")
+			local size = full.AbsoluteSize
+			local x, y, w = o.place(size, step, box.AbsoluteSize.Y, full.AbsolutePosition)
+			box.Position = UDim2.fromOffset(x, y)
+			box.Size = UDim2.fromOffset(w, 0)
+			words.Size = UDim2.new(1, ended and -4 or (nextB.Visible and -184 or -94), 0, 28)
+		end
+		-- Ring on the buttons.
+		local targets = {}
+		if visible and not cheering and step.at then
+			local t = step.at(dev)
+			if typeof(t) == "Instance" then targets = {t} elseif t then targets = t end
+		end
+		for i, r in ipairs(rings) do
+			local t = targets[i]
+			r.frame.Visible = t ~= nil
+			if t then
+				local p = t.AbsolutePosition - full.AbsolutePosition
+				r.frame.Position = UDim2.fromOffset(p.X - 5, p.Y - 5)
+				r.frame.Size = UDim2.fromOffset(t.AbsoluteSize.X + 10, t.AbsoluteSize.Y + 10)
+				r.stroke.Transparency = 0.3 + 0.3 * math.sin(os.clock() * 6)
+			end
+		end
+		if step.pick and dev == "pad" and targets[1] and targets[1] ~= picked then
+			picked = targets[1]
+			GuiService.SelectedObject = picked
+		elseif picked and not targets[1] then
+			unpick()
+		end
+		-- Arrow in the world.
+		if visible and not cheering and step.world then setArrow(step.world()) else setArrow(nil) end
+	end
+
+	table.insert(conns, RunService.Heartbeat:Connect(function(dt)
+		if over then return end
+		local ok, err = pcall(tick, dt)
+		if not ok then
+			-- A tutorial must never break the game: if anything goes wrong it just leaves.
+			warn("Tutorial closed: " .. tostring(err))
+			close()
+		end
+	end))
+	return {stop = close, active = function() return not over end}
+end
+
+-- A place to the right of a button, or nil when there is no room there.
+function Coach.beside(target, size, width, height, origin)
+	if not target then return nil end
+	local p, s = target.AbsolutePosition - origin, target.AbsoluteSize
+	local y = math.clamp(p.Y + s.Y / 2 - height / 2, 8, math.max(8, size.Y - height - 8))
+	if size.X - (p.X + s.X) >= width + 40 then return p.X + s.X + 28, y, width end
+	return nil
+end
+
+return Coach
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBXB24730B15C574DFEB15A77ECAFC1EF7E"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX5C8BA13D2454464CA2A34781EE834758"><Properties><string name="Name">ZeroGravityServer</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing server: saves each player's progress, keeps the best-lap leaderboard,
 -- and runs "race everyone here" (up to 10 players in this server race each other).
 -- Every player's own ship is driven on their own screen; the server passes positions around.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local DSS = game:GetService("DataStoreService")
+local IS_STUDIO = game:GetService("RunService"):IsStudio()
 
 Players.CharacterAutoLoads = false
 
@@ -1492,6 +1715,7 @@ end
 local GetSave = remote("GetSave", "RemoteFunction")
 local SetSave = remote("SetSave")
 local LapTime = remote("LapTime")
+local TutorialSeen = remote("TutorialSeen")
 local GetBoard = remote("GetBoard", "RemoteFunction")
 local Lobby = remote("Lobby")
 local State = remote("State", "UnreliableRemoteEvent")
@@ -1504,14 +1728,16 @@ pcall(function() playerStore = DSS:GetDataStore("ZG_Player_v1") end)
 local saves, loaded, dirty = {}, {}, {}
 
 local function defaultSave()
-	return {settings = {track = 1, level = 2, laps = 2, paint = 1, engine = 1, autoGas = 0}, best = {}, wins = 0, races = 0}
+	return {settings = {track = 1, level = 2, laps = 2, paint = 1, engine = 1, autoGas = 0}, best = {}, wins = 0, races = 0, tut = false} -- tut: the tutorial was finished or skipped
 end
 
 local function load(plr)
 	local data
+	local failed = false
 	if playerStore then
 		local ok, res = pcall(function() return playerStore:GetAsync("u" .. plr.UserId) end)
 		if ok and type(res) == "table" then data = res end
+		failed = not ok
 	end
 	local d = defaultSave()
 	if data then
@@ -1519,6 +1745,10 @@ local function load(plr)
 		d.best = type(data.best) == "table" and data.best or {}
 		d.wins = tonumber(data.wins) or 0
 		d.races = tonumber(data.races) or 0
+		-- Any save from before the tutorial, or with a race in it, belongs to a player who knows the game.
+		d.tut = data.tut ~= false or d.races > 0 or next(d.best) ~= nil
+	elseif failed and not IS_STUDIO then
+		d.tut = true -- the save could not be read: this may be a returning player
 	end
 	saves[plr.UserId] = d
 	loaded[plr.UserId] = true
@@ -1554,6 +1784,13 @@ SetSave.OnServerEvent:Connect(function(plr, settings, result)
 		d.races += 1
 		if result.won == true then d.wins += 1 end
 	end
+	dirty[plr.UserId] = true
+end)
+
+TutorialSeen.OnServerEvent:Connect(function(plr)
+	local d = saves[plr.UserId]
+	if not d or d.tut then return end
+	d.tut = true
 	dirty[plr.UserId] = true
 end)
 
@@ -1788,7 +2025,7 @@ end)
 game:BindToClose(function()
 	for id in pairs(dirty) do store(id) end
 end)
-]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX52854797616C44118BCE86A41E99AB05"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBXD2E308C64932434C8DE5055A22274ED0"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX657E6AE11B16467A911B4AA4B17F4526"><Properties><string name="Name">ZeroGravityClient</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing: everything on the player's screen. Menu, race, camera, controls, HUD.
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBXB8B4ECA5088E430FA45281FA548118F1"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX0F2901505D19477AA24BC85171B2F2E4"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBXD0E26004A6624D42AC336DCCA924FA7E"><Properties><string name="Name">ZeroGravityClient</string><ProtectedString name="Source"><![CDATA[-- Zero Gravity Racing: everything on the player's screen. Menu, race, camera, controls, HUD.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -1823,7 +2060,7 @@ pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) en
 local camera = workspace.CurrentCamera
 
 -- Defined further down.
-local refreshMenu, loadTrack, startRace, showPanel, openBoard, toMenu, togglePause, loadBoard, boardBack
+local refreshMenu, loadTrack, startRace, showPanel, openBoard, toMenu, togglePause, loadBoard, boardBack, startTutorial
 local G
 
 -- ---------- Saved progress ----------
@@ -1836,6 +2073,7 @@ task.spawn(function()
 		save = res
 		settings = save.settings
 		if refreshMenu then refreshMenu() end
+		if startTutorial and save.tut == false then startTutorial() end
 	end
 end)
 local function changed()
@@ -1986,7 +2224,7 @@ stepper("ENGINE GLOW", function() return Ships.ENGINES[settings.engine].name end
 stepper("GAS", function() return (touch or settings.autoGas == 1) and "Automatic" or "Hold W" end, function() settings.autoGas = 1 - settings.autoGas changed() refreshMenu() end, menuList)
 local bestLine = text("", 14, menuList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.amber, Size = UDim2.new(1, 0, 0, 20)})
 
-button("RACE", menuList, function() startRace("race") end, {LayoutOrder = o(), BackgroundColor3 = Color3.fromRGB(20, 110, 200), TextSize = 22, Size = UDim2.new(1, 0, 0, 58)})
+local raceBtn = button("RACE", menuList, function() startRace("race") end, {LayoutOrder = o(), BackgroundColor3 = Color3.fromRGB(20, 110, 200), TextSize = 22, Size = UDim2.new(1, 0, 0, 58)})
 button("TIME TRIAL", menuList, function() startRace("trial") end, {LayoutOrder = o()})
 local hostBtn = button("RACE EVERYONE HERE", menuList, function()
 	Net.Lobby:FireServer("host", Tracks.list[settings.track].id, LAPS[settings.laps])
@@ -2027,6 +2265,7 @@ local helpText = touch and
 text(helpText, 16, helpList, {LayoutOrder = o(), Font = FONT, Size = UDim2.new(1, 0, 0, 110), TextXAlignment = Enum.TextXAlignment.Left})
 text("Orange arrows are boost pads. Blue strips refill your boost. Hold DRIFT through a turn until the sparks come, then let go for a free boost. Red rocks, glowing orange debris and pink energy curtains slow you down. Where the road splits, the left lane has boost pads and the right lane refills boost.", 15, helpList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.dim, Size = UDim2.new(1, 0, 0, 130), TextXAlignment = Enum.TextXAlignment.Left})
 text("RACE EVERYONE HERE: everyone in this Roblox server can press JOIN. Up to 10 racers. Invite friends with Roblox's Invite button, or they join you from your profile.", 15, helpList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.dim, Size = UDim2.new(1, 0, 0, 80), TextXAlignment = Enum.TextXAlignment.Left})
+button("PLAY THE TUTORIAL", helpList, function() showPanel("menu") startTutorial() end, {LayoutOrder = o()})
 button("BACK", helpList, function() showPanel("menu") end, {LayoutOrder = o()})
 
 -- ---------- Leaderboard ----------
@@ -2148,11 +2387,12 @@ UIS.TouchEnded:Connect(function(io)
 	if name then tc[name] = false end
 	held[io] = nil
 end)
-hold("steerL", "<", {Position = UDim2.new(0, 16, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
-hold("steerR", ">", {Position = UDim2.new(0, 124, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
+local tcBtn = {} -- the buttons the tutorial points at
+tcBtn.steerL = hold("steerL", "<", {Position = UDim2.new(0, 16, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
+tcBtn.steerR = hold("steerR", ">", {Position = UDim2.new(0, 124, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
 hold(nil, "ROLL", {Position = UDim2.new(0, 16, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14}, function() oneShot.dash = -1 end)
 hold(nil, "ROLL", {Position = UDim2.new(0, 124, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14}, function() oneShot.dash = 1 end)
-hold("boost", "BOOST", {Position = UDim2.new(1, -112, 1, -112), Size = UDim2.fromOffset(96, 96), BackgroundColor3 = Color3.fromRGB(20, 80, 160)})
+tcBtn.boost = hold("boost", "BOOST", {Position = UDim2.new(1, -112, 1, -112), Size = UDim2.fromOffset(96, 96), BackgroundColor3 = Color3.fromRGB(20, 80, 160)})
 hold("drift", "DRIFT", {Position = UDim2.new(1, -220, 1, -112), Size = UDim2.fromOffset(96, 96)})
 hold("brake", "BRAKE", {Position = UDim2.new(1, -112, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14})
 
@@ -2656,10 +2896,97 @@ RunService:BindToRenderStep("ZeroGravity", Enum.RenderPriority.Camera.Value + 1,
 	end
 end)
 
+-- ---------- First-play tutorial: start a race, steer, boost ----------
+do
+	local Coach = require(ZG:WaitForChild("Coach"))
+	local current
+	-- Brings RACE into view: on a phone it starts below the edge of the menu list.
+	local function showRace()
+		local below = raceBtn.AbsolutePosition.Y + raceBtn.AbsoluteSize.Y + 14 - (menuList.AbsolutePosition.Y + menuList.AbsoluteSize.Y)
+		if below > 0 then menuList.CanvasPosition += Vector2.new(0, below) end
+	end
+	local function racing()
+		if G.paused or G.panel then return false end
+		-- On a small screen the big 3, 2, 1 needs the room first.
+		return G.state == "race" or (G.state == "countdown" and gui.AbsoluteSize.Y >= 560)
+	end
+	function startTutorial()
+		if current and current.active() then return end
+		local scrolled, steerT, boostT = false, 0, 0
+		current = Coach.start({
+			ignoreInset = true,
+			keys = {Enum.KeyCode.K, Enum.KeyCode.N}, padKeys = {Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR3}, padNames = {"Skip (X)", "Next (R3)"},
+			style = {bg = COL.panel, text = COL.text, accent = COL.amber, onAccent = COL.bg, button = Color3.fromRGB(30, 48, 92), fontBold = FONT_B, corner = 12},
+			steps = {
+				{
+					say = {keys = "Press RACE to start.", pad = "Press RACE to start.", touch = "Tap RACE to start."},
+					show = function() return G.state == "menu" and G.panel == "menu" and not loading.Visible end,
+					done = function() return G.state ~= "menu" end,
+					at = function()
+						if not scrolled and raceBtn.AbsoluteSize.Y > 0 then
+							scrolled = true
+							showRace()
+						end
+						local mid = raceBtn.AbsolutePosition.Y + raceBtn.AbsoluteSize.Y / 2
+						local top = menuList.AbsolutePosition.Y
+						return mid > top and mid < top + menuList.AbsoluteSize.Y and raceBtn or nil
+					end,
+					pick = true,
+				},
+				{
+					say = function(dev)
+						if dev == "touch" then return "Hold the arrows to steer. The gas is automatic." end
+						if dev == "pad" then return "Hold the right trigger to fly. Steer with the left stick." end
+						return settings.autoGas == 1 and "Hold A and D to steer. The gas is automatic." or "Hold W to fly. Steer with A and D."
+					end,
+					show = racing,
+					done = function(dt)
+						local p = G.state == "race" and not G.paused and G.sim and G.sim.player
+						if p and p.v > 30 and math.abs(p.steer) > 0.3 then steerT += dt end
+						return steerT > 0.5
+					end,
+					at = function(dev) return dev == "touch" and {tcBtn.steerL, tcBtn.steerR} or nil end,
+				},
+				{
+					say = {keys = "Hold Space to boost.", pad = "Hold A to boost.", touch = "Hold BOOST to go faster."},
+					show = racing,
+					done = function(dt)
+						local p = G.state == "race" and not G.paused and G.sim and G.sim.player
+						if p and p.boosting then boostT += dt end
+						return boostT > 0.4
+					end,
+					at = function(dev) return dev == "touch" and tcBtn.boost or barBack end,
+					wait = 15,
+				},
+			},
+			bye = "Blue strips refill your boost. Good race!",
+			place = function(size, step, h, origin)
+				if step.pick then
+					local x, y, w = Coach.beside(raceBtn, size, 330, h, origin)
+					if x then return x, y, w end
+					w = math.min(440, size.X - 20)
+					return (size.X - w) / 2, banner.Visible and 122 or 8, w
+				end
+				-- In a race: under the clock, or under the place counter when the screen is narrow.
+				local w = math.clamp(size.X - 300, 300, 440)
+				if (size.X - w) / 2 >= 148 then return (size.X - w) / 2, 84, w end
+				w = math.min(440, size.X - 20)
+				return (size.X - w) / 2, 142, w
+			end,
+			onStep = function() play("beep") end,
+			onEnd = function()
+				save.tut = true
+				Net.TutorialSeen:FireServer()
+			end,
+		})
+	end
+end
+
 -- Start on the menu with the chosen track behind it.
 showPanel("menu")
 refreshMenu()
 task.spawn(function()
 	loadTrack(Tracks.list[settings.track].id)
 end)
+if save.tut == false then startTutorial() end
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

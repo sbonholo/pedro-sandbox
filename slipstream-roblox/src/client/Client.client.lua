@@ -353,7 +353,7 @@ end)
 -- =========================================================================================
 -- Screens
 -- =========================================================================================
-local refreshTitle, openGarage, openSettings, openProfile, openModes, openMaps, startRun, endRun, toTitle, showResults
+local refreshTitle, openGarage, openSettings, openProfile, openModes, openMaps, startRun, endRun, toTitle, showResults, startTutorial
 
 function refreshTitle()
 	local lv = level()
@@ -394,10 +394,11 @@ function openModes()
 	G.screen = "modes"
 	for _, c in ipairs(ui.modeGrid:GetChildren()) do if c:IsA("TextButton") then c:Destroy() end end
 	for i, m in ipairs(Config.Modes) do
-		UI.card(ui.modeGrid, m.name:upper(), m.blurb, function()
+		local card = UI.card(ui.modeGrid, m.name:upper(), m.blurb, function()
 			G.mode = m.id
 			openMaps()
 		end, false, i)
+		if i == 1 then G.firstMode = card end -- the tutorial points at it
 	end
 	ui.show("modes")
 end
@@ -416,10 +417,11 @@ function openMaps()
 		if G.mode == "challenge" or G.mode == "competition" then rec = profile.records[G.mode .. "_" .. id] and ("Best: " .. comma(profile.records[G.mode .. "_" .. id])) end
 		if G.mode == "timeattack" then rec = profile.records["ta_" .. id] and ("Best: " .. fmtTime(profile.records["ta_" .. id])) end
 		if locked then body = "LOCKED: reach level " .. m.level .. ".\n" .. body elseif rec then body = rec .. "\n" .. body end
-		UI.card(ui.mapGrid, m.name:upper(), body, function()
+		local card = UI.card(ui.mapGrid, m.name:upper(), body, function()
 			if locked then ui.toast("Reach level " .. m.level .. " to drive " .. m.name .. ".", C.bad) return end
 			task.spawn(startRun, G.mode, id)
 		end, locked, i)
+		if i == 1 then G.firstMap = card end
 	end
 	ui.show("maps")
 end
@@ -552,6 +554,10 @@ function openSettings(from)
 				settingsChanged()
 			end, i)
 		end
+		UI.button(ui.settingsList, "PLAY THE TUTORIAL", function()
+			ui.onBack()
+			startTutorial()
+		end, {LayoutOrder = 100})
 	end
 	if from == "pause" then ui.show("hud", "settings") else ui.show("settings") end
 end
@@ -1416,9 +1422,92 @@ UserInputService.WindowFocusReleased:Connect(function()
 	if G.state == "driving" then actions.pause = true end
 end)
 
+-- =========================================================================================
+-- First-play tutorial: get on the track, steer, drift
+-- =========================================================================================
+do
+	local Coach = require(ClientMods:WaitForChild("Coach"))
+	local current
+	local function driving() return G.state == "driving" and G.screen == "hud" and not G.starting and run ~= nil end
+	function startTutorial()
+		if current and current.active() then return end
+		local steerT, driftT = 0, 0
+		current = Coach.start({
+			ignoreInset = true,
+			keys = {K.K, K.N}, padKeys = {K.ButtonL1, K.ButtonR1}, padNames = {"Skip (L1)", "Next (R1)"},
+			style = {bg = C.panel, text = C.text, accent = C.accent2, onAccent = C.bg, button = C.panel2, fontBold = UI.F.bold, corner = 12},
+			steps = {
+				{
+					say = function()
+						if G.screen == "modes" then return "Pick FREE ROAM. No timer, just drive." end
+						if G.screen == "maps" then return "Pick a track to start." end
+						return "Press PLAY."
+					end,
+					show = function()
+						return G.state == "menu" and not G.starting and (G.screen == "title" or G.screen == "modes" or G.screen == "maps")
+					end,
+					done = function() return driving() end,
+					at = function()
+						return (G.screen == "title" and ui.titleButtons.PLAY) or (G.screen == "modes" and G.firstMode) or (G.screen == "maps" and G.firstMap) or nil
+					end,
+					pick = true,
+				},
+				{
+					say = {keys = "Hold W to drive. Steer with A and D.", pad = "Hold the right trigger to drive. Steer with the left stick.",
+						touch = "Hold GAS to drive. Slide STEER to turn."},
+					show = driving,
+					done = function(dt)
+						if driving() and sim and sim:speed() > 6 and math.abs(sim.steerIn) > 0.3 then steerT += dt end
+						return steerT > 0.5
+					end,
+					at = function(dev) return dev == "touch" and {ui.gasBtn, ui.steerPad} or nil end,
+				},
+				{
+					say = function(dev)
+						if dev == "touch" then return "Turn and hold HAND BRAKE to drift." end
+						if dev == "pad" then return "Turn and hold X to drift." end
+						return "Turn and hold " .. (settings.handbrakeKey == 2 and "Shift" or "Space") .. " to drift."
+					end,
+					show = driving,
+					done = function(dt)
+						if driving() and sim and sim:kmh() > 25 and math.abs(sim.beta) > math.rad(12) and not sim.reversing then driftT += dt end
+						return driftT > 0.4
+					end,
+					at = function(dev) return dev == "touch" and ui.handBtn or nil end,
+				},
+			},
+			bye = "Long drifts score more. Have fun!",
+			place = function(size, step, h, origin)
+				if step.pick then
+					if G.screen == "title" then
+						local x, y, w = Coach.beside(ui.titleButtons.PLAY, size, 300, h, origin)
+						if x then return x, y, w end
+					end
+					-- The cards start at the top, so the box sits at the bottom.
+					local w = math.min(440, size.X - 24)
+					return (size.X - w) / 2, size.Y - h - 14, w
+				end
+				-- Driving: between the mode panel and the score. On a phone it takes the mode panel's place.
+				local narrow = size.X < 880
+				ui.infoBox.Visible = not narrow
+				if narrow then return 16, 58, math.min(440, size.X - 248) end
+				local w = math.min(460, size.X - 560)
+				return (size.X - w) / 2, 62, w
+			end,
+			onStep = function() audio:play("beep", 0.5, 1.4) end,
+			onEnd = function()
+				profile.tut = true
+				Remotes.TutorialSeen:FireServer()
+			end,
+			onClose = function() ui.infoBox.Visible = true end,
+		})
+	end
+end
+
 -- Start: title screen over the circuit at the chosen time of day.
 applySettings()
 applyEnvironment(0.01)
 ui.fade.BackgroundTransparency = 0
 toTitle()
 ui.fadeTo(false)
+if profile.tut == false then startTutorial() end

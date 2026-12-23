@@ -280,7 +280,7 @@ tools = Node("Folder", "Tools").add(
     tool("ShoveBaton", "Click to shove (5 s cooldown)", part("Handle", (0, 0, 0), (0.4, 0.4, 4), (255, 120, 40), "Neon", anchored=False, collide=False)),
     tool("CurseDampener", "Hold it: curses 50% weaker", part("Handle", (0, 0, 0), (1.4, 1.4, 1.4), (170, 90, 255), "Neon", shape="Ball", anchored=False, collide=False)),
 )
-remotes = Node("Folder", "Remotes").add(*[Node("RemoteEvent", n) for n in ("Notify", "Curse", "Knockback", "Drop", "Sprint")])
+remotes = Node("Folder", "Remotes").add(*[Node("RemoteEvent", n) for n in ("Notify", "Curse", "Knockback", "Drop", "Sprint", "TutorialSeen")])
 
 # ---------- Place ----------
 place = Node("ROOT", "")
@@ -288,7 +288,8 @@ services = [
     Node("Workspace", "Workspace").add(bay, wh),
     Node("Lighting", "Lighting", [p_float("ClockTime", 14), p_float("Brightness", 2.5), p_color3("Ambient", (22, 22, 28)),
                                   p_color3("OutdoorAmbient", (140, 140, 150)), p_bool("GlobalShadows", True)]),
-    Node("ReplicatedStorage", "ReplicatedStorage").add(script("ModuleScript", "Config", "ReplicatedStorage/Config.lua"), remotes, packages, tools),
+    Node("ReplicatedStorage", "ReplicatedStorage").add(script("ModuleScript", "Config", "ReplicatedStorage/Config.lua"),
+                                                         script("ModuleScript", "Coach", "ReplicatedStorage/Coach.lua"), remotes, packages, tools),
     Node("ServerStorage", "ServerStorage").add(Node("Folder", "ServerEvents").add(Node("BindableEvent", "ForceDrop"))),
     Node("ServerScriptService", "ServerScriptService").add(
         script("ModuleScript", "DataStoreManager", "ServerScriptService/DataStoreManager.lua"),

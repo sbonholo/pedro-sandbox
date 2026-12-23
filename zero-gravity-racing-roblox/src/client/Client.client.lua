@@ -33,7 +33,7 @@ pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) en
 local camera = workspace.CurrentCamera
 
 -- Defined further down.
-local refreshMenu, loadTrack, startRace, showPanel, openBoard, toMenu, togglePause, loadBoard, boardBack
+local refreshMenu, loadTrack, startRace, showPanel, openBoard, toMenu, togglePause, loadBoard, boardBack, startTutorial
 local G
 
 -- ---------- Saved progress ----------
@@ -46,6 +46,7 @@ task.spawn(function()
 		save = res
 		settings = save.settings
 		if refreshMenu then refreshMenu() end
+		if startTutorial and save.tut == false then startTutorial() end
 	end
 end)
 local function changed()
@@ -196,7 +197,7 @@ stepper("ENGINE GLOW", function() return Ships.ENGINES[settings.engine].name end
 stepper("GAS", function() return (touch or settings.autoGas == 1) and "Automatic" or "Hold W" end, function() settings.autoGas = 1 - settings.autoGas changed() refreshMenu() end, menuList)
 local bestLine = text("", 14, menuList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.amber, Size = UDim2.new(1, 0, 0, 20)})
 
-button("RACE", menuList, function() startRace("race") end, {LayoutOrder = o(), BackgroundColor3 = Color3.fromRGB(20, 110, 200), TextSize = 22, Size = UDim2.new(1, 0, 0, 58)})
+local raceBtn = button("RACE", menuList, function() startRace("race") end, {LayoutOrder = o(), BackgroundColor3 = Color3.fromRGB(20, 110, 200), TextSize = 22, Size = UDim2.new(1, 0, 0, 58)})
 button("TIME TRIAL", menuList, function() startRace("trial") end, {LayoutOrder = o()})
 local hostBtn = button("RACE EVERYONE HERE", menuList, function()
 	Net.Lobby:FireServer("host", Tracks.list[settings.track].id, LAPS[settings.laps])
@@ -237,6 +238,7 @@ local helpText = touch and
 text(helpText, 16, helpList, {LayoutOrder = o(), Font = FONT, Size = UDim2.new(1, 0, 0, 110), TextXAlignment = Enum.TextXAlignment.Left})
 text("Orange arrows are boost pads. Blue strips refill your boost. Hold DRIFT through a turn until the sparks come, then let go for a free boost. Red rocks, glowing orange debris and pink energy curtains slow you down. Where the road splits, the left lane has boost pads and the right lane refills boost.", 15, helpList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.dim, Size = UDim2.new(1, 0, 0, 130), TextXAlignment = Enum.TextXAlignment.Left})
 text("RACE EVERYONE HERE: everyone in this Roblox server can press JOIN. Up to 10 racers. Invite friends with Roblox's Invite button, or they join you from your profile.", 15, helpList, {LayoutOrder = o(), Font = FONT, TextColor3 = COL.dim, Size = UDim2.new(1, 0, 0, 80), TextXAlignment = Enum.TextXAlignment.Left})
+button("PLAY THE TUTORIAL", helpList, function() showPanel("menu") startTutorial() end, {LayoutOrder = o()})
 button("BACK", helpList, function() showPanel("menu") end, {LayoutOrder = o()})
 
 -- ---------- Leaderboard ----------
@@ -358,11 +360,12 @@ UIS.TouchEnded:Connect(function(io)
 	if name then tc[name] = false end
 	held[io] = nil
 end)
-hold("steerL", "<", {Position = UDim2.new(0, 16, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
-hold("steerR", ">", {Position = UDim2.new(0, 124, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
+local tcBtn = {} -- the buttons the tutorial points at
+tcBtn.steerL = hold("steerL", "<", {Position = UDim2.new(0, 16, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
+tcBtn.steerR = hold("steerR", ">", {Position = UDim2.new(0, 124, 1, -112), Size = UDim2.fromOffset(96, 96), TextSize = 34})
 hold(nil, "ROLL", {Position = UDim2.new(0, 16, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14}, function() oneShot.dash = -1 end)
 hold(nil, "ROLL", {Position = UDim2.new(0, 124, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14}, function() oneShot.dash = 1 end)
-hold("boost", "BOOST", {Position = UDim2.new(1, -112, 1, -112), Size = UDim2.fromOffset(96, 96), BackgroundColor3 = Color3.fromRGB(20, 80, 160)})
+tcBtn.boost = hold("boost", "BOOST", {Position = UDim2.new(1, -112, 1, -112), Size = UDim2.fromOffset(96, 96), BackgroundColor3 = Color3.fromRGB(20, 80, 160)})
 hold("drift", "DRIFT", {Position = UDim2.new(1, -220, 1, -112), Size = UDim2.fromOffset(96, 96)})
 hold("brake", "BRAKE", {Position = UDim2.new(1, -112, 1, -176), Size = UDim2.fromOffset(96, 52), TextSize = 14})
 
@@ -866,9 +869,96 @@ RunService:BindToRenderStep("ZeroGravity", Enum.RenderPriority.Camera.Value + 1,
 	end
 end)
 
+-- ---------- First-play tutorial: start a race, steer, boost ----------
+do
+	local Coach = require(ZG:WaitForChild("Coach"))
+	local current
+	-- Brings RACE into view: on a phone it starts below the edge of the menu list.
+	local function showRace()
+		local below = raceBtn.AbsolutePosition.Y + raceBtn.AbsoluteSize.Y + 14 - (menuList.AbsolutePosition.Y + menuList.AbsoluteSize.Y)
+		if below > 0 then menuList.CanvasPosition += Vector2.new(0, below) end
+	end
+	local function racing()
+		if G.paused or G.panel then return false end
+		-- On a small screen the big 3, 2, 1 needs the room first.
+		return G.state == "race" or (G.state == "countdown" and gui.AbsoluteSize.Y >= 560)
+	end
+	function startTutorial()
+		if current and current.active() then return end
+		local scrolled, steerT, boostT = false, 0, 0
+		current = Coach.start({
+			ignoreInset = true,
+			keys = {Enum.KeyCode.K, Enum.KeyCode.N}, padKeys = {Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR3}, padNames = {"Skip (X)", "Next (R3)"},
+			style = {bg = COL.panel, text = COL.text, accent = COL.amber, onAccent = COL.bg, button = Color3.fromRGB(30, 48, 92), fontBold = FONT_B, corner = 12},
+			steps = {
+				{
+					say = {keys = "Press RACE to start.", pad = "Press RACE to start.", touch = "Tap RACE to start."},
+					show = function() return G.state == "menu" and G.panel == "menu" and not loading.Visible end,
+					done = function() return G.state ~= "menu" end,
+					at = function()
+						if not scrolled and raceBtn.AbsoluteSize.Y > 0 then
+							scrolled = true
+							showRace()
+						end
+						local mid = raceBtn.AbsolutePosition.Y + raceBtn.AbsoluteSize.Y / 2
+						local top = menuList.AbsolutePosition.Y
+						return mid > top and mid < top + menuList.AbsoluteSize.Y and raceBtn or nil
+					end,
+					pick = true,
+				},
+				{
+					say = function(dev)
+						if dev == "touch" then return "Hold the arrows to steer. The gas is automatic." end
+						if dev == "pad" then return "Hold the right trigger to fly. Steer with the left stick." end
+						return settings.autoGas == 1 and "Hold A and D to steer. The gas is automatic." or "Hold W to fly. Steer with A and D."
+					end,
+					show = racing,
+					done = function(dt)
+						local p = G.state == "race" and not G.paused and G.sim and G.sim.player
+						if p and p.v > 30 and math.abs(p.steer) > 0.3 then steerT += dt end
+						return steerT > 0.5
+					end,
+					at = function(dev) return dev == "touch" and {tcBtn.steerL, tcBtn.steerR} or nil end,
+				},
+				{
+					say = {keys = "Hold Space to boost.", pad = "Hold A to boost.", touch = "Hold BOOST to go faster."},
+					show = racing,
+					done = function(dt)
+						local p = G.state == "race" and not G.paused and G.sim and G.sim.player
+						if p and p.boosting then boostT += dt end
+						return boostT > 0.4
+					end,
+					at = function(dev) return dev == "touch" and tcBtn.boost or barBack end,
+					wait = 15,
+				},
+			},
+			bye = "Blue strips refill your boost. Good race!",
+			place = function(size, step, h, origin)
+				if step.pick then
+					local x, y, w = Coach.beside(raceBtn, size, 330, h, origin)
+					if x then return x, y, w end
+					w = math.min(440, size.X - 20)
+					return (size.X - w) / 2, banner.Visible and 122 or 8, w
+				end
+				-- In a race: under the clock, or under the place counter when the screen is narrow.
+				local w = math.clamp(size.X - 300, 300, 440)
+				if (size.X - w) / 2 >= 148 then return (size.X - w) / 2, 84, w end
+				w = math.min(440, size.X - 20)
+				return (size.X - w) / 2, 142, w
+			end,
+			onStep = function() play("beep") end,
+			onEnd = function()
+				save.tut = true
+				Net.TutorialSeen:FireServer()
+			end,
+		})
+	end
+end
+
 -- Start on the menu with the chosen track behind it.
 showPanel("menu")
 refreshMenu()
 task.spawn(function()
 	loadTrack(Tracks.list[settings.track].id)
 end)
+if save.tut == false then startTutorial() end

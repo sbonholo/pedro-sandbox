@@ -38,6 +38,7 @@ def item(cls, name, children="", props=""):
 modules = "".join(script("ModuleScript", n, rel) for n, rel in [
     ("Util", "shared/Util.lua"), ("Tracks", "shared/Tracks.lua"), ("TrackData", "shared/TrackData.lua"),
     ("Sim", "shared/Sim.lua"), ("World", "client/World.lua"), ("Ships", "client/Ships.lua"),
+    ("Coach", "client/Coach.lua"),
 ])
 
 place = ('<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '

@@ -256,7 +256,7 @@ local function onPlayerAdded(player: Player)
 		G.toast(player, "Could not load your saved colony. Starting fresh (it will not overwrite your save).", "warn")
 	end
 	c.loaded = ok
-	G.Tutorial.onLoad(c, ok and data or nil)
+	G.Tutorial.onLoad(c, ok and data or nil, ok)
 	pcall(G.Shop.applyAll, c)
 	G.Mound.update(c, true)
 	Colony.checkObjectives(c)
@@ -449,7 +449,7 @@ G.Net.get("Interact").OnServerEvent:Connect(function(player, action, arg)
 		c.dirty = true
 	elseif action == "Upgrade" and typeof(arg) == "string" then
 		Colony.buyUpgrade(c, player, arg)
-	elseif action == "Tutorial" and (arg == "skip" or arg == "restart") then
+	elseif action == "Tutorial" and (arg == "skip" or arg == "next" or arg == "restart") then
 		G.Tutorial.command(c, arg)
 	elseif action == "Settings" and typeof(arg) == "table" then
 		-- only keep known values; the client applies them

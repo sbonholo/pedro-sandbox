@@ -109,6 +109,7 @@ function Data.serialize(c)
 		eggsLaid = c.eggsLaid,
 		maxDepth = r1(c.maxDepth),
 		tutorial = c.tutorial,
+		tutV = G.Tutorial.VERSION,
 		tutR = c.tutRewarded or 0,
 		regions = (function()
 			local list = {}

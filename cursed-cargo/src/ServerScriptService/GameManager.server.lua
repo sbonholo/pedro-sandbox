@@ -586,6 +586,14 @@ local function onPlayer(player)
 	cash.Name = "Cash"
 	cash.Value = d.cash
 	cash.Parent = ls
+	-- A brand-new player: their screen shows the tutorial, and the Guard leaves them alone for now.
+	local learning = not d.tut
+	if learning then
+		player:SetAttribute("Learning", true)
+		task.delay(Config.LearningSeconds, function()
+			if player.Parent then player:SetAttribute("Learning", nil) end
+		end)
+	end
 	ls.Parent = player
 	if not claimPlot(player) then
 		notify(player, "All 4 vans are taken. You'll get one when a player leaves.", "warn")
@@ -594,7 +602,9 @@ local function onPlayer(player)
 	if player.Character then task.spawn(onCharacter, player, player.Character) end
 	player:WaitForChild("Backpack", 10)
 	for name in pairs(d.tools) do giveTool(player, name) end
-	notify(player, "Welcome to CURSED CARGO! Grab cursed packages in the warehouse and bring them to your van.", "info")
+	if not learning then
+		notify(player, "Welcome to CURSED CARGO! Grab cursed packages in the warehouse and bring them to your van.", "info")
+	end
 end
 
 Players.PlayerAdded:Connect(onPlayer)
@@ -630,6 +640,16 @@ end)
 Remotes.Drop.OnServerEvent:Connect(function(player)
 	local list = carrying[player]
 	if list and #list > 0 then drop(player, list[#list]) end
+end)
+
+-- The tutorial was finished or skipped: never show it again.
+Remotes.TutorialSeen.OnServerEvent:Connect(function(player)
+	local d = Data.get(player)
+	if not d or d.tut then return end
+	d.tut = true
+	player:SetAttribute("Learning", nil)
+	Data.markDirty(player)
+	saveSoon(player)
 end)
 
 Remotes.Sprint.OnServerEvent:Connect(function(player, on)
