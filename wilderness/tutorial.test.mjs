@@ -8,8 +8,7 @@ const go = async (p, t, x, z) => { // one push of the left thumb towards a place
 const next = p => p.evaluate(() => { const { RES, PL, INTER, count } = __WEE, need = ['stick', 'stone', 'fiber'].filter(k => count(k) < 2); let b = null, bd = 1e9; for (const o of RES.pickups) { if (!o.alive || !need.includes(o.item)) continue; const d = Math.hypot(o.x - PL.pos.x, o.z - PL.pos.z); if (d < bd) { bd = d; b = o; } } return { x: b?.x, z: b?.z, d: bd, near: INTER.target?.kind === 'pickup' && need.includes(INTER.target.item), need }; });
 export default {
   name: 'Wilderness', root: 'wilderness', orient: 'both', wait: 170000, settle: 2000,
-  start: async p => { await p.locator('#menu:not(.hidden) #bNew, #menu:not(.hidden) #bContinue:not(.hidden)').first().waitFor({ timeout: 170000 }); await p.locator('#bNew').click(); },
-  startReturning: async p => { await p.locator('#menu:not(.hidden) #bContinue').click(); },
+  start: async (p, t) => { await p.waitForFunction(() => window.__WEE && !document.querySelector('#menu').classList.contains('hidden'), null, { timeout: 170000 }); await press(p, t, (await p.evaluate(() => __WEE.hasSave())) ? '#bContinue' : '#bNew'); },
   steps: [
     async (p, t) => { for (let i = 0; i < 12 && await stepNo(p) === 1; i++) await go(p, t, -8, 46 + i * 3); },
     async (p, t) => { for (let i = 0; i < 90 && await stepNo(p) === 2; i++) { const n = await next(p); if (!n.need.length) break; if (n.near) { if (!p.__s) { p.__s = 1; await t.shot('2b-pickup'); } await press(p, t, '#tAct'); await p.waitForTimeout(1500); } else await go(p, t, n.x, n.z); } },

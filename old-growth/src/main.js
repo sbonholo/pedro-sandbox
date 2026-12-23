@@ -38,7 +38,7 @@ const TEX = +(params.get('tex') || (coarse ? 1024 : 2048));
 const QUALITY = {
   ultra: { pr: Math.min(devicePixelRatio, 2), shadow: 8192, vol: 64, refl: 0.6, ao: true, dof: true },
   high: { pr: Math.min(devicePixelRatio, 1.5), shadow: 4096, vol: 40, refl: 0.5, ao: true, dof: true },
-  balanced: { pr: Math.min(devicePixelRatio, 1), shadow: 2048, vol: 22, refl: 0.35, ao: false, dof: true },
+  balanced: { pr: +(params.get('pr') || Math.min(devicePixelRatio, 1)), shadow: 2048, vol: 22, refl: 0.35, ao: false, dof: true },
 };
 
 async function start() {

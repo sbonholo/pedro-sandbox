@@ -11,7 +11,7 @@ function startTutorial() {
   if (TK.seen() || TK.active()) return;
   try { if (!localStorage.getItem(TUT_KEY)) localStorage.setItem(TUT_KEY, 'p0'); } catch (e) { }
   const t = G.isTouch, x0 = PL.pos.x, z0 = PL.pos.z, side = 'top', playing = () => G.mode === 'play' && !G.paused && !PL.dead && !$('banner').classList.contains('on');
-  const gap = innerWidth > innerHeight ? 62 : 112;
+  const gap = innerWidth > innerHeight ? 66 : 182;
   const next = () => { const need = tutNeeds(); let best = null, bd = 1e9; for (const o of RES.pickups) { if (!o.alive || !need.includes(o.item)) continue; const d = Math.hypot(o.x - PL.pos.x, o.z - PL.pos.z); if (d < bd) { bd = d; best = o; } } return best; };
   const steps = [
     { side, gap, wait: 15, gesture: 'drag', text: t ? 'Drag your left thumb to walk. Drag the right side to look.' : 'Walk with W A S D. Look with the mouse.', ready: () => playing() && !G.panelOpen, done: () => Math.hypot(PL.pos.x - x0, PL.pos.z - z0) > 3, at: () => t ? { x: innerWidth * .22, y: innerHeight * .7, w: 0, h: 0 } : null },

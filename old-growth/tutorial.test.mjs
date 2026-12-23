@@ -1,8 +1,8 @@
 // Plays the first-play tutorial like a new visitor. Run by scripts/tutorial-test/run.mjs in sbonholo/formigo.
-// The address asks for a thin forest and small textures: the test machine draws without a graphics card.
+// The address asks for a thin forest, small textures and a coarse picture: the test machine draws without a graphics card.
 const stepNo = p => p.evaluate(() => TutorialKit.step());
 export default {
-  name: 'Old Growth', root: 'old-growth', url: 'index.html?q=balanced&density=0.06&tex=256', orient: 'both', wait: 170000, settle: 1000,
+  name: 'Old Growth', root: 'old-growth', url: 'index.html?q=balanced&density=0.05&tex=128&pr=0.3', orient: 'both', wait: 170000, settle: 1000,
   start: p => p.waitForFunction(() => !!window.__forest, null, { timeout: 170000 }),
   steps: [
     async (p, t) => { const v = p.viewportSize(); for (let i = 0; i < 8 && await stepNo(p) === 1; i++) await t.drag(v.width * .25, v.height * .5, v.width * .75, v.height * .5, 600, 100); },

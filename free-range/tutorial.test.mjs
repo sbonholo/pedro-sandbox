@@ -9,10 +9,10 @@ export default {
   name: 'Free Range', root: 'free-range', orient: 'both', wait: 60000, settle: 3000,
   start: page => page.locator('#go:not([disabled])').click(),
   steps: [
-    async (p, t) => { await press(p, t); await p.waitForTimeout(900); await t.shot('1b-corn'); },
+    async (p, t) => { for (let i = 0; i < 12 && await stepNo(p) === 1; i++) { await p.waitForTimeout(1200); await press(p, t); await p.waitForTimeout(700); } await t.shot('1b-corn'); },
     async (p, t) => { for (let i = 0; i < 8 && !(await p.evaluate(() => !!__g.raid)); i++) { await p.waitForTimeout(700); await press(p, t); await p.waitForTimeout(700); }
       await p.waitForTimeout(1200); await t.shot('2b-grab'); for (let i = 0; i < 12 && await stepNo(p) === 2 && await p.evaluate(() => !!__g.raid); i++) { const c = await mid(p, '#grab'); if (c) await t.drag(c.x, c.y, c.x + 1, c.y, 200, 3000); } },
-    async (p, t) => { await press(p, t, '#d-market'); await p.waitForTimeout(1200); await t.shot('3b-market'); await press(p, t, '#sheet .big[data-a=sell]'); }
+    async (p, t) => { await press(p, t, '#d-market'); await p.waitForFunction(() => !!document.querySelector('#sheet:not([hidden]) .big')); await p.waitForTimeout(600); await t.shot('3b-market'); await press(p, t, '#sheet .big[data-a=sell]'); }
   ],
   saves: { 'pedro-free-range-1': old },
   after: async (p, t) => { const g = await p.evaluate(() => ({ sold: __g.G.sold, thrown: __g.G.thrown, tut: document.body.classList.contains('tut') })); t.ok(!g.tut, 'the goal shows again: ' + JSON.stringify(g)); },
