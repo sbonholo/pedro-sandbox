@@ -28,7 +28,7 @@ export function startTutorial(game, replay = false) {
   const touch = game.touchMode;
   const btn = (c) => (touch ? `#touch [data-ctl=${c}]` : null);
   let from = -1;
-  const step = (o) => Object.defineProperty(Object.assign(o, { side: 'top', wait: 15, ready: () => game.state === 'race' }), 'gap', { get: () => $('hudChainBox').getBoundingClientRect().bottom + 8 || 130 });
+  const step = (o) => Object.defineProperty(Object.assign(o, { side: 'top', wait: 15, ready: () => game.state === 'race' }), 'gap', { get: () => ($('hudCombo').getBoundingClientRect().bottom || 92) + 40 });
   T.run([
     step({ text: touch ? 'Hold GAS to drive. Steer with the arrows.' : 'Hold W to drive. Steer with A and D.', at: btn('throttle'), gesture: 'hold', done: () => game.car.kmh > 45 }),
     step({ text: touch ? 'In a turn, steer and tap HAND to slide.' : 'In a turn, steer and tap Space to slide.', at: btn('hand'), done: () => game.slideT > 0.4 }),
