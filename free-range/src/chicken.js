@@ -58,7 +58,7 @@ function rig(kind){const c=kind=='cock',k=kind=='chick',hy=c?.5:.45;
  return{hip:V(0,hy,-.02),hipX:k?.09:.105,n1:k?V(0,.62,.17):c?V(0,.74,.2):V(0,.66,.24),n2:k?V(0,.70,.21):c?V(0,.88,.3):V(0,.78,.33),hd:k?V(0,.78,.23):c?V(0,1.03,.345):V(0,.9,.365),
   hock:V(0,.235+(c?.03:0),-.1),ankle:V(0,.028,-.005),wing:k?V(.17,.6,.1):V(.19,c?.7:.645,.15),tail:k?V(0,.58,-.26):V(0,c?.74:.665,-.36),lid:k?V(0,.93,.35):c?V(0,1.112,.418):V(0,.984,.436),jaw:k?V(0,.9,.36):c?V(0,1.088,.44):V(0,.96,.458),comb:k?V(0,.91,.35):c?V(0,1.11,.42):V(0,.98,.435)}}
 export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0, or 2 for far away
- seed=1234;const far=detail==2;if(far)detail=0;const ball=(b,c,r,col,bone,w=10,h=7)=>ball_(b,c,r,col,bone,far?Math.min(w,6):w,far?Math.min(h,4):h),tube=(b,p,c,bn,s=8)=>tube_(b,p,c,bn,far?Math.min(s,4):s);const B=BREEDS[breed],b=new Buf(),R=rig(kind),S={hen:HEN,cock:COCK,chick:CHICK}[kind],N=S.length-1,chick=kind=='chick',cock=kind=='cock';
+ seed=1234;const xf=detail==3,far=detail==2||xf;if(far)detail=0;const ball=(b,c,r,col,bone,w=10,h=7)=>ball_(b,c,r,col,bone,far?Math.min(w,6):w,far?Math.min(h,4):h),tube=(b,p,c,bn,s=8)=>tube_(b,p,c,bn,far?Math.min(s,4):s);const B=BREEDS[breed],b=new Buf(),R=rig(kind),S={hen:HEN,cock:COCK,chick:CHICK}[kind],N=S.length-1,chick=kind=='chick',cock=kind=='cock';
  const cs=(t,i)=>{const s=clamp(t,0,1)*N,k=Math.min(N-1,Math.floor(s)),f=s-k,a=S[Math.max(0,k-1)][i],p=S[k][i],q=S[k+1][i],d=S[Math.min(N,k+2)][i];
   return i==4?lerp(p,q,f):.5*((2*p)+(-a+q)*f+(2*a-5*p+4*q-d)*f*f+(-a+3*p-3*q+d)*f*f*f)};
  const P=t=>V(0,cs(t,1),cs(t,0)),Tn=t=>P(Math.min(1,t+.01)).sub(P(Math.max(0,t-.01))).normalize();
@@ -79,13 +79,13 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
   if(reg=='fluff')c.lerp(C('#ffffff'),.08);
   return c.multiplyScalar(j)}};
  // body skin under the feathers
- const rows=detail?30:far?13:18,seg=detail?16:far?8:10,ids=[],cc=col('body');
+ const rows=detail?30:xf?10:far?13:18,seg=detail?16:xf?7:far?8:10,ids=[],cc=col('body');
  for(let k=0;k<=rows;k++){const t=k/rows,r=[];for(let j=0;j<=seg;j++){const q=j/seg*Math.PI*2,s=sf(t,q),w=cs(t,4);let c=w>.5?neck.clone().multiplyScalar(.7):base.clone().lerp(tip,.4).multiplyScalar(.7);
    if(chick)c=C(B.dk?'#1a1820':breed=='lav'||breed=='splash'?'#b9bcc9':'#eec24a');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
  for(let k=0;k<rows;k++)for(let j=0;j<seg;j++){const a=ids[k],c=ids[k+1];b.i.push(a[j],c[j],a[j+1],a[j+1],c[j],c[j+1])}
  // body feathers, overlapping from head back to tail
- const step=detail?.036:far?.15:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
- while(t>.03){yield;const rad=Math.max(cs(t,2),cs(t,3)),w=cs(t,4),nk=w>.35;const fw=(nk?.034+rad*.1:.045+rad*.13)*(detail?1:far?3.2:1.8)*(chick?.62:1),fl=(nk?(cock?.15:.1)+rad*.1:.075+rad*.24)*(chick?.5:1)*(detail?1:far?2.1:1.25);
+ const step=detail?.036:xf?.27:far?.15:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
+ while(t>.03){yield;const rad=Math.max(cs(t,2),cs(t,3)),w=cs(t,4),nk=w>.35;const fw=(nk?.034+rad*.1:.045+rad*.13)*(detail?1:xf?4.6:far?3.2:1.8)*(chick?.62:1),fl=(nk?(cock?.15:.1)+rad*.1:.075+rad*.24)*(chick?.5:1)*(detail?1:far?2.1:1.25);
   const n=Math.max(5,Math.ceil(2*Math.PI*rad/(fw*.72)));
   for(let j=0;j<n;j++){const q=(j+(row%2)*.5+(rnd()-.5)*.35)/n*Math.PI*2,s=sf(t+(rnd()-.5)*.006,q);if(!nk&&Math.abs(s.p.x)>.2&&s.p.y>.5&&s.p.z<.1&&s.p.z>-.2&&!chick)continue;
    const under=s.n.y<-.35&&s.p.z<0;const D_=fd(t,q);if((w>1.8&&D_.z>.05)||(w>1.9&&Math.abs(D_.x)>.4))continue;feather(b,s.p,D_,s.n,fl*(.85+rnd()*.3),fw*(.9+rnd()*.25),chick?.28:under?.16:(nk?.11:.085)+rnd()*.05,.05,col(under?'fluff':nk?'neck':'body'),bw(t))}
