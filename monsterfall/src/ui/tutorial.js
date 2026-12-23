@@ -20,7 +20,7 @@ export function startTutorial(g, replay) {
   wanted = false;
   const pl = g.player, t0 = performance.now(), touch = () => g.input.touch, from = {};
   let cuts = 0, last = null;
-  const ready = () => g.state === 'play' && !g.mission.cine && !pl.dead && (replay || performance.now() - t0 > 4200); // after the title card
+  const ready = () => g.state === 'play' && !g.mission.cine && !pl.dead && (replay || performance.now() - t0 > 4500 && g.mission.t > 0.9); // after the title card
   const step = (o) => Object.defineProperty(Object.assign(o, { side: 'top', ready }), 'gap', { get: () => parseFloat(getComputedStyle(document.getElementById('toast')).top) || 120 });
   const moved = () => { if (!ready()) return false; if (!from.p) from.p = pl.pos.clone(); return pl.pos.distanceTo(from.p) > 4; };
   const swung = () => { if (pl.state !== 'atk') last = null; else if (pl.swing !== last) { last = pl.swing; cuts++; } return cuts >= 3; };
