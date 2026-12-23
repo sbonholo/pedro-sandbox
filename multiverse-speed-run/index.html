@@ -5367,10 +5367,10 @@ function startLearning() {
   const again = learnReplay; learnNext = learnReplay = false;
   let turned = 0, last = null, jumps = -1, seen = -1;
   const live = () => G.state === 'running' && G.mode === 'run' && !G.secret && G.runTime > 1.9;       // after the GO! banner
-  // under the speed bar. Step 3 on an upright phone goes above the buttons, so the falling thing is in plain view
+  // under the speed bar, or over it on sideways phones, where the track starts right below. Step 3 on an upright phone goes above the buttons, so the falling thing is in plain view
   const step = (o, low) => Object.defineProperties(Object.assign(o, { ready: live }), {
     side: { get: () => (low && viewPortrait ? 'bottom' : 'top') },
-    gap: { get: () => (low && viewPortrait ? innerHeight - el.jump.getBoundingClientRect().top + 14 : el.hint.offsetTop) },
+    gap: { get: () => (low && viewPortrait ? innerHeight - el.jump.getBoundingClientRect().top + 14 : innerHeight <= 480 ? 6 : el.hint.offsetTop) },
   });
   TutorialKit.run([
     step({ text: IS_TOUCH ? 'Drag left or right to steer.' : 'Press A and D to steer.', gesture: 'dragx', at: () => (IS_TOUCH && input.pid === -1 ? { x: innerWidth / 2, y: innerHeight * 0.66, w: 0, h: 0 } : null),
