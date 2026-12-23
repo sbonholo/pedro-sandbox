@@ -29,6 +29,8 @@ export function startTutorial(c, replay) {
     step({ text: c.touch ? 'Tap the big button to jump.' : 'Press Space to jump.', at: c.touch ? '#tJump' : null, done: () => { const n = c.me().stats.jumps; if (from.jump == null || from.jump > n) from.jump = n; return ready() && n > from.jump; } }),
     step({ text: () => (speed() ? 'Run to the finish. Fall and you go back a little.' : 'Red floors fall: run to another one! Last one standing wins.'), wait: 14, done: () => ready() && (speed() ? moved('end', 14) : floorLeft()) }),
   ], { replay, onDone: () => { floor = null; } });
+  // sideways phones: the bubble stays between the stick and the buttons
+  if (c.touch) { const st = document.createElement('style'); st.textContent = '@media (max-height:520px) and (orientation:landscape){.coach .b{width:clamp(230px,100% - 420px,430px)}}'; document.getElementById('tutorial-kit').shadowRoot.append(st); }
 }
 
 // Step 3: the floor under your feet turns red for real. Done when you are off it, or it is gone.

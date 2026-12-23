@@ -10,7 +10,7 @@ async function run(page, t, safe) {
 }
 const until = async (page, t, n, act) => { for (const a = Date.now(); Date.now() - a < 150000;) { const s = await state(page); if (!s.on || s.step !== n) break; await act(); } t.log(`step ${n}: ` + JSON.stringify(await state(page))); };
 export default {
-  name: 'Breakpoint', root: 'breakpoint', url: 'index.html?q=low', orient: 'both', wait: 200000, settle: 3000,
+  name: 'Breakpoint', root: 'breakpoint', url: 'index.html?q=low', orient: 'both', walkAll: true, wait: 200000, settle: 3000,
   start: async page => { const play = page.locator('#menu [data-act=play]'); await play.waitFor(); await page.waitForFunction(() => window.__bp && __bp.G.state === 'menu' && !__bp.G.busy, null, { timeout: 200000 }); await play.click({ force: true }); await page.waitForFunction(() => __bp.G.state === 'intro' && __bp.G.introT > .5, null, { timeout: 200000 }); await page.keyboard.press('Enter'); await page.waitForFunction(() => __bp.G.state === 'play', null, { timeout: 200000 }); },
   steps: [
     (page, t) => until(page, t, 1, () => run(page, t)),

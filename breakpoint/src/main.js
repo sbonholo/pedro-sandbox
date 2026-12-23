@@ -463,7 +463,7 @@ async function boot() {
     version: VERSION,
     click: () => { audio.unlock(); audio.play('click'); },
     play: (ranked) => startMatch(ranked),
-    learn: () => { G.learn = true; startMatch(false); },
+    learn: () => { hud.close(); G.learn = true; startMatch(false); },
     picked: () => P.pick,
     pick: (mode, arena) => { if (mode) { P.pick.mode = mode; if (mode !== 'speed' && P.pick.arena === 'daily') P.pick.arena = 'vertical'; } if (arena) P.pick.arena = arena; store(P); if (G.state === 'menu' && arena && arena !== 'daily') { const s = hud.sheet; toMenu().then(() => { if (s) hud.open(s); }); } else if (G.state === 'menu') hud.menu(P.pick); },
     setName: (v) => { P.name = v; store(P); if (G.state === 'menu') hud.menu(P.pick); },
