@@ -37,17 +37,40 @@ class K extends Kit{
  dl(r,x,y,z,c,dc,k=1,dh=.5,m='pla'){this.c('pla',r*.96,r*.96,r*dh,x,y,z,c,30);R(16,i=>{const a=i*PI/8;this.c('pla',r*.05,r*.05,r*dh,x+S(a)*r*.98,y,z+C(a)*r*.98,c,6)});this.c('pla',r*1.06,r*1.06,r*.08,x,y+r*dh,z,c,30).d(m,r,x,y+r*(dh+.08),z,dc,k);const Y=y+r*(dh+.05+k);return this.c('pla',r*.17,r*.2,r*.28,x,Y,z,c,12).c('gold',0,r*.1,r*.45,x,Y+r*.28,z,'#e0b04a',8)}
  ln(f,n,t,m,c){let a=f(0);for(let i=1;i<=n;i++){const b=f(i/n);this.n(m,...a,...b,t,c);a=b}return this}
 }
+/* sculpted surfaces: f(u,v) gives a point and, if wanted, how light the stone is there */
+const loft=(f,nu,nv,col)=>{const P=[],L=[],I=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=f(i/nu,j/nv);P.push(q[0],q[1],q[2]);L.push(q[3]??1)}for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;I.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();fin(g,col);const C_=g.attributes.color;for(let i=0;i<C_.count;i++)C_.setXYZ(i,C_.getX(i)*L[i],C_.getY(i)*L[i],C_.getZ(i)*L[i]);return g};
+const bump=(x,y,a,b,w,h)=>Math.exp(-(((x-a)/w)**2)-(((y-b)/h)**2)),sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* Christ the Redeemer: calm face, bowed a little, hair parted in the middle and falling to the shoulders, short beard, wide robe */
+function redeemer(k){const c='#f3efe5',put=(g,x,y,z,rx=0,rz=0)=>{if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);k.a('pla',at(g,x,y,Z0+z))},HX=.2,HZ=-.05,hy=11.2,hz=.2;
+ /* head: x to the side, y up, both in half sizes of the face */
+ put(loft((u,v)=>{const p=(u-.5)*2*PI,t=v*PI,y=C(t),r=S(t),x=r*S(p),z=r*C(p),fr=sm(.15,.6,z),ax=Math.abs(x);let d=0,l=1;
+   d+=.05*bump(x,y,0,.36,.5,.1);                                   /* brow */
+   d-=.1*bump(ax,y,.36,.17,.17,.12);l-=.42*bump(ax,y,.35,.21,.2,.09);l-=.3*bump(ax,y+ax*.12,.36,.39,.2,.028); /* sockets */
+   d+=.055*bump(ax,y,.35,.11,.13,.06);l-=.5*bump(ax,y,.35,.06,.15,.026); /* lowered lids */
+   d+=(.05+.085*sm(.36,-.1,y))*Math.exp(-((x/.12)**2))*sm(-.17,-.09,y)*sm(.5,.3,y);l-=.42*bump(x,y,0,-.18,.14,.035);l-=.16*bump(ax,y,.17,.0,.04,.14); /* nose */
+   d+=.05*bump(ax,y,.44,-.08,.2,.17);                               /* cheekbones */
+   d+=.05*bump(ax,y,.15,-.27,.17,.05);                              /* moustache */
+   l-=.6*bump(x,y,0,-.36,.18,.024);l-=.22*bump(ax,y,.17,-.27,.15,.05);d-=.025*bump(x,y,0,-.36,.16,.03);d+=.035*bump(x,y,0,-.42,.12,.035); /* mouth */
+   const jaw=sm(-.3,-.52,y)+.75*sm(.42,.62,ax)*sm(.0,-.2,y),B=Math.min(1,jaw);d+=B*(.1+.022*S(x*34+y*5));l-=B*(.24+.12*S(x*34+y*5)); /* beard */
+   const n=1+d*fr*1.35;return[x*.4*n*(1-.1*sm(-.2,-1,y)),y*.6*(1+.12*sm(-.4,-1,y)*fr),z*.5*n,1-(1-l)*fr]},84,72,c),0,hy,hz,HX,HZ);
+ /* hair */
+ put(loft((u,v)=>{const open=.04+1.12*sm(.1,.42,v)+.1*sm(.5,1,v),p=open+(2*PI-2*open)*u,e=Math.min(u,1-u),edge=sm(0,.07,e),w=S(p*15+3*S(v*6)),dome=v<.36,t=v/.36*PI/2,r=dome?S(t):1+.1*sm(.36,.75,v)+.22*sm(.7,1,v),y=dome?.72*C(t):-(v-.36)*2.05,q=(1.02+.13*edge+.03*w*edge)*r;return[S(p)*.43*q,y,C(p)*.55*q-.05*sm(.4,1,v),.8+.14*w*edge-.2*(1-edge)]},150,50,c),0,hy,hz,HX,HZ);
+ /* neck and robe */
+ k.c('pla',.23,.25,.9,0,10.2,.03,'#e6e0d4',20);
+ put(loft((u,v)=>{const p=u*2*PI,y=v*6.4,f=C(p),R_=y<4.6?1.13-.17*sm(0,2.6,y)+.06*sm(3,4.6,y):1.02-.76*sm(5.45,6.4,y),low=sm(4.0,2.0,y),fold=S(p*13+.5*S(y*.8)),fold2=S(p*7+1.3+.7*S(y*.6)),dg=y*1.15+S(p)*1.5,dr=S(dg*4.2),up=sm(2.2,3.1,y)*sm(6.0,5.3,y)*sm(.15,.7,f),vn=Math.exp(-(((Math.abs(S(p))*2.1-(y-5.15))/.13)**2))*sm(5.1,5.3,y)*sm(0,.3,f);
+   const d=low*(.055*fold+.04*fold2)+up*.045*dr+.03*vn;return[S(p)*(R_+d),y,f*(R_*.74+d),1-low*.22*sm(.1,-1,fold)-up*.26*sm(.1,-1,dr)-.2*vn]},150,70,c),0,4.2,0);
+ PM(s=>{/* sleeves hang from the arms in folds */
+  put(loft((u,v)=>{const a=v*2*PI,x=.2+u*3.15,top=.42-.06*u,H=.52+1.35*(1-u)**1.7+.12*sm(.85,1,u),h=C(a),down=sm(.3,-1,h),f=S(x*8.5+h*1.1),y=top-H/2+h*H/2,D=.66-.36*Math.sqrt(u)+.05*down;return[s*(x+.05*f*down),y+.03*f*down,S(a)*D*(1+.13*f*down),1-.3*down*sm(.1,-1,f)]},70,34,c),0,10.1,0);
+  put(loft((u,v)=>{const a=v*2*PI,r=.2*Math.sqrt(u);return[s*3.36,.14+C(a)*r*1.3,S(a)*r*1.4,.6]},3,20,c),0,10.1,0);
+  /* open hands */
+  put(loft((u,v)=>{const a=v*2*PI,r=S(Math.min(1,.12+u)*PI*.92)**.6;return[s*(3.3+u*.52),.14+C(a)*.17*r,S(a)*.1*r+.02]},14,16,c),0,10.1,0);for(let i=0;i<4;i++)k.n('pla',s*3.72,10.12+i*.082,.02,s*(4.02+[0,.06,.07,.02][i]),10.11+i*.084,.02,.07,'#ece7db');k.n('pla',s*3.55,10.36,.03,s*3.74,10.52,.06,.07,'#ece7db')})}
 export const MORE=[],RUN={};
 /* id, names, place, block, colour, height where the crown starts, surroundings, model, size */
 const X=(id,pt,en,p1,p2,m,c,top,env,f,s=1.5)=>{MORE.push({id,n:[pt,en],p:[p1,p2],m,c,s,wp:[],top:Math.round(top*s)/s,env,one:1});RUN[id]=()=>{const k=new K();k.trim=!PLAIN.has(id);k.bare=id==='sagra'||id==='djen';f(k);return k}};
 const RED='#c8452f',BR='#b9744f',SL='#56646f',GR='#6fae9a',IV='#f2e8d2',SA='#d9b878',GY='#c9cbc8',DK='#3a444c',GO='#e0b04a',BL='#3f78b5';
 /* ---- Brazil ---- */
 X('cristo','Cristo Redentor','Christ the Redeemer','Rio de Janeiro, Brasil','Rio de Janeiro, Brazil','str','#e9e6dc',9.33,{hl:'#6d8f68',H:14,w:2,t:'palm',f:'grass'},k=>{k.c('rock',2.7,4,2,0,0,0,'#7f8f70',9).q('ash',2.7,2.2,2.5,0,2,0,'#cfc9ba').q('pla',3,.18,2.8,0,2.05,0,'#b9b3a4').q('pla',2.9,.16,2.7,0,4.05,0,'#dcd7ca');
- k.l('pla',[[1.12,0],[1.02,.5],[.86,2.4],[.9,4.2],[1.05,5.2],[.98,6],[.5,6.5],[.26,6.7],[0,6.7]],0,4.2,0,W);R(9,i=>{const a=(i/8-.5)*2.4;k.n('pla',S(a)*1.12,4.25,C(a)*1.1,S(a)*.92,8.6,C(a)*.9,.1,'#dedace')});
- PM(s=>{k.s('pla',q=>{q.moveTo(0,.55);q.lineTo(s*3.35,.5);q.lineTo(s*3.35,-.05);q.quadraticCurveTo(s*2,-.35,s*.8,-1.3);q.lineTo(0,-1.3)},.75,0,10,0,W);k.q('pla',.5,.34,.42,s*3.62,10.02,0,'#f4efe4');k.n('pla',s*.9,9.2,.42,s*3.2,10.1,.42,.07,'#dcd8cb')});
- k.b('pla',.5,0,11.35,.05,'#f4efe4',1.2).b('pla',.54,0,11.42,-.12,'#e3dfd3',1.15).c('pla',.12,.3,.5,0,10.75,.32,'#e3dfd3',10);
- /* face, hair, fingers and the folds of the sleeves */
- k.q('pla',.1,.3,.14,0,11.24,.5,'#efeae0').q('pla',.42,.06,.1,0,11.53,.47,'#d9d4c6');PM(s=>{k.q('mat',.12,.05,.04,s*.17,11.44,.5,'#6b6a66').c('pla',.14,.1,.95,s*.46,10.72,-.02,'#d8d3c5',8);for(let i=0;i<3;i++)k.q('pla',.26,.07,.3,s*3.94,10.07+i*.1,0,'#f4efe4');for(let i=0;i<5;i++)k.n('pla',s*(1.15+i*.42),10.42,.4,s*(1.0+i*.42),9.22+i*.2,.36,.055,'#d3cec0')});k.q('pla',.24,.04,.05,0,11.1,.5,'#a9a69c').n('pla',-.75,9.9,.72,.55,8.7,.86,.07,'#d3cec0').n('pla',.1,10.35,.62,-.55,8.9,.86,.06,'#d9d4c6')});
+ redeemer(k)});
 X('catbras','Catedral de Brasília','Cathedral of Brasília','Brasília, Brasil','Brasília, Brazil','str','#f1f0ea',4,{b:'min',t:'palm',f:'grass'},k=>{const p=[[3.75,0],[2.7,1.3],[1.75,2.9],[1.35,4.2],[1.5,5],[2.05,6]];k.c('pla',4,4,.3,0,0,0,'#dcdad2',36).l('gls',[[3.5,.3],[2.55,1.3],[1.62,2.9],[1.22,4.2],[1.25,4.7],[0,4.75]],0,0,0,'#bfe6f2');R(16,i=>{const a=i*PI/8+.1;for(let j=0;j<5;j++){const[q,y]=p[j],[r,v]=p[j+1];k.n('pla',S(a)*q,y,C(a)*q,S(a)*r,v,C(a)*r,.32-j*.03,W)}});k.t('pla',1.28,.12,0,4.75,0,W,2*PI,PI/2).n('pla',0,4.7,0,0,6.9,0,.09,W).n('pla',-.4,6.35,0,.4,6.35,0,.09,W)});
 X('mac','MAC de Niterói','Niterói Art Museum','Niterói, Brasil','Niterói, Brazil','str','#f4f3ee',3.33,{hl:'#6d8f68',H:10,w:1,t:'palm',f:'rock'},k=>{k.c('rock',3.4,4,.9,0,0,0,'#8c8f7a',10).l('pla',[[1.1,0],[1,.7],[1.5,1.3],[3.3,2.2],[3.9,2.7],[3.98,3]],0,.9,0,W,44).l('gls',[[3.86,0],[3.62,.75]],0,3.9,0,'#6f97a8',44).l('pla',[[3.7,0],[3.6,.18],[2,.42],[0,.5]],0,4.62,0,W,44);R(28,i=>{const a=i*PI/14;k.n('pla',S(a)*3.88,3.9,C(a)*3.88,S(a)*3.64,4.68,C(a)*3.64,.07,W)});k.ln(u=>[3.6-2.6*u,1+2.1*u,2.2+S(u*PI)*.9],12,.34,'pnt','#d8432d')});
 X('lacerda','Elevador Lacerda','Lacerda Elevator','Salvador, Brasil','Salvador, Brazil','str','#f1ead8',7.33,{b:'col',w:1,t:'palm',f:'pave'},k=>{const T_=(x,w,h,z)=>{k.q('pla',w,h,1.9,x,0,z,'#f6efdd');R(4,i=>k.q('pla',.13,h,2.02,x-w*.36+i*w*.24,0,z,'#e2d7bd'));k.w(3,Math.round(h/1.1),w*.5,h-1.2,x,.6,z+1,.16,.55)};k.c('rock',2.4,3,3.4,2.6,0,-.6,'#8d9474',8);T_(-2.4,1.9,8,0);T_(2.5,1.7,5,-.3);k.q('pla',5.8,1.15,1.5,.2,6.4,0,'#f6efdd').q('pla',6,.14,1.7,.2,6.35,0,'#d9cda9').q('pla',6,.14,1.7,.2,7.5,0,'#d9cda9').w(12,1,5.2,0,.2,6.8,.78,.26,.5).q('pla',1.2,3,1.4,2.5,4.4,-.2,'#f6efdd').q('pla',2.2,.3,2.1,-2.4,8,0,'#e2d7bd').q('pla',1.3,.6,1.4,-2.4,8.3,0,'#f6efdd').n('pnt',-2.4,8.9,0,-2.4,10,0,.07,DK)});
