@@ -30,7 +30,7 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Empire of Ants (Roblox, Stage 6: bugs, rivals, flight season, ant hill, bigger backyard) | `empire-of-ants-roblox/` | Roblox Studio: open `dist/EmpireOfAnts.rbxlx` and press Play |
 | Old Growth (photoreal forest, AAA graphics challenge) | `old-growth/` | https://claude.ai/artifact/LxhE37WKuAPR9Qru2HpmWq |
 | Beast Forge (build-a-beast arena fighter) | `beast-forge/` | https://claude.ai/artifact/7W8KZ1XNUeMRs9ij6ikmFt |
-| Monumundo (build 20 world landmarks, 3 difficulty levels, PT/EN, ranking; formerly Arranha-Céu) | `monumundo/` | https://claude.ai/artifact/3USFLEje8f7h1ajukrn9PA |
+| Monumundo (build 100 world landmarks, 3 piece counts, coin shop, PT/EN, ranking; formerly Arranha-Céu) | `monumundo/` | https://claude.ai/artifact/3USFLEje8f7h1ajukrn9PA |
 | Free Range (chicken farm: chicks, cows, land, fences, fox, seasons) | `free-range/` | https://claude.ai/artifact/YNxgKh1UiiXm8s3Wg3vFCQ |
 | Sunfield Valley (3D open-world farming simulator: crops, nine animals, buildings, tractor, horses) | `sunfield-valley/` | https://claude.ai/artifact/D7zxJqim61D8TeR8AX96TH |
 | Harvest Valley 3D (farming simulator: nine crops, factories, five vehicles, a town, deliveries, missions) | `harvest-valley-3d/` | https://claude.ai/artifact/HWnhpGRobZAHvwLrDpdkt4 |

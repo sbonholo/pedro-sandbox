@@ -1,5 +1,10 @@
-/* Twenty famous buildings, drawn by code. plan: one string per level, bottom first, 12 bays wide. */
+/* A hundred famous buildings, drawn by code. plan: one string per level, bottom first, 12 bays wide. */
 import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M} from './scene.js';
+import {Kit,at,lathe,cone,ext,ball,panel,onion} from './kit.js';
+import {MORE,RUN} from './more.js';
+import {PLANS} from './plans.js';
+export {Kit,at,lathe,cone,ext,ball,panel,onion};
+export const hooks=[],GLOW=[];
 const W='#ffffff',C=Math.cos,S=Math.sin,PI=Math.PI;
 const row=(s,n)=>Array(n).fill(s);
 /* s: size, wp: which part of the body grows taller (from, to, factor), order: easy to hard */
@@ -7,7 +12,7 @@ const full='############',eifO=y=>y<2.6?3.95-y*.56:y<5?2.49-(y-2.6)*.5:1.29*Math
 const warp=(wp,y)=>{let o=y;for(const[a,b,f]of wp)o+=(Math.max(a,Math.min(b,y))-a)*(f-1);return o};
 const eifW=[[0,5,1.12],[5,11,1.622]],eifPlan=[...Array(23)].map((_,l)=>{const Y=(l+.5)/1.5;let y=0;while(warp(eifW,y)<Y)y+=.02;const o=Math.max(1,Math.round(eifO(y)*1.5)),q=Math.round(eifQ(y)*1.5),pl=Math.abs(y-2.6)<.4||Math.abs(y-5)<.36;return[...Array(12)].map((_,c)=>{const d=c<6?5-c:c-6;return d<o&&(pl||d>=q)?'#':'.'}).join('')});
 const wide=n=>'.'.repeat((12-n)/2)+'#'.repeat(n)+'.'.repeat((12-n)/2);
-export const LM=[
+const FIRST=[
  {id:'giza',n:['Pirâmide de Gizé','Great Pyramid of Giza'],p:['Gizé, Egito','Giza, Egypt'],m:'blk',c:'#e2c386',s:1.5,wp:[[0,4,1.167]],plan:[12,10,10,8,6,6,4].map(wide)},
  {id:'masp',n:['MASP','MASP'],p:['São Paulo, Brasil','São Paulo, Brazil'],m:'str',c:'#e8e2d8',s:1.5,wp:[],plan:[...row('#..........#',3),...row(full,3)]},
  {id:'lapa',n:['Arcos da Lapa','Lapa Arches'],p:['Rio de Janeiro, Brasil','Rio de Janeiro, Brazil'],m:'str',c:'#f4efe4',s:1.5,wp:[],plan:[...row('#..##..##..#',3),full,...row('#..##..##..#',2),full]},
@@ -28,6 +33,10 @@ export const LM=[
  {id:'chry',n:['Edifício Chrysler','Chrysler Building'],p:['Nova York, EUA','New York, USA'],m:'stl',c:'#7d8d99',s:1.5,wp:[[6,11,1.733]],plan:[...row(full,5),...row(wide(10),4),...row(wide(6),13)]},
  {id:'esb',n:['Empire State','Empire State Building'],p:['Nova York, EUA','New York, USA'],m:'stl',c:'#a4452f',s:1.5,wp:[[4,12,1.583]],plan:[...row(full,2),...row(wide(10),4),...row(wide(6),19)]},
  {id:'burj',n:['Burj Khalifa','Burj Khalifa'],p:['Dubai, Emirados Árabes','Dubai, UAE'],m:'stl',c:'#86a0b0',s:1.5,wp:[],plan:[...row(full,2),...row(wide(10),4),...row(wide(8),5),...row(wide(6),6),...row(wide(4),6),...row(wide(2),4)]}];
+/* the new ones: outline traced from the model itself (plans.js), three hex digits per level */
+for(const l of MORE)l.plan=PLANS[l.id]?PLANS[l.id].match(/.{3}/g).map(h=>[...parseInt(h,16).toString(2).padStart(12,'0')].map(c=>c==='1'?'#':'.').join('')):row(full,Math.round(l.top*l.s));
+const START=['giza','masp','lapa','cristo'],size=l=>l.plan.join('').split('#').length-1;
+export const LM=(all=>[...START.map(i=>all.find(l=>l.id===i)),...all.filter(l=>!START.includes(l.id)).sort((a,b)=>size(a)-size(b)||(a.id<b.id?-1:1))])([...FIRST,...MORE]);
 /* ---- surfaces ---- */
 let ready=false;
 function surfaces(){if(ready)return;ready=true;const mt=o=>new T.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
@@ -41,16 +50,6 @@ function surfaces(){if(ready)return;ready=true;const mt=o=>new T.MeshStandardMat
  M.steel=mt({roughness:.22,metalness:.85,envMapIntensity:1.5});M.gold=mt({roughness:.3,metalness:.75,envMapIntensity:1.4});M.iron=mt({roughness:.6,metalness:.25});
  M.dial=mt({roughness:.5,emissive:'#fff0c0',emissiveIntensity:0,map:tx(cnv(512,512,(x,w)=>{const c=w/2;x.fillStyle='#c79a3c';x.fillRect(0,0,w,w);x.fillStyle='#fbf8ec';x.beginPath();x.arc(c,c,236,0,7);x.fill();x.strokeStyle='#23282c';x.lineWidth=8;for(const r of[236,176,98]){x.beginPath();x.arc(c,c,r,0,7);x.stroke()}for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?200:178;x.lineWidth=i%5?4:15;x.beginPath();x.moveTo(c+C(a)*l,c+S(a)*l);x.lineTo(c+C(a)*232,c+S(a)*232);x.stroke()}x.lineCap='round';x.lineWidth=18;x.beginPath();x.moveTo(c,c);x.lineTo(c-88,c-66);x.stroke();x.lineWidth=11;x.beginPath();x.moveTo(c,c+30);x.lineTo(c+42,c-188);x.stroke()}))});
 }
-/* ---- helpers ---- */
-export class Kit{constructor(){this.m={}}a(k,...g){(this.m[k]??=[]).push(...g.flat());return this}out(){return Object.entries(this.m).map(([k,g])=>[k,mg(g)])}}
-export const at=(g,x,y,z,ry=0)=>{if(ry)g.rotateY(ry);g.translate(x,y,z);return g};
-export const lathe=(p,n,col,x=0,y=0,z=0)=>at(fin(new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n),col),x,y,z);
-export const cone=(r0,r1,h,x,y,z,col,n=16,ry=0)=>at(fin(new T.CylinderGeometry(r0,r1,h,n),col),x,y+h/2,z,ry);
-export const ext=(sh,d,col,k=10)=>fin(new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:k}),col);
-export const ball=(r,x,y,z,col)=>at(fin(new T.IcosahedronGeometry(r,1),col),x,y,z);
-/* wall panel w by h with an arch cut in; pointed for the Taj */
-export function panel(w,h,aw,ay,d,col,pt=0,y0=0){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);const o=new T.Path(),r=aw/2;o.moveTo(-r,y0);if(pt){o.lineTo(-r,ay);o.quadraticCurveTo(-r,ay+r*.75,0,ay+r*1.35);o.quadraticCurveTo(r,ay+r*.75,r,ay)}else{o.lineTo(-r,ay);o.absarc(0,ay,r,PI,0,true)}o.lineTo(r,y0);s.holes.push(o);return ext(s,d,col)}
-export const onion=(r,col,x,y,z,n=28)=>lathe([[0,0],[r*.82,0],[r*.95,r*.22],[r,r*.5],[r*.93,r*.82],[r*.7,r*1.15],[r*.36,r*1.42],[r*.12,r*1.6],[0,r*1.78]],n,col,x,y,z);
 /* ---- the models: b = body, t = the last piece, set by the player ---- */
 const roof4=(w,d,h,y,z,c,k=.35)=>{const g=new T.LatheGeometry([[k,h],[k+.12*(1-k),h*.55],[.86,h*.12],[1,0],[.97,-.09],[.0,-.09]].reverse().map(q=>new T.Vector2(q[0]*.7071,q[1])),4);g.rotateY(PI/4);g.scale(w,1,d);return at(fin(g,c,1),0,y,z)};
 const sail=(w,h,lean,d,c)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.quadraticCurveTo(-w*.42,h*.72,lean,h);s.quadraticCurveTo(w*.36,h*.62,w/2,0);const g=new T.ExtrudeGeometry(s,{depth:.02,bevelEnabled:true,bevelSize:d*.3,bevelThickness:d/2,bevelSegments:7,curveSegments:14,bevelOffset:-d*.3});return fin(g,c)};
@@ -121,7 +120,7 @@ const MK={
 function grow(g,wp){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){const y=p.getY(i),d=warp(wp,y)-y;p.setY(i,y+d);if(Math.abs(n.getY(i))<.6)u.setY(i,u.getY(i)+d)}return g}
 const move=(g,wp)=>{const d=warp(wp,8)-8;g.translate(0,d,0);return g};
 const mats={};export const cut=new T.Plane(new T.Vector3(0,-1,0),99);
-const cm=k=>mats[k]??=(()=>{const m=M[k].clone();m.clippingPlanes=[cut];m.clipShadows=true;m.side=T.DoubleSide;m.userData.k=k;return m})();
+const cm=k=>mats[k]??=(()=>{const m=M[k].clone();m.clippingPlanes=[cut];m.clipShadows=true;m.side=T.DoubleSide;m.userData.k=k;if(m.emissiveMap)GLOW.push(m);return m})();
 const made=new Map();
 /* the crown is set in parts: given ones, or slices cut across or along the top piece */
 const parts=(o,l,P)=>{if(P.length)return P.map(K=>{const g=new T.Group();for(const[k,q]of K.out()){const m=new T.Mesh(q,M[k]);m.castShadow=m.receiveShadow=true;g.add(m)}g.scale.setScalar(l.s);const b=new T.Box3().setFromObject(g);return{g,x:(b.min.x+b.max.x)/2,y1:b.max.y,y0:b.min.y,w:b.max.x-b.min.x,tip:1,set(){}}});
@@ -130,5 +129,19 @@ const parts=(o,l,P)=>{if(P.length)return P.map(K=>{const g=new T.Group();for(con
   o.top.children.forEach(c=>{const m=new T.Mesh(c.geometry,c.material.clone());m.material.clippingPlanes=p;m.material.side=T.DoubleSide;m.material.clipShadows=true;m.castShadow=m.receiveShadow=true;g.add(m)});g.scale.copy(o.top.scale);
   out.push({g,x:ax==='x'?(Math.max(lo,b.min.x)+Math.min(hi,b.max.x))/2:0,y0:ax==='x'?b.min.y:Math.max(lo,b.min.y),y1:ax==='x'?b.max.y:Math.min(hi,b.max.y),w:ax==='x'?w/n:w,tip:ax==='y'&&j===n-1,set(){const s=ax==='x'?g.position.x:g.position.y;p[0].constant=-(lo+s);p[1].constant=hi+s}})}
  return ax==='x'&&n===3?[out[0],out[2],out[1]]:out};
-export function landmark(i){surfaces();if(made.has(i))return made.get(i);const l=LM[i],b=new Kit(),t=new Kit(),P=[],info={...MK[l.id](b,t,P)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out().map(([k,g])=>[k,k==='dial'?move(g,l.wp):grow(g,l.wp)]),cm);put(top,t.out(),k=>M[k]);for(const K of P)put(top,K.out(),k=>M[k]);const z0=F-F*l.s,H=info.h-info.top;body.scale.setScalar(l.s);body.position.z=z0;top.scale.setScalar(l.s);info.top=warp(l.wp,info.top)*l.s;info.ch=H*l.s;info.h=info.top+info.ch;info.pz=(info.pz??info.z)*l.s+z0;info.hx=(info.hx||0)*l.s;const{top:topY,...rest}=info,o={...rest,topY,body,top,N:l.plan.length};o.parts=parts(o,l,P);made.set(i,o);return o}
+/* only a few stay in memory */
+const live=[],drop_=o=>{const f=q=>{q.geometry?.dispose()};o.body.traverse(f);o.top.traverse(f);for(const p of o.parts)p.g.traverse(q=>{f(q);if(q.isMesh&&q.material.clippingPlanes?.length)q.material.dispose()})};
+export function landmark(i){if(made.has(i))return made.get(i);surfaces();for(const h of hooks)h();const o=LM[i].one?single(i):classic(i);made.set(i,o);live.push(i);while(live.length>3){const k=live.shift();drop_(made.get(k));made.delete(k)}return o}
+/* one model, revealed level by level; its crown is the same model seen through moving planes */
+function single(i){const l=LM[i],k=RUN[l.id](),s=l.s,body=new T.Group(),z0=F-F*s,Y=l.top*s,o={body,top:new T.Group(),topY:Y,z0,one:1};let X0=9e9,X1=-9e9,H=0;const col=new Float32Array(120);const G=k.out(),V=[];
+ for(const[m,g]of G){const q=new T.Mesh(g,cm(m));q.castShadow=q.receiveShadow=true;body.add(q);const p=g.attributes.position;for(let j=0;j<p.count;j++){const y=p.getY(j)*s;if(y>H)H=y;if(y>Y+.02){const x=p.getX(j)*s;V.push(x,y);if(x<X0)X0=x;if(x>X1)X1=x}}const e=g.index;for(let j=0;j<e.count;j+=3){const a=[0,1,2].map(d=>e.getX(j+d)),y=Math.max(...a.map(d=>p.getY(d)))*s;if(y>Y+.3){const x=a.map(d=>p.getX(d)*s);for(let b=Math.max(0,Math.floor((Math.min(...x)+7)*8.5));b<=Math.min(119,(Math.max(...x)+7)*8.5);b++)col[b]=Math.max(col[b],y)}}}
+ body.scale.setScalar(s);body.position.z=z0;const h=H-Y,w=X1-X0;
+ /* separate towers are set one at a time */
+ const cl=[];for(let b=0,st=-1;b<=120;b++){if(b<120&&col[b]){if(st<0)st=b}else if(st>=0){cl.push([st/8.5-7,b/8.5-7,Math.max(...col.slice(st,b))-Y]);st=-1}}const apart=cl.length>1&&cl.length<4&&cl.every(q=>q[2]>1.5&&q[1]-q[0]>.5),ax=apart||w>2.4*h||l.id==='gate'||l.id==='eye'?'x':'y',n=apart?cl.length:ax==='y'&&h<1.6?2:3;o.h=H;o.ch=h;o.pz=z0+(F-2)*s;o.hx=0;o.parts=[];
+ for(let j=0;j<n;j++){const u=ax==='x'?[X0,w]:[Y,h],lo=apart?j?(cl[j-1][1]+cl[j][0])/2:-9:u[0]+u[1]*j/n-(j||ax==='y'?0:9),hi=apart?j<n-1?(cl[j][1]+cl[j+1][0])/2:9:u[0]+u[1]*(j+1)/n+(j===n-1?9:0),N=ax==='x'?[1,0,0]:[0,1,0],p=[new T.Plane(new T.Vector3(...N),0),new T.Plane(new T.Vector3(...N).negate(),0)];if(ax==='x')p.push(new T.Plane(new T.Vector3(0,1,0),0));
+  let a=9e9,b=-9e9,c=-9e9,d=9e9;for(let q=0;q<V.length;q+=2){const v=ax==='x'?V[q]:V[q+1];if(v>=lo-.01&&v<=hi+.01){a=Math.min(a,V[q]);b=Math.max(b,V[q]);c=Math.max(c,V[q+1]);d=Math.min(d,V[q+1])}}if(b<a)continue;
+  const g=new T.Group();g.scale.setScalar(s);for(const m of body.children){const t=M[m.material.userData.k].clone();t.clippingPlanes=p;t.side=T.DoubleSide;t.clipShadows=true;const q=new T.Mesh(m.geometry,t);q.castShadow=q.receiveShadow=true;g.add(q)}
+  o.parts.push({g,abs:1,x:(a+b)/2,y0:(ax==='x'?Y:Math.max(lo,Y))-Y,y1:c-Y,w:b-a,tip:apart||ax==='y'&&j===n-1,set(){const e=ax==='x'?g.position.x:g.position.y;p[0].constant=-(lo+e);p[1].constant=hi+e;if(p[2])p[2].constant=-(Y+g.position.y)}})}
+ if(ax==='x'&&o.parts.length===3)o.parts=[o.parts[0],o.parts[2],o.parts[1]];return o}
+function classic(i){const l=LM[i],b=new Kit(),t=new Kit(),P=[],info={...MK[l.id](b,t,P)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out().map(([k,g])=>[k,k==='dial'?move(g,l.wp):grow(g,l.wp)]),cm);put(top,t.out(),k=>M[k]);for(const K of P)put(top,K.out(),k=>M[k]);const z0=F-F*l.s,H=info.h-info.top;body.scale.setScalar(l.s);body.position.z=z0;top.scale.setScalar(l.s);info.top=warp(l.wp,info.top)*l.s;info.ch=H*l.s;info.h=info.top+info.ch;info.pz=(info.pz??info.z)*l.s+z0;info.hx=(info.hx||0)*l.s;const{top:topY,...rest}=info,o={...rest,topY,body,top,N:l.plan.length};o.parts=parts(o,l,P);return o}
 export function glowAt(e){const v=Math.max(0,(e-.35)*1.5);for(const k of['esb','chr','flt'])for(const m of[M[k],mats[k]])if(m)m.emissiveIntensity=v;for(const m of[M.dial,mats.dial])if(m)m.emissiveIntensity=v*.55;if(mats.lit)mats.lit.emissiveIntensity=M.lit.emissiveIntensity}

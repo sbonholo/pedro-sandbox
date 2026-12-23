@@ -1,6 +1,6 @@
 /* The real surroundings of each landmark, drawn by code. */
 import {T,F,bx,fin,bar,mg,cnv,tx,TX,M} from './scene.js';
-import {Kit,at,lathe,cone,ext,ball,panel,onion,landmark,LM} from './landmarks.js';
+import {Kit,at,lathe,cone,ext,ball,panel,onion,LM,hooks} from './landmarks.js';
 const PI=Math.PI,S=Math.sin,C=Math.cos,rng=s=>()=>(s=s*16807%2147483647)/2147483647;
 let ok=false;export const LIT=[];
 function paint(){if(ok)return;ok=true;
@@ -59,8 +59,6 @@ const water=(K,x,z,w,d,c='#3f7f98',y=.03)=>K.a('water',bx(w,.04,d,x,y,z,c,.12));
 const rocks=(K,L,c)=>{for(const[x,y,z,r,f=.6]of L){const g=new T.DodecahedronGeometry(r,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=1+.16*S(p.getX(i)*7/r+x)*C(p.getZ(i)*6/r+z);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*f,p.getZ(i)*k)}g.computeVertexNormals();K.a('rock',at(fin(g,c),x,y,z))}};
 function hills(K,L,c){for(const[x,z,a,h,cc]of L){const g=new T.SphereGeometry(1,36,14,0,2*PI,0,PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),k=1+.07*S(X*7+x)+.05*C(Z*9+X*5);p.setXYZ(i,X*a*k,p.getY(i)*h*k,Z*a*.4)}g.computeVertexNormals();K.a('green',at(fin(g,cc||c),x,-1,z))}}
 const TAXI='#f5b915',CARS=['#c8372d','#2f6fa8','#ececea','#3b4248','#7f8a90'];
-/* a far landmark, small, from the game's own models */
-const far=(g,id,x,z,s)=>{const i=LM.findIndex(l=>l.id===id),m=landmark(i),q=new T.Group(),b=m.body.clone(),t=m.top.clone();b.traverse(o=>{if(o.isMesh)o.material=M[o.material.userData.k]||o.material});b.visible=t.visible=true;t.position.set(m.hx||0,m.topY,m.pz);q.add(b,t);q.scale.setScalar(s);q.position.set(x,0,z);g.add(q)};
 /* ---- the places: b always there, f only in front of the finished work ---- */
 const PLACE={
  giza(b,f,g,r){/* dunes, low mud houses and palms only: a second pyramid would be taken for the one you built */for(let i=0;i<26;i++){const x=-44+i*3.5+r()*1.5,h=1+r()*1.6;b.a('ash',bx(2+r()*1.6,h,2.4,x,h/2,-46-r()*8,pick(['#e6cd9c','#d9bb84','#efdcb4'],r)));if(i%5===2)b.a('ash',cone(.3,.36,3.2,x,0,-45,'#e6cd9c',10),dome(.42,x,3.2,-45,'#efdcb4',1.2))}
@@ -116,4 +114,17 @@ Object.assign(PLACE,{
 export const AIR={lapa:['#d3e6ea','#ffffff','#fff0d0'],itza:['#d6e6d8','#fbfff6','#fff0cc'],belem:['#d8e6ec','#ffffff','#ffefd0'],bras:['#d3e4ee','#ffffff','#fff2d6'],syd:['#cfe4ee','#ffffff','#fff1d4'],hime:['#e6e4ea','#fff8fa','#fff0da'],petro:['#d0e0e4','#f6fcff','#fff0d2'],burj:['#e8dfcf','#fff8ea','#ffeccb'],giza:['#eedfc2','#fff3df','#ffe6bd'],masp:['#cddfe8','#ffffff','#fff0d2'],colo:['#e6dccb','#fff6ea','#ffe8c2'],arc:['#d8e1e6','#fbfbff','#ffefd2'],taj:['#e9dfd2','#fff1e4','#ffe9cc'],part:['#cfe3f0','#f3faff','#fff2d4'],pisa:['#d6e6ea','#ffffff','#ffeecb'],eif:['#d3e2ea','#ffffff','#ffedcc'],ben:['#cfd6da','#e9edf0','#f7eedd'],flat:['#d2dee6','#fafcff','#ffeed0'],chry:['#cfdce6','#f6fbff','#ffeed0'],esb:['#cfdde8','#f6fbff','#ffeed0']};
 export const FIELD={lapa:'cob',itza:'grass',belem:'sand',bras:'grass',syd:'pave',hime:'grass',petro:'pave',burj:'sand',giza:'sand',masp:'pave',colo:'cob',arc:'cob',taj:'grass',part:'rock',pisa:'grass',eif:'grass',ben:'pave',flat:'pave',chry:'pave',esb:'pave'};
 const made=new Map();
-export function place(i){paint();if(made.has(i))return made.get(i);const id=LM[i].id,g=new T.Group(),b=new Kit(),f=new Kit(),fr=new T.Group();PLACE[id](b,f,g,rng(100+i*31));for(const[k,q]of b.out()){const m=new T.Mesh(q,M[k]);m.castShadow=k!=='water';m.receiveShadow=true;g.add(m)}for(const[k,q]of f.out()){const m=new T.Mesh(q,M[k]);m.castShadow=k!=='water';m.receiveShadow=true;fr.add(m)}for(const c of[...g.children])if(c.userData.front)fr.add(c);const o={back:g,front:fr};made.set(i,o);return o}
+hooks.push(paint);
+/* surroundings of the newer landmarks, put together from the look of the city or country */
+const BLD={haus,nyc,paul,rome,lond,white,glass,min:glass,col:houses(['#f2c14e','#e98a7a','#7fc4b8','#f4e3bd','#9cc3e6','#f0a868']),pink:houses(['#e39a82','#d98a6c','#efc3a4','#e8ab8f']),mud:(K,x,z,w,h,d,r)=>{K.a('pla',bx(w,h,d,x,h/2,z,pick(['#cf9f70','#c08f60','#d9ae82'],r)));for(let i=0;i<4;i++)K.a('mat',bx(.4,.6,.06,x-w*.36+i*w*.24,h*.55,z+d/2,'#5a3f28'))}};
+const FI={sand:['#ecdcbc','#fff3df','#ffe8c2'],grass:['#d5e5ea','#ffffff','#fff0d2'],cob:['#d9e2e6','#ffffff','#ffefd2'],pave:['#d2e0e8','#fafdff','#ffefd2'],rock:['#d3e4ee','#ffffff','#fff1d4']};
+const generic=o=>(b,f,g,r)=>{if(o.b)rows(b,BLD[o.b],{z:o.w===2?-62:-24,n:3,dz:8,w:[3.4,6.2],h:o.h||[4,7],up:.22,d:5,gap:.4,gr:.9},r);
+ if(o.hl){const H=o.H||8;hills(b,[[-52,-88,42,H*.8],[6,-98,58,H*.62],[58,-86,40,H],[-18,-74,20,H*.42]],o.hl)}
+ if(o.w===2)water(b,0,-38,330,42,'#4f93ae');
+ if(o.J){const L=[];for(let i=0;i<60;i++){const a=(i/59-.5)*2.9,q=30+(i*7%5)*3.4;L.push([S(a)*q*1.25,-C(a)*q+8,2+(i*13%7)*.2])}put(g,'round',L)}
+ if(o.t){const L=[],k=o.t,z=k==='palm'?1.8:k==='pine'?1.9:k==='cypress'?1.9:k==='olive'?1.8:1.9;for(let i=0;i<12;i++){const s=i%2?1:-1;L.push([s*(8.4+(i>>1)*2.3+r()*.8),-3.4-(i*5%4)*1.9,z*(.85+r()*.3)])}put(g,k,L)}
+ if(o.r){const n=o.b==='nyc';road(f,F+5.4,5,.84,[[-8.4,n?TAXI:CARS[0],-1,n?'taxi':0],[-2.6,CARS[2],1],[3,n?TAXI:CARS[1],-1,n?'taxi':0],[9,CARS[3],1]],{line:n?'#f5d24a':'#fff'})}
+ if(o.w===1){f.a('con',bx(60,.3,2.6,0,-.06,F+2.1,'#d9d2c2'));water(f,0,F+130,330,253,'#4f93ae',.03);if(r()<.7)boat(f,r()<.5?-5.8:5.6,F+8.5,.8,pick(['#c8452f','#2f6fa8','#f2efe6'],r))}};
+export const airOf=l=>AIR[l.id]||FI[l.env.f]||FI.pave,fieldOf=l=>FIELD[l.id]||l.env?.f||'pave';
+const kept=[];
+export function place(i){paint();if(made.has(i))return made.get(i);const id=LM[i].id,g=new T.Group(),b=new Kit(),f=new Kit(),fr=new T.Group();(PLACE[id]||generic(LM[i].env))(b,f,g,rng(100+id.length*37+id.charCodeAt(1)*7));for(const[k,q]of b.out()){const m=new T.Mesh(q,M[k]);m.castShadow=k!=='water';m.receiveShadow=true;g.add(m)}for(const[k,q]of f.out()){const m=new T.Mesh(q,M[k]);m.castShadow=k!=='water';m.receiveShadow=true;fr.add(m)}for(const c of[...g.children])if(c.userData.front)fr.add(c);const o={back:g,front:fr};made.set(i,o);kept.push(i);while(kept.length>2){const k=made.get(kept.shift()),d=q=>{if(q.isInstancedMesh)q.dispose();else q.geometry?.dispose()};k.back.traverse(d);k.front.traverse(d);made.delete([...made].find(e=>e[1]===k)[0])}return o}
