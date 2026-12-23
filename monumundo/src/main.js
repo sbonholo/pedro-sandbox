@@ -60,10 +60,10 @@ function start(){gust=null;calm=9000;drop=rep=crewJob=crown=null;jobs=[];wait=0;
 const place=a=>{vis={x:a.x,y:a.y+1.1,r:0}};
 function mk(k){const s=shape(k);return{k,s,x:(W-s[0].length)>>1,y:baseOf(G)+HI-s.length}}
 function spawn(){if(mode!=='play')return;if(!openCell(G)){G.a=null;wait=1;return}wait=0;const first=!S.hint.drop&&G.i===0;const k=G.nx||(first?'i3':order(G));G.a=mk(k);G.nx=order(after(G,k),[k]);fall=lockT=resets=0;swapd=false;place(G.a);drawNext();
- if(!S.hint.drag)setHint('drag');else if(!S.hint.turn)setHint('turn');else if(!S.hint.drop)setHint('drop');if(TUT.includes(hint?.k))tutor();save()}
+ if(!S.hint.drag)setHint('drag');else if(!S.hint.turn)setHint('turn');else if(!S.hint.drop)setHint('drop');if(TUT.includes(hint?.k)){G.a.y-=3;place(G.a);tutor()}save()}
 /* the piece waits in the air while the player tries each move */
 function tutor(replay){const keys=!matchMedia('(pointer:coarse)').matches,at=()=>{const a=G?.a;if(!a)return null;const[x,y]=px(vis.x+a.s[0].length/2-5,vis.y-.6,F);return{x,y,w:0,h:0}};laid=0;
- Kit.run(TUT.map((k,i)=>({text:()=>{TUT.slice(0,i).forEach(did);return t(keys?'tutk':'tut')[i]},done:()=>!!S.hint[k],at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:innerHeight<500?8:86,ready:()=>mode==='play'&&!paused&&!crown,wait:i===2?20:12})),
+ Kit.run(TUT.map((k,i)=>({text:()=>{TUT.slice(0,i).forEach(did);return t(keys?'tutk':'tut')[i]},done:()=>!!S.hint[k],at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:innerHeight<500?8:86,ready:()=>mode==='play'&&!paused&&!crown,wait:20})),
   {replay,onDone:()=>{for(const k of TUT)S.hint[k]=1;keep();if(TUT.includes(hint?.k))setHint(null)}})}
 function replay(){if(!G||Kit.active())return setPause(false);for(const k of TUT)S.hint[k]=0;moved=0;setPause(false);if(G.a&&!drop&&!crown){setHint('drag');tutor(true)}}
 function setHint(k){hint=k?{k,t:0}:null}
