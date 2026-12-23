@@ -1,5 +1,5 @@
 /* A hundred famous buildings, drawn by code. plan: one string per level, bottom first, 12 bays wide. */
-import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M} from './scene.js';
+import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M,fitModel} from './scene.js';
 import {Kit,at,lathe,cone,ext,ball,panel,onion} from './kit.js';
 import {MORE,RUN} from './more.js';
 import {PLANS} from './plans.js';
@@ -120,7 +120,7 @@ const MK={
 function grow(g,wp){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){const y=p.getY(i),d=warp(wp,y)-y;p.setY(i,y+d);if(Math.abs(n.getY(i))<.6)u.setY(i,u.getY(i)+d)}return g}
 const move=(g,wp)=>{const d=warp(wp,8)-8;g.translate(0,d,0);return g};
 const mats={};export const cut=new T.Plane(new T.Vector3(0,-1,0),99);
-const cm=k=>mats[k]??=(()=>{const m=M[k].clone();m.clippingPlanes=[cut];m.clipShadows=true;m.side=T.DoubleSide;m.userData.k=k;if(m.emissiveMap)GLOW.push(m);return m})();
+const cm=k=>mats[k]??=(()=>{const m=M[k].clone();m.clippingPlanes=[cut];m.clipShadows=true;m.side=T.DoubleSide;m.userData.k=k;if(m.emissiveMap)GLOW.push(m);return fitModel(m)})();
 const made=new Map();
 /* the crown is set in parts: given ones, or slices cut across or along the top piece */
 const parts=(o,l,P)=>{if(P.length)return P.map(K=>{const g=new T.Group();for(const[k,q]of K.out()){const m=new T.Mesh(q,M[k]);m.castShadow=m.receiveShadow=true;g.add(m)}g.scale.setScalar(l.s);const b=new T.Box3().setFromObject(g);return{g,x:(b.min.x+b.max.x)/2,y1:b.max.y,y0:b.min.y,w:b.max.x-b.min.x,tip:1,set(){}}});
@@ -143,5 +143,5 @@ function single(i){const l=LM[i],k=RUN[l.id](),s=l.s,body=new T.Group(),z0=F-F*s
   const g=new T.Group();g.scale.setScalar(s);for(const m of body.children){const t=M[m.material.userData.k].clone();t.clippingPlanes=p;t.side=T.DoubleSide;t.clipShadows=true;const q=new T.Mesh(m.geometry,t);q.castShadow=q.receiveShadow=true;g.add(q)}
   o.parts.push({g,abs:1,x:(a+b)/2,y0:(ax==='x'?Y:Math.max(lo,Y))-Y,y1:c-Y,w:b-a,tip:apart||ax==='y'&&j===n-1,set(){const e=ax==='x'?g.position.x:g.position.y;p[0].constant=-(lo+e);p[1].constant=hi+e;if(p[2])p[2].constant=-(Y+g.position.y)}})}
  if(ax==='x'&&o.parts.length===3)o.parts=[o.parts[0],o.parts[2],o.parts[1]];return o}
-function classic(i){const l=LM[i],b=new Kit(),t=new Kit(),P=[],info={...MK[l.id](b,t,P)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out().map(([k,g])=>[k,k==='dial'?move(g,l.wp):grow(g,l.wp)]),cm);put(top,t.out(),k=>M[k]);for(const K of P)put(top,K.out(),k=>M[k]);const z0=F-F*l.s,H=info.h-info.top;body.scale.setScalar(l.s);body.position.z=z0;top.scale.setScalar(l.s);info.top=warp(l.wp,info.top)*l.s;info.ch=H*l.s;info.h=info.top+info.ch;info.pz=(info.pz??info.z)*l.s+z0;info.hx=(info.hx||0)*l.s;const{top:topY,...rest}=info,o={...rest,topY,body,top,N:l.plan.length};o.parts=parts(o,l,P);return o}
+function classic(i){const l=LM[i],b=new Kit(),t=new Kit(),P=[],info={...MK[l.id](b,t,P)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out().map(([k,g])=>[k,k==='dial'?move(g,l.wp):grow(g,l.wp)]),cm);put(top,t.out(),k=>M[k]);for(const K of P)put(top,K.out(),k=>M[k]);const z0=F-F*l.s,H=info.h-info.top;body.scale.setScalar(l.s);body.position.z=z0;top.scale.setScalar(l.s);info.top=warp(l.wp,info.top)*l.s;info.ch=H*l.s;info.h=info.top+info.ch;info.pz=(info.pz??info.z)*l.s+z0;info.hx=(info.hx||0)*l.s;const{top:topY,...rest}=info,o={...rest,topY,z0,body,top,N:l.plan.length};o.parts=parts(o,l,P);return o}
 export function glowAt(e){const v=Math.max(0,(e-.35)*1.5);for(const k of['esb','chr','flt'])for(const m of[M[k],mats[k]])if(m)m.emissiveIntensity=v;for(const m of[M.dial,mats.dial])if(m)m.emissiveIntensity=v*.55;if(mats.lit)mats.lit.emissiveIntensity=M.lit.emissiveIntensity}

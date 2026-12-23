@@ -1,5 +1,5 @@
 /* Pieces drawn as one rounded block each, with a dark line around it and a painted face per cell. */
-import {T,Dp,F,fin,cnv,tx} from './scene.js';
+import {T,Dp,F,fin,cnv,tx,fitBlock} from './scene.js';
 /* outline of a group of cells, pulled in by e and with round corners r */
 function loops(cells){const S=new Set(cells.map(q=>q.join())),seen=new Set(),out=[];for(const c of cells){if(seen.has(c.join()))continue;const comp=[],st=[c];seen.add(c.join());while(st.length){const[x,y]=st.pop();comp.push([x,y]);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=[x+a,y+b].join();if(S.has(k)&&!seen.has(k)){seen.add(k);st.push([x+a,y+b])}}}
   const C=new Set(comp.map(q=>q.join())),h=(x,y)=>C.has(x+','+y),E=new Map();for(const[x,y]of comp){if(!h(x,y-1))E.set(x+','+y,[x+1,y]);if(!h(x+1,y))E.set((x+1)+','+y,[x+1,y+1]);if(!h(x,y+1))E.set((x+1)+','+(y+1),[x,y+1]);if(!h(x-1,y))E.set(x+','+(y+1),[x,y])}
@@ -15,6 +15,6 @@ const tile={blk:c=>x=>{x.fillStyle=c;x.fillRect(0,0,128,128);const L=(a,b,w)=>{x
  stl:c=>x=>{x.fillStyle=c;x.fillRect(0,0,128,128);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,118,128,10);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(0,0,128,5);x.fillStyle='#fff3dc';x.fillRect(26,22,76,86);x.fillStyle='#4f88a8';x.fillRect(34,30,60,70);x.fillStyle='#9fd0e4';x.fillRect(34,30,60,26);x.fillStyle='#fff3dc';x.fillRect(61,30,6,70);x.fillRect(34,62,60,5)},
  lat:c=>x=>{x.fillStyle=hex(c,.5);x.fillRect(0,0,128,128);x.strokeStyle=hex(c,1.35);x.lineWidth=15;x.beginPath();x.moveTo(0,0);x.lineTo(128,128);x.moveTo(128,0);x.lineTo(0,128);x.stroke();x.lineWidth=22;x.strokeStyle=c;x.strokeRect(0,0,128,128);x.fillStyle=hex(c,1.7);x.beginPath();x.arc(64,64,13,0,7);x.fill()}};
 const mt=new Map(),TINT=['#ffffff','#e6e1da','#fff7e8','#d6d2cc'];
-const ink=new T.MeshBasicMaterial({color:'#14263a',toneMapped:false,fog:false,side:T.DoubleSide}),hot=new T.MeshBasicMaterial({color:'#ff7a00',toneMapped:false,fog:false,side:T.DoubleSide});
-export function skin(m,c,v){const k=m+c+v;let a=mt.get(k);if(!a){const b=m+c;let t=mt.get(b);if(!t){t=tx(cnv(128,128,tile[m](c)));mt.set(b,t)}mt.set(k,a=new T.MeshStandardMaterial({map:t,color:TINT[v],roughness:m==='lat'||m==='stl'?.55:.8,metalness:m==='lat'?.25:0}))}return a}
+const ink=fitBlock(new T.MeshBasicMaterial({color:'#14263a',toneMapped:false,fog:false,side:T.DoubleSide})),hot=new T.MeshBasicMaterial({color:'#ff7a00',toneMapped:false,fog:false,side:T.DoubleSide});
+export function skin(m,c,v){const k=m+c+v;let a=mt.get(k);if(!a){const b=m+c;let t=mt.get(b);if(!t){t=tx(cnv(128,128,tile[m](c)));mt.set(b,t)}mt.set(k,a=fitBlock(new T.MeshStandardMaterial({map:t,color:TINT[v],roughness:m==='lat'||m==='stl'?.55:.8,metalness:m==='lat'?.25:0})))}return a}
 export function block(cells,m,c,v=0,on=false){const[g,l]=geo(cells),q=new T.Mesh(g,skin(m,c,v)),e=new T.Mesh(l,on?hot:ink);q.castShadow=q.receiveShadow=true;const o=new T.Group();o.add(q,e);return o}
