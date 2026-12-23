@@ -15,7 +15,7 @@ with P() as p:
  g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and er.append(m.text))
  g.goto(U);g.wait_for_timeout(400)
  # fixed customer for a deterministic run: rose + red ink + mirrored on the back
- g.evaluate("()=>{const S=__dbg.S;S.cust={i:2,w:[['stamp','rose'],['mirror'],['hand']],part:'back'};S.cash=500;__dbg.save()}");g.reload();g.wait_for_timeout(400)
+ g.evaluate("()=>{TutorialKit.mark();const S=__dbg.S;S.cust={i:2,w:[['stamp','rose'],['mirror'],['hand']],part:'back'};S.cash=500;__dbg.save()}");g.reload();g.wait_for_timeout(400)
  chk('home shows wish chips',g.locator('#want .chip').count()==3)
  g.click('#take');g.wait_for_timeout(200)
  chk('hint: pick a stamp',g.inner_text('#hint')=='Pick a stamp to start')

@@ -1,4 +1,4 @@
-"""Builds Ink Boss. Reads src.html, embeds the two fonts, writes:
+"""Builds Ink Boss. Reads src.html, embeds the two fonts and tutorial-kit.js, writes:
   index.html     complete standalone page (open it in any browser)
   ink-boss.html  body-only version used for the Claude artifact
 Run:  python3 build.py
@@ -10,6 +10,7 @@ def font(name, file, weight):
     return "@font-face{font-family:%s;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (name, weight, data)
 src = open(os.path.join(here, 'src.html')).read()
 src = src.replace('/*FONTS*/', font('Rye', 'rye-400.woff2', 400) + font('Nunito', 'nunito-700.woff2', 700))
+src = src.replace('/*TUTORIALKIT*/', open(os.path.join(here, 'tutorial-kit.js')).read())
 if '--debug' in sys.argv:  # exposes internals for the test scripts
     src = src.replace('/*DBG*/', 'window.__dbg={ST,stamp,face,PPL,body,PART,B,COL,S,cx,mk,save,mode:()=>mode,items:()=>items,pain:()=>pain,frac:()=>frac};')
 head, rest = src.split('</style>', 1)

@@ -27,7 +27,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 #lv{flex:1;height:24px;background:#06201f;border-radius:12px;position:relative;overflow:hidden;font-size:13px;text-align:center;line-height:24px}
 #lv i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .6s}
 #lv span{position:relative}
-#snd{padding:0;display:grid;place-items:center}
+#snd,#help{padding:0;display:grid;place-items:center}
 .scr{flex:1;min-height:0;display:flex;flex-direction:column}
 
 /* home */
@@ -91,7 +91,7 @@ input[type=range]{accent-color:var(--gold);width:96px;height:44px}
 .bars{flex:1;display:flex;flex-direction:column;gap:8px}
 .bar{height:26px;background:#06201f;border-radius:13px;overflow:hidden;position:relative;font-size:13px;line-height:26px;text-align:center;text-shadow:0 1px 2px #000}
 .bar i{position:absolute;inset:0 auto 0 0;width:0}.bar span{position:relative}
-.tip{margin:0;text-align:center;font-size:15px}
+.tip{margin:0;text-align:center;font-size:15px}.learn .tip{visibility:hidden}
 
 /* sheets */
 #sheet{position:fixed;inset:0;background:#04191ae6;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));z-index:5}
@@ -143,7 +143,7 @@ li .yes{color:var(--gold)}li .no{color:#ffa79b}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <div id="app">
- <div id="top"><button id="back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>Back</button><b id="cash">$0</b><div id="lv"><i></i><span></span></div><button id="snd"></button></div>
+ <div id="top"><button id="back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>Back</button><b id="cash">$0</b><div id="lv"><i></i><span></span></div><button id="help" aria-label="How to play"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 116 2.4c-1.3 1.2-2.5 1.8-2.5 3.6M12 19.2v.1"/></svg></button><button id="snd"></button></div>
  <div id="home" class="scr">
   <svg id="room" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1600 900" aria-hidden="true"></svg>
   <h1 id="sign">Ink Boss</h1>
@@ -166,6 +166,9 @@ li .yes{color:var(--gold)}li .no{color:#ffa79b}
 <div id="sheet" hidden><div></div></div>
 <div id="conf"></div>
 <div id="toast" role="status" hidden></div>
+<script>
+/*TUTORIALKIT*/
+</script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],W=600,H=720,Q=1.5,TAU=Math.PI*2;
@@ -290,7 +293,9 @@ function face(p,mood=0,vb='0 -10 240 290'){const o='stroke="#0b1a1b" stroke-widt
 
 /* ---------- save ---------- */
 const S={cash:60,xp:0,own:[...START],ink:['black','red','blue','gold'],needle:0,chair:0,book:[],snd:1,cust:null,job:null,free:null,tip:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem('inkboss')||'{}'))}catch(e){}
+let hasSave=false;try{const raw=localStorage.getItem('inkboss');hasSave=!!raw;Object.assign(S,JSON.parse(raw||'{}'))}catch(e){}
+TutorialKit.init({key:'inkboss-tutorial',lang:'en',theme:{font:'Nunito,system-ui,sans-serif',bg:'#eaf6f1',ink:'#101b1c',accent:'#d9342b',on:'#fff',line:'3px solid #f4bd3a',radius:'16px'},sfx:k=>k=='done'?[523,659,784].forEach((n,i)=>beep(n,.25,i*.09)):beep(660)});
+let learning=TutorialKit.isNew(hasSave);
 S.own=[...new Set([...START,...S.own])].filter(k=>ST[k]);S.ink=S.ink.filter(k=>COL[k]);
 const save=()=>{try{localStorage.setItem('inkboss',JSON.stringify(S))}catch(e){}};
 const LV=()=>{let l=1,x=S.xp,n=60;while(x>=n){x-=n;l++;n+=30}return[l,x/n]};
@@ -313,11 +318,12 @@ const chip=(w,ok)=>`<span class="chip${ok?' ok':''}">${w[0]=='stamp'?`<canvas wi
 const drawChips=el=>el.querySelectorAll('[data-chip]').forEach(k=>{const c=cx(k);c.translate(26,26);c.scale(.5,.5);stamp(c,k.dataset.chip,'#d3281f')});
 function newCust(){const[l]=LV(),n=l<3?2:l<6?3:4;let i;do i=Math.random()*PPL.length|0;while(S.cust&&S.cust.i==i);
  const w=[['stamp',pick(S.own)]],pool=[['color',pick(S.ink.filter(c=>c!='black'))],['mirror'],['hand'],['word',pick(WORDS)],[pick(['big','small'])],['stamp',pick(S.own.filter(o=>o!=w[0][1]))],['three']];
+ if(learning&&S.ink.includes('red'))w.push(['color','red']); /* first customer: one tap on the stamp grants both wishes */
  while(w.length<n)w.push(pool.splice(Math.random()*pool.length|0,1)[0]);
- S.cust={i,w,part:pick(['arm','back','leg','hand'])};save()}
+ S.cust={i,w,part:learning?'arm':pick(['arm','back','leg','hand'])};save()}
 
 /* ---------- home ---------- */
-function show(n){$('#home').hidden=n!='home';$('#studio').hidden=n!='studio';$('#back').hidden=n=='home';$('#flL').hidden=false;$('#stage').classList.remove('hot')}
+function show(n){$('#home').hidden=n!='home';$('#studio').hidden=n!='studio';$('#back').hidden=n=='home';$('#help').hidden=n!='home';$('#flL').hidden=false;$('#stage').classList.remove('hot')}
 function home(){buzz(0);mode='';job=null;S.job=null;if(!S.cust)newCust();const c=S.cust,p=PPL[c.i];show('home');
  $('#who').innerHTML=face(p);$('#say h2').textContent=p.n;$('#quote').textContent=p.q;
  $('#want').innerHTML=`<span>On my ${PART[c.part].on}:</span>`+c.w.map(w=>chip(w)).join('');drawChips($('#want'));
@@ -360,7 +366,7 @@ function mark(){const un=free?[]:job.w.filter(w=>!met(w)),has=(k,a)=>un.some(w=>
  $('#mir').classList.toggle('want',has('mirror'));
  const d=$('#done'),n=vis().length;if(d)d.classList.toggle('pulse',!free&&!un.length&&n>0);
  const t=mode!='design'?'':!n?'Pick a stamp to start':!S.tip&&sel>=0&&items.length<2?'Drag it. Pull the gold dot to resize and spin.':free?'':un.length?NEED[un[0][0]](un[0][1]):'All wishes done. Tap Start inking!';
- $('#hint').textContent=t;$('#hint').hidden=!t}
+ $('#hint').textContent=t;$('#hint').hidden=!t||teaching()}
 function change(first){if(!first){S.job={...job,items};if(free)S.free={part:job.part,skin:job.skin,items};save()}
  paint(C,items);tiny.clearRect(0,0,100,120);tiny.drawImage(C,0,0,100,120);frac=count()/skinCells;wishes();view();btns();mark()}
 const snap=()=>{undo.push(JSON.stringify(items));if(undo.length>60)undo.shift();redo=[]};
@@ -473,6 +479,23 @@ function tick(t){if(mode!='ink'&&mode!='reveal')return;const dt=Math.min(.05,(t-
  view();requestAnimationFrame(tick)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){needle=null;pts.clear();buzz(0);save()}else last=performance.now()});
 
+/* ---------- first customer: three small steps, shown once. The ? button on the first screen plays them again ---------- */
+function teaching(){return TutorialKit.active()&&(mode=='ink'||TutorialKit.step()<3)}
+function teach(replay){learning=true;const fine=!matchMedia('(pointer:coarse)').matches,open=()=>$('#sheet').hidden,left=()=>job&&!free&&job.w.some(w=>!met(w));
+ /* the bubble sits over the skin, never over the tools: beside them on wide screens, right above them on phones */
+ const place=studio=>{const h=$('#tutorial-kit');if(!h)return;const b=$(studio?'#stage':'#home').getBoundingClientRect();h.style.setProperty('--x',b.left+b.width/2+'px');h.style.setProperty('--w',b.width-16+'px')};
+ const low=()=>innerHeight-$('#stage').getBoundingClientRect().bottom+8,on=()=>mode=='design'&&!free;
+ const step=(o,gap)=>Object.defineProperty(o,'gap',{get:()=>{place(!$('#studio').hidden);return gap()}});
+ TutorialKit.run([
+  step({text:'Tap Design it, then tap the stamp they want.',done:()=>on()&&met(job.w[0]),ready:()=>open()&&!free,at:()=>on()?$('#tools .st.want')||$('[data-tab=stamp]'):$('#take'),get side(){return on()?'bottom':'top'}},()=>on()?low():$('#home').getBoundingClientRect().top+8),
+  step({text:()=>left()?'Gold rings show what is missing. Then tap Start inking.':'Wishes done! Now tap Start inking.',done:()=>mode=='ink',ready:()=>open()&&on(),at:()=>left()&&$('#tools .want,#mir.want')||$('#done'),side:'bottom'},low),
+  step({text:fine?'Hold and rub the purple. Let go before Pain fills up.':'Rub the purple. Lift your finger before Pain fills up.',done:()=>mode=='reveal'||mode=='done'||mode=='ink'&&done/Math.max(1,cells.length)>.6,ready:()=>open()&&mode=='ink'&&!free,side:'bottom',gesture:'dragx',wait:20,
+   at:()=>{if(done||!cells.length)return null;const r=cv.getBoundingClientRect(),a=cells[cells.length>>1];return{x:r.left+a[0]/W*r.width,y:r.top+a[1]/H*r.height,w:0,h:0}}},low)
+ ],{replay,onDone(){learning=false;document.body.classList.remove('learn');if(mode=='design')mark()}});
+ document.body.classList.add('learn');
+ const st=document.createElement('style');st.textContent='.coach .b{left:var(--x,50%);width:min(430px,var(--w,100% - 24px))}';$('#tutorial-kit').shadowRoot.append(st);
+ if(mode=='design')mark()}
+
 /* ---------- results and sheets ---------- */
 const TITLE=['','Hmm, okay','Not bad','Pretty cool','Awesome!','Masterpiece!'],SAYS=['','That is not what I asked for.','It is fine, I guess.','Pretty cool. Thanks!','I love it!','Best tattoo ever!'];
 const starSvg=(on,i)=>`<svg viewBox="-50 -50 100 100"${on?` class="pop" style="animation-delay:${i*.14}s"`:''}><path d="${starD}" fill="${on?'#f4bd3a':'#08302f'}" stroke="#0b1a1b" stroke-width="5" stroke-linejoin="round"/></svg>`;
@@ -508,6 +531,7 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#take').onclick=()=>{audio();const c=S.cust;start({i:c.i,w:c.w,part:c.part,skin:PPL[c.i].s},c.draft||[])};
 $('#skip').onclick=()=>{newCust();home()};
 $('#free').onclick=()=>{audio();const f=S.free||{};start({part:PART[f.part]?f.part:'practice',skin:f.skin||SKINS[0],free:1},f.items||[])};
+$('#help').onclick=()=>{audio();if(!TutorialKit.active())teach(true)};
 $('#book').onclick=bookSheet;$('#shop').onclick=shopSheet;
 $('#back').onclick=()=>{if(mode=='reveal'||mode=='done')return;
  if(mode=='ink'){mode='design';buzz(0);needle=null;pts.clear();show('studio');tools();change();return}
@@ -516,6 +540,7 @@ $('#snd').onclick=()=>{S.snd=S.snd?0:1;if(!S.snd)buzz(0);save();hud()};
 window.claude?.hot?.snapshot?.(()=>{save();return{}});
 /*DBG*/
 hud();if(S.job&&PART[S.job.part]){const j=S.job;start({i:j.i,w:j.w,part:j.part,skin:j.skin,free:j.free},j.items||[])}else home();
+if(learning)teach();
 document.fonts?.load?.('40px Rye').then(()=>{if(mode=='design')change(1)}).catch(()=>{});
 }
 </script>
