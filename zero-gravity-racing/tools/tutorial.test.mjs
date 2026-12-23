@@ -3,7 +3,7 @@ const press = async (page, t, sel, ms) => { const b = await page.locator(sel).bo
 const bubble = () => { const v = document.querySelector('#tutorial-kit').shadowRoot.querySelector('.v'); return !!v && getComputedStyle(v).visibility === 'visible'; };
 const booted = page => page.waitForFunction(() => window.__zg && document.getElementById('loading').hidden, null, { timeout: 90000 });
 export default {
-  name: 'Zero Gravity Racing', root: 'zero-gravity-racing', url: 'index.html?q=low', orient: 'landscape', wait: 90000, settle: 3000,
+  name: 'Zero Gravity Racing', root: 'zero-gravity-racing', url: 'index.html?q=low', orient: 'both', wait: 90000, settle: 3000,
   /* The pictures are drawn in software here: a small canvas and, on the extra sizes, a countdown that is stepped through keep it quick enough. */
   start: async (page, t) => { await booted(page); await see(page, () => { __zg.perf.scale = innerWidth > 900 ? .2 : .4; dispatchEvent(new Event('resize')); }); await page.locator('#mRace').click(); if (t.size !== 'phone') { await see(page, () => __zg.step(4.6, 1 / 30)); await page.waitForFunction(bubble, null, { timeout: 60000 }).catch(() => {}); await page.waitForTimeout(3000); } },
   steps: [
