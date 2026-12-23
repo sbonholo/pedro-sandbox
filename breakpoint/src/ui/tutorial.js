@@ -33,7 +33,7 @@ export function startTutorial(c, replay) {
   if (c.touch) { const st = document.createElement('style'); st.textContent = '@media (max-height:520px) and (orientation:landscape){.coach .b{width:clamp(230px,100% - 420px,430px)}}'; document.getElementById('tutorial-kit').shadowRoot.append(st); }
 }
 
-// Step 3: the floor under your feet turns red for real. Done when you are off it, or it is gone.
+// Step 3: the floor under your feet turns red for real. Done when you stand on a safe one.
 function floorLeft() {
   const M = ctx.M(), me = ctx.me(), g = me.grounded && me.ground && me.ground.piece;
   if (!floor || !M.decks.includes(floor.d)) {
@@ -42,7 +42,7 @@ function floorLeft() {
     if (g instanceof Deck && g.state === 'on') { g.vanish(M, 5.5, 3.3); floor = { d: g, t: M.t }; }
     return !floor && M.t - since > 8; // standing somewhere that never falls
   }
-  return M.t - floor.t > 1.5 && (floor.d.state !== 'warn' || (!!g && g !== floor.d));
+  return M.t - floor.t > 1.5 && !!g && (g !== floor.d || g.state !== 'warn'); // standing again, not still falling
 }
 
 // Around each physics step while the lesson runs: hold the collapse clock and the surprises, and keep the learner safe.
