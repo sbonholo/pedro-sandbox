@@ -2,10 +2,17 @@
 import {T,F,bx,fin,bar} from './scene.js';
 import {Kit,at,lathe,cone,ext,panel,onion} from './kit.js';
 const PI=Math.PI,S=Math.sin,C=Math.cos,Z0=F-2,W='#fbf9f3',ST='#e6d8bb',R=(n,f)=>{for(let i=0;i<n;i++)f(i,n>1?i/(n-1):.5)},PM=f=>{f(-1);f(1)};
+const tone=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString();
+const PLAIN=new Set(['masp','cristo','lib','catbras','mac','mon','pamp','gugg','syd','lotus','arab','gate','copan','estai','hallg','amanha','needle','cntow','marac','bras','moai','pearl','tokyo','taipei','marina','owtc','willis','gherk','shard','transa','eye','atom','lacerda','stone','torii','mill','wall','djen','santo','teoti','itza','louvre','msm']);
 class K extends Kit{
- q(m,w,h,d,x,y,z=0,c=W){return this.a(m,bx(w,h,d,x,y+h/2,Z0+z,c,m[0]==='f'?.3:1))}
- c(m,r0,r1,h,x,y,z=0,c=W,n=22,ry=0){return this.a(m,cone(r0,r1,h,x,y,Z0+z,c,n,ry))}
- d(m,r,x,y,z=0,c=W,k=1){const g=new T.SphereGeometry(r,30,14,0,2*PI,0,PI/2);g.scale(1,k,1);return this.a(m,at(fin(g,c),x,y,Z0+z))}
+ q(m,w,h,d,x,y,z=0,c=W){this.a(m,bx(w,h,d,x,y+h/2,Z0+z,c,m[0]==='f'?.3:1));
+  /* walls of stone get a plinth and a cornice */
+  if(this.trim&&(m==='pla'||m==='ash')&&w>1.3&&h>.85&&d>.7){const k=tone(c,.86),l=tone(c,1.06);this.a('pla',bx(w+.12,.13,d+.12,x,y+h-.075,Z0+z,l),bx(w+.06,.07,d+.06,x,y+h-.2,Z0+z,k));if(h>1.5)this.a('pla',bx(w+.09,.2,d+.09,x,y+.1,Z0+z,k))}return this}
+ c(m,r0,r1,h,x,y,z=0,c=W,n=22,ry=0){this.a(m,cone(r0,r1,h,x,y,Z0+z,c,n,ry));
+  if(this.trim&&(m==='pla'||m==='ash')&&r0>.32&&h>1.1){const R_=t=>r1+(r0-r1)*t;this.a('pla',cone(R_(1)+.07,R_(1)+.07,.1,x,y+h-.12,Z0+z,tone(c,1.06),n,ry),cone(R_(0)+.06,R_(0)+.08,.16,x,y,Z0+z,tone(c,.86),n,ry));if(h>2.4)this.a('pla',cone(R_(.5)+.05,R_(.5)+.05,.08,x,y+h*.5,Z0+z,tone(c,.9),n,ry))}return this}
+ /* ribs of a dome */
+ rb(r,x,y,z,c,k,n){for(let i=0;i<n;i++){const g=new T.TorusGeometry(r*1.005,r*.022,5,18,PI/2);g.scale(1,k,1);g.rotateY(i*2*PI/n+PI/n);this.a('pla',at(fin(g,tone(c,.8)),x,y,Z0+z))}return this}
+ d(m,r,x,y,z=0,c=W,k=1){const g=new T.SphereGeometry(r,30,14,0,2*PI,0,PI/2);g.scale(1,k,1);if(this.trim&&r>.55)this.rb(r,x,y,z,c,k,r>1?16:12);return this.a(m,at(fin(g,c),x,y,Z0+z))}
  b(m,r,x,y,z=0,c=W,k=1){const g=new T.SphereGeometry(r,26,18);g.scale(1,k,1);return this.a(m,at(fin(g,c),x,y,Z0+z))}
  l(m,p,x,y,z=0,c=W,n=30){return this.a(m,lathe(p,n,c,x,y,Z0+z))}
  o(m,r,x,y,z=0,c=W){return this.a(m,onion(r,c,x,y,Z0+z,24))}
@@ -18,7 +25,9 @@ class K extends Kit{
  h(m,w,h,aw,ay,d,x,y,z=0,c=W,pt=0){return this.a(m,at(panel(w,h,aw,ay,d,c,pt),x,y,Z0+z-d/2))}
  s(m,f,d,x,y,z=0,c=W,k=16){const s=new T.Shape();f(s);return this.a(m,at(ext(s,d,c,k),x,y,Z0+z-d/2))}
  p(n,w,h,r,x,y,z=0,c=W,m='pla'){R(n,(i,u)=>{const X=x-w/2+u*w;this.c(m,r*.86,r,h*.94,X,y,z,c,12);this.q(m,r*2.6,h*.05,r*2.6,X,y+h*.95,z,c)});return this}
- w(nx,ny,W_,H,x,y,z,a,b,c='#46525c',m='mat'){R(nx,(i,u)=>R(ny,(j,v)=>this.q(m,a,b,.06,x+(nx>1?(u-.5)*W_:0),y+(ny>1?v*H:0),z,c)));return this}
+ w(nx,ny,W_,H,x,y,z,a,b,c='#46525c',m='mat'){R(nx,(i,u)=>R(ny,(j,v)=>{const X=x+(nx>1?(u-.5)*W_:0),Y=y+(ny>1?v*H:0),t=Math.min(.05,a*.16),f=this.trim?'#efe6d2':'#d5d9da';this.q(m,a,b,.06,X,Y,z,c);if(a<.09||b<.12||this.bare)return;
+  /* frame, sill, bars and a light on the glass */
+  this.a('pla',bx(t,b+t,.1,X-a/2,Y+b/2,Z0+z,f),bx(t,b+t,.1,X+a/2,Y+b/2,Z0+z,f),bx(a+t*2,t,.11,X,Y+b,Z0+z,f),bx(a+t*3.4,t*1.2,.16,X,Y-t*.3,Z0+z,tone(f,.93)));if(a>.15)this.a('pla',bx(t*.5,b,.08,X,Y+b/2,Z0+z,f));if(b>.3)this.a('pla',bx(a,t*.5,.08,X,Y+b*.62,Z0+z,f));if(a>.13&&b>.2)this.a('gls',bx(a*.42,b*.3,.075,X-a*.22,Y+b*.8,Z0+z,'#a9d3e2'))}));return this}
  mr(n,w,x,y,z,c,s=.22){R(n,(i,u)=>this.q('pla',s,s,s,x-w/2+u*w,y,z,c));return this}
  n(m,x0,y0,z0,x1,y1,z1,t,c){return this.a(m,bar(x0,y0,Z0+z0,x1,y1,Z0+z1,t,c))}
  t(m,r,q,x,y,z,c,arc=2*PI,rx=0,ry=0,rz=0){const g=new T.TorusGeometry(r,q,8,48,arc);if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);if(ry)g.rotateY(ry);return this.a(m,at(fin(g,c),x,y,Z0+z))}
@@ -30,13 +39,15 @@ class K extends Kit{
 }
 export const MORE=[],RUN={};
 /* id, names, place, block, colour, height where the crown starts, surroundings, model, size */
-const X=(id,pt,en,p1,p2,m,c,top,env,f,s=1.5)=>{MORE.push({id,n:[pt,en],p:[p1,p2],m,c,s,wp:[],top:Math.round(top*s)/s,env,one:1});RUN[id]=()=>{const k=new K();f(k);return k}};
+const X=(id,pt,en,p1,p2,m,c,top,env,f,s=1.5)=>{MORE.push({id,n:[pt,en],p:[p1,p2],m,c,s,wp:[],top:Math.round(top*s)/s,env,one:1});RUN[id]=()=>{const k=new K();k.trim=!PLAIN.has(id);k.bare=id==='sagra'||id==='djen';f(k);return k}};
 const RED='#c8452f',BR='#b9744f',SL='#56646f',GR='#6fae9a',IV='#f2e8d2',SA='#d9b878',GY='#c9cbc8',DK='#3a444c',GO='#e0b04a',BL='#3f78b5';
 /* ---- Brazil ---- */
 X('cristo','Cristo Redentor','Christ the Redeemer','Rio de Janeiro, Brasil','Rio de Janeiro, Brazil','str','#e9e6dc',9.33,{hl:'#6d8f68',H:14,w:2,t:'palm',f:'grass'},k=>{k.c('rock',2.7,4,2,0,0,0,'#7f8f70',9).q('ash',2.7,2.2,2.5,0,2,0,'#cfc9ba').q('pla',3,.18,2.8,0,2.05,0,'#b9b3a4').q('pla',2.9,.16,2.7,0,4.05,0,'#dcd7ca');
  k.l('pla',[[1.12,0],[1.02,.5],[.86,2.4],[.9,4.2],[1.05,5.2],[.98,6],[.5,6.5],[.26,6.7],[0,6.7]],0,4.2,0,W);R(9,i=>{const a=(i/8-.5)*2.4;k.n('pla',S(a)*1.12,4.25,C(a)*1.1,S(a)*.92,8.6,C(a)*.9,.1,'#dedace')});
  PM(s=>{k.s('pla',q=>{q.moveTo(0,.55);q.lineTo(s*3.35,.5);q.lineTo(s*3.35,-.05);q.quadraticCurveTo(s*2,-.35,s*.8,-1.3);q.lineTo(0,-1.3)},.75,0,10,0,W);k.q('pla',.5,.34,.42,s*3.62,10.02,0,'#f4efe4');k.n('pla',s*.9,9.2,.42,s*3.2,10.1,.42,.07,'#dcd8cb')});
- k.b('pla',.5,0,11.35,.05,'#f4efe4',1.2).b('pla',.54,0,11.42,-.12,'#e3dfd3',1.15).c('pla',.12,.3,.5,0,10.75,.32,'#e3dfd3',10)});
+ k.b('pla',.5,0,11.35,.05,'#f4efe4',1.2).b('pla',.54,0,11.42,-.12,'#e3dfd3',1.15).c('pla',.12,.3,.5,0,10.75,.32,'#e3dfd3',10);
+ /* face, hair, fingers and the folds of the sleeves */
+ k.q('pla',.1,.3,.14,0,11.24,.5,'#efeae0').q('pla',.42,.06,.1,0,11.53,.47,'#d9d4c6');PM(s=>{k.q('mat',.12,.05,.04,s*.17,11.44,.5,'#6b6a66').c('pla',.14,.1,.95,s*.46,10.72,-.02,'#d8d3c5',8);for(let i=0;i<3;i++)k.q('pla',.26,.07,.3,s*3.94,10.07+i*.1,0,'#f4efe4');for(let i=0;i<5;i++)k.n('pla',s*(1.15+i*.42),10.42,.4,s*(1.0+i*.42),9.22+i*.2,.36,.055,'#d3cec0')});k.q('pla',.24,.04,.05,0,11.1,.5,'#a9a69c').n('pla',-.75,9.9,.72,.55,8.7,.86,.07,'#d3cec0').n('pla',.1,10.35,.62,-.55,8.9,.86,.06,'#d9d4c6')});
 X('catbras','Catedral de Brasília','Cathedral of Brasília','Brasília, Brasil','Brasília, Brazil','str','#f1f0ea',4,{b:'min',t:'palm',f:'grass'},k=>{const p=[[3.75,0],[2.7,1.3],[1.75,2.9],[1.35,4.2],[1.5,5],[2.05,6]];k.c('pla',4,4,.3,0,0,0,'#dcdad2',36).l('gls',[[3.5,.3],[2.55,1.3],[1.62,2.9],[1.22,4.2],[1.25,4.7],[0,4.75]],0,0,0,'#bfe6f2');R(16,i=>{const a=i*PI/8+.1;for(let j=0;j<5;j++){const[q,y]=p[j],[r,v]=p[j+1];k.n('pla',S(a)*q,y,C(a)*q,S(a)*r,v,C(a)*r,.32-j*.03,W)}});k.t('pla',1.28,.12,0,4.75,0,W,2*PI,PI/2).n('pla',0,4.7,0,0,6.9,0,.09,W).n('pla',-.4,6.35,0,.4,6.35,0,.09,W)});
 X('mac','MAC de Niterói','Niterói Art Museum','Niterói, Brasil','Niterói, Brazil','str','#f4f3ee',3.33,{hl:'#6d8f68',H:10,w:1,t:'palm',f:'rock'},k=>{k.c('rock',3.4,4,.9,0,0,0,'#8c8f7a',10).l('pla',[[1.1,0],[1,.7],[1.5,1.3],[3.3,2.2],[3.9,2.7],[3.98,3]],0,.9,0,W,44).l('gls',[[3.86,0],[3.62,.75]],0,3.9,0,'#6f97a8',44).l('pla',[[3.7,0],[3.6,.18],[2,.42],[0,.5]],0,4.62,0,W,44);R(28,i=>{const a=i*PI/14;k.n('pla',S(a)*3.88,3.9,C(a)*3.88,S(a)*3.64,4.68,C(a)*3.64,.07,W)});k.ln(u=>[3.6-2.6*u,1+2.1*u,2.2+S(u*PI)*.9],12,.34,'pnt','#d8432d')});
 X('lacerda','Elevador Lacerda','Lacerda Elevator','Salvador, Brasil','Salvador, Brazil','str','#f1ead8',7.33,{b:'col',w:1,t:'palm',f:'pave'},k=>{const T_=(x,w,h,z)=>{k.q('pla',w,h,1.9,x,0,z,'#f6efdd');R(4,i=>k.q('pla',.13,h,2.02,x-w*.36+i*w*.24,0,z,'#e2d7bd'));k.w(3,Math.round(h/1.1),w*.5,h-1.2,x,.6,z+1,.16,.55)};k.c('rock',2.4,3,3.4,2.6,0,-.6,'#8d9474',8);T_(-2.4,1.9,8,0);T_(2.5,1.7,5,-.3);k.q('pla',5.8,1.15,1.5,.2,6.4,0,'#f6efdd').q('pla',6,.14,1.7,.2,6.35,0,'#d9cda9').q('pla',6,.14,1.7,.2,7.5,0,'#d9cda9').w(12,1,5.2,0,.2,6.8,.78,.26,.5).q('pla',1.2,3,1.4,2.5,4.4,-.2,'#f6efdd').q('pla',2.2,.3,2.1,-2.4,8,0,'#e2d7bd').q('pla',1.3,.6,1.4,-2.4,8.3,0,'#f6efdd').n('pnt',-2.4,8.9,0,-2.4,10,0,.07,DK)});
