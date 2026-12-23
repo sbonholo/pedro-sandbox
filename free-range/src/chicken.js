@@ -2,6 +2,7 @@ import * as T from 'three'
 const {lerp,clamp}=T.MathUtils
 const V=(x,y,z)=>new T.Vector3(x,y,z), C=h=>new T.Color(h)
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}
+// Extra bones: 13 eyelids 14 lower beak 15 comb and wattles
 // Bones: 0 body 1 neck1 2 neck2 3 head 4 wingL 5 wingR 6 tail 7 thighL 8 shankL 9 footL 10 thighR 11 shankR 12 footR
 export const BREEDS={
  red:{name:'Rhode Island Red',egg:'brown',base:'#7c2d12',tip:'#a8471d',neck:'#b5561f',tail:'#1d1a1c',prim:'#5d2210',price:35,eggV:4,lay:1},
@@ -11,6 +12,15 @@ export const BREEDS={
  black:{name:'Black Australorp',egg:'brown',base:'#0f1216',tip:'#1c2a2a',neck:'#1d2f2d',tail:'#10201d',prim:'#12161a',price:95,eggV:8,lay:1.3},
  laced:{name:'Silver Laced Wyandotte',egg:'cream',base:'#e9e6df',tip:'#f3f1ec',neck:'#d9d6cf',tail:'#1b1c20',prim:'#b9b6b0',lace:'#17181c',price:140,eggV:11,lay:1},
  easter:{name:'Ameraucana',egg:'blue',base:'#6e4a28',tip:'#b98a52',neck:'#c9853a',tail:'#2b2622',prim:'#7e5a36',lace:'#4a3018',price:200,eggV:15,lay:1},
+ // rare: only from an egg with the right mother and father
+ choc:{name:'Chocolate Orpington',mix:['buff','black'],odds:.4,egg:'cream',base:'#3f2416',tip:'#74452b',neck:'#5e3622',tail:'#33201a',prim:'#4a2c1c',price:170,eggV:12,lay:1.05},
+ splash:{name:'Blue Splash',mix:['leghorn','black'],odds:.4,egg:'white',base:'#b4bcc8',tip:'#eef0f3',neck:'#8f9db0',tail:'#75869b',prim:'#a4afbe',lace:'#66778e',price:190,eggV:13,lay:1.2},
+ golden:{name:'Golden Laced',mix:['laced','red'],odds:.35,egg:'cream',base:'#a85a1a',tip:'#e0923a',neck:'#c9721f',tail:'#17171a',prim:'#8a4a18',lace:'#17130f',price:240,eggV:16,lay:1},
+ olive:{name:'Olive Egger',mix:['easter','red'],odds:.35,egg:'olive',base:'#3a3020',tip:'#85734a',neck:'#a3712c',tail:'#1b221c',prim:'#54462a',lace:'#241d12',price:260,eggV:19,lay:1.05},
+ mille:{name:'Mille Fleur',mix:['buff','barred'],odds:.3,egg:'pink',base:'#a4551d',tip:'#fff4e0',neck:'#c77a35',tail:'#2a211b',prim:'#8f4f22',price:300,eggV:22,lay:1},
+ lav:{name:'Lavender Pearl',mix:['easter','leghorn'],odds:.3,egg:'blue',base:'#8784a0',tip:'#cfcce2',neck:'#b3afcc',tail:'#726e8c',prim:'#9995b2',price:320,eggV:23,lay:1},
+ night:{name:'Midnight',mix:['black','barred'],odds:.2,dk:1,egg:'pink',base:'#07070b',tip:'#1a2836',neck:'#142231',tail:'#0a1a22',prim:'#0b0b10',price:450,eggV:32,lay:1},
+ sunrise:{name:'Golden Sunrise',odds:.015,egg:'gold',base:'#c97f10',tip:'#ffd84a',neck:'#ffe58a',tail:'#e88a1c',prim:'#e0a020',price:950,eggV:75,lay:1},
 }
 export class Buf{
  constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.si=[];this.sw=[];this.i=[]}
@@ -44,7 +54,7 @@ const COCK=[[-.45,.78,.012,.012,0],[-.40,.745,.06,.065,0],[-.31,.68,.13,.14,0],[
 const CHICK=[[-.30,.60,.01,.01,0],[-.26,.58,.09,.09,0],[-.16,.54,.18,.17,0],[-.02,.52,.215,.205,0],[.11,.54,.2,.2,0],[.2,.61,.15,.16,.3],[.23,.69,.13,.13,1],[.24,.76,.135,.13,2],[.25,.84,.14,.135,2.8],[.29,.905,.125,.115,3],[.35,.91,.085,.08,3],[.395,.895,.01,.01,3]]
 function rig(kind){const c=kind=='cock',k=kind=='chick',hy=c?.5:.45;
  return{hip:V(0,hy,-.02),hipX:k?.09:.105,n1:k?V(0,.62,.17):c?V(0,.74,.2):V(0,.66,.24),n2:k?V(0,.70,.21):c?V(0,.88,.3):V(0,.78,.33),hd:k?V(0,.78,.23):c?V(0,1.03,.345):V(0,.9,.365),
-  hock:V(0,.235+(c?.03:0),-.1),ankle:V(0,.028,-.005),wing:k?V(.17,.6,.1):V(.19,c?.7:.645,.15),tail:k?V(0,.58,-.26):V(0,c?.74:.665,-.36)}}
+  hock:V(0,.235+(c?.03:0),-.1),ankle:V(0,.028,-.005),wing:k?V(.17,.6,.1):V(.19,c?.7:.645,.15),tail:k?V(0,.58,-.26):V(0,c?.74:.665,-.36),lid:k?V(0,.93,.35):c?V(0,1.112,.418):V(0,.984,.436),jaw:k?V(0,.9,.36):c?V(0,1.088,.44):V(0,.96,.458),comb:k?V(0,.91,.35):c?V(0,1.11,.42):V(0,.98,.435)}}
 export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  seed=1234;const B=BREEDS[breed],b=new Buf(),R=rig(kind),S={hen:HEN,cock:COCK,chick:CHICK}[kind],N=S.length-1,chick=kind=='chick',cock=kind=='cock';
  const cs=(t,i)=>{const s=clamp(t,0,1)*N,k=Math.min(N-1,Math.floor(s)),f=s-k,a=S[Math.max(0,k-1)][i],p=S[k][i],q=S[k+1][i],d=S[Math.min(N,k+2)][i];
@@ -53,23 +63,23 @@ export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  const bw=t=>{const w=clamp(cs(t,4),0,3),k=Math.min(2,Math.floor(w));return[k,k+1,1-(w-k)]};
  const sf=(t,q)=>{const T_=Tn(t),U=V(0,T_.z,-T_.y),rx=Math.max(.004,cs(t,2)),ry=Math.max(.004,cs(t,3)),c=Math.cos(q),s=Math.sin(q);
   return{p:P(t).add(V(c*rx,0,0)).addScaledVector(U,s*ry),n:V(c/rx,0,0).addScaledVector(U,s/ry).normalize(),d:T_.negate(),rx,ry}},fd=(t,q)=>sf(Math.max(0,t-.035),q).p.sub(sf(t,q).p).normalize();
- const base=C(B.base),tip=C(B.tip),neck=C(B.neck),tail=C(cock?(breed=='leghorn'?B.tail:'#0d1f1c'):B.tail),prim=C(B.prim),red=C('#b3140f'),skin=C('#c22a1c'),dark=C('#141416');
- const yel=C(breed=='laced'?'#e8c24a':'#f0cf58'),cb=C(breed=='black'?'#3a3530':'#e6c15a');
+ const base=C(B.base),tip=C(B.tip),neck=C(B.neck),tail=C(cock?(['leghorn','sunrise','lav','splash','night'].includes(breed)?B.tail:'#0d1f1c'):B.tail),prim=C(B.prim),red=C(B.dk?'#17121a':'#b3140f'),skin=C(B.dk?'#1d161f':'#c22a1c'),dark=C('#141416');
+ const yel=C(B.dk?'#17151a':breed=='laced'?'#e8c24a':breed=='splash'||breed=='lav'?'#8f98a3':'#f0cf58'),cb=C(breed=='black'||B.dk?'#2a2628':'#e6c15a'),lc2=breed=='laced'||breed=='golden';
  const col=(reg,t=0)=>{const j=.86+rnd()*.24,k=rnd();return(r,e)=>{let c;
-  if(chick)c=C(breed=='black'||breed=='barred'?'#3a352c':breed=='red'?'#d99a3e':'#f1c94a').lerp(C('#fff0a8'),r*.45);
-  else if(reg=='tail')c=tail.clone().lerp(C(cock?'#1f5a48':'#ffffff'),cock?r*.55*k:.05);
+  if(chick)c=C(B.dk?'#15131a':breed=='black'||breed=='barred'||breed=='choc'?'#3a352c':breed=='red'||breed=='golden'||breed=='mille'?'#c98436':breed=='lav'||breed=='splash'?'#b9bcc9':'#f1c94a').lerp(C(B.dk?'#2b2a38':'#fff0a8'),r*.45);
+  else if(reg=='tail')c=tail.clone().lerp(C(cock?(breed=='sunrise'?'#ffcf3a':B.dk?'#1b3f5e':'#1f5a48'):'#ffffff'),cock?r*.55*k:.05);
   else if(reg=='neck')c=neck.clone().multiplyScalar(.55+.5*r);
   else if(reg=='prim')c=prim.clone().multiplyScalar(.75+.35*r);
   else c=base.clone().lerp(tip,r*.85).multiplyScalar(.7+.35*r);
-  if(cock&&reg=='neck'&&!B.bar&&breed!='leghorn'&&breed!='black')c.lerp(C(breed=='laced'?'#f4f0e4':'#e08a2a'),.55);
+  if(cock&&reg=='neck'&&!B.bar&&!['leghorn','black','night','lav','splash','sunrise'].includes(breed))c.lerp(C(breed=='laced'?'#f4f0e4':'#e08a2a'),.55);
   if(!chick&&B.bar)c=(r<.2||(r>.6&&r<.9))?C('#24262c'):C('#c9cbd0');
-  if(!chick&&B.lace&&reg!='tail'&&reg!='fluff'&&e)c.lerp(C(B.lace),breed=='laced'?.9:.55);
+  if(!chick&&B.lace&&reg!='tail'&&reg!='fluff'&&e)c.lerp(C(B.lace),lc2?.9:.55);
   if(reg=='fluff')c.lerp(C('#ffffff'),.08);
   return c.multiplyScalar(j)}};
  // body skin under the feathers
  const rows=detail?30:18,seg=detail?16:10,ids=[],cc=col('body');
  for(let k=0;k<=rows;k++){const t=k/rows,r=[];for(let j=0;j<=seg;j++){const q=j/seg*Math.PI*2,s=sf(t,q),w=cs(t,4);let c=w>.5?neck.clone().multiplyScalar(.7):base.clone().lerp(tip,.4).multiplyScalar(.7);
-   if(chick)c=C('#eec24a');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
+   if(chick)c=C(B.dk?'#1a1820':breed=='lav'||breed=='splash'?'#b9bcc9':'#eec24a');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
  for(let k=0;k<rows;k++)for(let j=0;j<seg;j++){const a=ids[k],c=ids[k+1];b.i.push(a[j],c[j],a[j+1],a[j+1],c[j],c[j+1])}
  // body feathers, overlapping from head back to tail
  const step=detail?.036:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
@@ -89,23 +99,23 @@ export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  // tail
  if(!chick){const n=detail?14:8;for(let k=0;k<n;k++){const f=(k/(n-1)-.5)*2,sd=Math.sign(f)||1,a=Math.abs(f),up=cock?1.05-a*.75:.95-a*.62;
    feather(b,V(sd*a*.035,R.tail.y+.02-a*.03,R.tail.z+.02),V(sd*(.08+a*.24),up,-1),V(sd,.18+(1-a)*.2,.1).normalize(),cock?.32:.27+(1-a)*.05,.085,.0,.02,col('tail'),[6])}
-  if(cock)for(let k=0;k<(detail?12:6);k++){const sd=k%2?1:-1,q=Math.floor(k/2),L=.62-q*.055,pts=[],c=C(breed=='leghorn'?'#f4efe4':B.bar?'#777b84':'#0f2b26');
+  if(cock)for(let k=0;k<(detail?12:6);k++){const sd=k%2?1:-1,q=Math.floor(k/2),L=.62-q*.055,pts=[],c=C(breed=='leghorn'?'#f4efe4':breed=='sunrise'?'#e08a18':breed=='lav'||breed=='splash'?'#8b93a8':B.bar?'#777b84':'#0f2b26');
     for(let m=0;m<=7;m++){const s=m/7;pts.push([V(sd*(.02+q*.012+s*.05),R.tail.y+.03-q*.02+Math.sin(s*2.5)*L*.62,R.tail.z-.01-s*L*.85),.004+.013*(1-s*.6),.036*Math.sin(Math.min(1,s*2+.25)*1.57)*(1-s*s*.85)])}
     tube(b,pts,(s)=>c.clone().lerp(C('#2f8068'),s*.5*(breed=='leghorn'||B.bar?0:1)),[6],6)}}
  // head
  const hx=S[N-2],hy=hx[1],hz=hx[0],H=[3];const bs=chick?1.05:1;
  tube(b,[[V(0,hy+.004,hz+.02),.024*bs,.022*bs],[V(0,hy+.003,hz+.05),.018,.019],[V(0,hy-.006,hz+.08),.009,.012],[V(0,hy-.02,hz+.098),.001,.002]],q=>cb.clone().multiplyScalar(.8+.3*q),H,8);
- tube(b,[[V(0,hy-.014,hz+.02),.019,.012],[V(0,hy-.017,hz+.05),.013,.009],[V(0,hy-.02,hz+.078),.001,.002]],cb.clone().multiplyScalar(.7),H,8);
+ tube(b,[[V(0,hy-.014,hz+.02),.019,.012],[V(0,hy-.017,hz+.05),.013,.009],[V(0,hy-.02,hz+.078),.001,.002]],cb.clone().multiplyScalar(.7),[14],8);
  const ex=chick?.108:.0475,ey=hy+(chick?.02:.012),ez=hz-(chick?.0:.012),er=chick?.026:.0155;
  for(const sd of[1,-1]){ball(b,V(sd*(ex-.004),ey,ez),V(.012,er*1.35,er*1.45),chick?C('#c99a34'):skin,H,10,6);
-  ball(b,V(sd*ex,ey,ez),V(er*.72,er,er),d=>{const f=d.x*sd;return f>.72?C('#050505'):f>.3?C(chick?'#1a1210':'#c8641a'):C('#2a0f08')},H,14,12);
+  ball(b,V(sd*ex,ey,ez),V(er*.72,er,er),d=>{const f=d.x*sd;return f>.72?C('#050505'):f>.3?C(chick?'#1a1210':'#c8641a'):C('#2a0f08')},H,14,12);ball(b,V(sd*(ex+er*.1),ey,ez),V(er*.82,er*1.2,er*1.25),chick?C('#c99a34'):skin.clone().lerp(C('#d9a58c'),B.dk?0:.35),[13],10,8);
   ball(b,V(sd*(ex+er*.62),ey+er*.42,ez+er*.3),V(.003,.0035,.0035),C('#ffffff'),H,5,4);
   if(!chick){ball(b,V(sd*.043,hy-.014,hz-.045),V(.01,.017,.012),C(B.egg=='white'?'#efe6da':'#b8231a'),H,8,6);
-   const wl=cock?.058:.032;ball(b,V(sd*.014,hy-.032-wl*.75,hz+.022),V(.0075,wl,.021+(cock?.006:0)),d=>red.clone().multiplyScalar(.85+d.y*.15),H,9,8)}}
+   const wl=cock?.058:.032;ball(b,V(sd*.014,hy-.032-wl*.75,hz+.022),V(.0075,wl,.021+(cock?.006:0)),d=>red.clone().multiplyScalar(.85+d.y*.15),[15],9,8)}}
  if(!chick){const k=cock?1.75:1,sh=new T.Shape(),z0=-.075*k*.8,z1=.03;sh.moveTo(z1+.012,-.012);const pk=[[.02,.024],[.0,.042],[-.022,.052],[-.045,.05],[-.066,.038]];sh.lineTo(z1+.01,.008*k);
   pk.forEach(([z,y],i)=>{sh.lineTo((z+.008)*k*.9,y*.52*k);sh.quadraticCurveTo(z*k*.9,y*1.05*k,(z-.007)*k*.9,y*k);sh.lineTo((z-.013)*k*.9,y*.5*k)});sh.quadraticCurveTo(z0-.02,.02*k,z0-.004,-.02);sh.lineTo(z1+.012,-.012);
   const g=new T.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2,curveSegments:4}),p=g.attributes.position,n=g.attributes.normal,s=b.p.length/3;
-  for(let i=0;i<p.count;i++)b.v(V(p.getZ(i)-.004+Math.sin(p.getX(i)*40)*.004,hy+.044+p.getY(i),hz-.01+p.getX(i)),V(n.getZ(i),n.getY(i),n.getX(i)),red.clone().multiplyScalar(.8+p.getY(i)*5),H);
+  for(let i=0;i<p.count;i++)b.v(V(p.getZ(i)-.004+Math.sin(p.getX(i)*40)*.004,hy+.044+p.getY(i),hz-.01+p.getX(i)),V(n.getZ(i),n.getY(i),n.getX(i)),red.clone().multiplyScalar(.8+p.getY(i)*5),[15]);
   for(let i=0;i<p.count;i+=3)b.i.push(s+i,s+i+2,s+i+1)}
  // legs
  for(const sd of[1,-1]){const x=sd*R.hipX,th=sd>0?7:10,hk=R.hock,an=R.ankle,h=R.hip;
@@ -126,30 +136,39 @@ let mat;export function chickenMat(){if(mat)return mat;const c=document.createEl
 const cache={};export const geoFor=(b,k,d)=>cache[b+k+d]??=buildGeo(b,k,d);
 const TAU=Math.PI*2,D=(a,b)=>Math.atan2(b.z-a.z,a.y-b.y);
 export class Bird{
- constructor(breed,kind){this.breed=breed;this.kind=kind;const R=this.R=rig(kind),bn=this.b=Array.from({length:13},()=>new T.Bone());
-  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,1),chickenMat());const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
-  put(0,h,this.mesh,O);put(1,R.n1,bn[0],h);put(2,R.n2,bn[1],R.n1);put(3,R.hd,bn[2],R.n2);put(4,R.wing,bn[0],h);put(5,V(-R.wing.x,R.wing.y,R.wing.z),bn[0],h);put(6,R.tail,bn[0],h);
+ constructor(breed,kind){this.breed=breed;this.kind=kind;const R=this.R=rig(kind),bn=this.b=Array.from({length:16},()=>new T.Bone());
+  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,1),chickenMat().clone());{const v=.9+Math.random()*.16;this.mesh.material.color.setRGB(v*(.98+Math.random()*.05),v,v*(.95+Math.random()*.06))}this.teen=1;this.bl=1+Math.random()*4;this.mv=0;this.tr=0;this.wb=0;this.wv=0;this.sd=Math.random()<.5?1:-1;const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
+  put(0,h,this.mesh,O);put(1,R.n1,bn[0],h);put(2,R.n2,bn[1],R.n1);put(3,R.hd,bn[2],R.n2);put(4,R.wing,bn[0],h);put(5,V(-R.wing.x,R.wing.y,R.wing.z),bn[0],h);put(6,R.tail,bn[0],h);put(13,R.lid,bn[3],R.hd);put(14,R.jaw,bn[3],R.hd);put(15,R.comb,bn[3],R.hd);
   for(const[i,s]of[[7,1],[10,-1]]){const x=s*R.hipX,X=p=>V(x,p.y,p.z);put(i,X(h),bn[0],h);put(i+1,X(R.hock),bn[i],X(h));put(i+2,X(R.ankle),bn[i+1],X(R.hock))}
   this.mesh.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(bn));this.mesh.boundingSphere=new T.Sphere(V(0,.5,0),1.1);this.mesh.castShadow=this.mesh.receiveShadow=true;
   this.L1=R.hip.distanceTo(R.hock);this.L2=R.hock.distanceTo(R.ankle);this.a1=D(R.hip,R.hock);this.a2=D(R.hock,R.ankle);
-  this.ph=Math.random();this.s={peck:0,sit:0,yaw:0,pitch:0,flap:0,preen:0,sleep:0,crow:0,dust:0,alert:0,scratch:0,roll:0};this.want={...this.s};this.t=Math.random()*9;this.lod=1}
+  this.ph=Math.random();this.s={peck:0,sit:0,yaw:0,pitch:0,flap:0,preen:0,sleep:0,crow:0,dust:0,alert:0,scratch:0,roll:0,stretch:0,shake:0,sun:0,jaw:0,tuck:0,fluff:0};this.want={...this.s};this.t=Math.random()*9;this.lod=1}
  setLod(d){if(d!=this.lod){this.lod=d;this.mesh.geometry=geoFor(this.breed,this.kind,d)}}
- pose(dt,speed){ // speed in model units per second
-  const s=this.s,w=this.want,b=this.b,R=this.R;this.t+=dt;const t=this.t;
-  for(const k in s)s[k]+=(w[k]-s[k])*Math.min(1,dt*(k=='peck'?14:k=='yaw'||k=='pitch'?11:k=='flap'?9:4.5));
-  const mv=Math.min(1,speed/.5),run=clamp((speed-2)/3,0,1),st=lerp(.27,.52,run)*(this.kind=='chick'?.8:1);this.ph=(this.ph+dt*.56*speed/st)%1;
-  const p2=(this.ph*2)%1,o=(p2<.68?lerp(1,-1,p2/.68):lerp(-1,1,(p2-.68)/.32))*mv*(1-s.peck),br=Math.sin(t*2.2)*.008*(1-mv);
-  const pitch=s.peck*.56-s.crow*.38-s.alert*.14+run*.2-s.sit*.05;
-  const by=R.hip.y-.018-s.sit*.27-s.peck*.03+Math.abs(Math.sin(this.ph*TAU))*.018*mv+br+s.alert*.012;
-  b[0].position.y=by;b[0].rotation.set(pitch,Math.sin(this.ph*TAU)*.05*mv,Math.sin(this.ph*TAU)*.055*mv+s.roll+s.dust*Math.sin(t*9)*.28);
+ pose(dt,speed){ // speed in model units per second, with the size it is drawn at taken out, so planted feet stay planted
+  const s=this.s,w=this.want,b=this.b,R=this.R;this.t+=dt;const t=this.t,chick=this.kind=='chick';
+  for(const k in s)s[k]+=(w[k]-s[k])*Math.min(1,dt*(k=='peck'?14:k=='jaw'?22:k=='shake'?12:k=='yaw'||k=='pitch'?11:k=='flap'?9:4.5));
+  const yw=this.mesh.rotation.y;let dy_=yw-(this.yw??yw);dy_=((dy_+Math.PI*3)%TAU)-Math.PI;this.yw=yw;this.tr+=((dt>0?Math.min(4,Math.abs(dy_)/dt):0)-this.tr)*Math.min(1,dt*8);
+  this.mv+=(Math.min(1,speed/.16)-this.mv)*Math.min(1,dt*9);const mv=this.mv,lift=Math.max(mv,Math.min(1,this.tr*.7)*(1-s.sit)),run=clamp((speed-2)/3,0,1),st=lerp(.27*clamp(.3+speed*1.1,0,1),.52,run)*(chick?.8:1);
+  this.ph=(this.ph+dt*(.56*speed/st*Math.min(1,mv*1.2)+Math.min(1.9,this.tr*.75)*(1-mv)))%1;
+  const p2=(this.ph*2)%1,o=(p2<.68?lerp(1,-1,p2/.68):lerp(-1,1,(p2-.68)/.32))*mv*(1-s.peck),rs=1.7+(chick?1.6:0)+run*3,br=Math.sin(t*(s.sleep>.4?1.25:rs)),ba=.008+.013*s.sleep+.008*s.sit;
+  const shk=s.shake*Math.sin(t*41),pitch=s.peck*.56-s.crow*.38-s.alert*.14+run*.2-s.sit*.05-s.stretch*-.12;
+  const by=R.hip.y-.018-s.sit*.27-s.peck*.03+Math.abs(Math.sin(this.ph*TAU))*.018*mv+br*.005*(1-mv)+s.alert*.012-s.tuck*.03;
+  const pf=1+br*ba+s.fluff*.075+s.shake*.05;b[0].scale.set(pf,1+(pf-1)*.7,1);
+  b[0].position.y=by;b[0].rotation.set(pitch,Math.sin(this.ph*TAU)*.05*mv+shk*.1,Math.sin(this.ph*TAU)*.055*mv+s.roll+s.dust*Math.sin(t*9)*.28+shk*.12+s.stretch*this.sd*.16+s.sun*.42*this.sd);
   const py=s.preen*1.25,sl=s.sleep;
-  b[1].rotation.set(s.peck*1.02+o*.24+run*.3-s.crow*.05-s.alert*.1+s.preen*.1-sl*.55,py+s.yaw*.3,0);
+  b[1].rotation.set(s.peck*1.02+o*.24+run*.3-s.crow*.05-s.alert*.1+s.preen*.1-sl*.55+s.stretch*.25,py+s.yaw*.3-shk*.12,0);
   b[2].rotation.set(s.peck*.5-o*.06+s.preen*.9-s.crow*.15+sl*.2,py*.7+s.yaw*.35,0);
-  b[3].rotation.set(-s.peck*.52-o*.18-pitch*(1-s.peck)*.8-run*.3+s.pitch-s.crow*.55+s.preen*.5+sl*.75,s.yaw*.6+py*.35,s.yaw*.12);
-  const fl=s.flap*Math.sin(t*26),wd=s.dust*Math.sin(t*17)*.5;b[4].rotation.set(0,s.flap*.35,s.flap*.95+fl*.75+Math.abs(wd)+s.sit*.04);b[5].rotation.set(0,-s.flap*.35,-s.flap*.95-fl*.75-Math.abs(wd)-s.sit*.04);
-  b[6].rotation.set(Math.sin(t*1.3)*.03-s.alert*.15+s.peck*.12+s.sit*.1,Math.sin(this.ph*TAU)*.08*mv,0);
-  for(const[i,off]of[[7,0],[10,.5]]){let p=(this.ph+off)%1,z,y=0,tp=0;if(p<.56)z=lerp(st/2,-st/2,p/.56);else{const f=(p-.56)/.44;z=lerp(-st/2,st/2,f*f*(3-2*f));y=Math.sin(f*Math.PI)*(.075+run*.07);tp=Math.sin(f*Math.PI)*.8}
-   z*=mv;y*=mv;tp*=mv;if(s.scratch>.05&&i==(Math.floor(t*.7)%2?7:10)){const q=(t*2.6)%1;z+=s.scratch*lerp(.14,-.18,q);y+=s.scratch*(q<.3?.07:.012);tp+=.3*s.scratch}
+  b[3].rotation.set(-s.peck*.52-o*.18-pitch*(1-s.peck)*.8-run*.3+s.pitch-s.crow*.55+s.preen*.5+(s.preen>.4?Math.sin(t*15)*.1:0)+sl*.75,s.yaw*.6+py*.35-shk*.35,s.yaw*.12+shk*.25);
+  const fl=s.flap*Math.sin(t*26),wd=s.dust*Math.sin(t*17)*.5,sL=s.stretch*(this.sd>0?1:0)+s.sun*(this.sd>0?.75:0),sR=s.stretch*(this.sd>0?0:1)+s.sun*(this.sd>0?0:.75),rw=run*.16+Math.abs(shk)*.35;
+  b[4].rotation.set(sL*.35,s.flap*.35+sL*.75,s.flap*.95+fl*.75+Math.abs(wd)+s.sit*.04+rw+sL*.95);b[5].rotation.set(sR*.35,-s.flap*.35-sR*.75,-s.flap*.95-fl*.75-Math.abs(wd)-s.sit*.04-rw-sR*.95);
+  const tn=this.teen;b[6].rotation.set(Math.sin(t*1.3)*.03-s.alert*.15+s.peck*.12+s.sit*.1+br*.012,Math.sin(this.ph*TAU)*.08*mv+shk*.4,0);b[6].scale.setScalar(lerp(.5,1,tn));b[3].scale.setScalar(lerp(chick?1.1:1.2,1,tn));
+  // eyes, beak, and a comb that wobbles when the head moves
+  this.bl-=dt;if(this.bl<-.13)this.bl=1.4+Math.random()*4.5;const ld=Math.max(sl>.45?1:0,this.bl<0?1:0,s.dust*.6);this.ld=(this.ld||0)+(ld-(this.ld||0))*Math.min(1,dt*30);b[13].scale.setScalar(.55+.45*this.ld);
+  b[14].rotation.x=s.jaw*.5+(s.crow>.4?.42:0)+(s.peck>.5?Math.max(0,Math.sin(t*20))*.22:0);
+  const hv=b[1].rotation.x+b[2].rotation.x+b[3].rotation.y;this.wv+=((hv-(this.hv??hv))*-9-this.wb*190-this.wv*9)*Math.min(.03,dt);this.hv=hv;this.wb=clamp(this.wb+this.wv*Math.min(.03,dt)*3,-.35,.35);b[15].rotation.set(this.wb*.7,0,this.wb+shk*.3);b[15].scale.setScalar(lerp(.3,1,tn));
+  for(const[i,off,sd]of[[7,0,1],[10,.5,-1]]){let p=(this.ph+off)%1,z,y=0,tp=0;if(p<.56)z=lerp(st/2,-st/2,p/.56);else{const f=(p-.56)/.44;z=lerp(-st/2,st/2,f*f*(3-2*f));y=Math.sin(f*Math.PI)*(.03+.045*Math.min(1,speed*2)+run*.07);tp=Math.sin(f*Math.PI)*.8}
+   z*=mv;y*=lift;tp*=lift;if(s.scratch>.05&&i==(Math.floor(t*.7)%2?7:10)){const q=(t*2.6)%1;z+=s.scratch*lerp(.14,-.18,q);y+=s.scratch*(q<.3?.07:.012);tp+=.3*s.scratch}
+   if(sd==this.sd){z-=s.stretch*.2;y+=s.stretch*.05;tp+=s.stretch*.9}if(s.tuck>.02){y+=s.tuck*.13;z-=s.tuck*.05;tp+=s.tuck*.9}if(s.dust>.1){z+=s.dust*Math.sin(t*11+off*6)*.05}
    z+=R.ankle.z+s.sit*.05;y+=R.ankle.y;const hz=R.hip.z,dy=by-y,dz=z-hz,d=clamp(Math.hypot(dy,dz),Math.abs(this.L1-this.L2)+.02,this.L1+this.L2-.002),aD=Math.atan2(dz,dy);
    const A1=aD-Math.acos(clamp((this.L1**2+d*d-this.L2**2)/(2*this.L1*d),-1,1)),hky=by-Math.cos(A1)*this.L1,hkz=hz+Math.sin(A1)*this.L1,ty=by-Math.cos(aD)*d,tz=hz+Math.sin(aD)*d,A2=Math.atan2(tz-hkz,hky-ty);
    const r1=-(A1-this.a1),r2=-(A2-this.a2);b[i].rotation.x=r1-pitch;b[i+1].rotation.x=r2-r1;b[i+2].rotation.x=-r2+tp}

@@ -1,5 +1,5 @@
 <title>Pedro · Free Range</title>
-<meta name="claude:search" content="A 3D chicken farm game seen from above. Drag to look around, pinch to zoom, drop corn on the grass, and realistic chickens decide for themselves if they are hungry enough to come. They lay eggs and hide from a hawk. Chicks hatch, follow their mother and grow. Sneak eggs past a guarding hen, milk and herd cows, draw fences and gates, buy land, and watch for the fox. Pick animals up by holding a finger on them. Calves follow their mother. Cook cake, cheese and ice cream for a farm shop and win ribbons at the farm fair. Four seasons. A cosy farming simulator.">
+<meta name="claude:search" content="A realistic 3D chicken farm game seen from above. Drag to look around, pinch to zoom, drop corn, and every chicken decides for itself. Hatch chicks, mix breeds to find rare chickens for the chicken book, raise cows and calves, sneak eggs, milk, cook for a farm shop, fill orders, win the farm fair, and hunt for hidden treats each season. Ducks, a cat, butterflies, rain, snow and four seasons. A cosy farming simulator.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -16,7 +16,7 @@ h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{wid
 .ui{display:none}.on .ui{display:flex}
 #hud{position:fixed;top:0;left:0;right:0;padding:var(--t) var(--r) 26px var(--l);gap:6px;pointer-events:none;background:linear-gradient(#14251a80,#14251a00)}#hud div{display:flex;align-items:center;gap:6px;background:var(--pa);border-radius:11px;padding:0 11px;height:38px;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}#hud svg{width:20px;height:20px}#s-money svg{color:#b27a00}#s-corn svg{color:#5b7f22}#s-egg svg{color:var(--red)}
 #s-day{margin-left:auto}#s-day i{width:46px;height:8px;border-radius:9px;background:linear-gradient(90deg,#f7c66b,#8cc3e8 25% 65%,#e88b4e 78%,#1d2a55 86%);position:relative;display:block;overflow:hidden}#s-day u{display:block;height:100%;border-right:4px solid var(--ink)}
-#goal{position:fixed;top:calc(var(--t) + 46px);left:var(--l);max-width:min(300px,78vw);flex-direction:column;background:#20301fd9;color:#fffdf6;border-radius:11px;padding:7px 13px 8px;line-height:1.25;pointer-events:none}#goal span{font-size:14px;color:#ffdf8a}
+#goal{position:fixed;top:calc(var(--t) + 46px);left:var(--l);max-width:min(300px,78vw);flex-direction:column;background:#20301fd9;color:#fffdf6;border-radius:11px;padding:7px 13px 8px;line-height:1.25;text-align:left;align-items:flex-start;font-weight:500;min-height:0}#goal b{font-weight:800}#goal em{font-style:normal;font-weight:700;color:#ffb9a8;font-size:14px}#goal span{font-size:14px;color:#ffdf8a}
 #side{position:fixed;right:var(--r);bottom:calc(var(--b) + 78px);flex-direction:column;gap:8px}#side button{width:48px;height:48px;border-radius:50%;background:var(--pa);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #0004}#side button:active{background:var(--yolk)}
 #dock{position:fixed;bottom:var(--b);left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - var(--l) - var(--r)));gap:4px;background:#5b2a1a;padding:5px;border-radius:16px;box-shadow:0 4px 14px #0005}#dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;color:#fff3da;font-size:13px;padding:5px 0;min-height:56px;border-radius:12px}#dock svg{width:24px;height:24px}#dock button[aria-pressed=true]{background:var(--yolk);color:var(--ink)}
 .pl #dock,.pl #side,.pl #goal{display:none!important}
@@ -57,14 +57,24 @@ h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{wid
 @media(max-width:374px){#hud div{padding:0 8px;font-size:15px}#s-day i{width:30px}}
 @media(max-height:480px){#mini{left:auto;right:var(--r);transform:none;width:330px;padding:8px 12px}#mini .st{min-height:0}#grab{min-height:56px}#mini small{display:none}.two button{min-height:56px}#toasts{top:calc(var(--t) + 44px)}#sheet{max-height:72vh}.know{display:none!important}#side{flex-direction:row}#card{top:calc(var(--t) + 44px);bottom:auto;left:auto;width:280px}#card q{margin:4px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.hn #toasts{top:calc(var(--t) + 126px)}.hn #alert{top:calc(var(--t) + 126px)}.hn #alert:not([hidden])~#toasts{top:calc(var(--t) + 178px)}.hn.sh #toasts{top:calc(var(--t) + 48px)}
+.tile.unk img{filter:grayscale(1) contrast(.35) brightness(.8)}.tile.unk{background:#e6dcc6}div.tile:active{transform:none}
+.eggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.eggs div{background:#efe6d2;border-radius:12px;padding:12px 8px;text-align:center;line-height:1.25}.eggs .ew{width:28px;height:36px;display:block;margin:0 auto 6px}.eggs b{display:block;text-transform:capitalize}.eggs small{font-size:13px;color:#5d4a3b}.eggs .unk .ew{background:#2a1d1433!important}
+.badges li svg{width:38px;height:38px;stroke:none;fill:#2a1d1426}.badges .on svg{fill:#e2a318}.badges i{display:block;height:7px;border-radius:9px;background:#2a1d141f;margin-top:5px;overflow:hidden}.badges u{display:block;height:100%;background:#7ba33f;border-radius:9px}.badges span{font-weight:800;flex:none}
+.five{margin-bottom:8px}.five button{padding:0 2px;font-size:15px}.mut{color:#5d4a3b;font-size:14.500px}.rng{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:12px;min-height:48px;font-weight:700}.rng input{width:100%;height:44px;accent-color:#a8301f;margin:0}
+@media(max-width:430px){#place{gap:6px;padding-left:12px}#place button{padding:0 11px}#place b{font-size:14.5px}}#p-grid[aria-pressed=true]{background:#5b2a1a!important;color:#fff3da}
+.chips svg{width:20px;height:20px}li>svg{width:34px;height:34px;color:#3d6f92}
+.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.13);background:#ffe9a6}}#dock button,#side button,.tile,li button,.chips button,#card footer button{transition:transform .12s,background-color .15s}#dock button:active{transform:scale(.93)}li button:active,.chips button:active,#card footer button:active{transform:scale(.96)}
+@media(min-width:761px){#sheet{animation:up .2s ease-out;transform-origin:50% 100%}@keyframes up{from{opacity:0;margin-bottom:-18px}}#card{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateX(16px)}}.bars label{grid-template-columns:76px 1fr}}
+@media(max-width:760px){.bars label:nth-child(odd){grid-template-columns:46px 1fr}.bars label:nth-child(even){grid-template-columns:46px 1fr}}
 </style>
 <canvas id="c" aria-label="Your chicken farm"></canvas>
-<div id="hud" class="ui"></div><div id="goal" class="ui"></div><div id="side" class="ui"></div><div id="tag" hidden></div><button id="alert" data-a="look" hidden></button>
+<div id="hud" class="ui"></div><button id="goal" class="ui" data-a="goals"></button><div id="side" class="ui"></div><div id="tag" hidden></div><button id="alert" data-a="look" hidden></button>
 <div id="fbar" hidden><div class="seg"><button data-a="fm:fence">Fence</button><button data-a="fm:gate">Gate</button><button data-a="fm:erase">Erase</button></div><button id="fdone" data-a="fdone">Done</button></div>
 <div id="mini" hidden></div><div id="dock" class="ui"></div>
 <div id="card" hidden></div>
 <section id="sheet" hidden><header><h2></h2><button data-a="close" aria-label="Close">&times;</button></header><div class="in"></div></section>
-<div id="place" hidden><div><b></b><small>Drag it where you want</small></div><button data-a="turn">Turn</button><button id="p-no" data-a="cancel">Cancel</button><button id="p-ok" data-a="put">Place</button></div>
+<div id="place" hidden><div><b></b></div><button id="p-grid" data-a="grid" aria-pressed="false">Grid</button><button data-a="turn">Turn</button><button id="p-no" data-a="cancel">Cancel</button><button id="p-ok" data-a="put">Place</button></div>
 <div id="toasts" role="status"></div>
 <div id="title"><h1>Free Range</h1><div><p>A real little flock on open land. Drop corn, watch who comes, grow the farm.</p><button id="go" disabled>Start farming</button></div></div>
 <script>/*JS*/</script>
