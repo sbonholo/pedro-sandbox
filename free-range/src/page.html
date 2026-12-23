@@ -68,7 +68,6 @@ h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{wid
 @media(min-width:761px){#sheet{animation:up .2s ease-out;transform-origin:50% 100%}@keyframes up{from{opacity:0;margin-bottom:-18px}}#card{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateX(16px)}}.bars label{grid-template-columns:76px 1fr}}
 @media(max-width:760px){.bars label:nth-child(odd){grid-template-columns:46px 1fr}.bars label:nth-child(even){grid-template-columns:46px 1fr}}
 .four{flex-wrap:wrap}.four button{flex:1 1 29%!important}.tile img{background:#dfe6c4;min-height:90px}li img{background:#dfe6c4}.deal{display:flex;gap:14px;align-items:flex-start}.deal img{width:92px;height:92px;border-radius:16px;flex:none;background:#dfe6c4}.chips [aria-pressed=true]{background:#5b2a1a;color:#fff3da}.in .big{margin-top:14px}.two2{margin-top:8px}.two2 button{flex:1;justify-content:center}.rate{display:flex;align-items:center;gap:10px;margin-bottom:4px}.s5 svg{width:20px;height:20px}.rate .s5 svg{width:26px;height:26px}
-#lost{display:block;margin:18px auto 0;background:#fffdf6;color:#2a1d14;padding:0 22px}.stp{display:flex;align-items:center;justify-content:flex-end;gap:8px}.stp b{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}.stp button{width:46px;padding:0;font-size:22px}
 </style>
 <canvas id="c" aria-label="Your chicken farm"></canvas>
 <div id="hud" class="ui"></div><button id="goal" class="ui" data-a="goals"></button><div id="side" class="ui"></div><div id="tag" hidden></div><button id="alert" data-a="look" hidden></button>
@@ -78,5 +77,5 @@ h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{wid
 <section id="sheet" hidden><header><h2></h2><button data-a="close" aria-label="Close">&times;</button></header><div class="in"></div></section>
 <div id="place" hidden><div><b></b></div><button id="p-grid" data-a="grid" aria-pressed="false">Grid</button><button data-a="turn">Turn</button><button id="p-no" data-a="cancel">Cancel</button><button id="p-ok" data-a="put">Place</button></div>
 <div id="toasts" role="status"></div>
-<div id="title"><h1>Free Range</h1><div><p>A real little flock on open land. Feed them, grow the farm, and open it to visitors.</p><button id="go" disabled>Start farming</button><button id="lost" hidden>Get my farm back</button></div></div>
+<div id="title"><h1>Free Range</h1><div><p>A real little flock on open land. Feed them, grow the farm, and open it to visitors.</p><button id="go" disabled>Start farming</button></div></div>
 <script>/*JS*/</script>
