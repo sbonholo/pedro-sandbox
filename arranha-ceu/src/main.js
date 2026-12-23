@@ -1,7 +1,8 @@
+import './tutorial-kit.js';
 import {T as THREE,F,Dp,Pool,makeWorld} from './scene.js';
 const $=i=>document.getElementById(i);
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-const T={pt:{title:'Arranha-Céu',sub:'Da fundação à cobertura: construa cada prédio na ordem certa, etapa por etapa.',score:'Pontos',work:'Obra',floors:'Andares',cash:'Caixa',day:'Dia',office:'Escritório',choose:'Escolha a próxima obra',invest:'Invista na equipe',max:'Máximo',got:'Entendi',next:'Trocar',play:'Começar a obra',cont:'Continuar a obra',how:'Como jogar',ranking:'Ranking',paused:'Obra em pausa',resume:'Voltar à obra',menu:'Menu',over:'Obra embargada',why:'A caçamba encheu de entulho.',save:'Salvar',again:'Nova construtora',local:'Neste aparelho',global:'Online',back:'Voltar',skip:'Pular',startwork:'Começar a obra',crew:'Mutirão',ready:'Pronto!',left:'Esquerda',right:'Direita',rotate:'Girar',drop:'Soltar',pause:'Pausar',swap:'Trocar a peça pela próxima',son:'Som: ligado',soff:'Som: desligado',name:'Seu nome',anon:'Construtor',empty:'Nenhuma obra ainda. Construa a primeira!',load:'Carregando...',fail:'Não deu para abrir o ranking online. O deste aparelho está salvo.',saved:'Salvo no ranking!',err:'Ops, algo falhou. Sua obra está salva; recarregue a página.',nogl:'Este navegador não abriu os gráficos 3D. Atualize-o ou tente em outro aparelho.',fa:'and.',open:'Prédio inaugurado!',nextw:'Ir para o escritório',builds:n=>n===1?'1 prédio entregue':n+' prédios entregues',waste:'Entulho',
+const T={pt:{title:'Arranha-Céu',sub:'Da fundação à cobertura: construa cada prédio na ordem certa, etapa por etapa.',score:'Pontos',work:'Obra',floors:'Andares',cash:'Caixa',day:'Dia',office:'Escritório',choose:'Escolha a próxima obra',invest:'Invista na equipe',max:'Máximo',got:'Entendi',next:'Trocar',play:'Começar a obra',cont:'Continuar a obra',how:'Como jogar',ranking:'Ranking',paused:'Obra em pausa',resume:'Voltar à obra',menu:'Menu',over:'Obra embargada',why:'A caçamba encheu de entulho.',save:'Salvar',again:'Nova construtora',local:'Neste aparelho',global:'Online',back:'Voltar',crew:'Mutirão',ready:'Pronto!',left:'Esquerda',right:'Direita',rotate:'Girar',drop:'Soltar',pause:'Pausar',swap:'Trocar a peça pela próxima',son:'Som: ligado',soff:'Som: desligado',name:'Seu nome',anon:'Construtor',empty:'Nenhuma obra ainda. Construa a primeira!',load:'Carregando...',fail:'Não deu para abrir o ranking online. O deste aparelho está salvo.',saved:'Salvo no ranking!',err:'Ops, algo falhou. Sua obra está salva; recarregue a página.',nogl:'Este navegador não abriu os gráficos 3D. Atualize-o ou tente em outro aparelho.',fa:'and.',open:'Prédio inaugurado!',nextw:'Ir para o escritório',builds:n=>n===1?'1 prédio entregue':n+' prédios entregues',waste:'Entulho',
  st:['Fundação','Estrutura','Alvenaria','Fachada','Cobertura'],stage:'Etapa',
  what:['Concrete a base dentro da escavação.','Monte pilares e lajes, andar por andar.','Feche os vãos com blocos e deixe as janelas.','Reboque, pinte e coloque os vidros.','Faça o terraço e a casa de máquinas.'],
  row:[(n,q)=>`Camada ${n} de ${q} concretada`,(n,q)=>`${n}º andar: laje pronta (${n} de ${q})`,(n,q)=>`${n}º andar: paredes prontas (${n} de ${q})`,(n,q)=>`${n}º andar: fachada pronta (${n} de ${q})`,(n,q)=>n===1?'Terraço pronto, falta a casa de máquinas':'Casa de máquinas pronta'],
@@ -12,8 +13,9 @@ const T={pt:{title:'Arranha-Céu',sub:'Da fundação à cobertura: construa cada
  deal:(n,p,d)=>`${n} andares, paga ${p}, prazo de ${d} dias`,r1:(a,b)=>a<=b?`No prazo: ${a} de ${b} dias`:`Atrasou ${a-b} dias (prazo de ${b})`,r2:n=>`Vãos corrigidos: ${n} (até 2)`,r3:n=>`Entulho gerado: ${n} (até 6)`,paid:(a,b,c)=>`Contrato ${a}${b?', bônus '+b:''}${c?', multa '+c:''}`,
  up:{team:['Equipe de reparo','Corrige vãos mais rápido'],op:['Operador','Peças descem com mais calma'],skip:['Caçamba','Cabe mais entulho'],crew:['Mutirão','Fica pronto com menos andares']},
  notes:{fault:['Um vão ficou tampado','A peça cobriu um espaço vazio, e o andar não fica pronto assim. Toque no vão vermelho: a equipe de reparo vai até lá e preenche. Cada reparo custa R$ 1 mil do caixa.'],waste:['Isso virou entulho','A parte da peça que ficou fora da planta azul foi para a caçamba. Se a caçamba encher, a obra é embargada. Cada andar pronto retira 2 de entulho.'],crew:['Mutirão liberado','Aperte o botão amarelo quando precisar. O mutirão corrige todos os vãos tampados. Se não houver nenhum, ele completa o andar mais baixo.']},
- tut:[['Mova a peça','Arraste o dedo para os lados, ou use os botões e as setas do teclado.'],['Gire a peça','Toque na tela para girar.'],['Baixe com o guindaste','Deslize rápido para baixo ou aperte o botão de soltar. Contorno branco: encaixa. Vermelho: vira entulho.'],['Complete o andar','Os quadros azuis são o que falta. O andar só fica pronto quando todos forem preenchidos.'],['Conserte o vão tampado','A peça de cima tampou um vão vazio. Toque no círculo vermelho para mandar a equipe de reparo preencher.'],['Você comanda a obra','Cada peça entregue é um dia de trabalho. Termine as cinco etapas no prazo, com poucos reparos e pouco entulho, para ganhar bônus e investir na equipe.']]},
-en:{title:'Skyscraper',sub:'From foundation to roof: build each tower in the right order, stage by stage.',score:'Score',work:'Project',floors:'Floors',cash:'Cash',day:'Day',office:'Office',choose:'Choose the next project',invest:'Invest in the team',max:'Max',got:'Got it',next:'Swap',play:'Start building',cont:'Continue building',how:'How to play',ranking:'Ranking',paused:'Work paused',resume:'Back to work',menu:'Menu',over:'Site shut down',why:'The skip filled up with rubble.',save:'Save',again:'New company',local:'This device',global:'Online',back:'Back',skip:'Skip',startwork:'Start building',crew:'Crew',ready:'Ready!',left:'Left',right:'Right',rotate:'Rotate',drop:'Drop',pause:'Pause',swap:'Swap with the next piece',son:'Sound: on',soff:'Sound: off',name:'Your name',anon:'Builder',empty:'No buildings yet. Build the first one!',load:'Loading...',fail:'The online ranking did not open. This device\'s ranking is saved.',saved:'Saved to the ranking!',err:'Oops, something failed. Your building is saved; reload the page.',nogl:'This browser could not open the 3D graphics. Update it or try another device.',fa:'fl.',open:'Building opened!',nextw:'Go to the office',builds:n=>n===1?'1 building delivered':n+' buildings delivered',waste:'Rubble',
+ tut:['Arraste para os lados para mover a peça.','Toque na tela para girar.','Alinhe com o vão azul e deslize para baixo.'],
+ tutk:['Mova a peça com as setas esquerda e direita.','Aperte a seta para cima para girar.','Alinhe com o vão azul e aperte espaço para soltar.']},
+en:{title:'Skyscraper',sub:'From foundation to roof: build each tower in the right order, stage by stage.',score:'Score',work:'Project',floors:'Floors',cash:'Cash',day:'Day',office:'Office',choose:'Choose the next project',invest:'Invest in the team',max:'Max',got:'Got it',next:'Swap',play:'Start building',cont:'Continue building',how:'How to play',ranking:'Ranking',paused:'Work paused',resume:'Back to work',menu:'Menu',over:'Site shut down',why:'The skip filled up with rubble.',save:'Save',again:'New company',local:'This device',global:'Online',back:'Back',crew:'Crew',ready:'Ready!',left:'Left',right:'Right',rotate:'Rotate',drop:'Drop',pause:'Pause',swap:'Swap with the next piece',son:'Sound: on',soff:'Sound: off',name:'Your name',anon:'Builder',empty:'No buildings yet. Build the first one!',load:'Loading...',fail:'The online ranking did not open. This device\'s ranking is saved.',saved:'Saved to the ranking!',err:'Oops, something failed. Your building is saved; reload the page.',nogl:'This browser could not open the 3D graphics. Update it or try another device.',fa:'fl.',open:'Building opened!',nextw:'Go to the office',builds:n=>n===1?'1 building delivered':n+' buildings delivered',waste:'Rubble',
  st:['Foundation','Structure','Brickwork','Facade','Roof'],stage:'Stage',
  what:['Pour the base inside the pit.','Raise pillars and slabs, floor by floor.','Close the bays with blocks and leave the windows.','Plaster, paint and fit the glass.','Build the terrace and the machine room.'],
  row:[(n,q)=>`Layer ${n} of ${q} poured`,(n,q)=>`${ord(n)} floor: slab done (${n} of ${q})`,(n,q)=>`${ord(n)} floor: walls done (${n} of ${q})`,(n,q)=>`${ord(n)} floor: facade done (${n} of ${q})`,(n,q)=>n===1?'Terrace done, machine room to go':'Machine room done'],
@@ -24,7 +26,8 @@ en:{title:'Skyscraper',sub:'From foundation to roof: build each tower in the rig
  deal:(n,p,d)=>`${n} floors, pays ${p}, ${d} days`,r1:(a,b)=>a<=b?`On time: ${a} of ${b} days`:`${a-b} days late (deadline ${b})`,r2:n=>`Gaps fixed: ${n} (up to 2)`,r3:n=>`Rubble made: ${n} (up to 6)`,paid:(a,b,c)=>`Contract ${a}${b?', bonus '+b:''}${c?', fine '+c:''}`,
  up:{team:['Repair team','Fixes gaps faster'],op:['Crane operator','Pieces come down slower'],skip:['Skip','Holds more rubble'],crew:['Crew','Ready after fewer floors']},
  notes:{fault:['A gap got covered','The piece covered an empty space, so the floor cannot be finished. Tap the red gap: the repair team goes there and fills it. Each fix costs $1k.'],waste:['That became rubble','The part outside the blue plan went to the skip. If the skip fills up, the site is shut down. Each finished floor removes 2.'],crew:['Crew ready','Press the yellow button when you need it. The crew fixes every covered gap. If there is none, it completes the lowest floor.']},
- tut:[['Move the piece','Drag your finger sideways, or use the buttons or arrow keys.'],['Rotate the piece','Tap the screen to turn it.'],['Lower it with the crane','Flick down fast or press the drop button. White outline: it fits. Red: it becomes rubble.'],['Complete the floor','The blue squares are what is missing. A floor is only done when every one is filled.'],['Fix the covered gap','The piece above covered an empty gap. Tap the red circle to send the repair team.'],['You run the site','Each piece delivered is one day of work. Finish the five stages on time, with few fixes and little rubble, to earn bonuses and invest in the team.']]}};
+ tut:['Drag sideways to move the piece.','Tap the screen to turn it.','Line it up with the blue gap, then flick down.'],
+ tutk:['Move the piece with the left and right arrows.','Press the up arrow to turn it.','Line it up with the blue gap, then press space.']}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('arranha.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('arranha.'+k,JSON.stringify(v))}catch{}}};
 let lang=store.get('lang',(navigator.language||'pt').startsWith('pt')?'pt':'en'),snd=store.get('snd',true);
 const t=k=>T[lang][k];
@@ -84,12 +87,12 @@ const live=()=>(mode==='play'||mode==='tut')&&!paused&&!note&&!drop&&!trans&&G?.
 const hit=(a,dx=0,dy=0,s=a.s)=>hits(G,s,a.x+dx,a.y+dy);
 function nudge(){if(lockT&&resets++<14)lockT=0}
 function move(d){if(!live()||hit(G.a,d))return false;G.a.x+=d;nudge();sfx('tick');if(tut===0&&++tutN>=2)tutNext();return true}
-function rotate(){if(!live())return;const a=G.a,s=turn(a.s),ox=Math.round((a.s[0].length-s[0].length)/2),cx=a.s[0].length/2+vis.x,cy=a.s.length/2+vis.y;
+function rotate(){if(!live()||tut===0)return;const a=G.a,s=turn(a.s),ox=Math.round((a.s[0].length-s[0].length)/2),cx=a.s[0].length/2+vis.x,cy=a.s.length/2+vis.y;
  for(const dy of[0,1,2])for(const dx of[0,-1,1,-2,2])if(!hit(a,ox+dx,dy,s)){a.s=s;a.x+=ox+dx;a.y+=dy;vis.x=cx-s[0].length/2;vis.y=cy-s.length/2;vis.r=Math.PI/2;nudge();sfx('turn');if(tut===1)tutNext();return}}
 function swap(){if(!live()||swapd||mode!=='play'||!G.nx)return;const k=G.a.k,y=G.a.y;G.a=mk(G.nx);G.nx=k;G.a.y=Math.max(G.a.y-1,Math.min(G.a.y,y));if(hit(G.a))G.a=mk(G.a.k);swapd=true;place(G.a);fall=lockT=0;drawNext();sfx('turn')}
-function soft(){if(live()&&!hit(G.a,0,-1)){G.a.y--;fall=0}}
+function soft(){if(!live())return;if(!hit(G.a,0,-1)){G.a.y--;fall=0}else if(tut===2)hard()}
 const ghost=()=>{let d=0;while(!hit(G.a,0,-d-1))d++;return d};
-function hard(){if(!live()||tut===0||tut===1||tut===4||tut===5)return;const d=ghost();G.a.y-=d;drop={y0:vis.y,y1:G.a.y,t:0,T:110+d*14};sfx('whoosh')}
+function hard(){if(!live()||tut===0||tut===1)return;const d=ghost();G.a.y-=d;drop={y0:vis.y,y1:G.a.y,t:0,T:110+d*14};sfx('whoosh')}
 const COLB=[['#cfcac0','#a8a398'],['#cfcac0','#8a4b2c'],['#c8683f','#b95831'],['#f0ece2','#8fb4c6'],['#b4834f','#e8e2d4']];
 function burst(x,y,n,s,big){for(let i=0;i<n;i++)bits.push({x:x-3.5+(Math.random()-.5)*.9,y:y+.1+Math.random()*(big?.8:.2),z:F+Math.random()*.4,vx:(Math.random()-.5)*(big?3.4:2),vy:Math.random()*(big?3.6:1.8),vz:big?1.5+Math.random()*2.5:Math.random(),t:big?1.5:.7,s:s*(.5+Math.random()),w:4+Math.random()*7,c:COLB[G.p][Math.random()*2|0]})}
 /* checks one placed cell list: marks finished floors, then the whole stage */
@@ -105,12 +108,12 @@ function lock(){const a=G.a,j=judge(G,a.s,a.x,a.y);G.a=null;drop=null;lockT=0;
  if(mode==='play'){G.sc+=j.ok.length*10*(G.i+1);G.w+=j.w;G.ws+=j.w}
  const end_=settle(j.ok);hud();
  if(mode==='play'){if(end_)return;if(G.ws>=cap())return end();spawn();if(faults(G).length)coach('fault');else if(j.w)coach('waste');else if(G.mix>=mixN())coach('crew')}
- else if(tut===2)later(()=>tut===2&&tutNext(),700);else if(tut===3)later(()=>{if(tut===3)end_||rowDone(G,0)?tutNext():tutSet()},900)}
+ else if(tut===2)later(()=>{if(tut===2)rowDone(G,0)?tutNext():tutSet()},900)}
 const later=(f,ms)=>setTimeout(()=>{if(mode!=='menu')f()},ms);
 function repair(c,l){G.g[l-L0(G)][c]=1;glow.push({c,l,t:0});burst(c,l,5,.06);if(mode==='play'){G.fx++;G.sc=Math.max(0,G.sc-20*(G.i+1))}rep=null;toast(t('fixed'));sfx('floor')}
 /* the player taps a covered gap to send the repair team there */
 function send(c,l){if(!need(G,l,c)||!covered(G,l,c)||rep&&rep.c===c&&rep.l===l||jobs.some(j=>j[0]===c&&j[1]===l))return;if(mode==='play'){const v=Math.min(1,G.cash);G.cash-=v}jobs.push([c,l]);sfx('tick');buzz(15);hud()}
-function tapFault(x,y){if(note||paused||trans||(mode!=='play'&&tut!==4))return false;let b=null,d=Math.max(34,ppu*.8);for(const[c,l]of faults(G)){const[a,e]=px(c-3.5,l+.5,F),k=Math.hypot(a-x,e-y);if(k<d){d=k;b=[c,l]}}if(!b)return false;send(...b);return true}
+function tapFault(x,y){if(note||paused||trans||mode!=='play')return false;let b=null,d=Math.max(34,ppu*.8);for(const[c,l]of faults(G)){const[a,e]=px(c-3.5,l+.5,F),k=Math.hypot(a-x,e-y);if(k<d){d=k;b=[c,l]}}if(!b)return false;send(...b);return true}
 function crewGo(){if(G.mix<mixN()||crewJob||trans||drop||paused||note||mode!=='play'||!live()&&!wait)return;
  let L=faults(G);const l0=baseOf(G),fx=L.length;if(!fx)for(let c=0;c<W;c++)if(need(G,l0,c))L.push([c,l0]);if(!L.length)return;
  G.mix=0;rep=null;jobs=[];crewJob={L,i:0,t:0};toast(fx?t('crewF')(fx):t('crewR')(where(l0)));sfx('pour');hud()}
@@ -143,18 +146,20 @@ function end(){if(mode!=='play')return;mode='over';ends=0;G.a=null;rep=null;stor
 const dump=()=>({...G,a:null,nx:G.a?G.a.k:G.nx});
 function saveGame(){if((mode==='play'||mode==='party'||mode==='office')&&G)store.set('save4',dump())}
 
-/* ---------- tutorial ---------- */
-function startTut(){mode='tut';tut=0;show('game');tutSet()}
+/* ---------- tutorial: one piece, three steps (move, turn, drop it in the gap). TutorialKit draws the bubble ---------- */
+const Kit=window.TutorialKit;
+Kit.init({key:'arranha.tutorial',lang:()=>lang,theme:{font:'"Barlow Condensed","Arial Narrow",sans-serif',bg:'#ffc42e',ink:'#14263a',accent:'#14263a',on:'#fff6e6',radius:'12px'}});
+/* anyone with a site, a score or the old tutorial behind them has played before */
+const veteran=()=>!!(saved()||store.get('tut4')||store.get('rank3',[]).length||store.get('seen')||store.get('name'));
+function startTut(replay){mode='tut';show('game');
+ const keys=!matchMedia('(pointer:coarse)').matches,at=()=>{const a=G?.a;if(!a)return null;const[x,y]=px(vis.x+a.s[0].length/2-4,vis.y-.6,F);return{x,y,w:0,h:0}},ready=()=>mode==='tut'&&!paused;
+ const step=i=>({text:()=>{if(tut<i){tut=i;tutSet()}return t(keys?'tutk':'tut')[i]},done:()=>tut>i,at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:112,ready,wait:i===2?20:12});
+ tut=-1;if(!Kit.run([0,1,2].map(step),{replay,onDone:goPlay})){tut=Kit.step()-1;tutSet()}} /* left for the menu halfway: go on from there */
+/* the ground floor with one gap, two bays wide, and a piece that fits it once it is turned */
 function tutSet(){tutN=0;const g=G=fresh();g.b=mkB(1,0);g.p=1;g.g=grid(g);drop=trans=rep=null;wait=0;glow=[];dirty=true;world.ground(2,false);cam.y=0;$('ban').classList.remove('on');
- const row=(l,s)=>[...s].forEach((c,x)=>{if(c!=='.')g.g[l][x]=1});
- if(tut===0)g.a=mk('o');if(tut===1)g.a=mk('l');if(tut===2)g.a=mk('t');
- if(tut===3){row(0,'###..###');g.a=mk('i2');g.a.x=0}
- if(tut===4){row(0,'##.#####');row(1,'.####.##')}
- if(tut===5)row(0,'########');
- if(g.a){g.a.y-=2;place(g.a)}drawNext();$('tip').hidden=false;tutTxt();hud()}
-function tutTxt(){const[a,b]=t('tut')[tut];$('tt').textContent=a;$('tx').textContent=b;$('dots').innerHTML=t('tut').map((_,i)=>`<i class="${i===tut?'on':''}"></i>`).join('');$('skip').hidden=tut===5;$('tgo').hidden=tut!==5}
-function tutNext(){sfx('win');tut++;tutSet()}
-function clean(){tut=-1;pre=null;note=null;jobs=[];crewJob=null;drop=trans=rep=null;wait=0;glow=[];bits=[];paused=false;dirty=true;$('tip').hidden=true;$('toast').classList.remove('on');$('ban').classList.remove('on')}
+ [...'###..###'].forEach((c,x)=>{if(c==='#')g.g[0][x]=1});g.a=mk('i2');if(tut<2)g.a.s=turn(g.a.s);g.a.x=0;g.a.y-=2;place(g.a);drawNext();hud()}
+function tutNext(){sfx('win');tut++}
+function clean(){tut=-1;pre=null;note=null;jobs=[];crewJob=null;drop=trans=rep=null;wait=0;glow=[];bits=[];paused=false;dirty=true;$('toast').classList.remove('on');$('ban').classList.remove('on')}
 function newGame(){clean();G=fresh();mode='play';world.ground(G.b.F,false);show('game');cam.y=0;intro();hud();saveGame()}
 function loadGame(s){clean();G=s;mode='play';show('game');if(G.done){if(G.offers){offers=G.offers;pick=0;pre=offers[0];mode='office';dirty=true;world.ground(pre.F,true);show('office');return desk()}return office()}world.ground(G.b.F,false);cam.y=baseOf(G);hud();const[a,b]=count(G);if(a>=b)return stageEnd();spawn()}
 const canLoad=s=>s?.v===4&&Array.isArray(s.g)&&!!s.b;
@@ -162,22 +167,22 @@ const canLoad=s=>s?.v===4&&Array.isArray(s.g)&&!!s.b;
 function saved(){const s=store.get('save4');if(canLoad(s))return s;const o=store.get('save3');if(o?.v!==3||!Array.isArray(o.g))return null;const ob=(i)=>({N:i<6?[3,4,6,8,11,14][i]:14+(i-5)*3,F:i<2?2:3,s:[0,1,4,3][i%4],i,old:1}),n={...fresh(),...o,v:4,b:ob(o.i),hist:(o.hist||[]).map(ob),u:{team:0,op:0,skip:0,crew:0},cash:10+o.i*8,mix:Math.min(4,o.mix)};n.due=due(n.b);n.day=Math.round(n.due*o.p/5);return n}
 
 /* ---------- ui ---------- */
-function show(s){$('note').hidden=!note||s!=='game';for(const i of['home','over','rank','pause','party','office'])$(i).hidden=i!==s||s==='party';const g=s==='game'||s==='pause';$('hud').hidden=$('ctl').hidden=!g;if(s!=='game'){$('tip').hidden=true;if(s!=='pause')$('ban').classList.remove('on')}}
+function show(s){$('note').hidden=!note||s!=='game';for(const i of['home','over','rank','pause','party','office'])$(i).hidden=i!==s||s==='party';const g=s==='game'||s==='pause';$('hud').hidden=$('ctl').hidden=!g;if(s!=='game'&&s!=='pause')$('ban').classList.remove('on')}
 function texts(){document.documentElement.lang=lang==='pt'?'pt-BR':'en';for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(const e of document.querySelectorAll('[data-l]'))e.setAttribute('aria-label',t(e.dataset.l));
- $('lpt').setAttribute('aria-pressed',lang==='pt');$('len').setAttribute('aria-pressed',lang==='en');$('play').textContent=t(saved()?'cont':'play');$('snd').textContent=t(snd?'son':'soff');$('nm').placeholder=t('name');$('nm').setAttribute('aria-label',t('name'));if(tut>=0)tutTxt();if(G)hud()}
+ $('lpt').setAttribute('aria-pressed',lang==='pt');$('len').setAttribute('aria-pressed',lang==='en');$('play').textContent=t(saved()?'cont':'play');$('snd').textContent=t(snd?'son':'soff');$('nm').placeholder=t('name');$('nm').setAttribute('aria-label',t('name'));if(G)hud()}
 function hud(){$('sc').textContent=G.sc.toLocaleString(lang);$('ca').textContent=money(G.cash);$('dy').textContent=G.day+'/'+G.due;$('dy').classList.toggle('late',G.day>G.due);const p=pct(G);
  $('gl').textContent=t('st')[G.p]+' '+p+'%';$('bar').innerHTML=[0,1,2,3,4].map(i=>`<i><b style="width:${i<G.p?100:i>G.p?0:p}%"></b></i>`).join('');
  const w=Math.min(cap(),G.ws);$('wv').textContent=w+'/'+cap();$('wf').setAttribute('y',26-w/cap()*18);$('wf').setAttribute('height',w/cap()*18);$('wst').classList.toggle('hot',w>=cap()*.65);
  const on=G.mix>=mixN();$('mix').classList.toggle('on',on);$('mix').firstElementChild.style.height=Math.min(1,G.mix/mixN())*100+'%';$('mx').textContent=on?t('ready'):G.mix+'/'+mixN()}
 let toT;function toast(s){const e=$('toast');e.firstElementChild.textContent=s;if(tut<0)e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),2100)}
-function setPause(p){if(mode!=='play'&&mode!=='tut')return;if(paused===p)return;paused=p;if(p)saveGame();show(p?'pause':'game');if(!p&&tut>=0)$('tip').hidden=false}
+function setPause(p){if(mode!=='play'&&mode!=='tut')return;if(paused===p)return;paused=p;if(p)saveGame();show(p?'pause':'game')}
 function menu(){saveGame();clean();mode='menu';demo();show('home');texts()}
 function demo(){G=fresh();G.b=mkB(3,0);G.p=3;G.g=grid(G);for(let l=0;l<3;l++)G.g[l].fill(1);world.ground(3,false);dirty=true}
 function setLang(l){lang=l;store.set('lang',l);texts()}
 $('lpt').onclick=()=>setLang('pt');$('len').onclick=()=>setLang('en');
 const goPlay=()=>{const s=saved();if(s)loadGame(s);else newGame()};
-$('play').onclick=()=>{ac();if(!store.get('tut4'))startTut();else goPlay()};
-$('how').onclick=()=>{ac();startTut()};$('skip').onclick=$('tgo').onclick=()=>{store.set('tut4',1);goPlay()};
+$('play').onclick=()=>{ac();if(Kit.isNew(veteran()))startTut();else goPlay()};
+$('how').onclick=()=>{ac();startTut(true)};
 $('pb').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=menu;$('om').onclick=menu;$('again').onclick=()=>newGame();$('nw').onclick=()=>{ac();office()};$('go').onclick=()=>{ac();nextWork()};$('nok').onclick=()=>{note=null;$('note').hidden=true};
 $('nxb').onclick=()=>{ac();swap()};
 $('snd').onclick=()=>{snd=!snd;store.set('snd',snd);if(!snd)quiet?.pause();else ac();texts();sfx('tick')};
@@ -305,10 +310,10 @@ function step(dt){if(!G||paused||note)return;tick+=dt;light=ez(light,mode==='par
  if(mode==='office'){ends+=dt;return}if(mode==='party'){party+=dt;if(party>1700&&party<16000&&Math.random()<dt/430){const n=22,a=[];for(let i=0;i<n;i++){const q=i/n*6.283,r=.75+Math.random()*.35;a.push([Math.cos(q)*r,Math.sin(q)*r])}fw.push({x:VW*(.1+Math.random()*.8),y:VH*(.08+Math.random()*.24),r:40+Math.random()*60,t:0,a,c:['#ffd257','#ff8468','#9beaf4','#fff6e6','#b4f09a'][Math.random()*5|0]})}for(const f of fw)f.t+=dt/1000;fw=fw.filter(f=>f.t<1.5);return}
  if(mode==='over'){ends+=dt;return}
  if(trans){trans.t+=dt;if(trans.k==='insp'){const n=Math.floor(trans.L*Math.min(1,trans.t/(trans.T-1300)));if(n>trans.n){trans.n=n;sfx('chk')}}if(trans.t>=trans.T){const k=trans.k;trans=null;dirty=true;if(k==='insp')afterInsp();else{$('ban').classList.remove('on');spawn()}}}
- else if(mode==='play'||tut===4){if(crewJob)crewStep(dt);
+ else if(mode==='play'){if(crewJob)crewStep(dt);
   jobs=jobs.filter(([c,l])=>need(G,l,c));if(rep&&!need(G,rep.l,rep.c))rep=null;
-  if(!rep&&jobs.length){const[c,l]=jobs.shift();rep={c,l,t:0,T:tut===4?1800:UP.team[G.u.team]}}
-  if(rep){rep.t+=dt*(wait?1.8:1);if(rep.t>=rep.T){const{c,l}=rep;repair(c,l);const e=settle([[c,l]]);hud();if(tut===4)later(()=>tut===4&&tutNext(),1200);if(e)return;if(wait)spawn()}}
+  if(!rep&&jobs.length){const[c,l]=jobs.shift();rep={c,l,t:0,T:UP.team[G.u.team]}}
+  if(rep){rep.t+=dt*(wait?1.8:1);if(rep.t>=rep.T){const{c,l}=rep;repair(c,l);const e=settle([[c,l]]);hud();if(e)return;if(wait)spawn()}}
   /* nothing else can be placed: the team goes by itself, and says so */
   else if(wait&&!crewJob){const f=faults(G)[0];if(f){wait+=dt;if(wait>2600){toast(t('auto'));send(...f);wait=1}}else spawn()}}
  const a=G.a;

@@ -1,3 +1,4 @@
+import './tutorial-kit.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { SUN_DIR, ARENA_R } from './world.js';
@@ -25,6 +26,7 @@ const KEY = 'beastforge.v1';
 const FREE = SLOTS.flatMap((s) => PARTS[s].filter((p) => p.price === 0).map((p) => s + ':' + p.id));
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
+const played = !!S && !S.fresh; // fresh: this beast has not been back from its first fight yet
 if (!S) {
   const r = rng((Math.random() * 1e9) | 0);
   S = { gems: 100, owned: FREE.slice(), build: randomBuild(r, FREE), name: randomName(r), wins: 0, losses: 0, quality: null, lastLoss: false, sound: true, fresh: true };
@@ -240,7 +242,7 @@ async function start() {
   $('snd').addEventListener('click', () => { S.sound = !S.sound; audio.unlock(); audio.set(S.sound); $('snd').textContent = S.sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', S.sound); save(); });
   $('snd').textContent = S.sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', S.sound);
   renderTop(); renderParts();
-  if (S.fresh) { S.fresh = false; save(); setTimeout(() => toast(`Meet ${S.name}, your random starting beast. You start with 100 gems. Win fights to earn 100 more each time!`, 7000), 1500); }
+  if (S.fresh) save(); // keep the same first beast after a reload
 
   // ---------- fight ----------
   const F = { on: false, slowT: 0, hitstop: 0, shake: 0, slow: 1 };
@@ -290,6 +292,7 @@ async function start() {
     player.root.position.set(0, 0, 0); player.root.rotation.y = 0; player.reset();
     setPlayerBeast();
     $('hud').hidden = true; $('result').hidden = true; $('vs').hidden = true; $('garage').hidden = false; renderTop(); renderParts();
+    if (S.fresh) { S.fresh = false; save(); toast('Spend gems on new parts for your beast.', 5000); }
   }
   const lookP = new THREE.Vector3(), lookE = new THREE.Vector3();
   const syncFighters = (dt) => {
@@ -316,6 +319,22 @@ async function start() {
     $('result').hidden = false;
     $('again2').onclick = startFight; $('back2').onclick = toGarage;
   }
+
+  // ---------- first-play tutorial: fight, walk up, bite ----------
+  // The rival stands still and the clock waits until it is over, so nobody loses while learning.
+  const Kit = window.TutorialKit, learning = () => Kit.active();
+  Kit.init({ key: 'beastforge.tutorial', lang: 'en', sfx: (k) => (k === 'done' ? audio.coin() : audio.click()),
+    theme: { font: '"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif', bg: 'rgba(16,24,19,.95)', ink: '#f1e8d6', accent: '#d6582f', on: '#fff', line: '1px solid rgba(241,232,214,.28)', radius: '14px' } });
+  function tutorial(replay) {
+    const inFight = () => mode === 'fight' && F.state === 'fight', stick = coarse, low = () => ({ side: 'top', gap: 96 });
+    Kit.run([
+      { text: 'This is your beast. Press Fight to meet a rival!', at: '#fight', ready: () => mode === 'garage', done: () => mode === 'fight' },
+      { text: stick ? 'Drag the stick to walk up to your rival.' : 'Press W A S D to walk up to your rival.', at: stick ? '#stick' : null, gesture: 'dragy', ...low(), ready: inFight, wait: 20,
+        done: () => inFight() && Math.hypot(F.e.x - F.p.x, F.e.z - F.p.z) < CB.reachOf(F.p, F.e, -0.1) },
+      { text: stick ? 'Now tap Light to bite!' : 'Now click or press J to bite!', at: '#b1', ...low(), ready: inFight, done: () => F.on && F.e.hp < F.e.st.health },
+    ], { replay });
+  }
+  $('help').addEventListener('click', () => { audio.unlock(); tutorial(true); });
 
   // ---------- input: keyboard, mouse, touch, controller ----------
   const keys = new Set();
@@ -435,10 +454,11 @@ async function start() {
       if (F.state === 'vs' && F.t > 2.4) { $('vs').hidden = true; F.state = 'count'; F.t = 0; }
       if (F.state === 'count') { const n = 3 - Math.floor(F.t); $('count').textContent = n > 0 ? n : 'FIGHT!'; $('count').hidden = false; if (F.t > 3.6) { F.state = 'fight'; $('count').hidden = true; } }
       if (F.state === 'fight') {
-        F.time -= dt;
+        if (!learning()) F.time -= dt;
         if (!p.ai) { const mv = moveVec(); p.intent.mx = mv.mx; p.intent.mz = mv.mz; p.intent.go = mv.go; p.wantBlock = keys.has('KeyL') || touchBlock || mouseBlock || gp.block; }
         if (F.time <= 0) { const L = p.hp / p.st.health >= e.hp / e.st.health ? e : p; L.dead = true; L.act = null; L.beast.ko = 0.01; F.state = 'ko'; F.t = 0; F.koF = L; F.koA = Math.atan2(camPos.x - L.x, camPos.z - L.z); }
       } else if (!p.ai) { p.intent.go = 0; p.wantBlock = false; }
+      e.ai = !learning(); if (!e.ai) { e.intent.go = 0; e.wantBlock = false; }
       CB.step(p, e, dt); CB.step(e, p, dt); CB.separate(p, e);
       syncFighters(dt);
       if (F.state === 'ko') { F.slow = Math.min(1, F.slow + rawDt * 0.4); if (F.t > 3.2) endFight(!p.dead); }
@@ -514,6 +534,7 @@ async function start() {
   }
   $('loader').classList.add('done'); setTimeout(() => ($('loader').hidden = true), 900);
   $('garage').hidden = false;
+  if (Kit.isNew(played)) setTimeout(() => tutorial(false), 900);
   raf = requestAnimationFrame(frame);
   window.__game = { T, S, F, get player() { return player; }, rebuild(b) { S.build = b; setPlayerBeast(); }, startFight, camera, post, scene, CB, PERS, press: (k) => pressP(k), keys,
     shot(px, py, pz, lx, ly, lz) { camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz); camera.updateMatrixWorld(); post.render(scene, U.uTime.value, 1 / 30, far); },

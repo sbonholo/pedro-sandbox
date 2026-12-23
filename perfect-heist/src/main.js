@@ -11,6 +11,7 @@ import { makeArtifact } from './world/artifacts.js';
 import { Player, Input, DEFAULT_KEYS, KEY_LABELS, keyName } from './player/player.js';
 import { GuardSystem } from './systems/guards.js';
 import { UI, el } from './ui/ui.js';
+import { Tutorial } from './ui/tutorial.js';
 import { DIFFS, ITEMS, DOCS, ACHIEVEMENTS, SIGILS, ROOM_THEMES } from './core/data.js';
 
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -29,6 +30,7 @@ class Game {
   constructor() {
     this.canvas = document.getElementById('view'); this.settings = { ...DEFAULTS, ...save.settings(), keys: { ...DEFAULT_KEYS, ...(save.settings().keys || {}) } };
     this.ui = new UI((n) => audio.play(n)); this.R = new Renderer(this.canvas); this.input = new Input(this.canvas, this.settings.keys); this.input.onPause = () => { if (this.mode === 'play' && !this.ui.sheetOpen) this.pause(); };
+    const old = save.profile(); this.tutorial = new Tutorial(this, !!(save.mission() || save.manual() || old.completed || Object.keys(old.achievements).length));
     this.mode = 'boot'; this.time = 0; this.world = null; this.guards = null; this.s = null; this.kind = null; this.hintT = 0; this.objKey = ''; this.frames = []; this.roomId = null;
     addEventListener('resize', () => this.R.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { audio.suspend(); if (this.mode === 'play' && !this.ui.sheetOpen) this.pause(); } else { audio.resume(); this.last = performance.now(); } });
@@ -84,7 +86,7 @@ class Game {
       say(who, text) { ui.subtitle(who, text, 5200); audio.play('voiceRadio', null, { n: Math.min(9, 3 + (text.length / 14) | 0) }); },
       subtitle(who, text, pos) { if (pos && Math.hypot(pos.x - g.player.pos.x, pos.z - g.player.pos.z) > 20) return; ui.subtitle(who, text); audio.play('voice', pos, { n: Math.min(8, 2 + (text.length / 12) | 0), pitch: 95 + (who.length * 7) % 40 }); },
       doc: (id) => g.openDoc(id), clue(text, title) { this.clueAdd(text, title); g.openText(title, text); }, clueAdd(text, title) { if (!s.clues.some((c) => c.title === title)) { s.clues.push({ title, text }); ui.toast(`Clue noted: ${title}`); } },
-      sfx: (n, pos, arg) => audio.play(n, pos, arg), noise: (x, z, r, q) => g.guards?.noise(x, z, r, q), hand: () => g.player.doReach(),
+      sfx: (n, pos, arg) => audio.play(n, pos, arg), noise: (x, z, r, q) => { if (!g.tutorial.active()) g.guards?.noise(x, z, r, q); }, hand: () => g.player.doReach(),
       achieve: (id) => g.achieve(id), alarm: () => g.startEscape(), complete: () => g.complete(), caught: (gd) => g.caught(gd), spotted: () => { if (!g.guards.guards.some((o) => o.state === 'alert' && o.timer > 0.1)) s.stats.spotted++; },
       coinMesh: () => makeArtifact('coin', g.mats), hud: () => ui.coins(s.coins), inspect: (kind, opt, name, desc) => g.openInspect(kind, opt, name, desc), customise: () => g.openCustomise(),
     };
@@ -117,10 +119,16 @@ class Game {
   async startMission(diff, saved) {
     this.ui.closeSheet(); this.ui.hideMenu(); await this.ui.fade(true); const s = saved ? JSON.parse(JSON.stringify(saved)) : this.newState(diff); if (!saved) save.clearMission();
     await this.loadWorld('museum', s); this.beginPlay(); this.ui.fade(false);
-    if (!saved) { this.autosave(true); const G = this.G; setTimeout(() => G.say('Juno', 'Wren, you\'re in. The museum closed three hours ago.'), 900); setTimeout(() => G.say('Juno', 'Two medallions open the gate ahead. Sun is in the west hall, Moon in the east gallery.'), 6200); setTimeout(() => { if (this.G === G) this.G.say('Juno', 'Guards carry torches. Stay out of the cones on the floor, and crouch behind the cases.'); }, 12000); if (!s.clues.length) { s.clues.push({ title: 'Juno\'s briefing', text: DOCS.brief.body }); } }
+    if (!saved) { this.autosave(true); if (this.tutorial.start(false, () => this.brief())) this.ui.hint(null); else this.brief(); if (!s.clues.length) { s.clues.push({ title: 'Juno\'s briefing', text: DOCS.brief.body }); } }
     else this.G.say('Juno', 'Back with me? Good. Pick up where you left off.');
   }
+  // Juno's opening words. After the tutorial for a new player, straight away for everyone else.
+  brief() {
+    const G = this.G, say = (ms, text) => setTimeout(() => { if (this.G === G) G.say('Juno', text); }, ms);
+    say(900, 'Wren, you\'re in. The museum closed three hours ago.'); say(6200, 'Two medallions open the gate ahead. Sun is in the west hall, Moon in the east gallery.'); say(12000, 'Guards carry torches. Stay out of the cones on the floor, and crouch behind the cases.');
+  }
   beginPlay() {
+    if (isTouch) { this.input.isTouch = true; document.body.classList.add('touch'); } // phones: show the buttons from the first moment
     this.mode = 'play'; this.input.enabled = true; this.ui.hud(true); this.player.hand.visible = true; this.objKey = ''; const museum = this.kind === 'museum'; document.getElementById('objective').hidden = !museum; document.getElementById('stealth').hidden = !museum; document.getElementById('marks').hidden = !museum; document.getElementById('marks').replaceChildren(); this.R.danger = 0; this.ui.coins(this.s.coins, museum); this.ui.timer(this.s.escapeT);
     if (museum) this.refreshObjective(); const k = this.settings.keys; this.hintShown = 0;
     this.ui.hint(museum ? [[`${keyName(k.forward)}${keyName(k.left)}${keyName(k.back)}${keyName(k.right)}`, 'Move'], [keyName(k.run), 'Run (loud)'], [keyName(k.crouch), 'Crouch (quiet, hides behind cases)'], [keyName(k.interact), 'Interact'], [keyName(k.coin), 'Throw a coin'], [keyName(k.map) + ' / ' + keyName(k.inventory), 'Map / Inventory'], ['Esc', 'Pause']] : [[`${keyName(k.forward)}${keyName(k.left)}${keyName(k.back)}${keyName(k.right)}`, 'Walk'], [keyName(k.interact), 'Inspect'], ['Esc', 'Menu']]);
@@ -179,7 +187,7 @@ class Game {
   openCredits() { this.show('credits', { title: 'Credits', narrow: true, onClose: () => 'keep', body: [el('p', { class: 'doc', text: 'THE PERFECT HEIST\nUltimate Edition\n\nGame idea and direction\nPedro\n\nBuilt with Claude\n\nEngine: Three.js r170 (MIT)\nFonts: Marcellus and Figtree (SIL Open Font License)\n\nEvery texture, model, animation and sound in this game is generated by code when it loads. The museum, its artifacts, its queens and its staff are all fictional.' })] }); }
   openPause() {
     const museum = this.kind === 'museum'; const btn = (label, fn, cls = '') => el('button', { type: 'button', class: 'btn ' + cls, onclick: fn, text: label });
-    this.show('pause', { title: museum ? 'Paused' : 'Collection Room', narrow: true, body: el('div', { class: 'rows' }, btn('Resume', () => this.resume(), 'primary'), museum && btn('Save Game', () => { if (this.guards.status.state === 'alert') { this.ui.toast('You cannot save while a guard is chasing you.', 'bad'); return; } this.autosave(true); save.manualSave(JSON.parse(JSON.stringify(this.s))); this.ui.toast(save.working ? 'Game saved.' : 'Saving is blocked in this browser.'); }), museum && btn('Inventory and Clues', () => this.openInventory()), museum && btn('Map', () => this.openMap()), btn('Settings', () => this.openSettings(true)), museum && btn('Restart Mission', () => this.startMission(this.s.diff), 'danger'), btn('Main Menu', () => { if (museum) this.autosave(); this.backToMenu(); })) });
+    this.show('pause', { title: museum ? 'Paused' : 'Collection Room', narrow: true, body: el('div', { class: 'rows' }, btn('Resume', () => this.resume(), 'primary'), museum && btn('Save Game', () => { if (this.guards.status.state === 'alert') { this.ui.toast('You cannot save while a guard is chasing you.', 'bad'); return; } this.autosave(true); save.manualSave(JSON.parse(JSON.stringify(this.s))); this.ui.toast(save.working ? 'Game saved.' : 'Saving is blocked in this browser.'); }), museum && btn('Inventory and Clues', () => this.openInventory()), museum && btn('Map', () => this.openMap()), museum && btn('Tutorial', () => { this.resume(); this.tutorial.start(true); }), btn('Settings', () => this.openSettings(true)), museum && btn('Restart Mission', () => this.startMission(this.s.diff), 'danger'), btn('Main Menu', () => { if (museum) this.autosave(); this.backToMenu(); })) });
   }
   openText(title, text) { this.show('doc', { title, narrow: true, body: el('div', { class: 'doc', text }), buttons: [{ label: 'Close', primary: true, fn: () => this.ui.closeSheet(true) }] }); audio.play('paper'); }
   openDoc(id) { const d = DOCS[id], s = this.s; if (id === 'directory' && !s.mapAll) { s.mapAll = true; this.ui.toast('Map filled in.'); } if (!s.clues.some((c) => c.title === d.title) && this.kind === 'museum') s.clues.push({ title: d.title, text: d.body }); this.openText(d.title, d.body); }
@@ -242,7 +250,7 @@ class Game {
     else if (running || this.mode === 'cut') {
       pl.sens = this.settings.sens; pl.update(dt, running); w.kit.update(dt, this.time); this.enterRoom(w.roomAt(pl.pos.x, pl.pos.z));
       if (running) {
-        const s = this.s; if (this.kind === 'museum') { s.time += dt; this.guards.update(dt); const st = this.guards.status; ui.stealth(st); audio.setTension(st.state === 'alert' ? 1 : Math.max(st.level * 0.8, s.escapeT !== null || s.flags.astrolabe ? 0.55 : 0)); this.R.danger = st.state === 'alert' ? 1 : st.level * 0.5;
+        const s = this.s; if (this.kind === 'museum') { s.time += dt; this.guards.frozen = this.tutorial.active(); this.guards.update(dt); const st = this.guards.status; ui.stealth(st); audio.setTension(st.state === 'alert' ? 1 : Math.max(st.level * 0.8, s.escapeT !== null || s.flags.astrolabe ? 0.55 : 0)); this.R.danger = st.state === 'alert' ? 1 : st.level * 0.5;
           if (s.escapeT !== null) { const before = s.escapeT; s.escapeT -= dt; ui.timer(s.escapeT); if (before > 0 && s.escapeT <= 0) { ui.toast('The next shift has arrived. They know where you are.', 'bad'); if (DIFFS[s.diff].failOnCaught) { this.caught({ def: { name: 'The next shift' } }); return; } } if (s.escapeT <= 0 && Math.floor(before / 4) !== Math.floor(s.escapeT / 4)) for (const g of this.guards.guards) if (!g.curator && g.state !== 'alert') { g.lastKnown = [pl.pos.x, pl.pos.z]; if (g.goTo(pl.pos.x, pl.pos.z)) g.set('investigate'); } }
           this.hintT += dt; if (!this.hinted && this.hintT > 150 && st.state === 'hidden' && HINTS[this.objKey]) { this.hinted = true; this.G.say('Juno', HINTS[this.objKey]); }
           this.saveT = (this.saveT || 0) + dt; if (this.saveT > 30 && st.state !== 'alert') { this.saveT = 0; this.autosave(); } }

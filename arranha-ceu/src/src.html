@@ -51,13 +51,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 #ban.on{opacity:1;transform:none}
 #ban>div{background:var(--ink);color:#fff;border-radius:14px;padding:14px 18px;border-left:0;box-shadow:0 6px 0 rgba(20,38,58,.35)}
 #ban small{font-size:17px;color:var(--yel);font-weight:700}#ban h2{font-size:46px}#ban p{font-size:19px;line-height:1.2;margin-top:4px}
-#tip{top:calc(var(--st) + 122px)}
-#tip>div{background:var(--yel);border-radius:12px;padding:12px 14px;box-shadow:0 5px 0 rgba(20,38,58,.35)}
-#tip b{font-size:21px;display:block;line-height:1.15}
-#tip p{margin:3px 0 8px}
-#tip .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#dots{display:flex;gap:6px}#dots i{width:10px;height:10px;border-radius:5px;background:rgba(20,38,58,.28)}#dots i.on{background:var(--ink)}
-.lnk{background:none;text-decoration:underline;padding:0 10px}
 .scr{position:fixed;inset:0;overflow:auto;display:grid;align-items:end;justify-items:center;padding:calc(var(--st) + 14px) max(16px,var(--sr)) calc(var(--sb) + 16px) max(16px,var(--sl))}
 .scr.mid{align-items:center;background:rgba(20,38,58,.62)}
 .card{width:100%;max-width:440px;background:var(--paper);border-radius:16px;padding:18px;box-shadow:0 6px 0 rgba(20,38,58,.4);display:grid;gap:10px}
@@ -93,7 +86,6 @@ p{margin:0}
  <button class="plate nx" id="nxb" data-l="swap"><canvas id="nx" width="116" height="116"></canvas><small data-t="next"></small></button>
  <button id="pb" data-l="pause">II</button>
 </div>
-<div id="tip" class="wrap" hidden><div><b id="tt"></b><p id="tx"></p><div class="r"><span id="dots"></span><button class="lnk" id="skip" data-t="skip"></button><button class="go" id="tgo" data-t="startwork" style="padding:0 18px" hidden></button></div></div></div>
 <div id="fore" class="wrap" hidden><span></span></div>
 <div id="note" class="scr mid" hidden><div class="card"><h2 id="nt"></h2><p id="np"></p><button class="go" id="nok" data-t="got"></button></div></div>
 <div id="toast" class="wrap" role="status"><span></span></div>
