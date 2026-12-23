@@ -1867,6 +1867,7 @@ function startTut(replay) {
     step({ text: 'Tap as fast as you can! Every tap adds speed.', done: () => phase === 'race' || phase === 'tap' && built >= 10 * D.tapPower, at: '#tapBtn' }),
     step({ text: touch ? 'Drag left or right to grab the stars.' : 'Steer with A and D to grab the stars.', done: () => phase === 'race' && (race.stars > 0 || Math.abs(pl.x) > 1.5) || phase === 'result', at: () => touch && !joy.on ? { x: innerWidth / 2, y: innerHeight * 0.66, w: 0, h: 0 } : null, gesture: 'dragx' }),
   ], { replay, onDone() { S.tut = true; markDirty(); save(); } });
+  $('tutorial-kit').style.fontSynthesis = 'none'; // Lilita One has one weight
 }
 
 /* ---------------- daily reward ---------------- */
