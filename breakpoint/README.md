@@ -22,6 +22,8 @@ Play: https://claude.ai/artifact/AbrWTsrkso22D7fbVjZcoV
 
 ## How to play
 
+The first match teaches the basics in 3 steps: run, jump, get off a red floor. **How to play** in the menu plays it again.
+
 | | Phone or tablet | Computer |
 |---|---|---|
 | Move | Left thumb | W A S D |

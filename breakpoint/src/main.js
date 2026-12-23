@@ -21,6 +21,7 @@ import { Fx } from './gfx/fx.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, store, wipe } from './core/save.js';
+import { initTutorial, startTutorial, lesson } from './ui/tutorial.js';
 import { Board, boardKey } from './core/board.js';
 import { Hud } from './ui/hud.js';
 import * as PR from './meta/progress.js';
@@ -55,7 +56,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const audio = new GameAudio(), input = new Input(canvas), board = new Board();
 let P, hud, renderer, scene, camera, composer = null, bloom = null, finalPass = null, gtao = null, Q, T = null, texSize = 0;
 let M = null, view = null, fx = null, chars = [], me = null, ring = null;
-const G = { state: 'boot', paused: false, acc: 0, time: 0, introT: 0, countT: 0, countN: 0, finT: 0, ranked: false, shake: 0, spect: -1, skip: false, slow: 0, result: null, hintDone: false, looked: 9, sheet: null, busy: false, steps: 0, featured: [], cardI: 0, lastSeed: 0 };
+const G = { state: 'boot', paused: false, acc: 0, time: 0, introT: 0, countT: 0, countN: 0, finT: 0, ranked: false, shake: 0, spect: -1, skip: false, slow: 0, result: null, learn: false, looked: 9, sheet: null, busy: false, steps: 0, featured: [], cardI: 0, lastSeed: 0 };
 const perf = { t: 0, n: 0, fps: 60, scale: 1, bad: 0, last: 0 };
 const cam = { yaw: 0, pitch: 0.42, dist: touch ? 9.2 : 8.4, tx: 0, ty: 0, tz: 0, fov: 60, pos: new THREE.Vector3(), look: new THREE.Vector3(), blend: 0, from: new THREE.Vector3(), fromQ: new THREE.Quaternion(), orbit: 0 };
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), Qt = new THREE.Quaternion();
@@ -282,7 +283,7 @@ function stepMatch(dt) {
     const inp = me.inp;
     if (G.demo && me.alive && !me.done) G.demo.update(M, DT); else if (input.enabled && me.alive && !me.done) { inp.mx = c * o.mx - s * o.my; inp.mz = -s * o.mx - c * o.my; inp.jumpHeld = o.jumpHeld; inp.sprint = o.sprint; const em = input.take(inp); if (em) { me.emote = em; me.emoteT = 2.6; } } else { inp.mx = inp.mz = 0; inp.jumpPress = inp.slidePress = inp.abilityPress = false; inp.jumpHeld = false; }
     const alive0 = M.alive;
-    M.step(); G.steps++;
+    lesson(M, me, () => M.step()); G.steps++;
     for (const e of M.events) handle(e);
     M.events.length = 0;
     if (M.alive <= 1 && alive0 > 1 && !G.skip) G.slow = 0.9;
@@ -389,7 +390,7 @@ function frame(now) {
   } else if (st === 'count') {
     M.idle(dt); M.events.length = 0; G.countT += dt;
     const n = 3 - Math.floor((G.countT - 0.9) / 0.85);
-    if (G.countT > 0.9 && n !== G.countN) { G.countN = n; if (n > 0) { hud.count(n); audio.play('count'); } else { hud.count('Go'); audio.play('go'); M.start(); G.state = 'play'; input.enabled = true; input.clear(); G.acc = 0; setTimeout(() => hud.count(null), 700); if (P.stats.matches < 3) hud.hint(touch ? 'Left thumb moves. Big button jumps. Stay on the arena.' : 'W A S D to move · Space to jump · C to slide · E for your ability', 8); } }
+    if (G.countT > 0.9 && n !== G.countN) { G.countN = n; if (n > 0) { hud.count(n); audio.play('count'); } else { hud.count('Go'); audio.play('go'); M.start(); G.state = 'play'; input.enabled = true; input.clear(); G.acc = 0; setTimeout(() => hud.count(null), 700); startTutorial(lessonCtx, G.learn); G.learn = false; } }
   } else if (st === 'play' || st === 'spect') {
     stepMatch(dt);
     if (G.state === 'spect' && G.spectT > 0 && (G.spectT -= dt) <= 0) nextSpect(false);
@@ -443,7 +444,9 @@ function pause() {
 }
 function resume() { if (!G.paused) return; G.paused = false; audio.setPaused(false); hud.close(); last = performance.now(); input.clear(); }
 
+const lessonCtx = { touch, playing: () => G.state === 'play' && !G.paused && !hud.sheet, M: () => M, me: () => me };
 async function boot() {
+  initTutorial(audio);
   P = load(); PR.refreshChallenges(P);
   if (PRESETS[params.get('q')]) P.settings.preset = params.get('q');
   if (ARENAS[params.get('arena')] || params.get('arena') === 'daily') P.pick.arena = params.get('arena');
@@ -460,6 +463,7 @@ async function boot() {
     version: VERSION,
     click: () => { audio.unlock(); audio.play('click'); },
     play: (ranked) => startMatch(ranked),
+    learn: () => { G.learn = true; startMatch(false); },
     picked: () => P.pick,
     pick: (mode, arena) => { if (mode) { P.pick.mode = mode; if (mode !== 'speed' && P.pick.arena === 'daily') P.pick.arena = 'vertical'; } if (arena) P.pick.arena = arena; store(P); if (G.state === 'menu' && arena && arena !== 'daily') { const s = hud.sheet; toMenu().then(() => { if (s) hud.open(s); }); } else if (G.state === 'menu') hud.menu(P.pick); },
     setName: (v) => { P.name = v; store(P); if (G.state === 'menu') hud.menu(P.pick); },

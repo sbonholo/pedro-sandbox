@@ -221,7 +221,6 @@ kbd { font: 600 14px var(--body); background: rgba(255, 255, 255, .12); padding:
 #run i { width: 16px; height: 8px; background: rgba(255, 255, 255, .18); display: block; }
 #run i.on { background: var(--mint); }
 #run span { font: 600 15px var(--display); margin-left: 6px; }
-#hint { left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--panel); padding: 6px 12px; font-size: 14px; text-align: center; width: max-content; max-width: calc(100% - 32px); transition: opacity .6s; }
 #fps { right: var(--gr); bottom: 8px; font: 500 12px var(--body); color: rgba(255, 255, 255, .5); }
 
 /* ---------- touch controls ---------- */
@@ -285,7 +284,6 @@ kbd { font: 600 14px var(--body); background: rgba(255, 255, 255, .12); padding:
   .panel > footer { padding: 8px 14px 10px; }
   #banner { top: 13%; }
   #abil { display: none; }
-  #hint { bottom: 8px; }
 }
 @media (max-height: 520px) and (max-width: 720px) { .menu-grid { grid-template-columns: 1fr 1fr; } }
 /* short, wide windows (small laptops, the Claude side panel): tighten the menu so nothing is cut off */
@@ -304,7 +302,7 @@ kbd { font: 600 14px var(--body); background: rgba(255, 255, 255, .12); padding:
 /* a phone held upright: thumbs cover the bottom, so messages sit above the buttons */
 @media (orientation: portrait) and (max-width: 620px) {
   html.touch #abil { display: none; }
-  html.touch #hint, html.touch #toast { bottom: 214px; }
+  html.touch #toast { bottom: 214px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 </style>
@@ -353,7 +351,6 @@ kbd { font: 600 14px var(--body); background: rgba(255, 255, 255, .12); padding:
   <div id="move" hidden>Move!</div>
   <div id="abil" class="cut"><div class="abil-ic"><svg class="ic"><use id="abilUse" href="#i-djump"/></svg><div class="cd" id="abilCd"></div><div class="sec num" id="abilSec"></div></div><div><b id="abilName">Double Jump</b><small id="abilKey">Press E</small></div></div>
   <div id="spect" hidden><span id="spectTxt"></span><button class="btn small" data-act="next"><svg class="ic"><use href="#i-next"/></svg>Next player</button><button class="btn small" data-act="skip">Skip to results</button></div>
-  <div id="hint" hidden></div>
   <div id="fps" hidden></div>
 </div>
 <div id="touch" hidden>

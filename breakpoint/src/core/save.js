@@ -10,5 +10,6 @@ export function load() {
   d.name = String(d.name || 'Rookie').slice(0, 12);
   return d;
 }
+export function hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
 export function store(P) { try { localStorage.setItem(KEY, JSON.stringify(P)); return true; } catch (e) { return false; } }
 export function wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to remove */ } }

@@ -37,6 +37,7 @@ export class Hud {
     switch (a) {
       case 'play': cb.play(false); break;
       case 'ranked': cb.play(true); break;
+      case 'learn': cb.learn(); break;
       case 'open': this.open(arg); break;
       case 'close': this.close(); break;
       case 'tab': this.tab[this.sheet] = arg; this.render(); break;
@@ -234,7 +235,7 @@ export class Hud {
         <div class="opt"><b>Blue bar</b><small>High. Slide under it.</small></div>
         <div class="opt"><b>Red ring on the floor</b><small>Something is about to land there.</small></div>
         <div class="opt"><b>Ledges</b><small>Jump at a wall and keep pushing: you climb up.</small></div>
-      </div>${keys}`);
+      </div>${keys}`, this.inMatch ? '' : `<button class="btn primary" data-act="learn">Play the tutorial ${ic('play')}</button>`);
   }
 
   s_pause() {
@@ -285,11 +286,9 @@ export class Hud {
     const al = st.focus ? 'focus' : st.danger ? 'on' : ''; if (this.set('alert', 'c', al)) $('alert').className = al;
     if (this.set('move', 'h', !st.danger)) $('move').hidden = !st.danger;
     if (this.bannerT > 0 && (this.bannerT -= st.dt) <= 0) $('banner').innerHTML = '';
-    if (this.hintT > 0 && (this.hintT -= st.dt) <= 0) $('hint').hidden = true;
   }
   banner(title, text, kind) { const b = $('banner'); b.className = kind || ''; b.innerHTML = `<div class="b cut">${esc(title)}</div>${text ? `<div class="s">${esc(text)}</div>` : ''}`; this.bannerT = 3.4; }
   feed(html) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = html; f.appendChild(d); while (f.children.length > 4) f.removeChild(f.firstChild); setTimeout(() => { if (d.parentNode) d.remove(); }, 5000); }
-  hint(text, sec = 6) { const h = $('hint'); h.textContent = text; h.hidden = false; this.hintT = sec; }
   out(place, n, watching) { $('abil').hidden = true; $('touch').hidden = true; $('hPlace').hidden = false; $('hPlace').textContent = `You finished ${ordinal(place)} of ${n}`; this.spectate(watching); }
   spectate(name) { $('spect').hidden = false; $('spectTxt').textContent = name ? 'Watching ' + name : 'Watching'; }
   intro(mode, arena, text, skip) { const el = $('intro'); el.innerHTML = `<span class="mode cut">${esc(mode)}</span><h2>${esc(arena)}</h2><p>${esc(text)}</p><div class="cards" id="introCards"></div><div class="skip">${esc(skip)}</div>`; el.hidden = false; }

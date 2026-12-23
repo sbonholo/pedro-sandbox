@@ -37,6 +37,8 @@ src/core/             audio.js (all sound and music, made in code), input.js (ke
                       save.js (localStorage), board.js (shared Speed Run board), util.js
 src/meta/progress.js  XP, levels, ranks, cosmetics, challenges, achievements, the 60 named bots
 src/ui/hud.js         menu, every panel, the in-match HUD
+src/ui/tutorial.js    the 3-step first match (run, jump, red floor); draws with src/core/tutorial-kit.js
+tutorial.test.mjs     a robot plays that tutorial (runner: scripts/tutorial-test/run.mjs in the formigo repo)
 tools/sim-test.mjs    plays whole matches without graphics (the main test)
 tools/make-artifact.mjs  makes the page that gets published
 vendor/               Three.js 0.170, its post-processing add-ons, Barlow fonts (all local, no CDN)
