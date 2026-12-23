@@ -18,9 +18,9 @@ export function initTutorial(game) {
 export function startTutorial(g, replay) {
   if (!(wanted || replay) || T.active()) return;
   wanted = false;
-  const pl = g.player, touch = () => g.input.touch, from = {};
+  const pl = g.player, t0 = performance.now(), touch = () => g.input.touch, from = {};
   let cuts = 0, last = null;
-  const ready = () => g.state === 'play' && !g.mission.cine && !pl.dead && (replay || g.mission.t > 3.2); // after the title card
+  const ready = () => g.state === 'play' && !g.mission.cine && !pl.dead && (replay || performance.now() - t0 > 4200); // after the title card
   const step = (o) => Object.defineProperty(Object.assign(o, { side: 'top', ready }), 'gap', { get: () => parseFloat(getComputedStyle(document.getElementById('toast')).top) || 120 });
   const moved = () => { if (!ready()) return false; if (!from.p) from.p = pl.pos.clone(); return pl.pos.distanceTo(from.p) > 4; };
   const swung = () => { if (pl.state !== 'atk') last = null; else if (pl.swing !== last) { last = pl.swing; cuts++; } return cuts >= 3; };

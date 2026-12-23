@@ -6,7 +6,7 @@ const mid = async (page, id) => { const b = await page.locator(id).boundingBox()
 const toPlay = async page => { await page.waitForFunction(() => window.MF && window.__ready && !MF.game.busy && document.querySelector('#loading').hidden, null, { timeout: 200000 }); };
 const intro = async (page, t) => { await page.waitForFunction(() => MF.game.mission.cine, null, { timeout: 200000 }); await press(page, t, '#bSkip'); await page.waitForFunction(() => MF.game.state === 'play' && !MF.game.mission.cine && MF.game.mission.step === 'avenue', null, { timeout: 200000 }); };
 export default {
-  name: 'Monsterfall', root: 'monsterfall', url: 'index.html?q=low&tex=128&hero=256&scale=0.5', orient: 'both', wait: 200000, settle: 3000,
+  name: 'Monsterfall', root: 'monsterfall', url: 'index.html?q=low&tex=128&hero=256&scale=0.4', orient: 'both', wait: 200000, settle: 3000,
   start: async (page, t) => { await toPlay(page); await press(page, t, '#menu [data-do="new"]'); await intro(page, t); },
   steps: [
     async (page, t) => { const v = page.viewportSize(), x = v.width * .19, y = v.height * .72; await loop(page, 1, () => t.size === 'desktop' ? t.key('w', 700) : t.drag(x, y, x, y - 60, 150, 900)); },
