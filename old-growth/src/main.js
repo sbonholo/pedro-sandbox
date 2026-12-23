@@ -277,7 +277,7 @@ async function start() {
     let from = null; $('hint').hidden = true;
     const walked = () => { if (state.mode !== 'explore') return 0; from = from || [cam.x, cam.z]; return Math.hypot(cam.x - from[0], cam.z - from[1]); };
     TK.run([
-      { text: coarse ? 'Drag your finger to look around.' : 'Drag with the mouse to look around.', gesture: 'dragx', side: 'top', gap: 76, done: () => looked > 140, at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52, w: 0, h: 0 }) },
+      { text: coarse ? 'Drag your finger to look around.' : 'Drag with the mouse to look around.', gesture: 'dragx', side: 'top', gap: 76, wait: 30, done: () => looked > 140, at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52, w: 0, h: 0 }) },
       { text: coarse ? 'Hold Walk to go into the forest.' : 'Hold W to walk into the forest. Drag to steer.', gesture: 'hold', side: 'top', gap: 76, done: () => walked() > 2, at: () => (coarse ? wb : null), ready: () => { if (state.mode !== 'explore') setMode('explore'); return true; } },
     ], { onDone: () => { $('hint').hidden = false; } });
   }
