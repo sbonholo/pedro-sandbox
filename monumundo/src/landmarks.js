@@ -3,22 +3,23 @@ import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M} from './scene.js';
 const W='#ffffff',C=Math.cos,S=Math.sin,PI=Math.PI;
 const row=(s,n)=>Array(n).fill(s);
 /* s: size, wp: which part of the body grows taller (from, to, factor), order: easy to hard */
-const full='##########',eifO=y=>y<2.6?3.95-y*.56:y<5?2.49-(y-2.6)*.5:1.29*Math.exp(-(y-5)*.21)+.02,eifQ=y=>y<2.6?2.2-y*.42:y<5?1.1-(y-2.6)*.36:0;
+const full='############',eifO=y=>y<2.6?3.95-y*.56:y<5?2.49-(y-2.6)*.5:1.29*Math.exp(-(y-5)*.21)+.02,eifQ=y=>y<2.6?2.2-y*.42:y<5?1.1-(y-2.6)*.36:0;
 const warp=(wp,y)=>{let o=y;for(const[a,b,f]of wp)o+=(Math.max(a,Math.min(b,y))-a)*(f-1);return o};
-const eifW=[[0,5,1.12],[5,11,1.6]],eifPlan=[...Array(19)].map((_,l)=>{const Y=(l+.5)/1.25;let y=0;while(warp(eifW,y)<Y)y+=.02;const o=Math.max(1,Math.round(eifO(y)*1.25)),q=Math.round(eifQ(y)*1.25),pl=Math.abs(y-2.6)<.45||Math.abs(y-5)<.4;return[...Array(10)].map((_,c)=>{const d=c<5?4-c:c-5;return d<o&&(pl||d>=q)?'#':'.'}).join('')});
+const eifW=[[0,5,1.12],[5,11,1.622]],eifPlan=[...Array(23)].map((_,l)=>{const Y=(l+.5)/1.5;let y=0;while(warp(eifW,y)<Y)y+=.02;const o=Math.max(1,Math.round(eifO(y)*1.5)),q=Math.round(eifQ(y)*1.5),pl=Math.abs(y-2.6)<.4||Math.abs(y-5)<.36;return[...Array(12)].map((_,c)=>{const d=c<6?5-c:c-6;return d<o&&(pl||d>=q)?'#':'.'}).join('')});
+const wide=n=>'.'.repeat((12-n)/2)+'#'.repeat(n)+'.'.repeat((12-n)/2);
 export const LM=[
- {id:'giza',n:['Pirâmide de Gizé','Great Pyramid of Giza'],p:['Gizé, Egito','Giza, Egypt'],th:'sand',m:'blk',c:'#e2c386',s:1.25,wp:[[0,4,1.2]],plan:[full,'.########.','.########.','..######..','...####...','....##....']},
- {id:'masp',n:['MASP','MASP'],p:['São Paulo, Brasil','São Paulo, Brazil'],th:'city',m:'str',c:'#e8e2d8',s:1.25,wp:[[0,2,.8],[2,4.02,1.2]],plan:[...row('#........#',2),...row(full,3)]},
- {id:'colo',n:['Coliseu','Colosseum'],p:['Roma, Itália','Rome, Italy'],th:'city',m:'blk',c:'#dcc299',s:1.25,wp:[[0,3,1.333]],plan:[...row(full,3),...row('########..',2)]},
- {id:'arc',n:['Arco do Triunfo','Arc de Triomphe'],p:['Paris, França','Paris, France'],th:'city',m:'blk',c:'#e6d8bb',s:1.333,wp:[[0,5,1.05]],plan:[...row('.###..###.',4),...row('.########.',3)]},
- {id:'taj',n:['Taj Mahal','Taj Mahal'],p:['Agra, Índia','Agra, India'],th:'grass',m:'blk',c:'#f7f4ee',s:1.25,wp:[[0,1,.8],[1,3.77,1.16]],plan:[full,...row('#.######.#',4),'#........#']},
- {id:'part',n:['Partenon','Parthenon'],p:['Atenas, Grécia','Athens, Greece'],th:'sand',m:'blk',c:'#f1e6cf',s:1.25,wp:[[1.05,2.6,1.52]],plan:row(full,6)},
- {id:'pisa',n:['Torre de Pisa','Leaning Tower of Pisa'],p:['Pisa, Itália','Pisa, Italy'],th:'grass',m:'blk',c:'#f3eee3',s:1.5,wp:[[0,7,1.24]],plan:row('..######..',13)},
- {id:'eif',n:['Torre Eiffel','Eiffel Tower'],p:['Paris, França','Paris, France'],th:'grass',m:'lat',c:'#8a6444',s:1.25,wp:eifW,plan:eifPlan},
- {id:'ben',n:['Big Ben','Big Ben'],p:['Londres, Inglaterra','London, England'],th:'city',m:'blk',c:'#dcbc80',s:1.5,wp:[[0,6.8,1.32]],plan:row('..######..',17)},
- {id:'flat',n:['Edifício Flatiron','Flatiron Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#a4452f',s:1.5,wp:[[0,10.1,1.19]],plan:row('..######..',18)},
- {id:'chry',n:['Edifício Chrysler','Chrysler Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#7d8d99',s:1.25,wp:[[6,11,1.67]],plan:[...row(full,4),...row('.########.',4),...row('..######..',10)]},
- {id:'esb',n:['Empire State','Empire State Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#a4452f',s:1.25,wp:[[4,12,1.6]],plan:[full,...row('.########.',4),...row('..######..',16)]}];
+ {id:'giza',n:['Pirâmide de Gizé','Great Pyramid of Giza'],p:['Gizé, Egito','Giza, Egypt'],m:'blk',c:'#e2c386',s:1.5,wp:[[0,4,1.167]],plan:[12,10,10,8,6,6,4].map(wide)},
+ {id:'masp',n:['MASP','MASP'],p:['São Paulo, Brasil','São Paulo, Brazil'],m:'str',c:'#e8e2d8',s:1.5,wp:[],plan:[...row('#..........#',3),...row(full,3)]},
+ {id:'colo',n:['Coliseu','Colosseum'],p:['Roma, Itália','Rome, Italy'],m:'blk',c:'#dcc299',s:1.5,wp:[[0,3,1.333]],plan:[...row(full,4),...row('#########...',2)]},
+ {id:'taj',n:['Taj Mahal','Taj Mahal'],p:['Agra, Índia','Agra, India'],m:'blk',c:'#f7f4ee',s:1.5,wp:[[0,1,1.333],[1,3.77,1.2]],plan:[...row(full,2),...row('#..######..#',5),'#..........#']},
+ {id:'arc',n:['Arco do Triunfo','Arc de Triomphe'],p:['Paris, França','Paris, France'],m:'blk',c:'#e6d8bb',s:1.667,wp:[[0,5,1.08]],plan:[...row('.###....###.',5),...row(wide(10),4)]},
+ {id:'part',n:['Partenon','Parthenon'],p:['Atenas, Grécia','Athens, Greece'],m:'blk',c:'#f1e6cf',s:1.5,wp:[[1.05,2.6,1.43]],plan:row(full,7)},
+ {id:'eif',n:['Torre Eiffel','Eiffel Tower'],p:['Paris, França','Paris, France'],m:'lat',c:'#8a6444',s:1.5,wp:eifW,plan:eifPlan},
+ {id:'ben',n:['Big Ben','Big Ben'],p:['Londres, Inglaterra','London, England'],m:'blk',c:'#dcbc80',s:1.62,wp:[[0,6.8,1.475]],plan:row(wide(6),20)},
+ {id:'pisa',n:['Torre de Pisa','Leaning Tower of Pisa'],p:['Pisa, Itália','Pisa, Italy'],m:'blk',c:'#f3eee3',s:2.05,wp:[[0,7,1.115]],plan:row(wide(8),16)},
+ {id:'flat',n:['Edifício Flatiron','Flatiron Building'],p:['Nova York, EUA','New York, USA'],m:'stl',c:'#a4452f',s:2,wp:[[0,10.1,1.04]],plan:row(wide(8),21)},
+ {id:'chry',n:['Edifício Chrysler','Chrysler Building'],p:['Nova York, EUA','New York, USA'],m:'stl',c:'#7d8d99',s:1.5,wp:[[6,11,1.733]],plan:[...row(full,5),...row(wide(10),4),...row(wide(6),13)]},
+ {id:'esb',n:['Empire State','Empire State Building'],p:['Nova York, EUA','New York, USA'],m:'stl',c:'#a4452f',s:1.5,wp:[[4,12,1.583]],plan:[...row(full,2),...row(wide(10),4),...row(wide(6),19)]}];
 /* ---- surfaces ---- */
 let ready=false;
 function surfaces(){if(ready)return;ready=true;const mt=o=>new T.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
@@ -33,15 +34,15 @@ function surfaces(){if(ready)return;ready=true;const mt=o=>new T.MeshStandardMat
  M.dial=mt({roughness:.5,emissive:'#fff0c0',emissiveIntensity:0,map:tx(cnv(512,512,(x,w)=>{const c=w/2;x.fillStyle='#c79a3c';x.fillRect(0,0,w,w);x.fillStyle='#fbf8ec';x.beginPath();x.arc(c,c,236,0,7);x.fill();x.strokeStyle='#23282c';x.lineWidth=8;for(const r of[236,176,98]){x.beginPath();x.arc(c,c,r,0,7);x.stroke()}for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?200:178;x.lineWidth=i%5?4:15;x.beginPath();x.moveTo(c+C(a)*l,c+S(a)*l);x.lineTo(c+C(a)*232,c+S(a)*232);x.stroke()}x.lineCap='round';x.lineWidth=18;x.beginPath();x.moveTo(c,c);x.lineTo(c-88,c-66);x.stroke();x.lineWidth=11;x.beginPath();x.moveTo(c,c+30);x.lineTo(c+42,c-188);x.stroke()}))});
 }
 /* ---- helpers ---- */
-class Kit{constructor(){this.m={}}a(k,...g){(this.m[k]??=[]).push(...g.flat());return this}out(){return Object.entries(this.m).map(([k,g])=>[k,mg(g)])}}
-const at=(g,x,y,z,ry=0)=>{if(ry)g.rotateY(ry);g.translate(x,y,z);return g};
-const lathe=(p,n,col,x=0,y=0,z=0)=>at(fin(new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n),col),x,y,z);
-const cone=(r0,r1,h,x,y,z,col,n=16,ry=0)=>at(fin(new T.CylinderGeometry(r0,r1,h,n),col),x,y+h/2,z,ry);
-const ext=(sh,d,col,k=10)=>fin(new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:k}),col);
-const ball=(r,x,y,z,col)=>at(fin(new T.IcosahedronGeometry(r,1),col),x,y,z);
+export class Kit{constructor(){this.m={}}a(k,...g){(this.m[k]??=[]).push(...g.flat());return this}out(){return Object.entries(this.m).map(([k,g])=>[k,mg(g)])}}
+export const at=(g,x,y,z,ry=0)=>{if(ry)g.rotateY(ry);g.translate(x,y,z);return g};
+export const lathe=(p,n,col,x=0,y=0,z=0)=>at(fin(new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n),col),x,y,z);
+export const cone=(r0,r1,h,x,y,z,col,n=16,ry=0)=>at(fin(new T.CylinderGeometry(r0,r1,h,n),col),x,y+h/2,z,ry);
+export const ext=(sh,d,col,k=10)=>fin(new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:k}),col);
+export const ball=(r,x,y,z,col)=>at(fin(new T.IcosahedronGeometry(r,1),col),x,y,z);
 /* wall panel w by h with an arch cut in; pointed for the Taj */
-function panel(w,h,aw,ay,d,col,pt=0,y0=0){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);const o=new T.Path(),r=aw/2;o.moveTo(-r,y0);if(pt){o.lineTo(-r,ay);o.quadraticCurveTo(-r,ay+r*.75,0,ay+r*1.35);o.quadraticCurveTo(r,ay+r*.75,r,ay)}else{o.lineTo(-r,ay);o.absarc(0,ay,r,PI,0,true)}o.lineTo(r,y0);s.holes.push(o);return ext(s,d,col)}
-const onion=(r,col,x,y,z,n=28)=>lathe([[0,0],[r*.82,0],[r*.95,r*.22],[r,r*.5],[r*.93,r*.82],[r*.7,r*1.15],[r*.36,r*1.42],[r*.12,r*1.6],[0,r*1.78]],n,col,x,y,z);
+export function panel(w,h,aw,ay,d,col,pt=0,y0=0){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h);s.lineTo(-w/2,h);const o=new T.Path(),r=aw/2;o.moveTo(-r,y0);if(pt){o.lineTo(-r,ay);o.quadraticCurveTo(-r,ay+r*.75,0,ay+r*1.35);o.quadraticCurveTo(r,ay+r*.75,r,ay)}else{o.lineTo(-r,ay);o.absarc(0,ay,r,PI,0,true)}o.lineTo(r,y0);s.holes.push(o);return ext(s,d,col)}
+export const onion=(r,col,x,y,z,n=28)=>lathe([[0,0],[r*.82,0],[r*.95,r*.22],[r,r*.5],[r*.93,r*.82],[r*.7,r*1.15],[r*.36,r*1.42],[r*.12,r*1.6],[0,r*1.78]],n,col,x,y,z);
 /* ---- the models: b = body, t = the last piece, set by the player ---- */
 const MK={
  giza(b,t){const H=5.2,B=9,z=F-4.4,n=24,h=4/n;for(let i=0;i<n;i++){const y=i*h,w=B*(1-y/H);b.a('ash',bx(w,h,w,0,y+h/2,z,['#e6c88f','#dcbb80','#e0c188'][i%3]))}for(let i=0;i<5;i++){const y=i*h,w=B*(1-(4+y)/H);t.a('ash',bx(w,h,w,0,y+h/2,0,['#e6c88f','#dcbb80'][i%2]))}t.a('gold',cone(0,.42,.5,0,5*h,0,'#ffcf5a',4,PI/4));return{z,top:4,h:5.4}},
