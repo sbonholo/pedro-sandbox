@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.6.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.7.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -33,7 +33,7 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 
 ## What is in Stage 1
 
-- **Tracks:** five (see version 0.3.0 above). Asteroid Highway, 5.3 km, Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
+- **Tracks:** five (see version 0.3.0 above). Asteroid Highway, 7.2 km since 0.7.0, Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
 - **Ships:** three designs (Falcon, Manta, Dart), eight paints, five engine colours. Flames and trails grow with throttle and boost.
 - **Driving:** momentum, braking, drift, wall scrapes, slopes, and a barrel roll that hops the ship 7 metres sideways.
 - **Boost:** an energy bar. It drains while boosting, refills slowly, quickly on blue strips, and a little while drifting. Orange pads give a free kick.
@@ -44,6 +44,18 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.7.0: gaps to jump and the big drop
+
+Pedro asked for a break in the track that you fly over with a cool animation, and a ramp down a very long drop into a curve. Both are on Asteroid Highway.
+
+- **Gaps** are a track feature: `feat.jumps: [{ f, len, up, g }]` in `tracks.js`. `data.js` turns each into a 36 m ramp (`lift`, `liftAt`) and a stretch with no road (`gap`, `gapAt`). `strip()` in `mesh.js` follows the ramp and skips the gap, so every ribbon (road, barriers, rails) is cut at once. Keep rocks away from the 300 m after a jump; keep the 90 m before it straight.
+- **Flying** is `fly()` in `sim.js`: height `h` above the road's line, launch speed `up`, pull `g`. Above 2 m nothing on the road can be touched. The last 90 m before a ramp speeds slow ships up, so only letting go of the gas makes you fall. Falling puts the ship 14 m past the gap at 35 m/s. A landing gives the player 25 boost.
+- **Tricks**: steering while leaving the ramp picks a double corkscrew that way, straight gives a backflip. `placeShip()` draws it from `airT / airDur`; it changes nothing in the physics.
+- **Slow motion** in the middle of a jump scales the time given to `sim.step`, so the race clock slows too and times stay fair. It is off in friend races and with reduced motion.
+- **The drop**: `ctrl` climbs to y = 350 and dives to y = -126 at up to 62 degrees. Slopes steeper than 0.25 pull ships faster (`move()`), so they pass 800 km/h. `cam.dive` and `cam.pitch` in `updateCamera()` make the view tip over the crest.
+- **Records**: the track is longer, so its times start fresh. `rev: 2` on the track and `trackKey()` in `board.js` give it new record names. Old times stay stored but are not shown.
+- Friend races send `y` (height; `h` was already the host flag), `au` (progress through the jump) and `tk` (trick).
 
 ## Version 0.6.0: the new look
 

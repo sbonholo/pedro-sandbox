@@ -307,6 +307,7 @@ export function buildSpace(renderer, td, q, theme) {
   scatter(q.small, 2, 300, (out) => {
     const i = Math.floor(rnd() * td.n), r = 0.5 + Math.pow(rnd(), 2) * 3.4, hw = td.hw[i];
     const above = rnd() < 0.3;
+    if (above && td.feat.jumps.some((j) => i > j.i0 - 15 && i < j.i1 + 110)) return 0; // keep the flight path clear
     const lat = above ? (rnd() * 2 - 1) * hw : (rnd() < 0.5 ? -1 : 1) * (hw + 7 + rnd() * 85);
     const vert = above ? 13 + rnd() * 50 : -12 + rnd() * 48;
     out.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);

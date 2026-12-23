@@ -130,6 +130,7 @@ export class Friends {
       ph: s.ph === 'race' || s.ph === 'done' ? s.ph : 'lobby', r: num(s.r, 0, 1e9),
       x: num(s.x, -500, 2e6), d: num(s.d, -30, 30), a: num(s.a, -1.6, 1.6), sl: num(s.sl, -1, 1), st: num(s.st, -1, 1),
       sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
+      h: num(s.y, -80, 60), au: num(s.au, 0, 1), tk: num(s.tk, -1, 1) | 0,
       fin: typeof s.fin === 'number' && isFinite(s.fin) && s.fin > 0 ? s.fin : null,
     };
   }

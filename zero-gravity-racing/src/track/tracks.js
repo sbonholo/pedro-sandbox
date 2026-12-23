@@ -7,36 +7,43 @@ const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / coun
 
 export const TRACKS = [
   {
-    id: 'highway', name: 'Asteroid Highway', blurb: 'Blue space, giant rocks, a corkscrew and a split road.',
+    id: 'highway', name: 'Asteroid Highway', blurb: 'Jump the broken road, then dive 470 metres into a giant curve.',
+    rev: 2, // the shape changed in version 0.7.0, so times start fresh (see trackKey in board.js)
     ctrl: [
       [0, 0, 0], [360, 0, 0], [720, 14, -30], [1010, 70, -190], [1120, 120, -470],
-      [1010, 100, -740], [760, 40, -850], [520, -30, -760], [420, -70, -540], [200, -60, -420],
-      [-20, -30, -560], [-250, 20, -540], [-450, 70, -680], [-700, 100, -760], [-900, 80, -560],
-      [-880, 40, -300], [-720, 10, -90], [-440, 0, 0],
+      [1010, 115, -740], [760, 75, -850], [520, 30, -760], [420, 15, -540], [200, 45, -420],
+      // The long climb, the crest, and the drop.
+      [-20, 110, -560], [-250, 195, -560], [-450, 275, -680], [-640, 335, -750], [-800, 350, -760],
+      [-895, 312, -760], [-985, 170, -760], [-1070, 25, -760], [-1165, -90, -760], [-1310, -126, -755],
+      // The giant curve at the bottom, and the straight home.
+      [-1540, -112, -695], [-1700, -88, -545], [-1740, -58, -370], [-1680, -28, -200], [-1540, -6, -60], [-1340, 0, 0], [-1000, 0, 0], [-500, 0, 0],
     ],
     feat: {
-      twists: [{ a: 0.04, b: 0.1, turns: 1 }],
-      narrow: [{ a: 0.655, b: 0.715, hw: 9.5 }],
-      split: { a: 0.262, b: 0.348, hw: 22, island: 2.6 },
-      bridge: { a: 0.43, b: 0.47 },
+      twists: [{ a: 0.03, b: 0.0753, turns: 1 }],
+      narrow: [{ a: 0.475, b: 0.505, hw: 10.5 }],
+      split: { a: 0.1967, b: 0.261, hw: 22, island: 2.6 },
+      bridge: { a: 0.3215, b: 0.3515 },
+      // Broken road: f = where the ramp ends, len = metres of missing road, up = launch speed, g = pull back down.
+      jumps: [{ f: 0.095, len: 90, up: 20, g: 26 }, { f: 0.885, len: 130, up: 26, g: 25 }],
+      plunge: { a: 0.537, b: 0.625 },
       pads: [
-        { f: 0.018, d: 0 }, { f: 0.118, d: -6 }, { f: 0.198, d: -5 }, { f: 0.288, d: -12 }, { f: 0.318, d: -12 },
-        { f: 0.79, d: -4 }, { f: 0.865, d: 6 }, { f: 0.955, d: -5 },
+        { f: 0.0135, d: 0 }, { f: 0.082, d: -6 }, { f: 0.082, d: 6 }, { f: 0.1489, d: -5 }, { f: 0.2162, d: -12 }, { f: 0.239, d: -12 },
+        { f: 0.547, d: 0 }, { f: 0.571, d: 0 }, { f: 0.595, d: 0 }, { f: 0.86, d: -6 }, { f: 0.86, d: 6 }, { f: 0.942, d: -4 },
       ],
       recharge: [
-        { a: 0.15, b: 0.168, d0: -11, d1: -3 }, { a: 0.28, b: 0.33, d0: 7, d1: 17 },
-        { a: 0.9, b: 0.918, d0: 2, d1: 11 },
+        { a: 0.135, b: 0.148, d0: -11, d1: -3 }, { a: 0.2102, b: 0.2475, d0: 7, d1: 17 },
+        { a: 0.514, b: 0.53, d0: -5, d1: 5 }, { a: 0.838, b: 0.852, d0: 2, d1: 11 },
       ],
       rocks: [
-        { f: 0.135, d: 8, r: 3 }, { f: 0.185, d: 9, r: 3.2 }, { f: 0.24, d: 7, r: 2.6 },
-        { f: 0.62, d: 6, r: 3.2 }, { f: 0.775, d: 7, r: 3 }, { f: 0.8, d: 9.5, r: 2.6 },
-        { f: 0.845, d: 6, r: 3.4 }, { f: 0.893, d: -8, r: 3 }, { f: 0.975, d: 8, r: 2.8 },
+        { f: 0.155, d: 9, r: 3.2 }, { f: 0.1802, d: 7, r: 2.6 }, { f: 0.4649, d: 6, r: 3.2 },
+        { f: 0.74, d: 7, r: 3 }, { f: 0.765, d: -8, r: 2.8 }, { f: 0.82, d: 8, r: 3 },
+        { f: 0.95, d: -8, r: 3 }, { f: 0.978, d: 8, r: 2.8 },
       ],
       movers: [
-        { f: 0.218, c: 0, amp: 8.5, w: 0.6, ph: 0.4, r: 2.3 }, { f: 0.636, c: 0, amp: 8, w: 0.7, ph: 2.1, r: 2.2 },
-        { f: 0.822, c: 0, amp: 9, w: 0.55, ph: 4.0, r: 2.4 },
+        { f: 0.1637, c: 0, amp: 8.5, w: 0.6, ph: 0.4, r: 2.3 }, { f: 0.508, c: 0, amp: 8, w: 0.7, ph: 2.1, r: 2.2 },
+        { f: 0.785, c: 0, amp: 9, w: 0.55, ph: 4.0, r: 2.4 },
       ],
-      barriers: [{ f: 0.372, side: -1 }, { f: 0.398, side: 1 }, { f: 0.745, side: 1 }, { f: 0.938, side: 1 }],
+      barriers: [{ f: 0.2788, side: -1 }, { f: 0.2978, side: 1 }, { f: 0.803, side: 1 }, { f: 0.963, side: 1 }],
     },
     theme: {
       // Sunny blue space: hard white sunlight from above, blue haze that swallows the far rocks.

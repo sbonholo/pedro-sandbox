@@ -110,6 +110,10 @@ export class GameAudio {
       case 'reset': this.tone(300, 0.3, 'sine', 0.14, 900); break;
       case 'roll': this.burst(0.32, 'bandpass', 950, 0.34, 0, null, 1.2); this.tone(480, 0.26, 'sine', 0.1, 1150); break;
       case 'driftboost': this.tone(440, 0.18, 'sawtooth', 0.11, 990); this.tone(880, 0.32, 'triangle', 0.13, 1320, t + 0.08); this.burst(0.3, 'highpass', 2500, 0.1); break;
+      case 'jump': this.tone(150, 1.1, 'sawtooth', 0.12, 1250); this.burst(1.3, 'bandpass', 700, 0.34, 0, null, 0.7); this.tone(620, 0.9, 'sine', 0.08, 1500, t + 0.12); break;
+      case 'land': this.tone(120, 0.5, 'sine', 0.6, 34); this.burst(0.4, 'lowpass', 700, 0.5); this.tone(700, 0.25, 'triangle', 0.12, 1400, t + 0.06); break;
+      case 'fall': this.tone(900, 1.1, 'sine', 0.2, 70); break;
+      case 'drop': this.tone(90, 1.6, 'sawtooth', 0.12, 520); this.burst(2.2, 'bandpass', 500, 0.4, 0, null, 0.5); break;
       case 'finish': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.34, 'triangle', 0.17, 0, t + i * 0.11)); break;
       case 'record': [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.22, 'sine', 0.14, 0, t + i * 0.08)); break;
     }

@@ -18,11 +18,11 @@ import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, store, addTime } from './core/save.js';
 import { Hud, LAP_CHOICES } from './ui/hud.js';
-import { Board, boardKey } from './core/board.js';
+import { Board, boardKey, trackKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -353,7 +353,7 @@ function startRace(mode, go) {
   else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : (G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY') + tip, G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
-  cam.d = sim.player.d; cam.ang = 0;
+  cam.d = sim.player.d; cam.ang = 0; cam.fly = 0; cam.dive = 0; G.slow = 1; G.dived = false;
   setCam('chase');
   perf.t = 0; perf.frames = 0;
 }
@@ -422,6 +422,7 @@ function handleEvents() {
   for (let i = 0; i < ev.length; i++) {
     const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
     if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
+    if (e.type === 'land' || e.type === 'jump') landFx(r, e.type === 'land');
     if (!mine) { if (e.type === 'finish' && r === p) finishRace(); continue; }
     switch (e.type) {
       case 'pad': audio.sfx('pad'); cam.shake = Math.max(cam.shake, 0.25); break;
@@ -431,17 +432,20 @@ function handleEvents() {
       case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
       case 'reset': audio.sfx('reset'); break;
       case 'dash': audio.sfx('roll'); break;
+      case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
+      case 'land': audio.sfx('land'); cam.shake = 0.7; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
+      case 'fall': audio.sfx('fall'); hud.flash(); hud.message('TOO SLOW<small>KEEP THE GAS ON FOR THE JUMP</small>', 'bad', 1500); break;
       case 'driftboost': audio.sfx('driftboost'); cam.shake = Math.max(cam.shake, 0.2); hud.message(e.v > 1 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '', 800); break;
       case 'checkpoint': {
         audio.sfx('checkpoint');
-        const best = save.records.splits[td.id], d = best && best[e.v.idx] != null ? e.v.time - best[e.v.idx] : null;
+        const best = save.records.splits[trackKey(td.id)], d = best && best[e.v.idx] != null ? e.v.time - best[e.v.idx] : null;
         hud.message(`CHECKPOINT ${e.v.idx + 1}/3<small>${fmtTime(e.v.time)}${d == null ? '' : '  ' + (d <= 0 ? '' : '+') + d.toFixed(2)}</small>`, d != null && d > 0 ? 'warn' : '', 1400);
         break;
       }
       case 'lap': {
         audio.sfx('lap');
-        const rec = save.records;
-        if (!rec.lap[td.id] || e.v.time < rec.lap[td.id]) { rec.lap[td.id] = e.v.time; rec.splits[td.id] = e.v.splits; G.newLap = true; store(save); }
+        const rec = save.records, tk = trackKey(td.id);
+        if (!rec.lap[tk] || e.v.time < rec.lap[tk]) { rec.lap[tk] = e.v.time; rec.splits[tk] = e.v.splits; G.newLap = true; store(save); }
         if (!p.finished) {
           const lapNo = p.lapDone + 1;
           hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
@@ -457,7 +461,14 @@ function handleEvents() {
 function steerFx(p) {
   const ship = ships[0];
   tmp.copy(shipFwd).multiplyScalar(p.v * 0.86);
-  if (p.drifting && p.v > 50) {
+  if (p.air && !(p.fall > 0)) { // ribbons of light off both wings all the way through the trick
+    const e = ship.engine;
+    ship.body.updateMatrixWorld(true);
+    for (const side of [-1, 1]) {
+      pos.set(side * ship.span, 0.05, 1.2).applyMatrix4(ship.body.matrixWorld);
+      particles.spawn(pos, tmp.multiplyScalar(0.96), 0.6, 2, [e.r * 1.6 + 0.4, e.g * 1.6 + 0.4, e.b * 1.6 + 0.4], 0.2, 0.55);
+    }
+  } else if (p.drifting && p.v > 50) {
     const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
     for (const side of [-1, 1]) {
       pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
@@ -474,6 +485,18 @@ function steerFx(p) {
     particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
   }
 }
+// A ring of sparks thrown out sideways where a ship hits the road, and a shower off the lip of the ramp.
+function landFx(r, landed) {
+  td.frame(r.s, P, T, R, N);
+  if (tmp.copy(P).distanceToSquared(camera.position) > 260 * 260) return;
+  const e = ships[r.id].engine, col = [e.r * 2.4 + 0.5, e.g * 2.4 + 0.5, e.b * 2.4 + 0.5], count = r.isPlayer ? 26 : 10;
+  for (let k = 0; k < count; k++) {
+    const a = (k / count) * Math.PI * 2, out = landed ? 24 : 9;
+    pos.copy(P).addScaledVector(R, r.d + Math.sin(a) * 1.6).addScaledVector(T, Math.cos(a) * 1.6).addScaledVector(N, (landed ? 0.3 : r.h) + 0.1);
+    tmp.copy(T).multiplyScalar(r.v * (landed ? 0.72 : 0.5) + Math.cos(a) * out).addScaledVector(R, Math.sin(a) * out).addScaledVector(N, landed ? 5 + Math.random() * 7 : 2);
+    particles.spawn(pos, tmp, 4, landed ? 3 : 1, landed ? col : [3, 1.4, 0.3], 0.26, landed ? 0.75 : 0.5);
+  }
+}
 const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
 function sparkAt(r, type) {
   td.frame(r.s, P, T, R, N);
@@ -487,9 +510,10 @@ function sparkAt(r, type) {
 // Where to draw a racer: between its last two physics steps, so motion is smooth whatever the screen's refresh rate.
 function viewOf(r, live) {
   const a = live && sim.alpha != null ? sim.alpha : 1;
-  if (r.ps == null || a >= 1) { r.rs = r.s; r.rd = r.d; r.rphi = r.phi; r.rvphi = r.vphi; return; }
+  if (r.ps == null || a >= 1) { r.rs = r.s; r.rd = r.d; r.rphi = r.phi; r.rvphi = r.vphi; r.rh = r.h || 0; return; }
   r.rs = td.wrap(r.ps + td.delta(r.s, r.ps) * a);
   r.rd = r.pd + (r.d - r.pd) * a;
+  r.rh = r.ph + (r.h - r.ph) * a;
   r.rphi = r.pphi + (r.phi - r.pphi) * a;
   r.rvphi = r.pvphi + (r.vphi - r.pvphi) * a;
 }
@@ -497,7 +521,7 @@ function placeShip(i, r, dt, gasOn) {
   const ship = ships[i];
   td.frame(r.rs, P, T, R, N);
   const hover = 0.95 + 0.06 * Math.sin(G.time * 3.1 + i * 1.7);
-  pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, hover);
+  pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, hover + r.rh);
   // The nose is drawn turned a bit further than the physics says, so a turn reads clearly on screen.
   const yawShown = r.rphi * 1.6 + (r.drifting ? r.slip * 0.7 : 0);
   const c = Math.cos(yawShown), s = Math.sin(yawShown);
@@ -513,12 +537,23 @@ function placeShip(i, r, dt, gasOn) {
   // Barrel roll: one full spin and a small hop while the ship slides sideways.
   let spin = 0, hop = 0;
   if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
+  // In the air: nose up on the way up, then a full backflip or a double corkscrew, then nose down for the landing.
+  let pitch = 0;
+  if (r.air) {
+    const u = clamp(r.airT / r.airDur, 0, 1), k = clamp((u - 0.1) / 0.66, 0, 1), e = k * k * k * (k * (6 * k - 15) + 10);
+    if (r.fall > 0) { pitch = -r.fall * 2.6; spin += r.fall * 3.4; }
+    else { pitch = 0.34 * (1 - 2 * u); if (r.trick) spin += r.trick * Math.PI * 4 * e; else pitch += Math.PI * 2 * e; }
+  } else if (r.landT > 0) { const u = r.landT / 0.5; hop -= 0.5 * Math.sin(u * Math.PI) * u; pitch = -0.08 * u; }
+  else if (r.rh > 0.05) pitch = 0.13; // driving up the ramp
+  ship.pitch = r.air ? pitch : damp(ship.pitch > 3 ? ship.pitch - Math.PI * 2 : ship.pitch || 0, pitch, 12, dt);
   ship.body.position.y = hop;
-  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0), 0, -ship.lean - spin);
-  ship.setFx(ship.pw, ship.bs, G.time + i, hover);
+  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0) + ship.pitch, 0, -ship.lean - spin);
+  // The shadow stays on the road below and fades with height; over a gap there is no road to fall on.
+  const lift = td.liftAt(r.rs);
+  ship.setFx(ship.pw, Math.max(ship.bs, r.air && !(r.fall > 0) ? 0.55 : 0), G.time + i, hover + r.rh - lift, !td.gapAt(r.rs) && r.rh - lift < 14);
   nozL.copy(pos).addScaledVector(right, -ship.nx).addScaledVector(back, 2.3);
   nozR.copy(pos).addScaledVector(right, ship.nx).addScaledVector(back, 2.2);
-  trails.update(i, dt, nozL, nozR, right, ship.engine, r.v > 20 ? 0.04 * ship.pw + 0.3 * ship.bs : 0, ship.fresh);
+  trails.update(i, dt, nozL, nozR, right, ship.engine, r.v > 20 ? 0.04 * ship.pw + 0.3 * ship.bs + (r.air ? 0.35 : 0) : 0, ship.fresh);
   ship.fresh = false;
   if (i === 0) { shipPos.copy(pos); shipN.copy(N); shipFwd.copy(fwd); shipRight.copy(right); }
 }
@@ -529,16 +564,26 @@ function updateCamera(dt) {
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45), portrait = camera.aspect < 1;
   let fov;
   if (cam.mode === 'chase') {
+    // Flying: the camera swings out to one side and pulls back to show the trick, and is home again before the landing.
+    const u = p.air && !(p.fall > 0) ? clamp(p.airT / p.airDur, 0, 1) : 0;
+    cam.fly = damp(cam.fly || 0, calm ? 0 : u > 0.03 && u < 0.66 ? 1 : 0, u ? 4.2 : 6, dt);
+    if (p.air && p.airT < 0.05) cam.side = p.trick || (p.rd > 0 ? -1 : 1);
+    // Diving: a wider view that shakes a little more the steeper the road drops.
+    cam.dive = damp(cam.dive || 0, p.air ? 0 : clamp((-td.slopeAt(p.rs) - 0.25) / 0.4, 0, 1), 3, dt);
     cam.d = damp(cam.d, p.rd, 5.5, dt);
     cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
     cam.ang = damp(cam.ang, p.rphi * 0.45 + p.rvphi * 0.35, 4.5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
     const dist = 5.7 + 0.7 * sf + 1.5 * cam.bv + (portrait ? 3.6 : 0), height = 3.3 + 0.2 * sf + (portrait ? 1.1 : 0);
-    const c = Math.cos(cam.ang), s = Math.sin(cam.ang);
+    const swing = cam.ang + cam.fly * 0.62 * (cam.side || 1);
+    const c = Math.cos(swing), s = Math.sin(swing);
     fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
-    pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height).addScaledVector(fwd, -dist);
-    look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 0.95).addScaledVector(fwd, 11);
-    fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv;
+    pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height + p.rh * 0.86 - cam.fly * 1.7 + cam.dive * 2.6).addScaledVector(fwd, -dist - cam.fly * 4.6);
+    look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 0.95 + p.rh * 0.92 - cam.dive * 0.6).addScaledVector(fwd, 11 - cam.fly * 7);
+    // The camera is slow to tip over the crest, so for a moment you look out over the edge before the plunge.
+    const tip = clamp(((cam.pitch = damp(cam.pitch ?? T.y, T.y, 2.6, dt)) - T.y) * 0.75, -0.3, 0.5);
+    pos.addScaledVector(N, tip * 9); look.addScaledVector(N, tip * 5);
+    fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv * (1 - cam.dive) + 15 * cam.dive - 4 * cam.fly;
   } else {
     if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
     const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
@@ -562,6 +607,7 @@ function updateCamera(dt) {
     camera.position.x += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.y += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.z += (Math.random() - 0.5) * cam.shake * 0.5;
     cam.shake *= Math.exp(-5 * dt);
   }
+  if (cam.mode === 'chase' && cam.dive > 0.05 && !calm) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.07 * cam.dive).addScaledVector(R, (Math.random() - 0.5) * 0.05 * cam.dive);
   if (cam.mode === 'chase' && cam.bv > 0.05) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.05 * cam.bv);
   if (cam.blend < 1) {
     cam.blend = Math.min(1, cam.blend + dt / 1.3);
@@ -588,7 +634,7 @@ function updateTags(live) {
     const gap = r.dist - p.dist;
     if (gap < 6 || gap > 260) continue;
     td.frame(r.rs, P, null, R, N);
-    tags.show(r.id, placeOf(r), pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, 2.6), clamp((gap - 6) / 8, 0, 1) * clamp((260 - gap) / 60, 0, 1));
+    tags.show(r.id, placeOf(r), pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, 2.6 + (r.rh || 0)), clamp((gap - 6) / 8, 0, 1) * clamp((260 - gap) / 60, 0, 1));
   }
 }
 let boostWas = false, mapTick = 0;
@@ -607,7 +653,15 @@ function update(dt) {
   }
   const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
   if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
-  if (live) { sim.step(dt, inp); handleEvents(); }
+  // The middle of a jump plays in slow motion. The race clock slows down with it, so nobody gains or loses time.
+  // Not in friend races: everyone's clock has to run at the same speed there.
+  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.72;
+  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.42 : 1, mid ? 9 : 6, dt);
+  if (live) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
+  if (G.state === 'race' && td.feat.plunge) {
+    const into = td.delta(p.s, td.feat.plunge.s0);
+    if (into > 0 && into < 60) { if (!G.dived) { G.dived = true; audio.sfx('drop'); } } else G.dived = false;
+  }
   if (G.state === 'race') {
     if (p.v > G.topSpeed) G.topSpeed = p.v;
     G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
@@ -669,7 +723,7 @@ function update(dt) {
     const op = G.online ? onlinePlace() : null;
     hud.race({
       place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
-      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[td.id],
+      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[trackKey(td.id)],
       speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
     });
     if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
@@ -843,7 +897,7 @@ function setupOnline(go) {
     if (me && peer === me.peer) continue;
     if (i >= ships.length) break;
     const gg = td.grid(go.order.indexOf(peer));
-    remotes.set(peer, { id: i, peer, isPlayer: false, present: false, grid: gg, dist: gg.dist, s: td.wrap(gg.dist), d: gg.d, phi: 0, v: 0, steer: 0, slip: 0,
+    remotes.set(peer, { id: i, peer, isPlayer: false, present: false, grid: gg, dist: gg.dist, s: td.wrap(gg.dist), d: gg.d, phi: 0, v: 0, steer: 0, slip: 0, h: 0, air: false, airT: 0, airDur: 1, trick: 0, fall: 0, landT: 0,
       boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
     i++;
   }
@@ -863,7 +917,7 @@ function updateRemotes(dt, p) {
     if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
     ships[r.id].group.visible = r.present;
     if (!r.present) { trails.hide(r.id); continue; }
-    if (!inRace) { r.dist = r.grid.dist; r.s = td.wrap(r.dist); r.d = r.grid.d; r.v = 0; continue; }
+    if (!inRace) { r.dist = r.grid.dist; r.s = td.wrap(r.dist); r.d = r.grid.d; r.v = 0; r.h = 0; r.air = false; continue; }
     if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
     // Their last report, moved on by their speed for the time since it arrived (at most half a second).
     const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
@@ -873,6 +927,8 @@ function updateRemotes(dt, p) {
     r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
     r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
     if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
+    r.h = Math.abs(st.h - r.h) > 12 ? st.h : damp(r.h, st.h, 14, dt);
+    r.air = st.au > 0; r.airT = r.air ? (r.airT > 0 ? damp(r.airT, st.au, 14, dt) : st.au) : 0; r.trick = st.tk; r.fall = st.h < -0.5 ? 0.4 : 0;
     r.ddPrev = st.dd; r.dashT = Math.max(0, r.dashT - dt);
     r.fin = st.fin; r.lapDone = st.lap;
   }
@@ -882,6 +938,7 @@ function updateRemotes(dt, p) {
     const f = (p.boosting ? 1 : 0) | (p.drifting ? 2 : 0) | (p.padT > 0 ? 4 : 0) | (p.hitT > 0.3 ? 8 : 0);
     friends.send({ ph: p.finished ? 'done' : 'race', r: G.go.n, x: Math.round(p.dist * 10) / 10, d: Math.round(p.d * 100) / 100,
       a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: Math.round(p.v * 10) / 10,
+      y: Math.round(p.h * 100) / 100, au: p.air ? Math.max(0.01, Math.round(clamp(p.airT / p.airDur, 0, 1) * 1000) / 1000) : 0, tk: p.trick,
       f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
   }
   // The host left: carry on alone.

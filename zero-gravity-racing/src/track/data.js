@@ -89,6 +89,20 @@ export function buildTrackData(id) {
     isl[i] = iw < 0.05 ? 0 : iw;
   }
 
+  // Gaps in the road. Each one has a ramp before it (lift = how far the road rises above its own line, in metres)
+  // and a stretch with no road at all (gap = 1).
+  const RAMP = 36, LIP = 2.6;
+  const jumps = (FEAT.jumps || []).map((j) => {
+    const i0 = Math.round((j.f * L) / ds), i1 = i0 + Math.round(j.len / ds);
+    const up = j.up, g = j.g;
+    return { i0, i1, s0: i0 * ds, s1: i1 * ds, up, g, dur: (up + Math.sqrt(up * up + 2 * g * LIP)) / g };
+  });
+  const lift = new Float32Array(n), gap = new Uint8Array(n);
+  for (const j of jumps) {
+    for (let i = j.i0 - Math.round(RAMP / ds); i <= j.i0; i++) { const t = 1 - ((j.i0 - i) * ds) / RAMP; lift[(i + n) % n] = LIP * t * t; }
+    for (let i = j.i0; i < j.i1; i++) gap[i % n] = 1;
+  }
+
   // Racing line for the AI: drift toward the inside of the turn that is coming.
   let line = new Float32Array(n);
   for (let i = 0; i < n; i++) line[i] = clamp(k0[(i + 14) % n] * 2600, -1, 1) * (hw[i] - 5);
@@ -115,6 +129,7 @@ export function buildTrackData(id) {
     twists: (FEAT.twists || []).map((t) => ({ s0: m(t.a), s1: m(t.b) })),
     split: FEAT.split ? { s0: m(sp.a), s1: m(sp.b) } : null,
     bridge: FEAT.bridge ? { s0: m(FEAT.bridge.a), s1: m(FEAT.bridge.b) } : null,
+    jumps, plunge: FEAT.plunge ? { s0: m(FEAT.plunge.a), s1: m(FEAT.plunge.b) } : null,
     checkpoints: [0.25, 0.5, 0.75].map(m),
     pads: F.pads.map((p) => ({ s0: m(p.f), s1: m(p.f) + 18, d0: p.d - 3.6, d1: p.d + 3.6 })),
     recharge: F.recharge.map((p) => ({ s0: m(p.a), s1: m(p.b), d0: p.d0, d1: p.d1 })),
@@ -134,7 +149,10 @@ export function buildTrackData(id) {
 
   return {
     id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
-    wrap, delta, at, frame,
+    wrap, delta, at, frame, lift, gap,
+    // The gap at s (or null), and the ramp height at s.
+    gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
+    liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
     kappaAt: (s) => at(kappa, s),
     hwAt: (s) => at(hw, s),
     islandAt: (s) => at(isl, s),

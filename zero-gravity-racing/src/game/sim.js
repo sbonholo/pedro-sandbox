@@ -32,6 +32,8 @@ function makeRacer(id, isPlayer) {
     s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
     energy: 55, boosting: false, drifting: false, inRecharge: false,
     padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
+    // Height above the road's own line, climbing speed, and everything about being in the air.
+    h: 0, vh: 0, air: false, airT: 0, airDur: 1, trick: 0, fall: 0, jump: null, landT: 0,
     pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
@@ -100,7 +102,7 @@ export class Sim {
     this.acc += dt;
     let nsub = 0;
     while (this.acc >= H && nsub < 14) {
-      for (const r of this.racers) { r.ps = r.s; r.pd = r.d; r.pphi = r.phi; r.pvphi = r.vphi; }
+      for (const r of this.racers) { r.ps = r.s; r.pd = r.d; r.pphi = r.phi; r.pvphi = r.vphi; r.ph = r.h; }
       this.sub(H, input); this.acc -= H; nsub++;
     }
     if (nsub === 14) this.acc = 0;
@@ -159,6 +161,9 @@ export class Sim {
     else a -= 4 + 16 * (r.v / T.vmax);
     if (c.brake) a -= T.brake;
     a -= slope * 22;
+    if (slope < -0.25) a += (-0.25 - slope) * 60; // a real dive: the steeper it is, the harder it pulls
+    // The last stretch before a jump helps slow ships along, so only braking or crashing on the ramp makes you fall short.
+    if (c.gas && r.v < 100 && !r.air) for (const j of F.jumps) { const to = j.s0 - r.s; if (to > 0 && to < 90) a += 70; }
     a -= Math.abs(Math.sin(r.phi - r.vphi)) * 30 * (r.v / T.vmax);
     if (r.wallT > 0) a -= 22;
     r.v = Math.max(0, r.v + a * h);
@@ -220,24 +225,26 @@ export class Sim {
     r.d += r.v * Math.sin(r.vphi) * h;
     const adv = sdot * h;
     r.s = td.wrap(r.s + adv); r.dist += adv;
+    this.fly(r, prevS, h);
+    const low3 = r.h < 2 || !r.air; // nothing on the road can be touched while flying over it
 
     // Boost pads and recharge strips
     for (const p of F.pads) {
-      if (r.padT < 0.9 && r.s >= p.s0 && r.s <= p.s1 && r.d > p.d0 && r.d < p.d1) {
+      if (low3 && r.padT < 0.9 && r.s >= p.s0 && r.s <= p.s1 && r.d > p.d0 && r.d < p.d1) {
         r.padT = T.padTime; r.v = Math.min(r.v + T.padKick, r.vmax * T.boostV + 30);
         this.emit('pad', r);
       }
     }
     r.inRecharge = false;
     for (const z of F.recharge) {
-      if (r.s >= z.s0 && r.s <= z.s1 && r.d > z.d0 && r.d < z.d1) { r.energy = Math.min(100, r.energy + T.rechargeRate * h); r.inRecharge = true; }
+      if (low3 && r.s >= z.s0 && r.s <= z.s1 && r.d > z.d0 && r.d < z.d1) { r.energy = Math.min(100, r.energy + T.rechargeRate * h); r.inRecharge = true; }
     }
 
     // Rocks, drifting debris, energy barriers
-    for (const rk of F.rocks) this.hitRock(r, rk.s, rk.d, rk.r, rk, h);
-    for (const mv of F.movers) this.hitRock(r, mv.s, td.moverD(mv, this.time), mv.r, null, h);
+    if (low3) for (const rk of F.rocks) this.hitRock(r, rk.s, rk.d, rk.r, rk, h);
+    if (low3) for (const mv of F.movers) this.hitRock(r, mv.s, td.moverD(mv, this.time), mv.r, null, h);
     for (const b of F.barriers) {
-      if (r.hitT <= 0 && td.delta(b.s, prevS) > 0 && td.delta(b.s, r.s) <= 0 && r.d > b.d0 - 0.9 && r.d < b.d1 + 0.9) {
+      if (low3 && r.hitT <= 0 && td.delta(b.s, prevS) > 0 && td.delta(b.s, r.s) <= 0 && r.d > b.d0 - 0.9 && r.d < b.d1 + 0.9) {
         r.v *= 0.55; r.energy = Math.max(0, r.energy - 18); r.hitT = 0.4;
         this.emit('zap', r);
       }
@@ -245,7 +252,9 @@ export class Sim {
 
     // Side walls and the island in the split section
     const lim = hw - T.shipHalf - 0.2;
-    if (r.d > lim) this.wall(r, lim, 1); else if (r.d < -lim) this.wall(r, -lim, -1);
+    if (r.air) { // no walls up here, but the ship is kept above the road
+      if (Math.abs(r.d) > lim) { r.d = Math.sign(r.d) * lim; r.vphi *= 0.6; }
+    } else if (r.d > lim) this.wall(r, lim, 1); else if (r.d < -lim) this.wall(r, -lim, -1);
     const iw = td.islandAt(r.s);
     if (iw > 0) {
       const il = iw + T.shipHalf;
@@ -259,6 +268,37 @@ export class Sim {
     if (r.auto && this.running && !r.finished) {
       r.stuckT = r.v < 6 ? r.stuckT + h : 0;
       if (r.stuckT > 1.5) { r.stuckT = 0; this.resetRacer(r); }
+    }
+  }
+
+  // Ramps, flying over a gap, landing, and falling in.
+  fly(r, prevS, h) {
+    const td = this.td;
+    r.landT = Math.max(0, r.landT - h);
+    if (!r.air) {
+      r.h = td.liftAt(r.s);
+      for (const j of td.feat.jumps) {
+        if (td.delta(j.s0, prevS) > 0 && td.delta(j.s0, r.s) <= 0) {
+          r.air = true; r.airT = 0; r.airDur = j.dur; r.jump = j; r.fall = 0;
+          r.vh = j.up; r.h = td.lift[j.i0];
+          // Steering as you leave the ramp picks the trick: a corkscrew that way, or a backflip going straight.
+          r.trick = r.steer > 0.3 ? 1 : r.steer < -0.3 ? -1 : r.isPlayer ? 0 : (r.id % 3) - 1;
+          this.emit('jump', r, r.trick);
+        }
+      }
+      return;
+    }
+    r.airT += h; r.vh -= r.jump.g * h; r.h += r.vh * h;
+    if (r.fall > 0) {
+      r.fall += h; r.v *= Math.exp(-1.1 * h);
+      const over = td.delta(r.s, r.jump.s1 - 3);
+      if (over > 0) { r.s = td.wrap(r.jump.s1 - 3); r.dist -= over; }
+      if (r.fall > 1.1) { r.resetCool = 0; this.resetRacer(r); }
+    } else if (r.h <= 0) {
+      if (td.gapAt(r.s)) { r.fall = h; this.emit('fall', r); return; }
+      r.air = false; r.h = 0; r.vh = 0; r.landT = 0.5;
+      if (r.isPlayer && !r.finished) { r.energy = Math.min(100, r.energy + 25); r.padT = Math.max(r.padT, 0.5); }
+      this.emit('land', r, r.trick);
     }
   }
 
@@ -310,6 +350,7 @@ export class Sim {
         if (dsr > 5.2 || dsr < -5.2) continue;
         const dd = b.d - a.d;
         if (dd > 3.5 || dd < -3.5) continue;
+        if (Math.abs(a.h - b.h) > 2.2 || a.fall > 0 || b.fall > 0) continue;
         const nx = dsr / 5.2, ny = dd / 3.5;
         if (nx * nx + ny * ny >= 1) continue;
         if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
@@ -385,6 +426,10 @@ export class Sim {
 
   resetRacer(r) {
     if (r.resetCool > 0) return;
+    // Put back in or just before a gap: set the ship down on the far side of it.
+    const td = this.td;
+    r.air = false; r.h = 0; r.vh = 0; r.fall = 0;
+    for (const j of td.feat.jumps) if (r.s > j.s0 - 30 && r.s < j.s1 + 2) { const adv = td.delta(j.s1 + 14, r.s); r.s = td.wrap(r.s + adv); r.dist += adv; }
     const iw = this.td.islandAt(r.s);
     r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
     r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;

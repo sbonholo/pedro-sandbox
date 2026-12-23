@@ -40,11 +40,12 @@ function strip(td, i0, i1, prof, vLen, relV) {
     const i = (((i0 + j) % n) + n) % n;
     prof(i, o);
     const P = td.pos[i], R = td.R[i], N = td.N[i];
+    o[1] += td.lift[i]; o[3] += td.lift[i];
     pos[j * 6] = P.x + R.x * o[0] + N.x * o[1]; pos[j * 6 + 1] = P.y + R.y * o[0] + N.y * o[1]; pos[j * 6 + 2] = P.z + R.z * o[0] + N.z * o[1];
     pos[j * 6 + 3] = P.x + R.x * o[2] + N.x * o[3]; pos[j * 6 + 4] = P.y + R.y * o[2] + N.y * o[3]; pos[j * 6 + 5] = P.z + R.z * o[2] + N.z * o[3];
     const v = relV ? (j / (cnt - 1)) * relV : ((i0 + j) * td.ds) / vLen;
     uv[j * 4] = 0; uv[j * 4 + 1] = v; uv[j * 4 + 2] = 1; uv[j * 4 + 3] = v;
-    if (j < cnt - 1) { const a = j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    if (j < cnt - 1 && !td.gap[i]) { const a = j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -190,6 +191,7 @@ export function buildTrackMesh(td, opts) {
     mat.customProgramCacheKey = () => across + vLen + td.id + !!extra;
     return mat;
   };
+  const sunlitNone = (map) => new THREE.MeshStandardMaterial({ map, metalness: 0.3, roughness: 0.6 });
   const deckLen = td.L / Math.round(td.L / 32);
   const deckMat = sunlit(opts.simple ? new THREE.MeshLambertMaterial({ map: deckTex, color: 0xc8ccd6 }) : new THREE.MeshStandardMaterial({ map: deckTex, bumpMap: opts.lite ? null : bumpTex, bumpScale: 1.2, metalness: 0.3, roughness: 0.5, envMapIntensity: 0.8 }), deckLen, 'vMapUv.x', (f) => f
     // Near the ship the road smears into streaks; further ahead it stays sharp.
@@ -273,7 +275,9 @@ export function buildTrackMesh(td, opts) {
   // ---------- structure: supports, gantries, signs ----------
   const metal = [], glow = [];
   const inTwist = (i) => td.feat.twists.some((t) => i * td.ds > t.s0 - 20 && i * td.ds < t.s1 + 20);
+  const nearGap = (i, before, after) => td.feat.jumps.some((j) => i > j.i0 - before && i < j.i1 + after);
   for (let i = 8; i < n; i += 15) {
+    if (nearGap(i, 13, 2)) continue;
     frameM(td, i, _m);
     if (i > b0 - 2 && i < b1 + 2) {
       box(metal, _m, hw[i] * 2 + 2.4, 0.28, 0.28, 0, -0.5, 0); box(metal, _m, 0.28, 0.28, 44, -hw[i] * 0.5, -0.5, 0); box(metal, _m, 0.28, 0.28, 44, hw[i] * 0.5, -0.5, 0);
@@ -294,7 +298,7 @@ export function buildTrackMesh(td, opts) {
     box(glow, _m, w * 2 - 2.4, 0.16, 0.3, 0, H - 0.48, 0, WHITE);
     box(glow, _m, 0.2, H - 2.4, 0.22, -w + 0.45, H / 2, 0, RED); box(glow, _m, 0.2, H - 2.4, 0.22, w - 0.45, H / 2, 0, BLUE);
   };
-  for (let i = 30; i < n - 12; i += inTwist(i) ? 14 : 60) arch(i, 9.5, inTwist(i));
+  for (let i = 30; i < n - 12; i += inTwist(i) ? 14 : 60) if (!nearGap(i, 6, 90)) arch(i, 9.5, inTwist(i));
   // Start and finish gantry with a banner.
   frameM(td, 0, _m);
   { const w = hw[0] + 2.2;
@@ -314,6 +318,69 @@ export function buildTrackMesh(td, opts) {
   checker.repeat.set(14, 1); checker.anisotropy = aniso;
   add(strip(td, -1, 1, (i, o) => { o[0] = -hw[i] + 1.2; o[1] = 0.035; o[2] = hw[i] - 1.2; o[3] = 0.035; }, 0, 1.5),
     new THREE.MeshBasicMaterial({ map: checker, color: new THREE.Color().setRGB(1.1, 1.1, 1.1), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+
+  // ---------- jumps: glowing ramp, torn road ends, loose pieces and light hoops to fly through ----------
+  const signPanel = (i, text, sub) => {
+    const tex = canvasTex(1024, 160, (g, w, h) => {
+      g.fillStyle = '#05070d'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#ffb627';
+      for (const x0 of [0, w - 190]) for (let k = 0; k < 4; k++) { const x = x0 + 8 + k * 48; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 44, 0); g.lineTo(x + 66, 0); g.lineTo(x + 22, h); g.fill(); }
+      g.fillStyle = '#05070d'; g.fillRect(200, 0, w - 400, h);
+      g.fillStyle = '#ffd24a'; g.font = '800 104px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 6, w - 420);
+    });
+    tex.anisotropy = aniso;
+    i = ((i % n) + n) % n;
+    frameM(td, i, _m);
+    const w = hw[i] + 1.75;
+    box(metal, _m, 0.9, 12.7, 0.9, -w, 4.6, 0); box(metal, _m, 0.9, 12.7, 0.9, w, 4.6, 0); box(metal, _m, w * 2 + 0.9, 0.7, 1.1, 0, 11, 0); box(metal, _m, w * 2 + 0.9, 0.5, 0.9, 0, 7.1, 0);
+    const g = new THREE.PlaneGeometry(w * 2 - 0.6, 3.4); g.translate(0, 9.1, 0.3); g.applyMatrix4(_m);
+    add(g, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color().setRGB(1.9, 1.9, 1.9), side: THREE.DoubleSide }));
+  };
+  const rampTex = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(0, h * 0.7); g.lineTo(w / 2, h * 0.15); g.lineTo(w, h * 0.7); g.lineTo(w, h * 0.92); g.lineTo(w / 2, h * 0.37); g.lineTo(0, h * 0.92); g.fill();
+  });
+  const rampMat = additive([2.6, 1.15, 0.12], rampTex, 0.9);
+  const hoopMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.4, 1.5, 3.2), fog: false });
+  const junk = [];
+  const jr = rng(909), je = new THREE.Euler(), jq = new THREE.Quaternion(), jv = new THREE.Vector3(), js = new THREE.Vector3(1, 1, 1), jm = new THREE.Matrix4();
+  for (const j of td.feat.jumps) {
+    signPanel(j.i0 - 38, 'JUMP');
+    const ramp = strip(td, j.i0 - 13, j.i0, (i, o) => { o[0] = -hw[i] + 1; o[1] = 0.06; o[2] = hw[i] - 1; o[3] = 0.06; }, 0, 2.5);
+    { const uv = ramp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * 3); }
+    add(ramp, rampMat, 2);
+    for (const [i, face, up] of [[j.i0, -1, td.lift[j.i0]], [j.i1, 1, 0]]) {
+      // The torn end of the road: a dark cut face, bent girders sticking out, and a hot broken edge.
+      frameM(td, i, _m);
+      const w = hw[i];
+      box(metal, _m, w * 2 + 4, 1.6, 0.5, 0, up - 0.88, -face * -0.1);
+      box(glow, _m, w * 2, 0.12, 0.16, 0, up + 0.02, 0, face < 0 ? AMBER : CYAN);
+      box(glow, _m, w * 2 + 3, 0.18, 0.2, 0, up - 0.9, face * 0.3, HOT);
+      for (let k = 0; k < 17; k++) {
+        const len = 1.5 + jr() * 6.5, x = (k / 16 * 2 - 1) * (w + 1) + (jr() - 0.5), g = new THREE.BoxGeometry(0.18 + jr() * 0.9, 0.12 + jr() * 0.3, len);
+        g.rotateX((jr() - 0.6) * 0.5 * -face); g.rotateY((jr() - 0.5) * 0.5); g.translate(x, up - 0.4 - jr() * 1.2, face * len * 0.45); g.applyMatrix4(_m); metal.push(g);
+      }
+    }
+    // Pieces of road hanging in the gap, all well below the flight path.
+    for (let k = 0; k < 34; k++) {
+      const i = j.i0 + 1 + Math.floor(jr() * (j.i1 - j.i0 - 1)), big = k < 12;
+      frameM(td, i % n, _m);
+      const g = new THREE.BoxGeometry(big ? 3 + jr() * 6 : 0.5 + jr() * 1.8, big ? 0.7 : 0.3 + jr() * 0.6, big ? 3 + jr() * 7 : 0.5 + jr() * 2.4);
+      jq.setFromEuler(je.set((jr() - 0.5) * 2.4, jr() * 6, (jr() - 0.5) * 2.4));
+      jm.compose(jv.set((jr() * 2 - 1) * (hw[i % n] + 5), -4.5 - jr() * 15, (jr() - 0.5) * 3), jq, js);
+      g.applyMatrix4(jm); g.applyMatrix4(_m); junk.push(g);
+      if (big && k % 3 === 0) { const e = new THREE.BoxGeometry(2.4, 0.14, 0.14); e.applyMatrix4(jm); e.translate(0, 0.4, 0); e.applyMatrix4(_m); glow.push(paint(e, HOT)); }
+    }
+    // Hoops along the arc a ship flies at racing speed.
+    for (const f of [0.24, 0.5, 0.76]) {
+      const t = f * j.dur, i = (j.i0 + Math.round((t * 138) / td.ds)) % n;
+      frameM(td, i, _m);
+      const y = td.lift[j.i0] + j.up * t - 0.5 * j.g * t * t + 1;
+      const g = new THREE.TorusGeometry(13, 0.22, 8, 56); g.translate(0, y, 0); g.applyMatrix4(_m); add(g, hoopMat);
+    }
+  }
+  if (junk.length) add(mergeGeometries(junk), sunlitNone(deckTex));
+  if (td.feat.plunge) signPanel(idxOf(td.feat.plunge.s0) - 40, 'HOLD ON');
 
   // Checkpoint gates with a see-through light curtain.
   const scanTex = canvasTex(8, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#777' : '#fff'; g.fillRect(0, y, w, 3); } });
@@ -462,6 +529,7 @@ export function buildTrackMesh(td, opts) {
   function tick(time, simTime, sf = 0) {
     speed.value = Math.max(0, Math.min(0.88, (sf - 0.15) * 1.25)); deckMat.bumpScale = 1.2 - speed.value;
     chevTex.offset.y = -((time * 1.4) % 1);
+    rampTex.offset.y = -((time * 1.6) % 1);
     barTex.offset.y = (time * 0.7) % 1;
     const pulse = 0.75 + 0.25 * Math.sin(time * 5);
     rechMat.opacity = 0.5 + 0.25 * pulse;

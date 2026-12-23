@@ -76,6 +76,20 @@ for (const style of ['beginner', 'careful']) {
   if (!p.finished) fail++;
 }
 
+// Jumps: with the gas on every speed clears the gap; rolling off the ramp slowly falls in and is put back on the far side.
+for (const j of td.feat.jumps) for (const [name, v, gas] of [['slow, gas on', 20, true], ['full boost', 190, true], ['no gas', 30, false]]) {
+  const sim = new Sim(td);
+  sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 });
+  sim.running = true;
+  const p = sim.player, seen = [];
+  p.lapDone = 0; p.cpNext = 9; p.s = p.dist = j.s0 - (gas ? 80 : 15); p.v = v;
+  const key = { steer: 0, gas, brake: false, boost: v > 150, drift: false, reset: false, dash: 0 };
+  for (let i = 0; i < 260; i++) { sim.step(1 / 60, key); for (const e of sim.events) seen.push(e.type); sim.events.length = 0; }
+  const good = gas ? seen.includes('land') && !seen.includes('fall') : seen.includes('fall') && seen.includes('reset') && p.s > j.s1;
+  console.log(`jump at ${j.s0.toFixed(0)} m, ${name}: ${good ? 'ok' : 'WRONG'} (${seen.filter((x) => /jump|land|fall|reset/.test(x)).join(', ')})`);
+  if (!good) fail++;
+}
+
 // Barrel roll: one press hops the ship about 7 metres sideways, and a second press straight after is ignored.
 {
   const sim = new Sim(td);

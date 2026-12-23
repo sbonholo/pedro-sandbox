@@ -3,7 +3,7 @@ import { fmtTime, ordinal } from '../core/util.js';
 import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
 import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
-import { boardKey } from '../core/board.js';
+import { boardKey, trackKey } from '../core/board.js';
 
 export const LAP_CHOICES = [1, 3, 5, 10];
 const lapsLabel = (n) => n + (n === 1 ? ' LAP' : ' LAPS');
@@ -130,7 +130,7 @@ export class Hud {
   showMenu(save) {
     $('menu').hidden = false; $('hud').hidden = true;
     const s = save.settings, r = save.records, t = findTrack(s.track) || TRACKS[0];
-    const race = r.boards[boardKey(s.track, 'race', s.difficulty, s.laps)], lap = r.lap[s.track];
+    const race = r.boards[boardKey(s.track, 'race', s.difficulty, s.laps)], lap = r.lap[trackKey(s.track)];
     const parts = [];
     if (lap) parts.push(`Best lap <b>${fmtTime(lap)}</b>`);
     if (race) parts.push(`Best race <b>${fmtTime(race[0].t)}</b>`);
@@ -196,7 +196,7 @@ export class Hud {
       return el;
     };
     const local = b.kind === 'lap'
-      ? (this.save.records.lap[b.track] ? [{ t: this.save.records.lap[b.track], at: '' }] : [])
+      ? (this.save.records.lap[trackKey(b.track)] ? [{ t: this.save.records.lap[trackKey(b.track)], at: '' }] : [])
       : this.save.records.boards[key] || [];
     if (B.shared) {
       const top = B.top(key, 10);

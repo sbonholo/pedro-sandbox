@@ -223,7 +223,9 @@ export class Ship {
   }
 
   // power 0..1 = throttle, boost 0..1 = turbo. hover = height above the road.
-  setFx(power, boost, time, hover) {
+  setFx(power, boost, time, hover, road = true) {
+    this.shadow.visible = this.pool.visible = road;
+    this.shadow.material.opacity = 0.6 / (1 + Math.max(0, hover - 1) * 0.25);
     const p = 0.25 + 0.6 * power + boost * 0.5;
     this.flameMat.uniforms.uPower.value = p;
     this.flameMat.uniforms.uTime.value = time;

@@ -4,7 +4,12 @@
 // Everyone reads all of them; each player writes only their own (rules declared at publish).
 // Outside the Artifact viewer, or when the store is not available, the game keeps working with this device's times only.
 
-export const boardKey = (track, kind, level, laps) =>
+import { TRACKS } from '../track/tracks.js';
+
+// When a built-in track changes shape its old times no longer compare, so it gets a new name for records only.
+export const trackKey = (id) => { const t = TRACKS.find((x) => x.id === id); return t && t.rev ? id + t.rev : id; };
+export const boardKey = (id, kind, level, laps) => { const track = trackKey(id); return keyOf(track, kind, level, laps); };
+const keyOf = (track, kind, level, laps) =>
   kind === 'lap' ? `${track}_lap` : kind === 'trial' ? `${track}_trial_${laps}` : `${track}_race_${level}_${laps}`;
 
 const okTime = (t) => typeof t === 'number' && isFinite(t) && t > 5 && t < 36000;
