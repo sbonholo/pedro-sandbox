@@ -6,6 +6,8 @@ Play: https://claude.ai/artifact/QCFmruxdozSaHUztZ2c8P8
 
 ## How to play
 
+The first run is a 3-step tutorial (steer, jump, dodge a red ring). HOW TO PLAY has a button to play it again.
+
 | | Phone or tablet | Computer |
 |---|---|---|
 | Steer | Drag left or right, or hold one side of the screen | A / D or the arrow keys |
@@ -51,6 +53,9 @@ When publishing, the page needs these capabilities:
 src/body.html          HUD, menus and overlays
 src/style.css          all the styles
 src/boot.js            error toast and start-up watchdog
+src/js/05-tutorial-kit.js  draws the tutorial bubble
+src/js/85-tutorial.js  the 3 steps of the first run
+tutorial.test.mjs      a robot plays the tutorial (runner: scripts/tutorial-test/run.mjs in the formigo repo)
 src/js/00-core.js      numbers to tune: universes, guardians, speeds, prices, suits, locker, skills, awards. Also the save
 src/js/10-gfx.js       renderer, graphics levels, bloom, speed blur, skies with far scenery, planets, rock and stone detail
 src/js/20-track.js     the glass tube, energy flow inside it, rings, streaks, dust, vortex

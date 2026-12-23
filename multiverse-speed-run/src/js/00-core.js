@@ -341,6 +341,7 @@ function loadSave() {
   }
   return d;
 }
+const HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();
 let S = loadSave();
 function saveNow() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage is blocked: progress lasts until the page closes */ } }
 let saveTimer = 0;

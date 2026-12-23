@@ -80,7 +80,7 @@ function celeNext() {
 
 /* ---------- screens ---------- */
 const SCREENS = ['menu', 'shop', 'skins', 'goals', 'ranks', 'race', 'settings', 'how', 'pause', 'results'];
-const ui = { screen: null, returnTo: 'menu', tutStage: 0, tab: { shop: 'up', skins: 'suit', goals: 'daily', ranks: 'mph' } };
+const ui = { screen: null, returnTo: 'menu', tab: { shop: 'up', skins: 'suit', goals: 'daily', ranks: 'mph' } };
 function showScreen(id) {
   ui.screen = id;
   for (const s of SCREENS) $(s).classList.toggle('on', s === id);
@@ -117,13 +117,8 @@ function uiStartRun() {
   el.raceHud.hidden = !race; el.nextBox.hidden = race; el.blitz.hidden = race;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (race) return;
-  if (!S.tut) { ui.tutStage = 1; showHint(IS_TOUCH ? 'Drag left or right to dodge' : 'Tap A / D or the arrow keys to dodge', 0); }
-  else if (viewPortrait && S.runs <= 3) showHint('Tip: turn your phone sideways for a wider view', 4000);
-}
-function markSteered() {
-  if (ui.tutStage !== 1) return;
-  ui.tutStage = 2; S.tut = true; saveSoon();
-  showHint('Red rings show where things will land. Move away!', 5200);
+  startLearning();
+  if (!learning() && viewPortrait && S.runs <= 3) showHint('Tip: turn your phone sideways for a wider view', 4000);
 }
 function toMenu() {
   G.state = 'menu'; G.resultFlags = null; G.mode = 'run'; G.secret = null; G.cine = 0; G.blitzT = 0;
@@ -422,13 +417,13 @@ const dragSens = () => (THETA_MAX * 2) / (Math.min(window.innerWidth, 720) * 0.5
 function pollHold() {
   const now = performance.now();
   input.left = kl; input.right = kr;
-  if (input.pid !== -1 && !input.moved && now - input.startT > 140) { input.hold = input.side; markSteered(); }
+  if (input.pid !== -1 && !input.moved && now - input.startT > 140) { input.hold = input.side; }
 }
 window.addEventListener('keydown', (e) => {
   const tag = e.target && e.target.tagName, run = G.state === 'running';
   switch (e.code) {
-    case 'ArrowLeft': case 'KeyA': kl = true; if (run) markSteered(); if (run) e.preventDefault(); break;
-    case 'ArrowRight': case 'KeyD': kr = true; if (run) markSteered(); if (run) e.preventDefault(); break;
+    case 'ArrowLeft': case 'KeyA': kl = true; if (run) e.preventDefault(); break;
+    case 'ArrowRight': case 'KeyD': kr = true; if (run) e.preventDefault(); break;
     case 'ArrowUp': case 'KeyW': if (run) { if (!e.repeat) requestJump(); e.preventDefault(); } break;
     case 'ShiftLeft': case 'ShiftRight': case 'KeyE': case 'KeyF': if (run && !e.repeat) requestBlitz(); break;
     case 'Escape': case 'KeyP':
@@ -465,7 +460,7 @@ canvas.addEventListener('pointermove', (e) => {
   const dx = e.clientX - input.lastX, tx = e.clientX - input.startX, ty = e.clientY - input.startY; input.lastX = e.clientX;
   if (!input.jumped && ty < -34 && Math.abs(ty) > Math.abs(tx) * 1.3) { input.jumped = true; input.hold = 0; requestJump(); }   // swipe up
   if (!input.moved && Math.abs(tx) > 8) { input.moved = true; input.hold = 0; }
-  if (input.moved && !input.jumped) { input.drag += dx * dragSens(); markSteered(); }
+  if (input.moved && !input.jumped) { input.drag += dx * dragSens(); }
 });
 const endPointer = (e) => { if (e.pointerId === input.pid) { input.pid = -1; input.hold = 0; } };
 canvas.addEventListener('pointerup', endPointer);

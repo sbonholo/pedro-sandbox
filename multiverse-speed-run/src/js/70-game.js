@@ -220,7 +220,7 @@ function spawnWave() {
   let wait = interval * rnd(0.85, 1.2);
   const dT = G.d + G.wspeed * lead + 6, cur = nearestLane(G.theta);
   const kinds = u.obs || [], early = G.stage === 0 && G.runTime < 12 && !G.secret;
-  const kind = kinds.length && !early && Math.random() < clamp(0.24 + df * 0.36, 0, 0.6) ? kinds[rndi(0, kinds.length - 1)] : 'fall';
+  const kind = kinds.length && !early && !learning() && Math.random() < clamp(0.24 + df * 0.36, 0, 0.6) ? kinds[rndi(0, kinds.length - 1)] : 'fall';
   if (kind === 'bar' || kind === 'ring') {
     // a jump obstacle crosses every lane, so it gets extra room before and after
     const extra = interval < 1.0 ? 0.35 : 0, dJ = dT + G.wspeed * extra;
@@ -329,7 +329,7 @@ function stepDangers(dt, adv) {
       }
     }
     if (h.active && !h.passDone && dd < -(zone + 0.2)) {
-      h.passDone = true;
+      h.passDone = true; if (!h.hitDone) dodged++;
       if (!h.hitDone && h.landed && Math.abs(h.th - G.theta) * R < h.r + 1.45) nearMiss();
     }
     if (h.active && dd < -16) killHazard(h);
@@ -383,6 +383,7 @@ function update(dt) {
   G.runTime += dt; G.noHitT += dt;
   const boss = G.boss, blitz = G.blitzT > 0;
   let cap = capEff();
+  if (learning()) { cap = Math.min(cap, thrOf(G.stage) * 0.6); if (learnStep() < 3 && !G.tear) G.grace = Math.max(G.grace, 0.3); }   // first steps: no hazards yet, no barrier
   if (boss) cap = Math.min(cap, thrOf(G.stage) * 0.999);                              // the guardian holds the barrier shut
   const acc = accelOf(S.up.acc) * (1 + 0.1 * skillLv('slip')) * (G.overdrive > 0 ? 2 : 1) * (blitz ? 3 : 1);
   if (G.mph < cap) G.mph = Math.min(cap, G.mph + (acc * G.mph * (1 - G.mph / cap) + 2) * dt);
