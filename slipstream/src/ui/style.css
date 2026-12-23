@@ -249,7 +249,7 @@ body.has-mirror .hud-tc { top: calc(var(--gt) + min(300px, 34vw) / 3.2 + 6px); }
 .t-right .small { width: clamp(60px, 10vw, 80px); height: 52px; font-size: 13px; }
 .t-right .small[data-ctl=hand] { right: calc(var(--gr) + clamp(80px, 13.5vw, 108px)); bottom: calc(var(--gb) + clamp(80px, 13vw, 104px)); border-color: rgba(255, 194, 61, .5); }
 .t-right .small[data-ctl=kick] { right: var(--gr); bottom: calc(var(--gb) + clamp(122px, 21.5vw, 164px)); }
-body.touch .keys { display: none; }
+body.touch .keys, body.learn .keys { display: none; }
 body.touch .speedo { right: 50%; transform: translateX(50%) scale(.78); transform-origin: bottom center; bottom: calc(var(--gb) - 10px); }
 @media (max-width: 720px) and (orientation: portrait) {
   .hud-tc { top: calc(var(--gt) + 92px); }

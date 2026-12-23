@@ -36,6 +36,8 @@ src/core/audio.js          Web Audio: engine layers, turbo, blow-off, crackle, s
 src/core/input.js          keyboard, touch buttons, gamepad
 src/core/save.js           settings, car, records in localStorage (guarded)
 src/ui/ui.js, style.css    menus, sheets, garage panel, HUD, feed, results; src/index.html is the page template
+src/ui/tutorial.js         the 3-step first drive (steps, when each is done); draws with src/core/tutorial-kit.js
+tutorial.test.mjs          a robot plays that tutorial (runner: scripts/tutorial-test/run.mjs in the formigo repo)
 ```
 
 ## Physics in one paragraph

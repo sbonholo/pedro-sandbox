@@ -19,6 +19,7 @@ import { Audio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, save, record } from './core/save.js';
 import { UI, $ } from './ui/ui.js';
+import { initTutorial, startTutorial } from './ui/tutorial.js';
 import { clamp, lerp, wrapAngle, damp } from './core/util.js';
 
 const QN = ['low', 'medium', 'high', 'ultra'];
@@ -33,6 +34,8 @@ class Game {
     this.audio = new Audio();
     this.input = new Input();
     this.ui = new UI(this);
+    this.slideT = 0; // seconds spent sliding this run (the tutorial reads it)
+    initTutorial(this.audio);
     this.state = 'boot';
     this.time = 0;
     this.acc = 0;
@@ -274,6 +277,7 @@ class Game {
       case 'pause': this.pause(); break;
       case 'resume': this.resume(); break;
       case 'restart': this.startRace(); break;
+      case 'learn': if (this.state === 'paused') this.finishRun(false); this.startRace(true); break;
       case 'camera': this.cycleCamera(); break;
       case 'to-garage': this.finishRun(false); this.enterGarage(); break;
       case 'quit': this.finishRun(false); this.toMenu(); break;
@@ -337,7 +341,7 @@ class Game {
   }
 
   // ------------------------------------------------------------------ race flow
-  async startRace() {
+  async startRace(learn = false) {
     this.audio.init();
     this.hideAll();
     if (this.track.def.id !== this.save.track) { this.fade(true); await this.loadTrack(this.save.track); }
@@ -377,6 +381,8 @@ class Game {
     this.acc = 0;
     this.fade(false);
     this.audio.event('start');
+    this.slideT = 0;
+    startTutorial(this, learn);
   }
 
   pause() {
@@ -569,6 +575,7 @@ class Game {
       ctl = this.session && this.session.done ? { throttle: 0, brake: 0.4, steer: 0 } : inp;
     } else return;
     c.step(ctl, this.track);
+    if (this.state === 'race' && c.u > 0 && c.kmh > 25 && Math.abs(c.beta) > 0.21) this.slideT += DT;
     // car events -> sound
     for (const e of c.events) {
       if (e === 'shift') { this.audio.event('shift'); if (c.throttle > 0.7 && Math.random() < 0.5) this.flames.pop(false); }

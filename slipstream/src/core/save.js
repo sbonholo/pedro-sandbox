@@ -13,6 +13,9 @@ export const DEFAULTS = {
   seenHelp: false,
 };
 
+/** True when this browser already holds a save. */
+export function hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+
 export function load() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
