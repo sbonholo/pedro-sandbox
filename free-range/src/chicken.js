@@ -48,12 +48,8 @@ function feather(b,pos,dir,nor,len,wid,lift,curve,col,bone){
  const at=(r,s)=>pos.clone().addScaledVector(dir,len*r).addScaledVector(side,s*wid*.5).addScaledVector(nor,.006+lift*len*r-curve*len*r*r-Math.abs(s)*wid*.12);
  const nn=(r,s)=>nor.clone().addScaledVector(dir,.35*r-.1).addScaledVector(side,s*.45).normalize();
  const q=(r,s,e)=>b.v(at(r,s),nn(r,s),col(r,e),bone,[.47+s*.45,1-r]);
- const o=q(0,0,0),a=q(.4,-.88,1),m=q(.42,0,0),c=q(.4,.88,1),d=q(.78,-.84,1),e=q(.8,0,0),f=q(.78,.84,1),tl=q(.96,-.46,1),t=q(1.03,0,1),tr=q(.96,.46,1);
- b.i.push(o,m,a,o,c,m,a,m,d,m,e,d,m,c,e,c,f,e,d,e,tl,e,t,tl,e,tr,t,e,f,tr)}
-// a long curved plume with a spine, for a rooster's tail
-function plume(b,pts,w,col,bone){const n=pts.length,id=[];for(let k=0;k<n;k++){const p=pts[k],a=pts[Math.max(0,k-1)],c=pts[Math.min(n-1,k+1)],t=c.clone().sub(a).normalize(),up=V(0,t.z,-t.y).normalize(),s=k/(n-1),ww=w*Math.sin(Math.min(1,s*2.2+.18)*1.5708)*(1-s**3*.9),sx=Math.sign(p.x)||1;
-  id.push([b.v(p.clone().addScaledVector(up,ww),V(sx,.25,0).normalize(),col(s,1),bone,[.04,1-s]),b.v(p.clone().add(V(sx*ww*.28,0,0)),V(sx,0,0),col(s,0),bone,[.47,1-s]),b.v(p.clone().addScaledVector(up,-ww),V(sx,-.25,0).normalize(),col(s,1),bone,[.9,1-s])])}
- for(let k=0;k<n-1;k++){const A=id[k],B=id[k+1];b.i.push(A[0],B[0],A[1],A[1],B[0],B[1],A[1],B[1],A[2],A[2],B[1],B[2])}}
+ const o=q(0,0,0),a=q(.42,-.9,1),m=q(.42,0,0),c=q(.42,.9,1),d=q(.8,-.78,1),e=q(.8,0,0),f=q(.8,.78,1),t=q(1,0,1);
+ b.i.push(o,m,a,o,c,m,a,m,d,m,e,d,m,c,e,c,f,e,d,e,t,e,f,t)}
 
 const HEN=[[-.45,.70,.012,.012,0],[-.40,.675,.06,.065,0],[-.31,.625,.135,.14,0],[-.17,.565,.2,.2,0],[0,.535,.232,.232,0],[.14,.55,.222,.225,0],[.25,.61,.172,.185,.1],[.315,.695,.118,.13,.6],[.345,.785,.083,.092,1.2],[.36,.865,.063,.069,2],[.378,.93,.056,.062,2.7],[.408,.972,.05,.052,3],[.448,.972,.03,.03,3],[.468,.965,.006,.006,3]]
 const COCK=[[-.45,.78,.012,.012,0],[-.40,.745,.06,.065,0],[-.31,.68,.13,.14,0],[-.17,.61,.19,.19,0],[0,.585,.222,.218,0],[.14,.61,.216,.222,0],[.24,.69,.17,.185,.1],[.295,.79,.13,.14,.6],[.32,.895,.1,.105,1.2],[.335,.985,.074,.08,2],[.355,1.055,.06,.066,2.7],[.388,1.1,.053,.055,3],[.43,1.1,.032,.032,3],[.45,1.093,.006,.006,3]]
@@ -72,7 +68,7 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  const base=C(B.base),tip=C(B.tip),neck=C(B.neck),tail=C(cock?(['leghorn','sunrise','lav','splash','night'].includes(breed)?B.tail:'#0d1f1c'):B.tail),prim=C(B.prim),red=C(B.dk?'#17121a':'#b3140f'),skin=C(B.dk?'#1d161f':'#c22a1c'),dark=C('#141416');
  const yel=C(B.dk?'#17151a':breed=='laced'?'#e8c24a':breed=='splash'||breed=='lav'?'#8f98a3':'#f0cf58'),cb=C(breed=='black'||B.dk?'#2a2628':'#e6c15a'),lc2=breed=='laced'||breed=='golden';
  const col=(reg,t=0)=>{const j=.86+rnd()*.24,k=rnd();return(r,e)=>{let c;
-  if(chick)c=C(B.dk?'#15131a':breed=='black'||breed=='barred'||breed=='choc'?'#3a352c':breed=='red'||breed=='golden'||breed=='mille'?'#c98436':breed=='lav'||breed=='splash'?'#b9bcc9':'#ffc832').lerp(C(B.dk?'#2b2a38':'#ffe27a'),r*.5);
+  if(chick)c=C(B.dk?'#15131a':breed=='black'||breed=='barred'||breed=='choc'?'#3a352c':breed=='red'||breed=='golden'||breed=='mille'?'#c98436':breed=='lav'||breed=='splash'?'#b9bcc9':'#f1c94a').lerp(C(B.dk?'#2b2a38':'#fff0a8'),r*.45);
   else if(reg=='tail')c=tail.clone().lerp(C(cock?(breed=='sunrise'?'#ffcf3a':B.dk?'#1b3f5e':'#1f5a48'):'#ffffff'),cock?r*.55*k:.05);
   else if(reg=='neck')c=neck.clone().multiplyScalar(.55+.5*r);
   else if(reg=='prim')c=prim.clone().multiplyScalar(.75+.35*r);
@@ -85,7 +81,7 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  // body skin under the feathers
  const rows=detail?30:far?13:18,seg=detail?16:far?8:10,ids=[],cc=col('body');
  for(let k=0;k<=rows;k++){const t=k/rows,r=[];for(let j=0;j<=seg;j++){const q=j/seg*Math.PI*2,s=sf(t,q),w=cs(t,4);let c=w>.5?neck.clone().multiplyScalar(.7):base.clone().lerp(tip,.4).multiplyScalar(.7);
-   if(chick)c=C(B.dk?'#1a1820':breed=='lav'||breed=='splash'?'#b9bcc9':breed=='red'||breed=='golden'||breed=='mille'?'#d99a3e':breed=='black'||breed=='barred'||breed=='choc'?'#4a4338':'#ffc832');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
+   if(chick)c=C(B.dk?'#1a1820':breed=='lav'||breed=='splash'?'#b9bcc9':'#eec24a');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
  for(let k=0;k<rows;k++)for(let j=0;j<seg;j++){const a=ids[k],c=ids[k+1];b.i.push(a[j],c[j],a[j+1],a[j+1],c[j],c[j+1])}
  // body feathers, overlapping from head back to tail
  const step=detail?.036:far?.15:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
@@ -105,9 +101,9 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  // tail
  if(!chick){const n=detail?14:8;for(let k=0;k<n;k++){const f=(k/(n-1)-.5)*2,sd=Math.sign(f)||1,a=Math.abs(f),up=cock?1.05-a*.75:.95-a*.62;
    feather(b,V(sd*a*.035,R.tail.y+.02-a*.03,R.tail.z+.02),V(sd*(.08+a*.24),up,-1),V(sd,.18+(1-a)*.2,.1).normalize(),cock?.32:.27+(1-a)*.05,.085,.0,.02,col('tail'),[6])}
-  if(cock){const sc=C(breed=='leghorn'?'#f4efe4':breed=='sunrise'?'#e08a18':breed=='lav'||breed=='splash'?'#8b93a8':B.bar?'#777b84':'#0c211d'),gl=C(breed=='leghorn'?'#ffffff':breed=='sunrise'?'#ffd24a':breed=='lav'||breed=='splash'?'#c5cbe0':B.bar?'#c9cbd0':'#2f8c72'),nn=detail?16:8;
-   for(let k=0;k<nn;k++){const sd=k%2?1:-1,q=Math.floor(k/2),L=(.66-q*.052)*(1-rnd()*.08),lift=.6+rnd()*.14,pts=[],j=.8+rnd()*.35;for(let m=0;m<=(detail?9:5);m++){const s=m/(detail?9:5);pts.push(V(sd*(.016+q*.013+s*.05+s*s*q*.012),R.tail.y+.03-q*.022+Math.sin(s*2.55)*L*lift,R.tail.z-.01-s*L*.86))}
-    plume(b,pts,.03-q*.0015,(s,e)=>sc.clone().lerp(gl,(e?.15:.55)*j*(.3+.7*Math.sin(s*3.14))),[6])}}}
+  if(cock)for(let k=0;k<(detail?12:6);k++){const sd=k%2?1:-1,q=Math.floor(k/2),L=.62-q*.055,pts=[],c=C(breed=='leghorn'?'#f4efe4':breed=='sunrise'?'#e08a18':breed=='lav'||breed=='splash'?'#8b93a8':B.bar?'#777b84':'#0f2b26');
+    for(let m=0;m<=7;m++){const s=m/7;pts.push([V(sd*(.02+q*.012+s*.05),R.tail.y+.03-q*.02+Math.sin(s*2.5)*L*.62,R.tail.z-.01-s*L*.85),.004+.013*(1-s*.6),.036*Math.sin(Math.min(1,s*2+.25)*1.57)*(1-s*s*.85)])}
+    tube(b,pts,(s)=>c.clone().lerp(C('#2f8068'),s*.5*(breed=='leghorn'||B.bar?0:1)),[6],6)}}
  // head
  const hx=S[N-2],hy=hx[1],hz=hx[0],H=[3];const bs=chick?1.05:1;
  tube(b,[[V(0,hy+.004,hz+.02),.024*bs,.022*bs],[V(0,hy+.003,hz+.05),.018,.019],[V(0,hy-.006,hz+.08),.009,.012],[V(0,hy-.02,hz+.098),.001,.002]],q=>cb.clone().multiplyScalar(.8+.3*q),H,8);
@@ -126,7 +122,7 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  // legs
  for(const sd of[1,-1]){const x=sd*R.hipX,th=sd>0?7:10,hk=R.hock,an=R.ankle,h=R.hip;
   const pts=[[V(x*.95,h.y+.07,.02),chick?.05:.07,.095],[V(x,h.y-.02,-.01),chick?.045:.068,.088],[V(x,lerp(h.y,hk.y,.62),-.06),.042,.052],[V(x,hk.y+.015,hk.z+.008),.017,.019]];
-  tube(b,pts,chick?C(B.dk?'#1a1820':'#f2b830'):base.clone().multiplyScalar(.8),[th],10);
+  tube(b,pts,base.clone().multiplyScalar(chick?1.5:.8),[th],10);
   yield;const fr=detail?7:far?0:3;for(let a=0;a<fr;a++)for(let j=0;j<8;j++){const f=a/fr*.86,q=(j+(a%2)*.5)/8*6.283,p=pts[0][0].clone().lerp(pts[3][0],f),r=lerp(.07,.02,f)*(chick?.75:1);
     const n=V(Math.cos(q),.1,Math.sin(q)).normalize();feather(b,p.addScaledVector(n,r),V(0,-1,-.3),n,.075*(1-f*.35),.05*(1-f*.4)*(detail?1:1.5),.1,.05,col('fluff'),[th])}
   const lc=q=>yel.clone().multiplyScalar(.82+.18*Math.sin(q*60));const r0=chick?.013:cock?.0155:.0135;
@@ -138,13 +134,12 @@ export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
 let mat;export function chickenMat(){if(mat)return mat;const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);
  for(let i=0;i<150;i++){const y=i/150*150-10;for(const s of[-1,1]){x.strokeStyle=`rgba(0,0,0,${.05+Math.random()*.2})`;x.lineWidth=1;x.beginPath();x.moveTo(60,y);x.lineTo(60+s*58,y-24);x.stroke()}}
  x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=2.5;x.beginPath();x.moveTo(60,0);x.lineTo(60,128);x.stroke();x.fillStyle='#fff';x.fillRect(120,0,8,128);
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;mat=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.66,metalness:0,side:T.DoubleSide});mat.onBeforeCompile=rim;return mat}
-const rim=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6)*.34*hemisphereLights[0].skyColor;\n#include <opaque_fragment>')};
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return mat=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.68,metalness:0,side:T.DoubleSide})}
 const cache={};export const geoFor=(b,k,d)=>cache[b+k+d]??=fin(buildGen(b,k,d));const bGen=function*(b,k,d){return cache[b+k+d]??=yield* buildGen(b,k,d)};export const warmB=(b,k,d)=>later('b'+b+k+d,()=>bGen(b,k,d))
 const TAU=Math.PI*2,D=(a,b)=>Math.atan2(b.z-a.z,a.y-b.y);
 export class Bird{
  constructor(breed,kind){this.breed=breed;this.kind=kind;const R=this.R=rig(kind),bn=this.b=Array.from({length:16},()=>new T.Bone());
-  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,0),chickenMat().clone());this.mesh.material.onBeforeCompile=rim;{const v=.9+Math.random()*.16;this.mesh.material.color.setRGB(v*(.98+Math.random()*.05),v,v*(.95+Math.random()*.06))}this.teen=1;this.bl=1+Math.random()*4;this.mv=0;this.tr=0;this.wb=0;this.wv=0;this.sd=Math.random()<.5?1:-1;const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
+  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,0),chickenMat().clone());{const v=.9+Math.random()*.16;this.mesh.material.color.setRGB(v*(.98+Math.random()*.05),v,v*(.95+Math.random()*.06))}this.teen=1;this.bl=1+Math.random()*4;this.mv=0;this.tr=0;this.wb=0;this.wv=0;this.sd=Math.random()<.5?1:-1;const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
   put(0,h,this.mesh,O);put(1,R.n1,bn[0],h);put(2,R.n2,bn[1],R.n1);put(3,R.hd,bn[2],R.n2);put(4,R.wing,bn[0],h);put(5,V(-R.wing.x,R.wing.y,R.wing.z),bn[0],h);put(6,R.tail,bn[0],h);put(13,R.lid,bn[3],R.hd);put(14,R.jaw,bn[3],R.hd);put(15,R.comb,bn[3],R.hd);
   for(const[i,s]of[[7,1],[10,-1]]){const x=s*R.hipX,X=p=>V(x,p.y,p.z);put(i,X(h),bn[0],h);put(i+1,X(R.hock),bn[i],X(h));put(i+2,X(R.ankle),bn[i+1],X(R.hock))}
   this.mesh.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(bn));this.mesh.boundingSphere=new T.Sphere(V(0,.5,0),1.1);this.mesh.castShadow=this.mesh.receiveShadow=true;
