@@ -3,7 +3,7 @@ const st = page => page.evaluate(() => { const { G, hazards, LANES, R } = __msr,
 const loop = async (page, n, act) => { for (const a = Date.now(); Date.now() - a < 150000;) { const s = await st(page); if (s.step !== n || s.state !== 'running') break; await act(s); } };
 const side = async (page, t, k, ms = 160) => { if (t.size === 'desktop') return t.key(k < 0 ? 'a' : 'd', ms); const v = page.viewportSize(), x = v.width / 2, y = v.height * .66; await t.drag(x, y, x + k * 90, y, 180); };
 export default {
-  name: 'Multiverse Speed Run', root: 'multiverse-speed-run', url: 'index.html?debug&q=fast', orient: 'both', wait: 120000, settle: 2500,
+  name: 'Multiverse Speed Run', root: 'multiverse-speed-run', url: 'index.html?debug&q=fast', orient: 'both', walkAll: true, wait: 120000, settle: 2500,
   start: async page => { await page.waitForFunction(() => window.__msrBooted, null, { timeout: 120000 }); await page.locator('#btnPlay').click({ force: true }); },
   steps: [
     (page, t) => { let k = 1; return loop(page, 1, async () => { await side(page, t, k = -k); await page.waitForTimeout(200); }); },
