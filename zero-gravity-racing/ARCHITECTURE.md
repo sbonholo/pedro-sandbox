@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.5.1, 21 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.6.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -44,6 +44,19 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.6.0: the new look
+
+Pedro sent a reference picture (a screenshot of another racing game) for the mood: sunny blue space, huge broken rocks, hard sunlight, a fast smeared road, orange and white barriers, a big ship with wide blue jets. The mood was followed; ships, tracks, names and layout are this game's own.
+
+- **Road** (`mesh.js`): ribbed steel with dark channels. `smear()` makes a copy of the road picture blurred along the direction of travel; it fades in near the ship with speed (motion blur for one extra texture lookup). `bakeSun()` works out once per track where rocks shade the road and stores it as a 48-wide picture; `sunlit()` makes road and barriers dim the sun with it. Some of the shade comes from loose rubble that is not drawn. The deck is 12 lanes wide in mesh so it does not ripple in the corkscrew.
+- **Rocks** (`rocks.js`): cut by random planes so they look broken, with a height picture laid on from three sides for pits and cracks.
+- **Ships** (`ship.js`): new hard-edged hulls (`loft()`), big engines, light plates, race numbers, wide jets that partly cover what is behind them so the colour survives a bright road.
+- **Themes**: `edge` (barrier colour), `sunPower`, `giants`, and `sky.mist` are new and optional.
+- **Camera** closer and higher. Rivals right in front of the lens are hidden. Place numbers (`Tags` in `fx.js`) float over ships up to 260 m ahead.
+- **Boost pads are now blue arrows and boost refills are green** (they were orange and blue).
+- **Speed display** moved to the lower right corner, or under the place number on touch screens.
+- **Cost:** Balanced and Fast use cheaper rock, road and barrier materials. Measured in a software renderer at phone size, drawing takes about 10% longer than 0.5.1. Real phones not measured.
 
 ## Version 0.5.1: smoother, sharper, no zoom on phones
 

@@ -9,7 +9,7 @@ export const SUN_DIR = new THREE.Vector3(-0.5, 0.42, -0.76).normalize();
 const SKY_FRAG = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
-uniform vec3 uSun; uniform vec3 uBase0, uBase1, uNebA, uNebB, uFil, uVio, uBand, uSunCol; uniform float uBandK, uSeed;
+uniform vec3 uSun; uniform vec3 uBase0, uBase1, uNebA, uNebB, uFil, uVio, uBand, uSunCol; uniform float uBandK, uSeed, uMist;
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -35,6 +35,13 @@ void main(){
   float band = exp(-pow(dot(d, bn) * 5.0, 2.0));
   col += uBand * band * uBandK * (0.35 + 0.9 * fbm(d * 6.0 + 90.0));
   col *= 1.0 - 0.55 * band * smoothstep(0.5, 0.8, fbm(d * 9.0 + 120.0));
+  // Bright drifting mist with crisp white tufts, for tracks with a sunny blue space.
+  if (uMist > 0.0) {
+    float m1 = fbm(d * 3.4 + o + fbm(d * 5.0 + 9.0) * 1.2), m2 = fbm(d * 15.0 + 31.0 + m1 * 2.0);
+    float tuft = smoothstep(0.5, 0.72, m1) * smoothstep(0.42, 0.72, m2);
+    col = mix(col, col * 1.35 + vec3(0.015, 0.05, 0.1), smoothstep(0.35, 0.7, m1) * uMist);
+    col += vec3(0.42, 0.6, 0.85) * tuft * uMist * 0.6;
+  }
   float sd = max(dot(d, normalize(uSun)), 0.0);
   col += uSunCol * (pow(sd, 1800.0) * 12.0 + pow(sd, 140.0) * 0.16 + pow(sd, 12.0) * 0.025);
   gl_FragColor = vec4(col, 1.0);
@@ -51,7 +58,7 @@ function bakeSky(renderer, size, sky) {
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 },
+      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 }, uMist: { value: sky.mist || 0 },
       ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
         ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
     },
@@ -236,14 +243,15 @@ export function buildSpace(renderer, td, q, theme) {
 
   // ----- asteroids -----
   const rnd = rng(4242);
-  const mat = rockMaterial();
-  mat.color.set(theme.rockTint || 0xffffff);
+  const mat = rockMaterial(q.liteRocks), plainMat = rockMaterial(q.liteRocks, true);
+  mat.color.set(theme.rockTint || 0xffffff); plainMat.color.set(theme.rockTint || 0xffffff);
   const near = (c, pad) => { // closest distance from a point to the track centre line
     let best = 1e12;
     for (let i = 0; i < td.n; i += 3) { const dq = td.pos[i].distanceToSquared(c); if (dq < best) best = dq; }
     return Math.sqrt(best) - pad;
   };
   const giantGeos = [rockGeometry(q.giantDetail, 21), rockGeometry(q.giantDetail, 34), rockGeometry(q.giantDetail, 55)];
+  const casters = []; // rocks big enough to throw a shadow on the road
   const giants = [], tmpV = new THREE.Vector3();
   const c = new THREE.Vector3();
   const place = (i, lat, vert, r) => {
@@ -256,13 +264,13 @@ export function buildSpace(renderer, td, q, theme) {
     mesh.scale.set(r, r * (0.72 + rnd() * 0.28), r * (0.78 + rnd() * 0.22));
     mesh.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
     mesh.userData.r = r; mesh.userData.spin = (rnd() - 0.5) * 0.02;
-    giants.push(mesh); group.add(mesh);
+    giants.push(mesh); group.add(mesh); casters.push({ c: c.clone(), r: r * 0.72 });
     return true;
   };
   // A few placed by hand so the start line and the corkscrew always have rocks looming over them.
   place(45, 30, 122, 74); place(td.n - 60, -150, 40, 96); place(150, -70, -150, 105); place(20, 190, 20, 88);
   let tries = 0;
-  while (giants.length < q.giants && tries++ < 400) {
+  while (giants.length < q.giants * (q.liteRocks ? Math.min(1.25, theme.giants || 1) : theme.giants || 1) && tries++ < 700) {
     const i = Math.floor(rnd() * td.n), r = 55 + Math.pow(rnd(), 1.6) * 210, mode = rnd();
     const hw = td.hw[i];
     if (mode < 0.5) place(i, (rnd() < 0.5 ? -1 : 1) * (hw + r * 0.9 + 18 + rnd() * 110), (rnd() - 0.4) * r * 0.9, r);
@@ -275,14 +283,14 @@ export function buildSpace(renderer, td, q, theme) {
     const geos = [rockGeometry(detail, seed), rockGeometry(detail, seed + 1), rockGeometry(detail, seed + 2)];
     const per = Math.ceil(count / 3);
     geos.forEach((geo) => {
-      const im = new THREE.InstancedMesh(geo, mat, per);
+      const im = new THREE.InstancedMesh(geo, detail > 3 ? mat : plainMat, per);
       let k = 0, guard = 0;
       while (k < per && guard++ < per * 30) {
         const r = pick(c);
         if (r <= 0) continue;
         q4.setFromEuler(e.set(rnd() * 6, rnd() * 6, rnd() * 6));
         m.compose(c, q4, s.set(r, r * (0.7 + rnd() * 0.3), r * (0.8 + rnd() * 0.4)));
-        im.setMatrixAt(k++, m);
+        im.setMatrixAt(k++, m); if (r > 5 && detail > 3) casters.push({ c: c.clone(), r: r * 0.72 });
       }
       im.count = k; im.instanceMatrix.needsUpdate = true;
       im.computeBoundingSphere();
@@ -324,5 +332,5 @@ export function buildSpace(renderer, td, q, theme) {
     }
   }
   let flash = 0;
-  return { group, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+  return { group, casters, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
 }

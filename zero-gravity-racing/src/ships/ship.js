@@ -13,11 +13,13 @@ export const PAINTS = [
   { name: 'Graphite', hex: 0x3a4250 }, { name: 'Sky', hex: 0x38b6e6 },
 ];
 export const ENGINES = [
-  { name: 'Blue', rgb: [0.25, 0.62, 1.0] }, { name: 'Purple', rgb: [0.68, 0.34, 1.0] }, { name: 'Red', rgb: [1.0, 0.24, 0.2] },
+  { name: 'Blue', rgb: [0.12, 0.42, 1.0] }, { name: 'Purple', rgb: [0.68, 0.34, 1.0] }, { name: 'Red', rgb: [1.0, 0.24, 0.2] },
   { name: 'Green', rgb: [0.25, 1.0, 0.5] }, { name: 'White', rgb: [0.85, 0.92, 1.0] },
 ];
 
 const ni = (g) => { const o = g.index ? g.toNonIndexed() : g; if (!o.attributes.uv) o.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o.attributes.position.count * 2), 2)); return o; };
+// Flat parts carry sizes in metres as texture coordinates: scaled down so panel lines keep a sensible size.
+const calm = (g, k = 0.3) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * k + 0.02, u.getY(i) * k + 0.02); return g; };
 const merge = (list) => mergeGeometries(list.map(ni));
 
 function lathe(points, seg, smoothed) {
@@ -29,61 +31,101 @@ function lathe(points, seg, smoothed) {
 }
 function extrude(pts, depth, bevel) {
   const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1])));
-  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, steps: 1 });
+  return calm(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, steps: 1 }));
 }
 
+// A hard-edged hull: eight-sided cross sections joined along the ship. Each section is [z, half width, height, middle y].
+function loft(sections, cut = 0.42) {
+  const ring = ([z, w, h, y]) => [[-w, -h * (1 - cut)], [-w * (1 - cut), -h], [w * (1 - cut), -h], [w, -h * (1 - cut)], [w, h * (1 - cut)], [w * (1 - cut), h], [-w * (1 - cut), h], [-w, h * (1 - cut)]].map((p) => [p[0], p[1] + y, z]);
+  const pos = [], uv = [], rings = sections.map(ring), z0 = sections[0][0];
+  const quad = (a, b, c, d, u0, u1, v0, v1) => { pos.push(...a, ...b, ...c, ...a, ...c, ...d); uv.push(u0, v0, u0, v1, u1, v1, u0, v0, u1, v1, u1, v0); };
+  for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < 8; k++) {
+    const m = (k + 1) % 8;
+    quad(rings[i][k], rings[i + 1][k], rings[i + 1][m], rings[i][m], k / 8, (k + 1) / 8, (sections[i][0] - z0) / 2.4, (sections[i + 1][0] - z0) / 2.4);
+  }
+  for (const [r, flip] of [[rings[0], true], [rings[rings.length - 1], false]]) for (let k = 1; k < 7; k++) {
+    const t = flip ? [r[0], r[k], r[k + 1]] : [r[0], r[k + 1], r[k]];
+    pos.push(...t[0], ...t[1], ...t[2]); uv.push(0.5, 0.5, 0.52, 0.5, 0.5, 0.52);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+  g.computeVertexNormals();
+  return g;
+}
+const NOZ_Z = 2.2, NOZ_R = 0.5;
+
 function shipGeometry(D) {
-  const paint = [], trim = [], glass = [], glow = [];
-  // Fuselage: a flattened teardrop.
-  const body = lathe([[0, -2.1], [0.3, -2.08], [0.52, -1.9], [0.66, -1.2], [0.74, -0.3], [0.7, 0.5], [0.56, 1.3], [0.36, 2.1], [0.16, 2.65], [0, 2.9]], 22, true);
-  body.scale(1.2 * D.bodyW, 0.46, D.len);
-  paint.push(body);
+  const paint = [], trim = [], plate = [], glass = [], glow = [], core = [];
+  const B = D.bodyW, L = D.len;
+  const block = (list, w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); list.push(g); };
+  // Main hull: a long wedge that rises to the cockpit and drops to the engine deck.
+  paint.push(loft([[-3.0 * L, 0.1, 0.05, -0.05], [-2.5 * L, 0.3 * B, 0.12, -0.03], [-1.5 * L, 0.52 * B, 0.22, 0.02], [-0.5, 0.66 * B, 0.33, 0.08], [0.5, 0.62 * B, 0.36, 0.1], [1.25, 0.5 * B, 0.28, 0.08]]));
+  // Dark machinery block between the engines, with cooling ribs.
+  trim.push(loft([[0.9, 0.46 * B, 0.3, 0.04], [1.5, 0.5 * B, 0.33, 0.04], [2.25, 0.36 * B, 0.24, 0.02]]));
+  for (let i = 0; i < 6; i++) block(trim, 0.42 * B, 0.07, 0.07, 0, 0.4 - i * 0.012, 1.18 + i * 0.17);
+  block(trim, 0.16, 0.22, 0.9, 0, 0.4, 1.7);
+  block(glow, 0.3 * B, 0.05, 0.03, 0, 0.12, 2.27);
   const canopy = new THREE.SphereGeometry(1, 20, 12);
-  canopy.scale(0.4 * D.bodyW, 0.3, 1.05); canopy.translate(0, 0.24, -0.6 * D.len);
+  canopy.scale(0.36 * B, 0.3, 0.92); canopy.translate(0, 0.33, -0.55 * L);
   glass.push(canopy);
-  // Wings.
-  for (const sgn of [1, -1]) {
-    const pts = [[0.45, -1.3], [D.span, 0.7 + D.sweep], [D.span, 1.5 + D.sweep * 0.6], [0.45, 1.5]].map((p) => [p[0] * sgn, p[1]]);
-    const w = extrude(sgn > 0 ? pts : pts.reverse(), 0.1, 0.035);
-    w.rotateX(Math.PI / 2); w.translate(0, 0.03, 0);
-    paint.push(w);
-    // Glow strip along the trailing edge of the wing.
-    const x0 = 0.5, z0 = 1.56, x1 = D.span, z1 = 1.56 + D.sweep * 0.6, len = Math.hypot(x1 - x0, z1 - z0);
-    const strip = new THREE.BoxGeometry(len, 0.05, 0.07);
-    strip.rotateY(-Math.atan2(z1 - z0, x1 - x0) * sgn); strip.translate(((x0 + x1) / 2) * sgn, 0.0, (z0 + z1) / 2);
-    glow.push(strip);
+  for (const g of [1, -1]) {
+    const x = D.nx * g;
+    // Cockpit frame and light plates beside the engine deck.
+    block(plate, 0.07, 0.1, 1.5, 0.37 * B * g, 0.37, -0.35 * L, 0.05, -0.3 * g);
+    plate.push(loft([[0.7, 0.13, 0.08, 0.36], [1.2, 0.16, 0.1, 0.36], [2.0, 0.1, 0.07, 0.28]]).translate(0.42 * B * g, 0, 0));
+    for (let i = 0; i < 3; i++) block(trim, 0.2, 0.03, 0.07, 0.42 * B * g, 0.465, 1.05 + i * 0.17);
+    // Shoulder: a thick swept arm that carries the engine.
+    paint.push(loft([[-1.25 * L, 0.12, 0.07, 0.02], [-0.5, 0.44, 0.16, 0.05], [0.7, 0.5, 0.18, 0.06], [1.45, 0.36, 0.12, 0.04]]).translate((D.nx * 0.58) * g, 0, 0));
+    // Engine housing: big and chunky, open at the back.
+    paint.push(loft([[-0.75, 0.2, 0.16, 0.06], [-0.35, 0.44, 0.36, 0.06], [0.35, 0.56, 0.5, 0.06], [1.25, 0.58, 0.52, 0.06], [1.72, 0.53, 0.48, 0.06]], 0.46).translate(x, 0, 0));
+    trim.push(loft([[-0.84, 0.13, 0.1, 0.06], [-0.6, 0.26, 0.2, 0.06]]).translate(x, 0, 0));
+    const bell = lathe([[NOZ_R - 0.06, -1.95], [NOZ_R - 0.03, -2.0], [NOZ_R + 0.05, -2.24], [NOZ_R - 0.02, -2.24], [NOZ_R - 0.1, -1.95]], 24); bell.translate(x, 0.06, 0); trim.push(bell);
+    const collar = new THREE.CylinderGeometry(NOZ_R - 0.02, NOZ_R + 0.02, 0.34, 24, 1, true); collar.rotateX(Math.PI / 2); collar.translate(x, 0.06, 1.86); trim.push(collar);
+    const ring = new THREE.TorusGeometry(NOZ_R + 0.02, 0.035, 8, 28); ring.translate(x, 0.06, NOZ_Z + 0.03); glow.push(ring);
+    const fire = new THREE.CircleGeometry(NOZ_R - 0.04, 24); fire.translate(x, 0.06, 2.04); core.push(fire);
+    // Armour plates, vents and a long light on top of each engine.
+    plate.push(loft([[-0.1, 0.2, 0.03, 0.56], [0.5, 0.26, 0.04, 0.6], [1.5, 0.22, 0.03, 0.58]]).translate(x + 0.05 * g, 0, 0));
+    block(glow, 0.05, 0.05, 1.35, x - 0.27 * g, 0.55, 0.85);
+    block(glow, 0.03, 0.08, 1.1, x + 0.6 * g, 0.12, 0.7);
+    for (let i = 0; i < 4; i++) block(trim, 0.04, 0.24, 0.08, x + 0.585 * g, -0.12, 0.2 + i * 0.2);
+    // Wing blade, front winglet and tail fin give each design its own outline.
+    const pts = [[0.35, -0.35], [D.span - D.nx + 0.2, 0.75 + D.sweep], [D.span - D.nx + 0.2, 1.35 + D.sweep * 0.7], [0.35, 1.35]].map((q) => [q[0] * g, q[1]]);
+    const w = extrude(g > 0 ? pts : pts.reverse(), 0.07, 0.03); w.rotateX(Math.PI / 2); w.translate(x, 0.02, 0); paint.push(w);
+    block(glow, 0.05, 0.05, 0.55, x + (D.span - D.nx + 0.22) * g, -0.01, 1.08 + D.sweep * 0.85);
+    const fin = extrude([[0.2, 0], [1.6, 0], [1.98, D.finH * 0.85], [1.45, D.finH * 0.85]], 0.06, 0.012);
+    fin.rotateY(-Math.PI / 2); fin.translate(0.03, 0, 0);
+    fin.applyMatrix4(new THREE.Matrix4().makeRotationZ(-(D.cant + 0.18) * g).setPosition(x + 0.3 * g, 0.42, 0)); paint.push(fin);
+    const canard = extrude(g > 0 ? [[0, 0], [0.85, 0.55], [0.85, 0.8], [0, 0.62]] : [[0, 0.62], [-0.85, 0.8], [-0.85, 0.55], [0, 0]], 0.045, 0.012);
+    canard.rotateX(Math.PI / 2); canard.translate(0.3 * B * g, 0.02, -2.25 * L); paint.push(canard);
+    // Light lines along the nose.
+    const line = new THREE.BoxGeometry(0.035, 0.035, 1.25 * L); line.rotateY(0.13 * g); line.translate(0.47 * B * g, 0.12, -1.72 * L); glow.push(line);
+    for (const [hx, hz] of [[0.45 * B, -1.3], [D.nx, 0.7]]) { const disc = new THREE.CircleGeometry(0.2, 12); disc.rotateX(Math.PI / 2); disc.translate(hx * g, hz > 0 ? -0.48 : -0.22, hz); glow.push(disc); }
   }
-  // Engine pods, nozzles and fins.
-  for (const sgn of [1, -1]) {
-    const x = D.nx * sgn;
-    const pod = lathe([[0.3, -1.3], [0.43, -1.28], [0.47, -0.6], [0.47, 0.5], [0.4, 1.2], [0.3, 1.5], [0.22, 1.48], [0.2, 1.2]], 18);
-    pod.translate(x, 0.04, 0.9);
-    trim.push(pod);
-    const ring = new THREE.TorusGeometry(0.4, 0.06, 8, 20); ring.translate(x, 0.04, 2.2); trim.push(ring);
-    const band = new THREE.CylinderGeometry(0.485, 0.485, 0.5, 18, 1, true); band.rotateX(Math.PI / 2); band.translate(x, 0.04, 0.9); paint.push(band);
-    const nozzle = new THREE.CircleGeometry(0.31, 18); nozzle.translate(x, 0.04, 2.1); glow.push(nozzle);
-    const intake = new THREE.CircleGeometry(0.2, 14); intake.rotateY(Math.PI); intake.translate(x, 0.04, -0.3); trim.push(intake);
-    const fin = extrude([[0.5, 0], [1.9, 0], [2.25, D.finH], [1.75, D.finH]], 0.07, 0);
-    fin.rotateY(-Math.PI / 2); fin.translate(0.035, 0, 0);
-    fin.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x, 0.44, 0));
-    paint.push(fin);
-    const tip = new THREE.BoxGeometry(0.09, 0.06, 0.5);
-    tip.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x + Math.sin(D.cant) * D.finH * sgn, 0.44 + Math.cos(D.cant) * D.finH, 2.0));
-    glow.push(tip);
-    const canard = new THREE.BoxGeometry(0.95, 0.045, 0.34);
-    canard.rotateY(0.42 * sgn); canard.translate(0.82 * D.bodyW * sgn, 0.0, -1.75 * D.len);
-    paint.push(canard);
-    const side = new THREE.BoxGeometry(0.05, 0.05, 2.5 * D.len); side.translate(0.83 * D.bodyW * sgn, 0.07, 0.15); glow.push(side);
-    const scoop = new THREE.BoxGeometry(0.26, 0.13, 0.55); scoop.translate(0.42 * sgn, 0.3, 0.95); trim.push(scoop);
-    for (const [hx, hz] of [[0.62, -1.15], [0.95, 1.1]]) {
-      const pad = new THREE.CylinderGeometry(0.22, 0.27, 0.1, 12); pad.translate(hx * sgn, -0.26, hz); trim.push(pad);
-      const disc = new THREE.CircleGeometry(0.16, 12); disc.rotateX(Math.PI / 2); disc.translate(hx * sgn, -0.315, hz); glow.push(disc);
-    }
-  }
-  const deck = new THREE.BoxGeometry(0.52, 0.12, 0.9); deck.translate(0, 0.34, 1.25); trim.push(deck);
-  const spine = new THREE.BoxGeometry(0.06, 0.36, 1.25); spine.translate(0, 0.5, 1.3); paint.push(spine);
-  const tail = new THREE.BoxGeometry(0.9, 0.16, 0.24); tail.translate(0, 0.1, 2.02 * D.len); trim.push(tail);
-  return { paint: merge(paint), trim: merge(trim), glass: merge(glass), glow: merge(glow) };
+  return { paint: merge(paint), trim: merge(trim), plate: merge(plate), glass: merge(glass), glow: merge(glow), core: merge(core) };
+}
+
+// Racing number decals, one picture per number.
+const numCache = new Map();
+function numberTex(n) {
+  if (numCache.has(n)) return numCache.get(n);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+  const g = c.getContext('2d');
+  g.font = 'italic 800 84px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 12; g.strokeStyle = '#0a0d14'; g.strokeText(String(n), 62, 52); g.fillStyle = '#f4f7fb'; g.fillText(String(n), 62, 52);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  numCache.set(n, t); return t;
+}
+// Panel lines, rivets and wear for the painted parts.
+function hullTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#eceef2'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(20,24,34,${0.05 + rnd() * 0.16})`; g.fillRect(Math.floor(rnd() * 8) * 32, Math.floor(rnd() * 8) * 32, 32, 32 * (1 + Math.floor(rnd() * 2))); }
+  g.fillStyle = 'rgba(10,13,20,.8)';
+  for (let i = 0; i < 8; i++) { g.fillRect(i * 32, 0, 1.6, 256); if (i % 2 === 0) g.fillRect(0, i * 32, 256, 1.6); }
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.3})`; g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 4 + rnd() * 18); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
 const geoCache = new Map();
@@ -97,28 +139,36 @@ function sharedAssets() {
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
-  const flame = new THREE.CylinderGeometry(0.03, 0.34, 1, 14, 6, true);
+  // A wide jet, as broad as the nozzle where it leaves the engine and only a little narrower at the tip.
+  const flame = new THREE.CylinderGeometry(NOZ_R * 0.72, NOZ_R * 0.98, 1, 24, 6, true);
   flame.rotateX(Math.PI / 2); flame.translate(0, 0, 0.5);
   shared = {
-    glowTex: radial([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,255,255,0.75)'], [0.5, 'rgba(255,255,255,0.16)'], [1, 'rgba(255,255,255,0)']]),
+    glowTex: radial([[0, 'rgba(255,255,255,0.62)'], [0.3, 'rgba(255,255,255,0.5)'], [0.6, 'rgba(255,255,255,0.15)'], [1, 'rgba(255,255,255,0)']]),
     shadowTex: radial([[0, 'rgba(0,0,0,0.85)'], [0.55, 'rgba(0,0,0,0.5)'], [1, 'rgba(0,0,0,0)']]),
     flame,
     plane: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    trimMat: new THREE.MeshStandardMaterial({ color: 0x161a22, metalness: 0.9, roughness: 0.42 }),
+    hullTex: hullTex(),
+    trimMat: new THREE.MeshStandardMaterial({ color: 0x1b2029, metalness: 0.75, roughness: 0.45 }),
+    plateMat: new THREE.MeshStandardMaterial({ color: 0xb4bbc6, metalness: 0.35, roughness: 0.42 }),
     glassMat: new THREE.MeshStandardMaterial({ color: 0x06090f, metalness: 1, roughness: 0.06, envMapIntensity: 1.8 }),
   };
   return shared;
 }
 
-const FLAME_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const FLAME_VERT = 'varying vec2 vUv; varying float vFace; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vFace = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }';
 const FLAME_FRAG = /* glsl */ `
-uniform vec3 uColor; uniform float uPower; uniform float uTime; varying vec2 vUv;
+uniform vec3 uColor; uniform float uPower; uniform float uTime; varying vec2 vUv; varying float vFace;
 void main(){
   float t = clamp(vUv.y, 0.0, 1.0); // clamped: with smoothed edges the value can overshoot, and pow() of a negative breaks the picture
-  float flick = 0.86 + 0.14 * sin(uTime * 53.0 + vUv.x * 19.0) * sin(uTime * 31.0 + t * 21.0);
-  float a = pow(1.0 - t, 1.5) * flick * (0.78 + 0.22 * sin(t * 24.0 - uTime * 42.0));
-  vec3 c = mix(uColor, vec3(1.0), pow(1.0 - t, 5.0) * 0.55) * a * uPower * 1.15;
-  gl_FragColor = vec4(c, 1.0);
+  float flick = 0.92 + 0.08 * sin(uTime * 53.0 + t * 21.0);
+  // Fine streaks run along the jet; the middle is nearly white, the rim keeps the engine's own colour.
+  float streak = 0.8 + 0.2 * sin(vUv.x * 125.6637) * sin(vUv.x * 43.9823 + uTime * 9.0);
+  float a = pow(1.0 - t, 1.25) * flick * streak;
+  vec3 pale = mix(uColor * vec3(0.8, 0.9, 1.6), vec3(0.12, 0.75, 1.4), 0.4);
+  vec3 c = mix(uColor * vec3(0.7, 0.55, 1.5), pale, clamp(vFace * 1.3, 0.0, 1.0) * (1.0 - t * 0.75));
+  // Partly covers what is behind it, so the jet keeps its colour over a bright road.
+  float k = clamp(a * (0.45 + 0.4 * uPower), 0.0, 1.0);
+  gl_FragColor = vec4(c * k, k * 0.85);
 }`;
 
 export class Ship {
@@ -126,17 +176,20 @@ export class Ship {
     const S = sharedAssets();
     this.group = new THREE.Group();
     this.group.matrixAutoUpdate = false;
-    this.paintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.78, roughness: 0.26, envMapIntensity: 1.35 });
+    this.paintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: S.hullTex, metalness: 0.45, roughness: 0.34, envMapIntensity: 1.2 });
     this.glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    this.coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     this.flameMat = new THREE.ShaderMaterial({
       uniforms: { uColor: { value: new THREE.Color() }, uPower: { value: 0.3 }, uTime: { value: 0 } },
       vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG,
-      blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, side: THREE.DoubleSide, fog: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, transparent: true, side: THREE.DoubleSide, fog: false,
     });
     this.body = new THREE.Group();
     this.group.add(this.body);
-    this.meshes = { paint: new THREE.Mesh(undefined, this.paintMat), trim: new THREE.Mesh(undefined, S.trimMat), glass: new THREE.Mesh(undefined, S.glassMat), glow: new THREE.Mesh(undefined, this.glowMat) };
+    this.meshes = { paint: new THREE.Mesh(undefined, this.paintMat), trim: new THREE.Mesh(undefined, S.trimMat), plate: new THREE.Mesh(undefined, S.plateMat), glass: new THREE.Mesh(undefined, S.glassMat), glow: new THREE.Mesh(undefined, this.glowMat), core: new THREE.Mesh(undefined, this.coreMat) };
     for (const k in this.meshes) this.body.add(this.meshes[k]);
+    this.decal = new THREE.Mesh(S.plane, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    this.decal.scale.set(0.74, 1, 0.66); this.decal.position.set(0, 0.5, 0.78); this.decal.rotation.x = 0.17; this.body.add(this.decal);
     this.flames = [new THREE.Mesh(S.flame, this.flameMat), new THREE.Mesh(S.flame, this.flameMat)];
     this.sprites = [0, 1].map(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })));
     for (const f of this.flames) { f.renderOrder = 5; this.body.add(f); }
@@ -160,11 +213,13 @@ export class Ship {
     this.paintMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex);
     const e = ENGINES[look.engine % ENGINES.length].rgb;
     this.engine.setRGB(e[0], e[1], e[2]);
-    this.glowMat.color.setRGB(e[0] * 1.5, e[1] * 1.5, e[2] * 1.5);
+    this.glowMat.color.setRGB(e[0] * 1.6 + 0.12, e[1] * 1.6 + 0.12, e[2] * 1.6 + 0.12);
+    this.coreMat.color.setRGB(e[0] * 0.4, e[1] * 0.62, e[2] * 1.0);
     this.flameMat.uniforms.uColor.value.copy(this.engine);
+    this.decal.material.map = numberTex(1 + ((look.design * 41 + look.paint * 17 + 6) % 98)); this.decal.material.needsUpdate = true;
     this.nx = D.nx; this.span = D.span;
-    this.flames.forEach((f, i) => f.position.set(D.nx * (i ? -1 : 1), 0.04, 2.15));
-    this.sprites.forEach((s, i) => s.position.set(D.nx * (i ? -1 : 1), 0.04, 2.3));
+    this.flames.forEach((f, i) => f.position.set(D.nx * (i ? -1 : 1), 0.06, NOZ_Z - 0.06));
+    this.sprites.forEach((s, i) => s.position.set(D.nx * (i ? -1 : 1), 0.06, NOZ_Z + 0.5));
   }
 
   // power 0..1 = throttle, boost 0..1 = turbo. hover = height above the road.
@@ -172,10 +227,10 @@ export class Ship {
     const p = 0.25 + 0.6 * power + boost * 0.5;
     this.flameMat.uniforms.uPower.value = p;
     this.flameMat.uniforms.uTime.value = time;
-    const len = 1.2 + 2.6 * power + 5.2 * boost, wide = 1 + 0.45 * boost;
+    const len = 0.9 + 2.3 * power + 4.2 * boost, wide = 1 + 0.16 * boost;
     for (const f of this.flames) f.scale.set(wide, wide, len);
-    const e = this.engine, k = 0.22 * p;
-    for (const s of this.sprites) { s.material.color.setRGB(e.r * k, e.g * k, e.b * k); s.scale.setScalar(1.0 + 0.8 * power + 1.3 * boost); }
+    const e = this.engine, k = 0.26 * p;
+    for (const s of this.sprites) { s.material.color.setRGB(e.r * e.r * k, e.g * e.g * k * 1.1, e.b * k * 1.5); s.scale.setScalar(2.9 + 1.1 * power + 1.2 * boost); }
     this.shadow.position.set(0, -hover + 0.03, 0.2);
     this.pool.position.set(0, -hover + 0.05, 3.2 + 2 * boost);
     this.pool.scale.set(6 + 5 * boost, 1, 8 + 9 * boost);

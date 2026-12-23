@@ -97,7 +97,7 @@ export class Hud {
 
     for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
     input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
-    $('touch').hidden = !this.touch;
+    $('touch').hidden = !this.touch; $('hud').classList.toggle('touch', !!this.touch);
 
     this.map = $('map'); this.mctx = this.map.getContext('2d');
     this.setTrack(td);

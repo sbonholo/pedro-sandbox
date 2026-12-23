@@ -150,3 +150,27 @@ export class Streaks {
     this.lines.geometry.attributes.position.needsUpdate = true; this.lines.geometry.attributes.color.needsUpdate = true;
   }
 }
+
+// Place numbers over the other ships: a short bent line and a number, always the same size on screen.
+export class Tags {
+  constructor(scene, count) {
+    this.tex = Array.from({ length: 11 }, (_, n) => {
+      const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+      const g = c.getContext('2d');
+      g.shadowColor = 'rgba(0,10,30,.9)'; g.shadowBlur = 6; g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(18, 92); g.lineTo(18, 42); g.lineTo(32, 26); g.stroke();
+      g.font = '700 40px Oxanium, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(String(n), 38, 28);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    });
+    this.list = Array.from({ length: count }, () => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex[0], transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false }));
+      s.center.set(0.19, 0.04); s.scale.setScalar(0.085); s.renderOrder = 8; s.visible = false;
+      scene.add(s); return s;
+    });
+  }
+  hide() { for (const s of this.list) s.visible = false; }
+  show(i, place, at, alpha) {
+    const s = this.list[i]; if (!s) return;
+    s.material.map = this.tex[Math.max(0, Math.min(10, place))]; s.material.opacity = alpha; s.position.copy(at); s.visible = alpha > 0.02;
+  }
+}

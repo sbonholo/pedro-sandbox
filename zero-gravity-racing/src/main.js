@@ -12,7 +12,7 @@ import { Builder } from './ui/builder.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
-import { Trails, Particles, Streaks } from './fx/fx.js';
+import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
 import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
@@ -22,11 +22,11 @@ import { Board, boardKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const QUALITY = {
-  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
-  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
-  high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
+  low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
+  medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
+  high: { pr: 2, post: true, blur: true, taps: 12, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
 };
 // Edge smoothing (FXAA) for when the graphics chip cannot smooth edges itself (most phones): removes the
 // jagged stair-steps on the track edges and ship outlines for very little cost.
@@ -53,11 +53,12 @@ const FXAA = {
 };
 let fxaaPass = null;
 const RadialBlur = {
+  defines: { TAPS: 12 },
   uniforms: { tDiffuse: { value: null }, uAmount: { value: 0 }, uCenter: { value: new THREE.Vector2(0.5, 0.4) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmount; uniform vec2 uCenter; varying vec2 vUv;
     void main(){ vec2 dir = vUv - uCenter; float edge = smoothstep(0.1, 0.75, length(dir)); vec4 c = vec4(0.0); float tot = 0.0;
-      for (int i = 0; i < 12; i++){ float t = float(i) / 11.0; float w = 1.0 - t * 0.6; c += texture2D(tDiffuse, vUv - dir * uAmount * t * edge) * w; tot += w; }
+      for (int i = 0; i < TAPS; i++){ float t = (float(i) + fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 0.7) / float(TAPS); float w = 1.0 - t * 0.6; c += texture2D(tDiffuse, vUv - dir * uAmount * t * edge) * w; tot += w; }
       gl_FragColor = c / tot; }`,
 };
 
@@ -77,7 +78,7 @@ const remotes = new Map();
 let names = {};
 const audio = new GameAudio(), input = new Input();
 const ships = [];
-let trails, particles, streaks, engineLight;
+let tags, trails, particles, streaks, engineLight;
 
 // Scratch vectors
 const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3(), N = new THREE.Vector3();
@@ -137,6 +138,7 @@ async function boot() {
     ship.pw = 0.2; ship.bs = 0; ship.lean = 0; ship.fresh = true;
     ships.push(ship); scene.add(ship.group);
   }
+  tags = new Tags(scene, 10);
   trails = new Trails(10); particles = new Particles(700); streaks = new Streaks(150);
   scene.add(trails.mesh, particles.points, streaks.lines);
 
@@ -229,9 +231,10 @@ function loadTrack(id, force) {
   scene.environment = space.env;
   scene.environmentIntensity = 0.95;
   scene.fog.color.set(th.fog); scene.fog.density = th.fogDensity;
+  sun.intensity = th.sunPower || 2.6;
   sun.position.copy(SUN_DIR).multiplyScalar(100); sun.color.set(th.sunColor);
   hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]);
-  trackMesh = buildTrackMesh(td, { aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), quality === 'low' ? 4 : 12) });
+  trackMesh = buildTrackMesh(td, { aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), quality === 'low' ? 4 : 12), sunDir: SUN_DIR.clone(), casters: space.casters, lite: !!Q.liteRocks, simple: quality === 'low', edge: th.edge });
   scene.add(trackMesh.group);
   if (hud) hud.setTrack(td);
   if (ships.length) freshShips();
@@ -280,7 +283,7 @@ function buildComposer() {
   // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
   composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
-  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
+  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
   if (touchDevice) {
     // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
     const setSize = bloom.setSize.bind(bloom);
@@ -288,6 +291,7 @@ function buildComposer() {
   }
   composer.addPass(bloom);
   blurPass = new ShaderPass(RadialBlur);
+  blurPass.material.defines.TAPS = Q.taps || 12;
   blurPass.enabled = false;
   composer.addPass(blurPass);
   composer.addPass(new OutputPass());
@@ -512,9 +516,9 @@ function placeShip(i, r, dt, gasOn) {
   ship.body.position.y = hop;
   ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0), 0, -ship.lean - spin);
   ship.setFx(ship.pw, ship.bs, G.time + i, hover);
-  nozL.copy(pos).addScaledVector(right, -ship.nx).addScaledVector(back, 2.2);
+  nozL.copy(pos).addScaledVector(right, -ship.nx).addScaledVector(back, 2.3);
   nozR.copy(pos).addScaledVector(right, ship.nx).addScaledVector(back, 2.2);
-  trails.update(i, dt, nozL, nozR, right, ship.engine, r.v > 20 ? 0.06 * ship.pw + 0.42 * ship.bs : 0, ship.fresh);
+  trails.update(i, dt, nozL, nozR, right, ship.engine, r.v > 20 ? 0.04 * ship.pw + 0.3 * ship.bs : 0, ship.fresh);
   ship.fresh = false;
   if (i === 0) { shipPos.copy(pos); shipN.copy(N); shipFwd.copy(fwd); shipRight.copy(right); }
 }
@@ -529,12 +533,12 @@ function updateCamera(dt) {
     cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
     cam.ang = damp(cam.ang, p.rphi * 0.45 + p.rvphi * 0.35, 4.5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
-    const dist = 9.6 + 1.4 * sf + 2.8 * cam.bv + (portrait ? 3 : 0), height = 3.3 + 0.4 * sf + (portrait ? 0.8 : 0);
+    const dist = 5.7 + 0.7 * sf + 1.5 * cam.bv + (portrait ? 3.6 : 0), height = 3.3 + 0.2 * sf + (portrait ? 1.1 : 0);
     const c = Math.cos(cam.ang), s = Math.sin(cam.ang);
     fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
     pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height).addScaledVector(fwd, -dist);
-    look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 1.4).addScaledVector(fwd, 17);
-    fov = (portrait ? 84 : 66) + 12 * Math.min(sf, 1) + 11 * cam.bv;
+    look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 0.95).addScaledVector(fwd, 11);
+    fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv;
   } else {
     if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
     const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
@@ -572,6 +576,21 @@ function updateCamera(dt) {
   cam.prev.copy(camera.position);
 }
 
+// Small place numbers floating over the ships near the player.
+function updateTags(live) {
+  tags.hide();
+  if (!live || cam.mode !== 'chase') return;
+  const p = sim.player;
+  let list = sim.racers, placeOf = (r) => r.place;
+  if (G.online) { const order = onlineList(); list = [...remotes.values()].filter((r) => r.present); placeOf = (r) => order.findIndex((x) => x.peer === r.peer) + 1; }
+  for (const r of list) {
+    if (r === p) continue;
+    const gap = r.dist - p.dist;
+    if (gap < 6 || gap > 260) continue;
+    td.frame(r.rs, P, null, R, N);
+    tags.show(r.id, placeOf(r), pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, 2.6), clamp((gap - 6) / 8, 0, 1) * clamp((260 - gap) / 60, 0, 1));
+  }
+}
 let boostWas = false, mapTick = 0;
 function update(dt) {
   G.time += dt;
@@ -622,13 +641,19 @@ function update(dt) {
   trails.commit();
   if (G.state === 'race' && dt > 0) steerFx(p);
   updateCamera(dt);
+  // A rival right in front of the lens would hide the whole race: leave it out until it moves on.
+  if (live && cam.mode === 'chase') for (let i = 1; i < ships.length; i++) {
+    const g = ships[i].group, near = tmp.setFromMatrixPosition(g.matrix).distanceToSquared(camera.position) < 30;
+    if (near) { g.visible = false; ships[i].hid = true; } else if (ships[i].hid) { g.visible = G.online ? g.visible : i < R_.length; ships[i].hid = false; }
+  }
+  updateTags(live);
   // The player's engines light up the road.
   const e = ships[0].engine, pw = ships[0].pw, bs = ships[0].bs;
   engineLight.color.setRGB(e.r, e.g, e.b);
   engineLight.intensity = 45 * pw + 80 * bs;
   engineLight.position.copy(shipPos).addScaledVector(shipFwd, -3.6).addScaledVector(shipN, 0.5);
 
-  trackMesh.tick(G.time, sim.time);
+  trackMesh.tick(G.time, sim.time, clamp(p.v / TUNE.vmax, 0, 1));
   space.tick(G.time, dt, camera);
   hemi.intensity = 0.95 + 2.2 * space.flash();
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45);

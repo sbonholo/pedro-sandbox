@@ -149,7 +149,10 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 #map { width: 104px; height: 104px; display: block; }
 #btnPause { width: 46px; height: 46px; display: grid; place-items: center; }
 #btnPause i { display: block; width: 14px; height: 16px; border-left: 4px solid var(--text); border-right: 4px solid var(--text); }
-.hud-bc { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; width: min(46vw, 300px); }
+.hud-bc { position: absolute; right: var(--gr); bottom: 16px; display: grid; justify-items: end; gap: 4px; width: min(40vw, 260px); padding-right: 4px; }
+/* Touch screens have buttons in both lower corners, so the speed sits under the place number. */
+#hud.touch .hud-bc { background: var(--panel); border-left: 3px solid var(--blue); right: auto; left: var(--gl); bottom: auto; top: 92px; width: 136px; justify-items: start; gap: 3px; padding: 3px 12px 5px 10px; }
+#hud.touch #spdN { font-size: 30px; } #hud.touch .unit { font-size: 10px; } #hud.touch .boost { height: 12px; } #hud.touch .boost-lbl { font-size: 9px; letter-spacing: .2em; }
 .spd { line-height: 1; white-space: nowrap; }
 #spdN { font-size: clamp(34px, 6.4vw, 58px); font-weight: 800; text-shadow: 0 0 20px rgba(62, 195, 255, .65); }
 .unit { font-size: 12px; letter-spacing: .2em; color: var(--muted); margin-left: 6px; }
@@ -157,7 +160,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 #boostFill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(.5); background: linear-gradient(90deg, var(--blue-deep), var(--blue) 70%, #d6f6ff); transition: filter .2s; }
 .boost.on #boostFill { filter: brightness(1.5) saturate(1.3); }
 .boost.charge { border-color: var(--good); box-shadow: 0 0 14px rgba(88, 230, 160, .7); }
-.boost-lbl { font-size: 10px; letter-spacing: .3em; color: var(--muted); }
+.boost-lbl { font-size: 10px; letter-spacing: .3em; color: #dbe9fb; text-shadow: 0 1px 4px #001, 0 0 8px #001; }
+.spd .unit { color: #dbe9fb; } .spd { text-shadow: 0 1px 5px rgba(0, 6, 20, .9), 0 0 14px rgba(0, 10, 30, .7); } #spdN { text-shadow: inherit; }
 #msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .14em; white-space: nowrap; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
 #msg.show { opacity: 1; }
 #msg small { display: block; font-size: .5em; letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; white-space: normal; width: max-content; max-width: 90vw; margin-inline: auto; }
@@ -184,8 +188,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .tb.sm { width: 64px; height: 64px; font-size: 10.5px; }
 .tb svg { width: 34px; height: 34px; fill: currentColor; }
 @media (max-height: 460px) { .card { padding: 12px 16px; gap: 10px; } .card h2 { font-size: 17px; } }
-@media (max-height: 420px) { .hud-bc { width: min(38vw, 260px); } .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
-@media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .hud-bc { bottom: 190px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
+@media (max-height: 420px) { .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
+@media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
 
 /* ---------- sheet (ship, settings, help, pause, results) ---------- */
 #sheet { position: absolute; inset: 0; display: grid; place-items: center; padding-block: 14px; padding-left: var(--gl); padding-right: var(--gr); background: rgba(2, 4, 10, .55); }
@@ -335,8 +339,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     <div><h3>PHONE AND TABLET</h3><p>Arrows on the left steer: tap for a small move, hold for a big one. The ROLL buttons above them hop the ship sideways. BOOST, DRIFT and BRAKE are on the right. The ship accelerates by itself; you can turn that off in Settings.</p></div>
     <div><h3>ON THE TRACK</h3>
       <ul>
-        <li>Orange arrows on the road are boost pads. Drive over them.</li>
-        <li>Blue strips refill your boost bar. Drifting refills it a little too.</li>
+        <li>Bright blue arrows on the road are boost pads. Drive over them.</li>
+        <li>Green strips refill your boost bar. Drifting refills it a little too.</li>
         <li>In a drift, sparks fly under the ship. When they turn blue, let go of DRIFT for a free boost.</li>
         <li>Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.</li>
         <li>Where the road splits, the left lane has boost pads and the right lane refills boost.</li>
