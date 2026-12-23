@@ -694,7 +694,7 @@ function teach(replay){learning=true;const fine=!matchMedia('(pointer:coarse)').
  const low=()=>innerHeight-$('#stage').getBoundingClientRect().bottom+8,on=()=>mode=='design'&&!free;
  const step=(o,gap)=>Object.defineProperty(o,'gap',{get:()=>{place(!$('#studio').hidden);return gap()}});
  TutorialKit.run([
-  step({text:'Tap Design it, then tap the stamp they want.',done:()=>on()&&met(job.w[0]),ready:()=>open()&&!free,at:()=>on()?$('#tools .st.want')||$('[data-tab=stamp]'):$('#take'),get side(){return on()?'bottom':'top'}},()=>on()?low():$('#home').getBoundingClientRect().top+8),
+  step({text:'Tap Design it, then tap the stamp they want.',done:()=>on()&&met(job.w[0]),ready:()=>open()&&!free,at:()=>on()?$('#tools .st.want')||$('[data-tab=stamp]'):$('#take'),get side(){return on()?'bottom':'top'}},()=>on()?low():innerHeight>560?$('#sign').getBoundingClientRect().bottom+6:$('#home').getBoundingClientRect().top+8),
   step({text:()=>left()?'Gold rings show what is missing. Then tap Start inking.':'Wishes done! Now tap Start inking.',done:()=>mode=='ink',ready:()=>open()&&on(),at:()=>left()&&$('#tools .want,#mir.want')||$('#done'),side:'bottom'},low),
   step({text:fine?'Hold and rub the purple. Let go before Pain fills up.':'Rub the purple. Lift your finger before Pain fills up.',done:()=>mode=='reveal'||mode=='done'||mode=='ink'&&done/Math.max(1,cells.length)>.6,ready:()=>open()&&mode=='ink'&&!free,side:'bottom',gesture:'dragx',wait:20,
    at:()=>{if(done||!cells.length)return null;const r=cv.getBoundingClientRect(),a=cells[cells.length>>1];return{x:r.left+a[0]/W*r.width,y:r.top+a[1]/H*r.height,w:0,h:0}}},low)
