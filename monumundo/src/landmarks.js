@@ -2,7 +2,7 @@
 import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M,fitModel} from './scene.js';
 import {Kit,at,lathe,cone,ext,ball,panel,onion} from './kit.js';
 import {MORE,RUN} from './more.js';
-import {PLANS} from './plans.js';
+import {PLANS,FINE} from './plans.js';
 export {Kit,at,lathe,cone,ext,ball,panel,onion};
 export const hooks=[],GLOW=[];
 const W='#ffffff',C=Math.cos,S=Math.sin,PI=Math.PI;
@@ -35,7 +35,7 @@ const FIRST=[
  {id:'burj',n:['Burj Khalifa','Burj Khalifa'],p:['Dubai, Emirados Árabes','Dubai, UAE'],m:'stl',c:'#86a0b0',s:1.5,wp:[],plan:[...row(full,2),...row(wide(10),4),...row(wide(8),5),...row(wide(6),6),...row(wide(4),6),...row(wide(2),4)]}];
 /* the new ones: outline traced from the model itself (plans.js), three hex digits per level */
 for(const l of MORE)l.plan=PLANS[l.id]?PLANS[l.id].match(/.{3}/g).map(h=>[...parseInt(h,16).toString(2).padStart(12,'0')].map(c=>c==='1'?'#':'.').join('')):row(full,Math.round(l.top*l.s));
-const START=['giza','masp','lapa','cristo'],size=l=>l.plan.join('').split('#').length-1;
+const START=['giza','masp','lapa','cristo'],size=l=>FINE[l.id]?[...FINE[l.id][2]].reduce((a,h)=>a+[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(h,16)],0):l.plan.join('').split('#').length-1;
 export const LM=(all=>[...START.map(i=>all.find(l=>l.id===i)),...all.filter(l=>!START.includes(l.id)).sort((a,b)=>size(a)-size(b)||(a.id<b.id?-1:1))])([...FIRST,...MORE]);
 /* ---- surfaces ---- */
 let ready=false;
