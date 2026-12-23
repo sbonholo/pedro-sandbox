@@ -1,3 +1,4 @@
+import './tutorial-kit.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { SUN_DIR, height, riverInfo } from './world.js';
@@ -20,6 +21,12 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 const state = Object.assign({ mode: 'cine', quality: null, sound: false, t: 0, pos: null, yaw: 0.18, pitch: -0.03, ui: true }, load(), window.claude?.hot?.data || {});
 window.claude?.hot?.snapshot?.(() => state);
+
+// first visit: a two-step tutorial, look and walk. 'p0' (step one waits) keeps it for someone who leaves while the forest loads
+const TK = window.TutorialKit, TKEY = 'oldgrowth.tutorial';
+TK.init({ key: TKEY, lang: 'en', theme: { font: '"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif', bg: 'rgba(9,15,11,.9)', ink: '#eef3e6', accent: '#f2c46b', on: '#1a1408', line: '1px solid rgba(220,235,200,.22)', radius: '14px' } });
+let tutNew = false;
+try { tutNew = TK.isNew(!!localStorage.getItem(KEY)); if (tutNew && !localStorage.getItem(TKEY)) localStorage.setItem(TKEY, 'p0'); } catch {}
 
 const params = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
@@ -227,14 +234,14 @@ async function start() {
     if (e.code === 'KeyH') toggleUI();
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
-  let drag = null;
+  let drag = null, looked = 0;
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
     if (drag.moved > 6) {
       if (state.mode !== 'explore') setMode('explore');
-      cam.yaw -= dx * 0.0035; cam.pitch = Math.max(-1.2, Math.min(1.2, cam.pitch - dy * 0.0035));
+      looked += Math.abs(dx) + Math.abs(dy); cam.yaw -= dx * 0.0035; cam.pitch = Math.max(-1.2, Math.min(1.2, cam.pitch - dy * 0.0035));
     }
   });
   canvas.addEventListener('pointerup', (e) => {
@@ -265,6 +272,16 @@ async function start() {
   $('hideui').addEventListener('click', toggleUI);
   $('showui').addEventListener('click', toggleUI);
   setMode(state.mode);
+  function tutorial() {
+    if (state.mode !== 'cine') setMode('cine');
+    let from = null; $('hint').hidden = true;
+    const walked = () => { if (state.mode !== 'explore') return 0; from = from || [cam.x, cam.z]; return Math.hypot(cam.x - from[0], cam.z - from[1]); };
+    TK.run([
+      { text: coarse ? 'Drag your finger to look around.' : 'Drag with the mouse to look around.', gesture: 'dragx', side: 'top', gap: 76, done: () => looked > 140, at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52, w: 0, h: 0 }) },
+      { text: coarse ? 'Hold Walk to go into the forest.' : 'Hold W to walk into the forest. Drag to steer.', gesture: 'hold', side: 'top', gap: 76, done: () => walked() > 2, at: () => (coarse ? wb : null), ready: () => { if (state.mode !== 'explore') setMode('explore'); return true; } },
+    ], { onDone: () => { $('hint').hidden = false; } });
+  }
+  if (tutNew) setTimeout(tutorial, 1300);
 
   // ---------- ambient audio ----------
   const audio = makeAudio();

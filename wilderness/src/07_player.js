@@ -209,7 +209,7 @@ function onFootstep() {
 }
 function splash(x, y, z, s) { burst(x, y + .05, z, Math.ceil(10 * s), 2 * s, 2.2 * s, .7, .09, .8, .88, .92, 1, .8); }
 function damagePlayer(n, why) {
-  if (PL.dead || G.mode !== 'play') return; PL.stats.hp -= n; PL.hurt = Math.min(1, PL.hurt + n / 25);
+  if (PL.dead || G.mode !== 'play' || tutSafe()) return; PL.stats.hp -= n; PL.hurt = Math.min(1, PL.hurt + n / 25);
   if (n > 3) { CAM.shake = Math.max(CAM.shake, Math.min(.6, n / 30)); sfx('hurt'); }
   if (PL.stats.hp <= 0) { PL.stats.hp = 0; playerDied(why); }
 }

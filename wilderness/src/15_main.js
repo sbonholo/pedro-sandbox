@@ -42,11 +42,12 @@ function startGame(load) {
   CAM.pivot.set(PL.pos.x, PL.pos.y + 1.5, PL.pos.z); CAM.cur = CAM.distT;
   if (!G.isTouch) requestLock();
   if (!load) setTimeout(() => banner('CHAPTER I', 'The Ancient Wilderness', 'You wake beside a cold fire ring. The forest is listening.'), 600);
-  saveGame(true);
+  setTimeout(startTutorial, load ? 600 : 1000); saveGame(true);
 }
 function toMenu() { G.mode = 'menu'; G.buildMode = false; $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); menuLabels(); if (document.pointerLockElement) document.exitPointerLock(); }
 function menuLabels() { const s = hasSave(); $('bContinue').classList.toggle('hidden', !s); $('bNew').textContent = s ? 'New game' : 'Play'; $('bNew').className = s ? 'btn' : 'btn primary'; }
 function setupMenu() {
+  TK.isNew(hasSave());
   menuLabels();
   $('bContinue').onclick = () => startGame(true);
   $('bNew').onclick = () => { if (hasSave()) { PANEL = { name: 'confirm', data: { title: 'Start a new journey?', text: 'Your current saved world will be replaced.', ok: 'Start fresh', fn: () => { try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BAK); } catch (e) { } startGame(false); } } }; G.panelOpen = 'confirm'; refreshPanel(); } else startGame(false); };

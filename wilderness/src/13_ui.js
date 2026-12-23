@@ -268,6 +268,7 @@ function setupInput() {
     if (e.repeat) return;
     if (c === 'Space') IN.edges.add('jump');
     if (c === 'KeyC' || c === 'ControlLeft') { IN.edges.add('crouch'); IN.crouchHeld = true; }
+    if (c === 'Enter' && TK.active()) TK.next(); // the mouse is captured, so Enter stands in for the Next button
     if (c === 'KeyE') doInteract();
     if (c === 'KeyB') toggleBuild();
     if (c === 'KeyG' && PL.carry) dropCarry();
