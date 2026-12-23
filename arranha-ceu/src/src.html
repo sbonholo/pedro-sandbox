@@ -18,10 +18,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .plate{background:var(--paper);border-radius:10px;padding:6px 10px;box-shadow:0 3px 0 rgba(20,38,58,.28)}
 #stat{flex:1;display:grid;grid-template-columns:auto auto 1fr;column-gap:14px;align-items:end}
 #stat small,.nx small{display:block;font-size:13px;line-height:1.1;opacity:.78}
-#stat .num{font-size:26px;font-variant-numeric:tabular-nums}
-#stat{position:relative;padding-right:66px}#wst{position:absolute;right:8px;top:8px;width:50px;text-align:center}#wst svg{width:36px;height:25px;display:block;margin:0 auto 2px}#stat #wv{font-size:18px;display:block}#wst.hot #wv{color:var(--red)}
+#stat .num{font-size:23px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#goal{display:flex;justify-content:space-between;gap:6px}#stat{position:relative;padding-right:66px}#wst{position:absolute;right:8px;top:8px;width:50px;text-align:center}#wst svg{width:36px;height:25px;display:block;margin:0 auto 2px}#stat #wv{font-size:18px;display:block}#wst.hot #wv{color:var(--red)}
 #nxb{min-height:0;box-shadow:0 3px 0 rgba(20,38,58,.28)}#nxb:active{transform:translateY(2px)}
 #ban.ok>div{background:#176b3b}#ban.ok small{color:#c9f5d9}
+#fore{top:calc(var(--st) + 102px);text-align:center;pointer-events:none}#fore span{display:inline-block;background:rgba(20,38,58,.9);color:#fff;padding:6px 14px;border-radius:9px;font-weight:700;font-size:17px;line-height:1.15}#fore.bad span{background:#c9281a}
+#stat #dy.late{color:var(--red)}#note{z-index:9}
+.r2{display:flex;justify-content:space-between;align-items:center;gap:10px}#ds,#oc{font-size:32px;color:#176b3b}
+#chk div{padding:3px 0 3px 26px;position:relative;font-weight:700}#chk div::before{content:"";position:absolute;left:2px;top:7px;width:14px;height:14px;border-radius:7px;background:#c9281a}#chk .y::before{background:#1f8a4c}
+#office .card{gap:8px;padding:14px;align-self:end}#office small{font-size:16px;font-weight:700}
+#ofs,#ups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#ofs button,#ups button{background:#eadfc8;text-align:left;padding:8px 10px;display:grid;gap:2px;align-content:start;line-height:1.15}#ofs b,#ups b{font-size:18px}#ofs span,#ups span{font-weight:500;font-size:15px}
+#ofs button[aria-pressed=true]{background:var(--ink);color:#fff}#ups i{font-style:normal;color:#176b3b;font-size:17px}#ups button:disabled{opacity:.72;cursor:default}#ups em{display:flex;gap:4px;margin:2px 0}#ups u{width:18px;height:6px;border-radius:3px;background:#c4b797}#ups u.on{background:var(--yel);outline:1px solid #b98508}
 #stars{display:flex;gap:6px}#stars i{width:30px;height:30px;background:#dccfb4;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,80% 95%,50% 73%,20% 95%,31% 58%,0 36%,38% 36%)}#stars i.on{background:#f0a500}
 #goal{grid-column:1/-1;font-size:14px;line-height:1.2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:4px}
@@ -79,15 +86,16 @@ p{margin:0}
 
 <div id="hud" class="wrap" hidden>
  <div class="plate" id="stat">
-  <div><small data-t="score"></small><span class="num" id="sc">0</span></div>
-  <div><small data-t="work"></small><span class="num" id="wk">1</span></div>
-  <div><small data-t="floors"></small><span class="num" id="fl">0</span></div>
-  <div id="goal"></div><div id="bar"></div><div id="wst"><svg viewBox="0 0 40 28" aria-hidden="true"><clipPath id="wc"><path d="M2 6h36l-5 20H7z"/></clipPath><path d="M2 6h36l-5 20H7z" fill="#d9ccb2"/><rect id="wf" x="0" width="40" y="26" height="0" fill="#e2452b" clip-path="url(#wc)"/><path d="M2 6h36l-5 20H7z" fill="none" stroke="#14263a" stroke-width="2.4"/></svg><span class="num" id="wv"></span><small data-t="waste"></small></div>
+  <div><small data-t="cash"></small><span class="num" id="ca"></span></div>
+  <div><small data-t="day"></small><span class="num" id="dy"></span></div>
+  <div id="goal"><b id="gl"></b><span><span id="sc"></span> pts</span></div><div id="bar"></div><div id="wst"><svg viewBox="0 0 40 28" aria-hidden="true"><clipPath id="wc"><path d="M2 6h36l-5 20H7z"/></clipPath><path d="M2 6h36l-5 20H7z" fill="#d9ccb2"/><rect id="wf" x="0" width="40" y="26" height="0" fill="#e2452b" clip-path="url(#wc)"/><path d="M2 6h36l-5 20H7z" fill="none" stroke="#14263a" stroke-width="2.4"/></svg><span class="num" id="wv"></span><small data-t="waste"></small></div>
  </div>
  <button class="plate nx" id="nxb" data-l="swap"><canvas id="nx" width="116" height="116"></canvas><small data-t="next"></small></button>
  <button id="pb" data-l="pause">II</button>
 </div>
 <div id="tip" class="wrap" hidden><div><b id="tt"></b><p id="tx"></p><div class="r"><span id="dots"></span><button class="lnk" id="skip" data-t="skip"></button><button class="go" id="tgo" data-t="startwork" style="padding:0 18px" hidden></button></div></div></div>
+<div id="fore" class="wrap" hidden><span></span></div>
+<div id="note" class="scr mid" hidden><div class="card"><h2 id="nt"></h2><p id="np"></p><button class="go" id="nok" data-t="got"></button></div></div>
 <div id="toast" class="wrap" role="status"><span></span></div>
 <div id="ctl" class="wrap" hidden>
  <button id="bl" data-l="left"><svg viewBox="0 0 30 30"><path d="M19 5 9 15l10 10"/></svg></button>
@@ -104,7 +112,8 @@ p{margin:0}
 </section>
 <section id="pause" class="scr mid" hidden><div class="card"><h2 data-t="paused"></h2><button class="go" id="res" data-t="resume"></button><div class="two"><button class="sec" id="snd"></button><button class="sec" id="quit" data-t="menu"></button></div></div></section>
 <div id="ban" class="wrap" role="status"><div><small id="bs"></small><h2 id="bt1"></h2><p id="bw"></p></div></div>
-<section id="party" class="scr" hidden><div class="card"><h2 data-t="open"></h2><div id="stars"></div><p><span id="dn"></span> <b id="ds"></b></p><p id="dq"></p><button class="go" id="nw" data-t="nextw"></button></div></section>
+<section id="party" class="scr" hidden><div class="card"><h2 data-t="open"></h2><div class="r2"><div id="stars"></div><span class="num" id="ds"></span></div><p id="dn"></p><div id="chk"></div><p id="dq"></p><button class="go" id="nw" data-t="nextw"></button></div></section>
+<section id="office" class="scr" hidden><div class="card"><div class="r2"><h2 data-t="office"></h2><span class="num" id="oc"></span></div><small data-t="choose"></small><div id="ofs"></div><small data-t="invest"></small><div id="ups"></div><button class="go" id="go" data-t="play"></button></div></section>
 <section id="over" class="scr" hidden><div class="card"><h2 data-t="over"></h2><p id="ot"></p><div class="big"><div><small data-t="score"></small><span class="num" id="os"></span></div><div><small data-t="floors"></small><span class="num" id="of"></span></div></div>
  <form id="nf" class="two" style="grid-template-columns:1fr auto"><input type="text" id="nm" maxlength="14" autocomplete="off"><button class="go" id="sv" data-t="save" style="padding:0 18px;min-height:48px;font-size:19px"></button></form>
  <div class="two"><button class="sec" id="again" data-t="again"></button><button class="sec" id="om" data-t="menu"></button></div></div></section>
