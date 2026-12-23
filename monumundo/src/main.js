@@ -1,9 +1,10 @@
+import './tutorial-kit.js';
 import {T as THREE,F,Dp,Pool,makeWorld} from './scene.js';
 import {LAND,CO,AT} from './geo.js';
 import {LM,landmark,cut,glowAt} from './landmarks.js';
 const $=i=>document.getElementById(i);
-const T={pt:{title:'Monumundo',drag:'Arraste',turn:'Toque: gira',drop:'Deslize: solta',tap:'Toque: tampa',crown:'Toque para encaixar',perfect:'Perfeito!',good:'Boa!',waste:'Entulho',world:'Mundo',shop:'Loja',ranking:'Ranking',full:'Caçamba cheia!',empty:'Esvaziar',again:'De novo',next:'Próxima',rec:'Recorde!',max:'Máx',save:'Salvar',name:'Seu nome',me:'Eu',local:'Aparelho',global:'Online',none:'Jogue a primeira!',fail:'Sem conexão com o ranking.',load:'...',err:'Algo falhou. Recarregue; está tudo salvo.',nogl:'Atualize o navegador para ver o 3D.',up:{skip:'Caçamba',slow:'Guindaste',fix:'Reparo',coin:'Moedas',crew:'Mutirão'},a:{left:'Esquerda',right:'Direita',rot:'Girar',drop:'Soltar',crew:'Mutirão',swap:'Trocar peça',pause:'Pausar',play:'Jogar',home:'Início',snd:'Som',back:'Voltar'}},
-en:{title:'Monumundo',drag:'Drag',turn:'Tap: turn',drop:'Flick: drop',tap:'Tap to fill',crown:'Tap to place it',perfect:'Perfect!',good:'Nice!',waste:'Rubble',world:'World',shop:'Shop',ranking:'Ranking',full:'Dumpster full!',empty:'Empty it',again:'Again',next:'Next',rec:'New record!',max:'Max',save:'Save',name:'Your name',me:'Me',local:'Device',global:'Online',none:'Play the first one!',fail:'Ranking is offline.',load:'...',err:'Something failed. Reload; all is saved.',nogl:'Update your browser to see the 3D.',up:{skip:'Dumpster',slow:'Crane',fix:'Repair',coin:'Coins',crew:'Crew'},a:{left:'Left',right:'Right',rot:'Rotate',drop:'Drop',crew:'Crew',swap:'Swap piece',pause:'Pause',play:'Play',home:'Home',snd:'Sound',back:'Back'}}};
+const T={pt:{title:'Monumundo',tut:['Arraste para os lados para mover a peça.','Toque na tela para girar.','Alinhe com o azul e deslize para baixo.'],tutk:['Mova a peça com as setas esquerda e direita.','Aperte a seta para cima para girar.','Alinhe com o azul e aperte espaço para soltar.'],tap:'Toque: tampa',crown:'Toque para encaixar',perfect:'Perfeito!',good:'Boa!',waste:'Entulho',world:'Mundo',shop:'Loja',ranking:'Ranking',full:'Caçamba cheia!',empty:'Esvaziar',again:'De novo',next:'Próxima',rec:'Recorde!',max:'Máx',save:'Salvar',name:'Seu nome',me:'Eu',local:'Aparelho',global:'Online',none:'Jogue a primeira!',fail:'Sem conexão com o ranking.',load:'...',err:'Algo falhou. Recarregue; está tudo salvo.',nogl:'Atualize o navegador para ver o 3D.',up:{skip:'Caçamba',slow:'Guindaste',fix:'Reparo',coin:'Moedas',crew:'Mutirão'},a:{left:'Esquerda',right:'Direita',rot:'Girar',drop:'Soltar',crew:'Mutirão',swap:'Trocar peça',pause:'Pausar',play:'Jogar',home:'Início',snd:'Som',back:'Voltar',how:'Como jogar'}},
+en:{title:'Monumundo',tut:['Drag sideways to move the piece.','Tap the screen to turn it.','Line it up with the blue, then flick down.'],tutk:['Move the piece with the left and right arrows.','Press the up arrow to turn it.','Line it up with the blue, then press space.'],tap:'Tap to fill',crown:'Tap to place it',perfect:'Perfect!',good:'Nice!',waste:'Rubble',world:'World',shop:'Shop',ranking:'Ranking',full:'Dumpster full!',empty:'Empty it',again:'Again',next:'Next',rec:'New record!',max:'Max',save:'Save',name:'Your name',me:'Me',local:'Device',global:'Online',none:'Play the first one!',fail:'Ranking is offline.',load:'...',err:'Something failed. Reload; all is saved.',nogl:'Update your browser to see the 3D.',up:{skip:'Dumpster',slow:'Crane',fix:'Repair',coin:'Coins',crew:'Crew'},a:{left:'Left',right:'Right',rot:'Rotate',drop:'Drop',crew:'Crew',swap:'Swap piece',pause:'Pause',play:'Play',home:'Home',snd:'Sound',back:'Back',how:'How to play'}}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('arranha.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('arranha.'+k,JSON.stringify(v))}catch{}}};
 let lang=store.get('lang',(navigator.language||'pt').startsWith('pt')?'pt':'en'),snd=store.get('snd',true);
 const t=k=>T[lang][k],L_=()=>lang==='pt'?0:1,num=n=>Math.round(n).toLocaleString(lang);
@@ -11,6 +12,10 @@ const t=k=>T[lang][k],L_=()=>lang==='pt'?0:1,num=n=>Math.round(n).toLocaleString
 const UP={skip:[0,5,10,16,24],slow:[1,1.16,1.34,1.55,1.8],fix:[5,4,3,2,1],coin:[1,1.25,1.5,1.75,2]},PRICE=[50,120,240,420],CREW=30,REVIVE=40;
 const S=Object.assign({coins:20,up:{skip:0,slow:0,fix:0,coin:0},crew:1,best:{},n:0,hint:{}},store.get('me5')||(()=>{const o=store.get('save4');return o?.v===4?{coins:20+Math.min(200,(o.cash||0)*3)}:{}})());
 S.n=Math.min(LM.length-1,Math.max(S.n,...LM.map((l,i)=>S.best[l.id]?i+1:0)));
+/* first play: three steps on the first piece (move, turn, drop). TutorialKit draws the bubble; anyone with a site, a score or an older version behind them never sees it */
+const Kit=window.TutorialKit,TUT=['drag','turn','drop'];
+Kit.init({key:'arranha.tutorial',lang:()=>lang,theme:{font:'"Barlow Condensed","Arial Narrow",sans-serif',bg:'#ffc42e',ink:'#14263a',accent:'#14263a',on:'#fff6e6',radius:'14px'}});
+if(!Kit.isNew(!!(S.n||Object.keys(S.best).length||S.hint.drop||['save4','save3','tut4','rank3'].some(k=>store.get(k)))))for(const k of TUT)S.hint[k]=1;
 const keep=()=>store.set('me5',S),SIZE=LM.map((l,i)=>l.plan.join('').split('#').length-1),cap=()=>UP.skip[S.up.skip]+(G?Math.round(9+SIZE[G.i]/13):0),fixCost=()=>UP.fix[S.up.fix];
 const W=10,ZONE=4;let HI=9;
 const P={i4:['####'],i3:['###'],o:['##','##'],i2:['##'],v:['#.','##'],s:['.##','##.'],z:['##.','.##'],l:['#..','###'],j:['..#','###'],t:['.#.','###'],i1:['#'],u:['#.#','###'],w:['#..','##.','.##'],l5:['#...','####'],p5:['##.','###'],t5:['###','.#.','.#.']};
@@ -43,7 +48,7 @@ function places(g,k){const o=[];let s=shape(k);for(let r=0;r<4;r++){for(let x=0;
 function order(g,no=[]){const L=[],i=g.i,odd=Math.random()<Math.min(.3,Math.max(0,(i-2)*.034));for(const k of KEYS){const big=BIG.includes(k);if(big&&i<3)continue;const ps=places(g,k),q=ps.filter(p=>!p.w&&!p.h).length,w=WT[k]*(big?.35+i*.09:1)*(no.includes(k)?.25:1);if(odd){if(!q&&ps.some(p=>p.w+p.h===1))L.push([k,w])}else if(q)L.push([k,w*(q>1?1:.7)])}if(odd&&!L.length)return order(g,no);if(!L.length)return'i1';let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const[k,w]of L)if((r-=w)<0)return k;return L[0][0]}
 function after(g,k){const b=places(g,k).sort((a,b)=>a.w*40+a.h*20+a.y*.4-b.w*40-b.h*20-b.y*.4)[0],n={...g,g:g.g.map(r=>[...r])};for(const[c,l]of b.ok)n.g[l-L0(n)][c]=1;return n}
 
-let fall,lockT,resets,drop,wait,rep,jobs,crewJob,glow=[],bits=[],pops=[],fly=[],fw=[],shake=0,cam={y:0},vis={x:0,y:0,r:0},hook={x:5,y:8},light=0,tm=0,swapd=false,dirty=true,tick=0,fin=0,crown=null,hint=null,lean=0,show_=0,purse=S.coins,moved=0;
+let fall,lockT,resets,drop,wait,rep,jobs,crewJob,glow=[],bits=[],pops=[],fly=[],fw=[],shake=0,cam={y:0},vis={x:0,y:0,r:0},hook={x:5,y:8},light=0,tm=0,swapd=false,dirty=true,tick=0,fin=0,crown=null,hint=null,lean=0,show_=0,purse=S.coins,moved=0,laid=9;
 const live=()=>mode==='play'&&!paused&&!drop&&!crown&&G?.a;
 const hit=(a,dx=0,dy=0,s=a.s)=>hits(G,s,a.x+dx,a.y+dy);
 const mult=()=>Math.min(5,1+Math.floor(G.combo/3));
@@ -54,16 +59,20 @@ function start(){gust=null;calm=9000;drop=rep=crewJob=crown=null;jobs=[];wait=0;
  if(count(G)[0]>=count(G)[1])return raise();spawn()}
 const place=a=>{vis={x:a.x,y:a.y+1.1,r:0}};
 function mk(k){const s=shape(k);return{k,s,x:(W-s[0].length)>>1,y:baseOf(G)+HI-s.length}}
-function spawn(){if(mode!=='play')return;if(!openCell(G)){G.a=null;wait=1;return}wait=0;const first=!S.hint.drop&&G.i===0;const k=G.nx||(first?'l':order(G));G.a=mk(k);G.nx=order(after(G,k),[k]);fall=lockT=resets=0;swapd=false;place(G.a);drawNext();
- if(!S.hint.drag)setHint('drag');else if(!S.hint.turn)setHint('turn');else if(!S.hint.drop)setHint('drop');save()}
-/* a hand shows each move once, while the piece waits */
+function spawn(){if(mode!=='play')return;if(!openCell(G)){G.a=null;wait=1;return}wait=0;const first=!S.hint.drop&&G.i===0;const k=G.nx||(first?'i3':order(G));G.a=mk(k);G.nx=order(after(G,k),[k]);fall=lockT=resets=0;swapd=false;place(G.a);drawNext();
+ if(!S.hint.drag)setHint('drag');else if(!S.hint.turn)setHint('turn');else if(!S.hint.drop)setHint('drop');if(TUT.includes(hint?.k))tutor();save()}
+/* the piece waits in the air while the player tries each move */
+function tutor(replay){const keys=!matchMedia('(pointer:coarse)').matches,at=()=>{const a=G?.a;if(!a)return null;const[x,y]=px(vis.x+a.s[0].length/2-5,vis.y-.6,F);return{x,y,w:0,h:0}};laid=0;
+ Kit.run(TUT.map((k,i)=>({text:()=>{TUT.slice(0,i).forEach(did);return t(keys?'tutk':'tut')[i]},done:()=>!!S.hint[k],at,gesture:keys?null:['dragx','tap','swipedown'][i],side:'top',gap:innerHeight<500?8:86,ready:()=>mode==='play'&&!paused&&!crown,wait:i===2?20:12})),
+  {replay,onDone:()=>{for(const k of TUT)S.hint[k]=1;keep();if(TUT.includes(hint?.k))setHint(null)}})}
+function replay(){if(!G||Kit.active())return setPause(false);for(const k of TUT)S.hint[k]=0;moved=0;setPause(false);if(G.a&&!drop&&!crown){setHint('drag');tutor(true)}}
 function setHint(k){hint=k?{k,t:0}:null}
 function did(k){if(hint?.k!==k)return;S.hint[k]=1;keep();const n={drag:'turn',turn:'drop'}[k];setHint(n&&!S.hint[n]?n:null)}
 const nudge=()=>{if(lockT&&resets++<14)lockT=0};
 function move(d){if(!live()||hit(G.a,d))return;G.a.x+=d;nudge();sfx('tick');if(hint?.k==='drag'&&++moved>1)did('drag')}
 function rotate(){if(crown)return dropCrown();if(!live()||hint?.k==='drag')return;const a=G.a,s=turn(a.s),ox=Math.round((a.s[0].length-s[0].length)/2),cx=a.s[0].length/2+vis.x,cy=a.s.length/2+vis.y;for(const dy of[0,1,2])for(const dx of[0,-1,1,-2,2])if(!hit(a,ox+dx,dy,s)){a.s=s;a.x+=ox+dx;a.y+=dy;vis={x:cx-s[0].length/2,y:cy-s.length/2,r:Math.PI/2};nudge();sfx('turn');did('turn');return}}
 function swap(){if(!live()||swapd||!G.nx||hint)return;const k=G.a.k;G.a=mk(G.nx);G.nx=k;swapd=true;place(G.a);fall=lockT=0;drawNext();sfx('turn')}
-function soft(){if(live()&&!hint&&!hit(G.a,0,-1)){G.a.y--;fall=0}}
+function soft(){if(!live()||hint&&hint.k!=='drop')return;if(!hit(G.a,0,-1)){G.a.y--;fall=0}else if(hint)hard()}
 const ghost=()=>{let d=0;while(!hit(G.a,0,-d-1))d++;return d};
 function hard(){if(crown)return dropCrown();if(!live()||hint&&hint.k!=='drop'&&hint.k!=='tap')return;const d=ghost();G.a.y-=d;drop={y0:vis.y,y1:G.a.y,t:0,T:90+d*12};sfx('whoosh');did('drop')}
 const DUST={blk:['#efe2c4','#cdb992'],str:['#d8d3c7','#a8a398'],stl:['#b5533c','#d8d3c7'],lat:['#8b6547','#c9a27e']};
@@ -73,12 +82,12 @@ function earn(n,c,l){n=Math.round(n*UP.coin[S.up.coin]);S.coins+=n;G.got+=n;for(
 function settle(cells){dirty=true;{const a=G.a;if(a)while(hit(a)){a.y++;vis.y++}}const rows=[...new Set(cells.map(q=>q[1]))].filter(l=>rowDone(G,l));for(const l of rows){for(let c=0;c<W;c++)if(at(G,l,c))glow.push({c,l,t:-c*26});earn(2+mult(),4.5,l)}
  if(rows.length){G.sc+=60*rows.length*rows.length*mult();sfx(rows.length>1?'win':'floor');buzz(20);if(rows.length>1)pop(t('perfect'),4.5,rows[0]+1.2,{big:1,col:'#ffd257'})}
  const[a,b]=count(G);if(a>=b){raise();return true}return false}
-function lock(){const a=G.a,j=judge(G,a.s,a.x,a.y),mid=a.x+a.s[0].length/2-.5;G.a=null;drop=null;lockT=0;
+function lock(){laid++;const a=G.a,j=judge(G,a.s,a.x,a.y),mid=a.x+a.s[0].length/2-.5;G.a=null;drop=null;lockT=0;
  for(const[c,l]of j.ok){G.g[l-L0(G)][c]=1;glow.push({c,l,t:0});burst(c,l,3,.05)}
  each(a.s,a.x,a.y,(c,l)=>{if(!j.ok.some(q=>q[0]===c&&q[1]===l))burst(c,l,9,.17,true)});shake=j.w?.16:.06;
  if(j.w||j.h){if(G.combo>2)sfx('miss');G.combo=0}else{G.combo++;const m=mult();sfx('hit',G.combo);if(++G.ch>=13){G.ch=0;S.crew++;pop('+1',mid,a.y+1.6,{icon:'crew'})}else if(G.combo%3===0&&m<=5&&G.combo<=12)pop('x'+m,mid,a.y+1.2,{big:1,col:'#ffd257'})}
  if(j.w){sfx('crash');buzz(60);G.w+=j.w;G.ws+=j.w;pop('+'+j.w,mid,a.y+1,{icon:'skip',col:'#ff6a4d'});if(!S.hint.waste){S.hint.waste=1;pop(t('waste'),4.5,a.y+2.2,{big:1,col:'#ff6a4d',long:1})}}else sfx('thud');
- G.sc+=j.ok.length*10*mult();const e=settle(j.ok);hud();if(e)return;if(G.ws>=cap())return lose();spawn();if(!hint&&!S.hint.tap&&faults(G).length)setHint('tap')}
+ G.sc+=j.ok.length*10*mult();const e=settle(j.ok);hud();if(e)return;if(G.ws>=cap())return lose();spawn();if(!hint&&!S.hint.tap&&(wait||laid>3)&&faults(G).length)setHint('tap')}
 /* covered gaps: pay to fill at once; with no coins the worker does it slowly */
 function send(c,l){if(!need(G,l,c)||rep?.c===c&&rep.l===l||jobs.some(j=>j.c===c&&j.l===l))return;const p=fixCost(),fast=S.coins>=p;if(fast){S.coins-=p;pop('-'+p,c,l+1,{icon:'coin',col:'#ffd257'});keep()}jobs.push({c,l,t:0,T:fast?650:4500});sfx('tick');did('tap');hud()}
 function tapGap(x,y){if(!G||crown||mode!=='play')return false;let b=null,d=Math.max(34,ppu*.8);for(const[c,l]of faults(G)){const[a,e]=px(c-4.5,l+.5,F),k=Math.hypot(a-x,e-y);if(k<d){d=k;b=[c,l]}}if(!b)return false;send(...b);return true}
@@ -124,7 +133,7 @@ function setPause(p){if(mode!=='play'||paused===p)return;paused=p;if(p)save();sh
 const on=(i,f)=>$(i).onclick=()=>{ac();f()};
 on('play',()=>{const r=run();if(r){G=r;start()}else begin(homeI())});on('hw',openWorld);on('hs',()=>openShop('home'));on('hr',()=>openRank());on('lang',()=>{lang=lang==='pt'?'en':'pt';store.set('lang',lang);texts()});
 const flip=()=>{snd=!snd;store.set('snd',snd);if(!snd)quiet?.pause();else ac();texts();sfx('tick')};$('sn1').onclick=$('sn2').onclick=flip;
-on('pb',()=>setPause(true));on('res',()=>setPause(false));on('ph',home);on('pr',()=>begin(G.i));
+on('pb',()=>setPause(true));on('res',()=>setPause(false));on('ph',home);on('pr',()=>begin(G.i));on('ht',replay);
 on('nx1',()=>begin((G.i+1)%LM.length));on('nr',()=>begin(G.i));on('nw',openWorld);on('ns1',()=>openShop('win'));
 on('rv',revive);on('lr',()=>begin(G.i));on('lh',home);on('ls',()=>openShop('lose'));
 on('sx',()=>{if(from==='win'||from==='lose'){show(from);$(from).hidden=false;if(from==='lose')$('rv').disabled=S.coins<REVIVE*(1+G.rev)}else home()});on('wx',home);on('rx',home);on('nxb',swap);
@@ -199,7 +208,7 @@ function overlay(){const x=OX;x.setTransform(dpr2,0,0,dpr2,0,0);x.clearRect(0,0,
   if(!crown){const r=Math.max(12,ppu*.36),p=fixCost(),rich=S.coins>=p;for(const[c,l]of faults(G)){if(rep?.c===c&&rep.l===l)continue;const[a,y]=px(c-4.5,l+.5,F+.1),q=jobs.some(j=>j.c===c&&j.l===l),k=1+.12*Math.sin(tick/160);x.fillStyle=q?'#ffc42e':'#e2281a';x.beginPath();x.arc(a,y,r*(q?.8:k),0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke();if(!q){if(rich){pic('coin',a-r*.38,y,r*.95);x.fillStyle='#fff';x.font=`800 ${r*1.15}px ${FN}`;x.fillText(p,a+r*.42,y+1)}else{x.fillStyle='#fff';x.font=`800 ${r*1.4}px ${FN}`;x.fillText('!',a,y+1)}}}
    if(rep){const[a,y]=px(rep.c-4.5,rep.l+.5,F+.2),R=r+5;x.lineWidth=5;x.strokeStyle='rgba(20,38,58,.75)';x.beginPath();x.arc(a,y,R,0,7);x.stroke();x.strokeStyle='#ffc42e';x.beginPath();x.arc(a,y,R,-1.571,-1.571+6.283*Math.min(1,rep.t/rep.T));x.stroke()}}
   if(gust&&!crown){const k=gust.t,d=gust.d,al=Math.min(1,k/250,(1900-k)/300);x.globalAlpha=al*.85;x.strokeStyle='#fff';x.lineCap='round';x.lineWidth=4;for(let i=0;i<9;i++){const sp=((i*.37+k/(k>1300?520:1100))%1),X0=(d>0?sp:1-sp)*(VW+160)-80,Y0=130+((i*97)%Math.max(120,VH*.5)),n=50+i%3*26;x.beginPath();x.moveTo(X0,Y0);x.quadraticCurveTo(X0+d*n*.5,Y0-8,X0+d*n,Y0);x.stroke()}const Y=VH*.33,s=1+.12*Math.sin(k/90),X1=VW/2;x.globalAlpha=al;x.lineJoin='round';for(const[c,w]of[['#14263a',22],['#ffc42e',11]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(X1-d*34*s,Y);x.lineTo(X1+d*34*s,Y);x.moveTo(X1+d*12*s,Y-22*s);x.lineTo(X1+d*34*s,Y);x.lineTo(X1+d*12*s,Y+22*s);x.stroke()}x.globalAlpha=1;x.lineCap='butt'}
-  if(hint){const k=hint.t/1000;let a,y,h=0,v=0,p=1;if(hint.k==='tap'){const q=faults(G)[0];if(q){[a,y]=px(q[0]-4.5,q[1]+.5,F);p=1+.12*Math.sin(k*7);word(t('tap'),VW/2,y-62,30,'#fff');hand(a+4,y+8,p)}}else{y=VH*.6;a=VW/2;if(hint.k==='drag')h=Math.sin(k*3)*70;if(hint.k==='turn'||hint.k==='crown')p=1+.16*Math.sin(k*7);if(hint.k==='drop')v=Math.min(1,(k*1.3%1.5))*110-40;word(t(hint.k),VW/2,VH*.54,38,'#fff');hand(a+h,y+v,1.25*p)}}}
+  if(hint&&!TUT.includes(hint.k)){const k=hint.t/1000;let a,y,p=1;if(hint.k==='tap'){const q=faults(G)[0];if(q){[a,y]=px(q[0]-4.5,q[1]+.5,F);p=1+.12*Math.sin(k*7);word(t('tap'),VW/2,y-62,30,'#fff');hand(a+4,y+8,p)}}else{y=VH*.6;p=1+.16*Math.sin(k*7);word(t('crown'),VW/2,VH*.54,38,'#fff');hand(VW/2,y,1.25*p)}}}
  for(const q of pops){const[a,y]=px(q.x,q.y,F+.4),k=q.t/(q.long?1900:1100),s=q.big?46:28,g=k<.15?k/.15*1.15:1;x.globalAlpha=k>.7?(1-k)/.3:1;const X0=Math.max(70,Math.min(VW-70,a)),Y0=y-k*50;word(q.s,X0+(q.icon?15:0),Y0,s*g,q.col||'#fff');if(q.icon)pic(q.icon,X0-22,Y0,30)}x.globalAlpha=1;
  if(fly.length){const b=$(mode==='play'?'coinH':'coinP').getBoundingClientRect(),ex=b.left+12,ey=b.top+b.height/2;for(const q of fly){if(q.t<0)continue;const k=Math.min(1,q.t/620),e=k*k*(3-2*k),[a,y]=px(q.c-4.5,q.l,F+.3);pic('coin',a+(ex-a)*e,y+(ey-y)*e-Math.sin(k*3.14)*40,24)}}}
 function people(now){const{men,fixer}=world,ph=now/330,v=mode==='play'&&!crown;men.forEach((m,i)=>{if(!v)return m.visible=false;const b=baseOf(G);let x,y,z=.95;if(b<0||i>3){x=[-5.9,5.9,-7.2,7.1,6.5][i];y=.03;z=.5}else{const s=i%2?1:-1;x=s*5.6;y=Math.max(0,Math.min(L1(G)-1,b+(i>1?1:0)))+.05}m.visible=true;m.position.set(x,y+Math.abs(Math.sin(ph+i))*.012,z);m.rotation.y=x<0?1.1:-1.1;m.l.rotation.x=-1+Math.sin(ph*1.3+i*2)*.6;m.r.rotation.x=-.5+Math.sin(ph+i)*.4});fixer.visible=!!rep&&v;if(rep){fixer.position.set(rep.c-4.5,rep.l+.08,F+.5);fixer.rotation.y=Math.PI;fixer.l.rotation.x=-1.6+Math.sin(now/60)*.5;fixer.r.rotation.x=-1.5+Math.sin(now/70)*.5}}
@@ -216,7 +225,7 @@ function step(dt){if(paused)return;tick+=dt;tm+=dt;light=ez(light,mode==='win'?1
  if(crewJob){const j=crewJob;j.t+=dt;while(crewJob&&j.t>130){j.t-=130;const[c,l]=j.L[j.i++];if(need(G,l,c)){fill(c,l);sfx('hit',j.i)}if(j.i>=j.L.length){crewJob=null;const e=settle(j.L);hud();if(e)return;if(wait)spawn()}}}
  jobs=jobs.filter(j=>need(G,j.l,j.c));if(rep&&!need(G,rep.l,rep.c))rep=null;if(!rep&&jobs.length)rep=jobs.shift();
  if(rep){rep.t+=dt;if(rep.t>=rep.T){const{c,l}=rep;rep=null;fill(c,l);G.fx++;sfx('floor');const e=settle([[c,l]]);hud();if(e)return;if(wait)spawn()}}
- else if(wait&&!crewJob){const f=faults(G)[0];if(!f)spawn();else if(S.hint.tap){wait+=dt;if(wait>5000)jobs.push({c:f[0],l:f[1],t:0,T:1500}),wait=1}}
+ else if(wait&&!crewJob){const f=faults(G)[0];if(!f)spawn();else if(S.hint.tap){wait+=dt;if(wait>5000)jobs.push({c:f[0],l:f[1],t:0,T:1500}),wait=1}else if(!hint)setHint('tap')}
  if(hint?.k==='tap'&&!faults(G).length)setHint(null);
  wind(dt);const a=G.a,still=!!hint;if(a){if(drop){drop.t+=dt;const k=Math.min(1,drop.t/drop.T);vis.y=drop.y0+(drop.y1-drop.y0)*k*k;vis.x=ez(vis.x,a.x,dt,22);if(k>=1){vis.y=a.y;lock()}}else{const f=Math.min(1,fall/speed());vis.x=ez(vis.x,a.x,dt,46);vis.y=ez(vis.y,a.y+1-f,dt,38)}vis.r=Math.abs(vis.r)<.01?0:ez(vis.r,0,dt,55)}
  const q=G?.a;hook.x=ez(hook.x,q?vis.x+q.s[0].length/2:5+Math.sin(tick/1600)*1.2,dt,q?30:260);hook.y=ez(hook.y,q?vis.y+q.s.length+.75:(cam.j||12)-2.2,dt,q?24:260);
