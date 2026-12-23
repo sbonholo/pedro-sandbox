@@ -9,7 +9,7 @@ const go = async (p, t, x, z) => {
 const wheat = p => p.evaluate(() => { const G = __farm, a = G.player; let b = null, bd = 1e9; for (const k in G.S.tiles) { const T = G.S.tiles[k]; if (!T.c || T.g < 1) continue; const [i, j] = k.split(',').map(Number), d = Math.hypot(i * 2 + 1 - a.x, j * 2 + 1 - a.z); if (d < bd) { bd = d; b = [i * 2 + 1, j * 2 + 1]; } } return { at: b, near: G.target?.t === 'reap' }; });
 export default {
   name: 'Harvest Valley 3D', root: 'harvest-valley-3d', orient: 'both', wait: 150000, settle: 3000,
-  start: async p => { await p.locator('#go:not([disabled])').click(); await p.evaluate(() => { const G = __farm, draw = G.draw; G.hooks.quality('fast'); let at = 0; G.draw = () => { if (performance.now() - at > 1500) { draw(); at = performance.now(); } }; }); await p.waitForTimeout(1500); }, // few pictures: the test machine has no graphics card
+  start: async p => { await p.locator('#go:not([disabled])').click(); await p.evaluate(() => { const G = __farm, draw = G.draw; G.hooks.quality('fast'); let at = performance.now(); G.draw = () => { if (performance.now() - at > 2500) { draw(); at = performance.now(); } }; }); await p.waitForTimeout(1500); }, // few pictures: the test machine has no graphics card
   steps: [
     async (p, t) => { for (let i = 0; i < 10 && await stepNo(p) === 1; i++) { await go(p, t, -2, 6); if (!i) await t.shot('1b-walk'); } },
     async (p, t) => { for (let i = 0; i < 60 && await stepNo(p) === 2; i++) { const w = await wheat(p); if (!w.near) { await go(p, t, ...w.at); continue; } const c = await mid(p, '#act'); await t.drag(c.x, c.y, c.x + 1, c.y, 100, 900); if (i < 40 && !p.__s) { p.__s = 1; await t.shot('2b-harvest'); } } },
