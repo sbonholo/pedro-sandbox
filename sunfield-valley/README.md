@@ -1,6 +1,6 @@
 # Sunfield Valley
 
-Pedro's 3D open-world farming simulator. Runs in the browser on Three.js 0.170. No build step.
+Pedro's 3D open-world farming simulator. You move a free camera and tap things; there is no walking character. Runs in the browser on Three.js 0.170. No build step.
 
 **Run it on a computer:** in this folder run `python3 -m http.server`, then open http://localhost:8000
 
@@ -9,10 +9,10 @@ Pedro's 3D open-world farming simulator. Runs in the browser on Three.js 0.170. 
 | File | What it does |
 |---|---|
 | `index.html` | Page, styles, buttons |
-| `src/main.js` | Start, camera, weather, drawing loop, automatic picture size |
-| `src/game.js` | Farm rules: money, levels, crops, buildings, orders, goals, action button, saving |
+| `src/main.js` | Start, free camera, tapping things, weather, drawing loop, automatic picture size |
+| `src/game.js` | Farm rules: money, levels, crops, buildings, orders, goals, what a tap does, saving |
 | `src/animals.js` | The nine animals: prices, needs, choices and movement |
-| `src/player.js` | Farmer movement, riding, driving |
+| `src/drive.js` | Driving the tractor |
 | `src/world.js` | Land shape, roads, river, water, sky, time of day |
 | `src/flora.js` | Grass, flowers, trees, rocks, crops |
 | `src/buildings.js` | Buildings, tractor, machines, items, and their prices |
