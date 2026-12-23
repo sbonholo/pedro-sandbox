@@ -33,3 +33,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Arranha-Céu (skyscraper block puzzle, PT/EN, ranking) | `arranha-ceu/` | https://claude.ai/artifact/3USFLEje8f7h1ajukrn9PA |
 | Free Range (chicken farm: chicks, cows, land, fences, fox, seasons) | `free-range/` | https://claude.ai/artifact/YNxgKh1UiiXm8s3Wg3vFCQ |
 | Sunfield Valley (3D open-world farming simulator: crops, nine animals, buildings, tractor, horses) | `sunfield-valley/` | https://claude.ai/artifact/D7zxJqim61D8TeR8AX96TH |
+| Harvest Valley 3D (farming simulator: nine crops, factories, five vehicles, a town, deliveries, missions) | `harvest-valley-3d/` | https://claude.ai/artifact/HWnhpGRobZAHvwLrDpdkt4 |
