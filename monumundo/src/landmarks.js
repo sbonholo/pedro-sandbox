@@ -2,19 +2,23 @@
 import {T,F,bx,fin,bar,cyl,mg,cnv,tx,TX,M} from './scene.js';
 const W='#ffffff',C=Math.cos,S=Math.sin,PI=Math.PI;
 const row=(s,n)=>Array(n).fill(s);
+/* s: size, wp: which part of the body grows taller (from, to, factor), order: easy to hard */
+const full='##########',eifO=y=>y<2.6?3.95-y*.56:y<5?2.49-(y-2.6)*.5:1.29*Math.exp(-(y-5)*.21)+.02,eifQ=y=>y<2.6?2.2-y*.42:y<5?1.1-(y-2.6)*.36:0;
+const warp=(wp,y)=>{let o=y;for(const[a,b,f]of wp)o+=(Math.max(a,Math.min(b,y))-a)*(f-1);return o};
+const eifW=[[0,5,1.12],[5,11,1.6]],eifPlan=[...Array(19)].map((_,l)=>{const Y=(l+.5)/1.25;let y=0;while(warp(eifW,y)<Y)y+=.02;const o=Math.max(1,Math.round(eifO(y)*1.25)),q=Math.round(eifQ(y)*1.25),pl=Math.abs(y-2.6)<.45||Math.abs(y-5)<.4;return[...Array(10)].map((_,c)=>{const d=c<5?4-c:c-5;return d<o&&(pl||d>=q)?'#':'.'}).join('')});
 export const LM=[
- {id:'giza',n:['Pirâmide de Gizé','Great Pyramid'],p:['Egito','Egypt'],th:'sand',m:'blk',c:'#e2c386',plan:['########','.######.','..####..','...##...']},
- {id:'masp',n:['MASP','MASP'],p:['São Paulo','São Paulo'],th:'city',m:'str',c:'#e8e2d8',plan:['#......#','#......#','########','########']},
- {id:'arc',n:['Arco do Triunfo','Arc de Triomphe'],p:['Paris','Paris'],th:'city',m:'blk',c:'#e6d8bb',plan:[...row('.##..##.',3),...row('.######.',2)]},
- {id:'part',n:['Partenon','Parthenon'],p:['Atenas','Athens'],th:'sand',m:'blk',c:'#f1e6cf',plan:row('########',4)},
- {id:'pisa',n:['Torre de Pisa','Tower of Pisa'],p:['Itália','Italy'],th:'grass',m:'blk',c:'#f3eee3',plan:row('..####..',7)},
- {id:'colo',n:['Coliseu','Colosseum'],p:['Roma','Rome'],th:'city',m:'blk',c:'#dcc299',plan:['########','########','######..']},
- {id:'taj',n:['Taj Mahal','Taj Mahal'],p:['Índia','India'],th:'grass',m:'blk',c:'#f7f4ee',plan:['########',...row('#.####.#',3),'#......#']},
- {id:'ben',n:['Big Ben','Big Ben'],p:['Londres','London'],th:'city',m:'blk',c:'#dcbc80',plan:row('..####..',9)},
- {id:'eif',n:['Torre Eiffel','Eiffel Tower'],p:['Paris','Paris'],th:'grass',m:'lat',c:'#8a6444',plan:['##....##','.##..##.','.######.','..####..','..####..',...row('...##...',6)]},
- {id:'flat',n:['Flatiron','Flatiron'],p:['Nova York','New York'],th:'city',m:'stl',c:'#a4452f',plan:row('..####..',10)},
- {id:'chry',n:['Chrysler','Chrysler'],p:['Nova York','New York'],th:'city',m:'stl',c:'#7d8d99',plan:[...row('########',3),...row('.######.',3),...row('..####..',5)]},
- {id:'esb',n:['Empire State','Empire State'],p:['Nova York','New York'],th:'city',m:'stl',c:'#a4452f',plan:['########',...row('.######.',3),...row('..####..',8)]}];
+ {id:'giza',n:['Pirâmide de Gizé','Great Pyramid of Giza'],p:['Gizé, Egito','Giza, Egypt'],th:'sand',m:'blk',c:'#e2c386',s:1.25,wp:[[0,4,1.2]],plan:[full,'.########.','.########.','..######..','...####...','....##....']},
+ {id:'masp',n:['MASP','MASP'],p:['São Paulo, Brasil','São Paulo, Brazil'],th:'city',m:'str',c:'#e8e2d8',s:1.25,wp:[[0,2,.8],[2,4.02,1.2]],plan:[...row('#........#',2),...row(full,3)]},
+ {id:'colo',n:['Coliseu','Colosseum'],p:['Roma, Itália','Rome, Italy'],th:'city',m:'blk',c:'#dcc299',s:1.25,wp:[[0,3,1.333]],plan:[...row(full,3),...row('########..',2)]},
+ {id:'arc',n:['Arco do Triunfo','Arc de Triomphe'],p:['Paris, França','Paris, France'],th:'city',m:'blk',c:'#e6d8bb',s:1.333,wp:[[0,5,1.05]],plan:[...row('.###..###.',4),...row('.########.',3)]},
+ {id:'taj',n:['Taj Mahal','Taj Mahal'],p:['Agra, Índia','Agra, India'],th:'grass',m:'blk',c:'#f7f4ee',s:1.25,wp:[[0,1,.8],[1,3.77,1.16]],plan:[full,...row('#.######.#',4),'#........#']},
+ {id:'part',n:['Partenon','Parthenon'],p:['Atenas, Grécia','Athens, Greece'],th:'sand',m:'blk',c:'#f1e6cf',s:1.25,wp:[[1.05,2.6,1.52]],plan:row(full,6)},
+ {id:'pisa',n:['Torre de Pisa','Leaning Tower of Pisa'],p:['Pisa, Itália','Pisa, Italy'],th:'grass',m:'blk',c:'#f3eee3',s:1.5,wp:[[0,7,1.24]],plan:row('..######..',13)},
+ {id:'eif',n:['Torre Eiffel','Eiffel Tower'],p:['Paris, França','Paris, France'],th:'grass',m:'lat',c:'#8a6444',s:1.25,wp:eifW,plan:eifPlan},
+ {id:'ben',n:['Big Ben','Big Ben'],p:['Londres, Inglaterra','London, England'],th:'city',m:'blk',c:'#dcbc80',s:1.5,wp:[[0,6.8,1.32]],plan:row('..######..',17)},
+ {id:'flat',n:['Edifício Flatiron','Flatiron Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#a4452f',s:1.5,wp:[[0,10.1,1.19]],plan:row('..######..',18)},
+ {id:'chry',n:['Edifício Chrysler','Chrysler Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#7d8d99',s:1.25,wp:[[6,11,1.67]],plan:[...row(full,4),...row('.########.',4),...row('..######..',10)]},
+ {id:'esb',n:['Empire State','Empire State Building'],p:['Nova York, EUA','New York, USA'],th:'city',m:'stl',c:'#a4452f',s:1.25,wp:[[4,12,1.6]],plan:[full,...row('.########.',4),...row('..######..',16)]}];
 /* ---- surfaces ---- */
 let ready=false;
 function surfaces(){if(ready)return;ready=true;const mt=o=>new T.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
@@ -76,8 +80,11 @@ const MK={
  esb(b,t){const z=F-1.7,B=(w,h,d,y,c=W)=>b.a('esb',bx(w,h,d,0,y+h/2,z,c));B(8,1,3.4,0);b.a('pla',bx(8.1,.1,3.5,0,1,z,'#cbbd9f'));b.a('mat',bx(1.2,.7,.06,0,.36,F+.02,'#4a4034'));b.a('esb',bx(6,2.4,3.1,0,2.2,z),bx(5,3,3.2,0,2.5,z));b.a('pla',bx(6.08,.08,3.18,0,3.4,z,'#cbbd9f'),bx(5.08,.08,3.28,0,4,z,'#cbbd9f'));b.a('esb',bx(4,7.2,2.6,0,7.5,z),bx(2.7,8,2.9,0,8,z),bx(3.4,7.7,2.75,0,7.8,z));for(const[w,y,d]of[[4.06,11.1,2.66],[3.46,11.65,2.8],[2.76,12,2.96]])b.a('pla',bx(w,.09,d,0,y,z,'#cbbd9f'));
   t.a('esb',bx(2.3,.7,2.2,0,.35,0),bx(1.7,.6,1.7,0,1,0));t.a('pla',bx(2.36,.07,2.26,0,.7,0,'#cbbd9f'),bx(1.76,.07,1.76,0,1.3,0,'#cbbd9f'));t.a('steel',cone(.5,.62,1.5,0,1.3,0,'#cfd6da',12),cone(.56,.56,.1,0,2.8,0,'#eef3f5',16),cone(.3,.46,.35,0,2.9,0,'#cfd6da',16),cone(.14,.28,.3,0,3.25,0,'#eef3f5',12),cone(.05,.1,1.3,0,3.5,0,'#cfd6da',8),cone(.015,.04,1.4,0,4.8,0,'#d8432d',6));for(let i=0;i<4;i++)t.a('steel',at(bx(.14,1.35,.5,0,2,.52,'#eef3f5'),0,0,0,i*PI/2));for(let i=0;i<12;i++){const a=i*PI/6;t.a('lit',at(bx(.12,.95,.03,0,2.1,.575,'#ffe9b0'),0,0,0,a))}return{z,top:12.05,h:18.6}}};
 /* ---- one landmark in the scene: body revealed by a rising cut, top piece apart ---- */
+/* stretch the body; walls keep their pattern in scale */
+function grow(g,wp){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){const y=p.getY(i),d=warp(wp,y)-y;p.setY(i,y+d);if(Math.abs(n.getY(i))<.6)u.setY(i,u.getY(i)+d)}return g}
+const move=(g,wp)=>{const d=warp(wp,8)-8;g.translate(0,d,0);return g};
 const mats={};export const cut=new T.Plane(new T.Vector3(0,-1,0),99);
 const cm=k=>mats[k]??=(()=>{const m=M[k].clone();m.clippingPlanes=[cut];m.clipShadows=true;m.side=T.DoubleSide;m.userData.k=k;return m})();
 const made=new Map();
-export function landmark(i){surfaces();if(made.has(i))return made.get(i);const l=LM[i],b=new Kit(),t=new Kit(),info={...MK[l.id](b,t)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out(),cm);put(top,t.out(),k=>M[k]);const{top:topY,...rest}=info,o={...rest,topY,body,top,pz:info.pz??info.z,N:l.plan.length};made.set(i,o);return o}
+export function landmark(i){surfaces();if(made.has(i))return made.get(i);const l=LM[i],b=new Kit(),t=new Kit(),info={...MK[l.id](b,t)},body=new T.Group(),top=new T.Group();const put=(g,list,mk)=>{for(const[k,q]of list){const m=new T.Mesh(q,mk(k));m.castShadow=m.receiveShadow=true;g.add(m)}};put(body,b.out().map(([k,g])=>[k,k==='dial'?move(g,l.wp):grow(g,l.wp)]),cm);put(top,t.out(),k=>M[k]);const z0=F-F*l.s,H=info.h-info.top;body.scale.setScalar(l.s);body.position.z=z0;top.scale.setScalar(l.s);info.top=warp(l.wp,info.top)*l.s;info.ch=H*l.s;info.h=info.top+info.ch;info.pz=(info.pz??info.z)*l.s+z0;info.hx=(info.hx||0)*l.s;const{top:topY,...rest}=info,o={...rest,topY,body,top,N:l.plan.length};made.set(i,o);return o}
 export function glowAt(e){const v=Math.max(0,(e-.35)*1.5);for(const k of['esb','chr','flt'])for(const m of[M[k],mats[k]])if(m)m.emissiveIntensity=v;for(const m of[M.dial,mats.dial])if(m)m.emissiveIntensity=v*.55;if(mats.lit)mats.lit.emissiveIntensity=M.lit.emissiveIntensity}
