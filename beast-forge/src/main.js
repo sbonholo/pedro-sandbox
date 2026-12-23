@@ -328,7 +328,7 @@ async function start() {
   function tutorial(replay) {
     const inFight = () => mode === 'fight' && F.state === 'fight', stick = coarse, low = () => ({ side: 'top', gap: 96 });
     Kit.run([
-      { text: 'This is your beast. Press Fight to meet a rival!', at: '#fight', ready: () => mode === 'garage', done: () => mode === 'fight' },
+      { text: 'This is your beast. Press Fight to meet a rival!', at: '#fight', wait: 30, ready: () => mode === 'garage', done: () => mode === 'fight' },
       { text: stick ? 'Drag the stick to walk up to your rival.' : 'Press W A S D to walk up to your rival.', at: stick ? '#stick' : null, gesture: 'dragy', ...low(), ready: inFight, wait: 20,
         done: () => inFight() && Math.hypot(F.e.x - F.p.x, F.e.z - F.p.z) < CB.reachOf(F.p, F.e, -0.1) },
       { text: stick ? 'Now tap Light to bite!' : 'Now click or press J to bite!', at: '#b1', ...low(), ready: inFight, done: () => F.on && F.e.hp < F.e.st.health },
