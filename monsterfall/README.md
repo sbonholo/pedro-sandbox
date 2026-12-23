@@ -22,6 +22,8 @@ Then open the address it prints (http://127.0.0.1:8000).
 
 ## Controls
 
+A new player learns the basics in 3 steps at the start of the mission (move, attack, dodge). Pause, Controls plays it again.
+
 | | Keyboard and mouse | Touch |
 |---|---|---|
 | Move | W A S D | Drag on the left side (a little to walk, all the way to run) |

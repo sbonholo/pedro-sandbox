@@ -22,6 +22,7 @@ import { Progress } from './game/progress.js';
 import { Mission } from './game/mission.js';
 import { Hud } from './ui/hud.js';
 import { Menu, SHOTS } from './ui/menu.js';
+import { initTutorial } from './ui/tutorial.js';
 
 installFog();
 const qs = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
@@ -59,7 +60,7 @@ class Game {
     this.atmo = new Atmosphere(gfx, mats.noise); this.fx = new Fx(gfx, mats, this.q); this.menuLight = this.fx.hold(0xcfe0ff, 0, 11);
     this.level = buildCity(gfx, mats, this.fx);
     this.progress(0.72, 'Forging the armour'); await nextFrame();
-    this.input = new Input(canvas); this.audio = new Audio(); this.prog = new Progress(this.data, this);
+    this.input = new Input(canvas); this.audio = new Audio(); initTutorial(this); this.prog = new Progress(this.data, this);
     this.hero = new Hero(gfx, mats, this.fx, this.prog.p.skin);
     this.hud = new Hud(this); this.input.bindButtons($('touch'));
     this.player = new Player(this); this.cam = new Cam(this); this.combat = new Combat(this);

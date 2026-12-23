@@ -3,6 +3,7 @@ import * as THREE from '../three.js';
 import { ARENA } from '../core/config.js';
 import { GUNS, GUN_ORDER } from '../actors/weapons.js';
 import { sat } from '../core/util.js';
+import { startTutorial, teaching } from '../ui/tutorial.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), RED = new THREE.Color(1, 0.12, 0.16), BLUE = new THREE.Color(0.2, 0.6, 1), GREENH = new THREE.Color(0.3, 1, 0.5), GOLD = new THREE.Color(1, 0.8, 0.3);
@@ -26,7 +27,7 @@ const LINES = {
 
 export class Mission {
   constructor(game) {
-    this.g = game; this.step = 'none'; this.t = 0; this.enc = null; this.cp = 0; this.done = {}; this.cine = null; this.pick = []; this.hint = {}; this.drops = [];
+    this.g = game; this.step = 'none'; this.t = 0; this.enc = null; this.cp = 0; this.done = {}; this.cine = null; this.pick = []; this.drops = [];
     const geo = new THREE.OctahedronGeometry(0.2, 0);
     for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff })); m.visible = false; game.gfx.scene.add(m); this.pick.push({ m, on: false, kind: 'hp', pos: V(), vy: 0, t: 0 }); }
   }
@@ -44,7 +45,7 @@ export class Mission {
     const D = [[], ['avenue'], ['plaza', 'cacheHint'], ['portal', 'portalCine', 'grow'], ['stair', 'stairTalk', 'cp4'], ['boss']];
     for (let i = 0; i <= this.cp; i++) for (const k of D[i]) this.done[k] = true;
     if (this.cp >= 3) this.closePortal(true); if (this.cp >= 5) this.openGate(true);
-    g.player.place(pos[this.cp], 0); g.cam.snapBehind(0); this.go(order[this.cp]); g.hud.cine(false); g.player.control = true;
+    g.player.place(pos[this.cp], 0); g.cam.snapBehind(0); this.go(order[this.cp]); if (this.cp === 0) startTutorial(g); g.hud.cine(false); g.player.control = true;
     // fell to the Alpha: come back at the fight itself, not at the waves before it
     if (this.cp === 2 && this.alphaReached) { for (const k of ['portal', 'portalCine', 'grow']) this.done[k] = true; g.player.place(V(0, 0, 232), 0); g.cam.snapBehind(0); this.startAlpha(true); } else this.alphaReached = false;
   }
@@ -69,17 +70,8 @@ export class Mission {
   playIntro() {
     const g = this.g; g.player.yaw = 0; g.audio.setIntensity(0);
     this.play('intro', [{ t: 0, p: [-30, 46, -70], l: [0, 20, 200], fov: 50 }, { t: 5.2, p: [-9, 9, -26], l: [0, 6, 120], fov: 46 }, { t: 9.0, p: [3.4, 1.9, 5.4], l: [0, 1.5, 0], fov: 38 }, { t: 12.4, p: [1.7, 1.7, 3.7], l: [0, 1.56, 0], fov: 33 }, { t: 15.2, p: [0.5, 2.4, -5.2], l: [0, 2.2, 30], fov: 56 }],
-      () => { g.cam.snapBehind(0); g.hud.title('THE FALLEN CITY', 'Mission 1', 4.5); this.go('avenue'); this.tutorial(0); g.data.mission.seenIntro = true; g.data.mission.cp = 0; g.save(); });
+      () => { g.cam.snapBehind(0); g.hud.title('THE FALLEN CITY', 'Mission 1', 4.5); this.go('avenue'); startTutorial(g); g.data.mission.seenIntro = true; g.data.mission.cp = 0; g.save(); });
   }
-  tutorial(i) {
-    const g = this.g, t = g.input.touch, T = [
-      t ? 'Drag on the left to move. Drag on the right to look around.' : 'Move with W A S D. Click the view, then move the mouse to look.',
-      t ? 'Tap DODGE to roll through attacks. Keep running and Kael breaks into a sprint.' : 'Tap Shift to roll through attacks. Keep running and Kael breaks into a sprint. Space jumps.',
-      t ? 'Tap ATTACK up to five times for a full combo. Hold HEAVY to charge a breaker.' : 'Left click up to five times for a full combo. Hold right click to charge a breaker.',
-    ];
-    if (i < T.length) { g.hud.toast(T[i], 6200); this.tutT = 7; this.tutI = i + 1; } else this.tutT = 0;
-  }
-
   startEnc(id) { const e = ENC[id], g = this.g; this.enc = { id, def: e, wave: -1, q: [], live: [], t: 0, total: e.waves.reduce((n, w) => n + w.length, 0), killed: 0 }; for (const k of e.gates) this.L.setGate(k, true); if (e.gates.length) g.audio.play('gate', g.player.pos); g.hud.objective(e.name, '0 / ' + this.enc.total); g.hud.waypoint(null); g.audio.setIntensity(1); g.audio.sting('start'); this.nextWave(); }
   nextWave() { const e = this.enc; e.wave++; e.t = 0; e.q = e.def.waves[e.wave].map((s) => Object.assign({}, s)); }
   spawn(s) { const g = this.g, W = this.L.W, y = W.groundY(s.x, s.z); const m = g.monsters.spawn(s.k, V(s.x, y, s.z), Math.atan2(g.player.pos.x - s.x, g.player.pos.z - s.z), s.o || {}); return m; }
@@ -103,7 +95,6 @@ export class Mission {
   update(dt, rdt) {
     const g = this.g, pl = g.player, L = this.L, z = pl.pos.z; this.t += dt;
     if (this.cine) { const c = this.cine; c.t += rdt; while (c.lines.length && c.lines[0][0] <= c.t) { const l = c.lines.shift(); if (l[1] === 'card') g.hud.title(l[2], l[3], 3.4); else this.say(l[1], l[2]); } if (c.t >= c.end + 0.05) this.endCine(); }
-    if (this.tutT > 0 && !this.cine && !this.enc) { this.tutT -= dt; if (this.tutT <= 0) this.tutorial(this.tutI); }
     // waves
     const e = this.enc;
     if (e) {
@@ -115,7 +106,7 @@ export class Mission {
     // story steps (each trigger fires once)
     const once = (k) => { if (this.done[k]) return false; this.done[k] = true; return true; };
     if (!this.cine && !pl.dead) {
-      if (this.step === 'avenue' && z > 54 && once('avenue')) { this.startEnc('avenue'); this.say('ORACLE', 'Movement all around you. Shadows. Fast, and they hunt in packs.'); }
+      if (this.step === 'avenue' && z > 54 && !teaching() && once('avenue')) { this.startEnc('avenue'); this.say('ORACLE', 'Movement all around you. Shadows. Fast, and they hunt in packs.'); }
       if (this.step === 'toPlaza') { if (z > 112 && once('cacheHint')) this.say('ORACLE', 'A Warden supply cache, just ahead. Take what it holds.'); if (z > 130 && once('plaza')) { this.startEnc('plaza'); this.say('ORACLE', 'Brute. Its plates turn light cuts aside. Hit it hard, or from behind.'); } }
       if (this.step === 'toPortal') {
         if (z > 201 && once('grow')) this.say('KAEL', 'The ground is... growing.');

@@ -2,6 +2,7 @@
 // the "Kael has fallen" sheet and the mission results. Every button here does something real.
 import { GUNS, GUN_ORDER } from '../actors/weapons.js';
 import { SKINS } from '../actors/kael.js';
+import { startTutorial } from './tutorial.js';
 import { UPGRADES, ACH, SKIN_HINT, xpNeed, MAX_LEVEL } from '../game/progress.js';
 import { PRESETS, ORDER, texLevelOf } from '../core/quality.js';
 import { VERSION } from '../core/config.js';
@@ -164,7 +165,7 @@ export class Menu {
   renderPause() {
     const v = this.pauseView, el = $('pause').firstElementChild;
     if (v === 'settings') el.innerHTML = `<div class="phead"><button class="btn" data-do="p-main" aria-label="Back" style="padding:0 12px;font-size:20px">${icon('back')}</button><h2 style="text-align:left;font-size:20px">Settings</h2></div><div class="pbody">${this.settingsBody()}</div>`;
-    else if (v === 'controls') el.innerHTML = `<div class="phead"><button class="btn" data-do="p-main" aria-label="Back" style="padding:0 12px;font-size:20px">${icon('back')}</button><h2 style="text-align:left;font-size:20px">Controls</h2></div>${this.controlsBody()}`;
+    else if (v === 'controls') el.innerHTML = `<div class="phead"><button class="btn" data-do="p-main" aria-label="Back" style="padding:0 12px;font-size:20px">${icon('back')}</button><h2 style="text-align:left;font-size:20px">Controls</h2></div>${this.controlsBody()}<div class="acts"><button class="btn" data-do="learn">Play the tutorial</button></div>`;
     else el.innerHTML = `<h2>Paused</h2><div class="acts"><button class="btn pri" data-do="resume">Resume</button><button class="btn" data-do="restart">Restart from checkpoint</button><button class="btn" data-do="p-settings">Settings</button><button class="btn" data-do="p-controls">Controls</button><button class="btn" data-do="quit">Quit to main menu</button></div>`;
   }
   showPause(on) { $('pause').hidden = !on; if (on) { this.pauseView = 'main'; this.renderPause(); const b = $('pause').querySelector('.pri'); if (b && !this.g.input.touch) b.focus(); } else this.closeConfirm(); }
@@ -208,6 +209,7 @@ export class Menu {
       case 'restart': g.audio.play('uiGo'); g.respawn(); break;
       case 'quit': g.audio.play('uiBack'); g.toMenu(); break;
       case 'p-main': case 'p-settings': case 'p-controls': g.audio.play('ui'); this.pauseView = act.slice(2); this.renderPause(); break;
+      case 'learn': g.audio.play('uiGo'); this.pauseView = 'main'; g.pause(false); startTutorial(g, true); break;
       case 'controls': g.audio.play('ui'); this.info('Controls', this.controlsBody()); break;
       case 'skin': g.audio.play('uiGo'); g.prog.setSkin(arg); break;
       case 'gun': g.audio.play('swap'); this.selGun = arg || null; g.previewWeapon(this.selGun); this.refresh(); break;

@@ -17,5 +17,6 @@ export function load() {
   if (!Array.isArray(d.prog.skins) || !d.prog.skins.includes('vanguard')) d.prog.skins = ['vanguard'];
   return d;
 }
+export function hasSave() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
 export function store(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; } }
 export function wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ } }
