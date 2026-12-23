@@ -9,6 +9,9 @@ Serve this folder with any static web server (the game uses ES modules, so openi
 
 Files: `index.html` (the whole game) and `vendor/` (Three.js 0.170 and RoundedBoxGeometry, stored locally; no CDN at runtime).
 
+## First play
+A new player learns the first race by doing it, in 3 steps: walk to START, tap fast, steer for stars. Shop, Settings, Tutorial plays it again. The steps are in `startTut()`; the helper that draws them (TutorialKit) is the first script in the page. `tutorial.test.mjs` plays it on phone, tablet and computer sizes.
+
 ## What is tested
 Automated play-through (Playwright, headless): new-player flow, joystick and keyboard movement, tap/race/result loop, stars, pets, trails, skins, settings, auto race, rebirth, world travel, save/reload, daily reward, corrupt-save recovery, all 10 worlds, and layouts at 320x568, 390x844, 844x390, 820x1180 and 1440x900.
 
