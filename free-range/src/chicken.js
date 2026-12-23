@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fin,later} from './sdf.js'
 const {lerp,clamp}=T.MathUtils
 const V=(x,y,z)=>new T.Vector3(x,y,z), C=h=>new T.Color(h)
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}
@@ -30,7 +31,7 @@ export class Buf{
   const g=new T.BufferGeometry(),f=(n,a,s)=>g.setAttribute(n,new T.Float32BufferAttribute(a,s));f('position',this.p,3);f('normal',this.n,3);f('color',this.c,3);f('uv',this.u,2);
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.si,4));f('skinWeight',this.sw,4);g.setIndex(this.i);return g}
 }
-export function tube(b,pts,col,bone,seg=8){ // pts: [Vector3, rx, ry?]
+function tube_(b,pts,col,bone,seg=8){ // pts: [Vector3, rx, ry?]
  const rows=[];for(let k=0;k<pts.length;k++){const p=pts[k][0],a=pts[Math.max(0,k-1)][0],c=pts[Math.min(pts.length-1,k+1)][0];
   const t=c.clone().sub(a).normalize();let s=V(1,0,0).addScaledVector(t,-t.x);if(s.lengthSq()<.02)s=V(0,0,1).addScaledVector(t,-t.z);s.normalize();const u=t.clone().cross(s);
   const r=[];for(let j=0;j<=seg;j++){const q=j/seg*Math.PI*2,n=s.clone().multiplyScalar(Math.cos(q)/(pts[k][1]+1e-3)).addScaledVector(u,Math.sin(q)/((pts[k][2]??pts[k][1])+1e-3)).normalize();
@@ -38,9 +39,10 @@ export function tube(b,pts,col,bone,seg=8){ // pts: [Vector3, rx, ry?]
    r.push(b.v(pos,n,typeof col=='function'?col(k/(pts.length-1),q):col,typeof bone=='function'?bone(k/(pts.length-1)):bone))}rows.push(r)}
  for(let k=0;k<rows.length-1;k++)for(let j=0;j<seg;j++){const[a,c]=[rows[k],rows[k+1]];b.i.push(a[j],a[j+1],c[j],a[j+1],c[j+1],c[j])}
 }
-export function ball(b,c,r,col,bone,w=10,h=7){const g=new T.SphereGeometry(1,w,h),p=g.attributes.position,s=b.p.length/3;
+function ball_(b,c,r,col,bone,w=10,h=7){const g=new T.SphereGeometry(1,w,h),p=g.attributes.position,s=b.p.length/3;
  for(let k=0;k<p.count;k++){const d=V(p.getX(k),p.getY(k),p.getZ(k));b.v(V(c.x+d.x*r.x,c.y+d.y*r.y,c.z+d.z*r.z),V(d.x/r.x,d.y/r.y,d.z/r.z).normalize(),typeof col=='function'?col(d):col,bone)}
  for(const q of g.index.array)b.i.push(q+s)}
+export {tube_ as tube,ball_ as ball}
 function feather(b,pos,dir,nor,len,wid,lift,curve,col,bone){
  dir=dir.clone().normalize();const side=dir.clone().cross(nor).normalize();
  const at=(r,s)=>pos.clone().addScaledVector(dir,len*r).addScaledVector(side,s*wid*.5).addScaledVector(nor,.006+lift*len*r-curve*len*r*r-Math.abs(s)*wid*.12);
@@ -59,8 +61,8 @@ const CHICK=[[-.30,.60,.01,.01,0],[-.26,.58,.09,.09,0],[-.16,.54,.18,.17,0],[-.0
 function rig(kind){const c=kind=='cock',k=kind=='chick',hy=c?.5:.45;
  return{hip:V(0,hy,-.02),hipX:k?.09:.105,n1:k?V(0,.62,.17):c?V(0,.74,.2):V(0,.66,.24),n2:k?V(0,.70,.21):c?V(0,.88,.3):V(0,.78,.33),hd:k?V(0,.78,.23):c?V(0,1.03,.345):V(0,.9,.365),
   hock:V(0,.235+(c?.03:0),-.1),ankle:V(0,.028,-.005),wing:k?V(.17,.6,.1):V(.19,c?.7:.645,.15),tail:k?V(0,.58,-.26):V(0,c?.74:.665,-.36),lid:k?V(0,.93,.35):c?V(0,1.112,.418):V(0,.984,.436),jaw:k?V(0,.9,.36):c?V(0,1.088,.44):V(0,.96,.458),comb:k?V(0,.91,.35):c?V(0,1.11,.42):V(0,.98,.435)}}
-export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
- seed=1234;const B=BREEDS[breed],b=new Buf(),R=rig(kind),S={hen:HEN,cock:COCK,chick:CHICK}[kind],N=S.length-1,chick=kind=='chick',cock=kind=='cock';
+export function* buildGen(breed,kind,detail){ // kind hen|cock|chick, detail 1|0, or 2 for far away
+ seed=1234;const far=detail==2;if(far)detail=0;const ball=(b,c,r,col,bone,w=10,h=7)=>ball_(b,c,r,col,bone,far?Math.min(w,6):w,far?Math.min(h,4):h),tube=(b,p,c,bn,s=8)=>tube_(b,p,c,bn,far?Math.min(s,4):s);const B=BREEDS[breed],b=new Buf(),R=rig(kind),S={hen:HEN,cock:COCK,chick:CHICK}[kind],N=S.length-1,chick=kind=='chick',cock=kind=='cock';
  const cs=(t,i)=>{const s=clamp(t,0,1)*N,k=Math.min(N-1,Math.floor(s)),f=s-k,a=S[Math.max(0,k-1)][i],p=S[k][i],q=S[k+1][i],d=S[Math.min(N,k+2)][i];
   return i==4?lerp(p,q,f):.5*((2*p)+(-a+q)*f+(2*a-5*p+4*q-d)*f*f+(-a+3*p-3*q+d)*f*f*f)};
  const P=t=>V(0,cs(t,1),cs(t,0)),Tn=t=>P(Math.min(1,t+.01)).sub(P(Math.max(0,t-.01))).normalize();
@@ -81,13 +83,13 @@ export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
   if(reg=='fluff')c.lerp(C('#ffffff'),.08);
   return c.multiplyScalar(j)}};
  // body skin under the feathers
- const rows=detail?30:18,seg=detail?16:10,ids=[],cc=col('body');
+ const rows=detail?30:far?13:18,seg=detail?16:far?8:10,ids=[],cc=col('body');
  for(let k=0;k<=rows;k++){const t=k/rows,r=[];for(let j=0;j<=seg;j++){const q=j/seg*Math.PI*2,s=sf(t,q),w=cs(t,4);let c=w>.5?neck.clone().multiplyScalar(.7):base.clone().lerp(tip,.4).multiplyScalar(.7);
    if(chick)c=C(B.dk?'#1a1820':breed=='lav'||breed=='splash'?'#b9bcc9':breed=='red'||breed=='golden'||breed=='mille'?'#d99a3e':breed=='black'||breed=='barred'||breed=='choc'?'#4a4338':'#ffc832');else if(w>2.55&&s.p.z>S[N-3][0]-.015)c=skin.clone().multiplyScalar(.85+.2*Math.sin(j*9));r.push(b.v(s.p,s.n,c,bw(t)))}ids.push(r)}
  for(let k=0;k<rows;k++)for(let j=0;j<seg;j++){const a=ids[k],c=ids[k+1];b.i.push(a[j],c[j],a[j+1],a[j+1],c[j],c[j+1])}
  // body feathers, overlapping from head back to tail
- const step=detail?.036:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
- while(t>.03){const rad=Math.max(cs(t,2),cs(t,3)),w=cs(t,4),nk=w>.35;const fw=(nk?.034+rad*.1:.045+rad*.13)*(detail?1:1.8)*(chick?.62:1),fl=(nk?(cock?.15:.1)+rad*.1:.075+rad*.24)*(chick?.5:1)*(detail?1:1.25);
+ const step=detail?.036:far?.15:.075;let t=chick?.97:.86;const spacing=detail?1:1.9;let row=0;
+ while(t>.03){yield;const rad=Math.max(cs(t,2),cs(t,3)),w=cs(t,4),nk=w>.35;const fw=(nk?.034+rad*.1:.045+rad*.13)*(detail?1:far?3.2:1.8)*(chick?.62:1),fl=(nk?(cock?.15:.1)+rad*.1:.075+rad*.24)*(chick?.5:1)*(detail?1:far?2.1:1.25);
   const n=Math.max(5,Math.ceil(2*Math.PI*rad/(fw*.72)));
   for(let j=0;j<n;j++){const q=(j+(row%2)*.5+(rnd()-.5)*.35)/n*Math.PI*2,s=sf(t+(rnd()-.5)*.006,q);if(!nk&&Math.abs(s.p.x)>.2&&s.p.y>.5&&s.p.z<.1&&s.p.z>-.2&&!chick)continue;
    const under=s.n.y<-.35&&s.p.z<0;const D_=fd(t,q);if((w>1.8&&D_.z>.05)||(w>1.9&&Math.abs(D_.x)>.4))continue;feather(b,s.p,D_,s.n,fl*(.85+rnd()*.3),fw*(.9+rnd()*.25),chick?.28:under?.16:(nk?.11:.085)+rnd()*.05,.05,col(under?'fluff':nk?'neck':'body'),bw(t))}
@@ -95,9 +97,9 @@ export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  // wings
  for(const sd of[1,-1]){const bone=[sd>0?4:5],cy=R.wing.y-(chick?.05:.075),cz=chick?0:-.045,rx=chick?.045:.034,ry=chick?.08:.125,rz=chick?.13:.225,x0=sd*(chick?.175:cock?.19:.2);
   ball(b,V(x0,cy,cz),V(rx,ry,rz),base.clone().lerp(tip,chick?0:.45).multiplyScalar(chick?1.6:.85),bone,10,7);
-  const wr=detail?8:4,wc=detail?6:3;for(let a=0;a<wr;a++)for(let c=0;c<wc;c++){const u=1-(a+.3)/wr*1.75,v=((c+.5+(a%2)*.4)/wc*2-1)*.92,ins=1-Math.min(.95,u*u*.7+v*v*.8);
+  yield;const wr=detail?8:far?2:4,wc=detail?6:far?2:3;for(let a=0;a<wr;a++)for(let c=0;c<wc;c++){const u=1-(a+.3)/wr*1.75,v=((c+.5+(a%2)*.4)/wc*2-1)*.92,ins=1-Math.min(.95,u*u*.7+v*v*.8);
     const p=V(x0+sd*.045*Math.sqrt(ins),cy+v*ry*Math.sqrt(1-u*u*.6),cz+u*rz),n=V(sd,v*.35,u*.12).normalize();
-    feather(b,p,V(sd*.02,-.1-v*.08,-1),n,(chick?.06:.1+a*.006)*(detail?1:1.5),(chick?.04:.062)*(detail?1:1.7),.05,.06,col('body'),bone)}
+    feather(b,p,V(sd*.02,-.1-v*.08,-1),n,(chick?.06:.1+a*.006)*(detail?1:far?2.4:1.5),(chick?.04:.062)*(detail?1:far?2.6:1.7),.05,.06,col('body'),bone)}
   if(!chick)for(let k=0;k<(detail?9:5);k++){const f=k/(detail?8:4);feather(b,V(x0+sd*(.036-f*.012),cy+.07-f*.14,cz-.07-f*.015),V(-sd*.1,-.02+(.5-f)*-.22,-1),V(sd,.12,-.05).normalize(),.31-f*.08,.055,.015,.05,col('prim'),bone)}
  }
  // tail
@@ -125,30 +127,30 @@ export function buildGeo(breed,kind,detail){ // kind hen|cock|chick, detail 1|0
  for(const sd of[1,-1]){const x=sd*R.hipX,th=sd>0?7:10,hk=R.hock,an=R.ankle,h=R.hip;
   const pts=[[V(x*.95,h.y+.07,.02),chick?.05:.07,.095],[V(x,h.y-.02,-.01),chick?.045:.068,.088],[V(x,lerp(h.y,hk.y,.62),-.06),.042,.052],[V(x,hk.y+.015,hk.z+.008),.017,.019]];
   tube(b,pts,chick?C(B.dk?'#1a1820':'#f2b830'):base.clone().multiplyScalar(.8),[th],10);
-  const fr=detail?7:3;for(let a=0;a<fr;a++)for(let j=0;j<8;j++){const f=a/fr*.86,q=(j+(a%2)*.5)/8*6.283,p=pts[0][0].clone().lerp(pts[3][0],f),r=lerp(.07,.02,f)*(chick?.75:1);
+  yield;const fr=detail?7:far?0:3;for(let a=0;a<fr;a++)for(let j=0;j<8;j++){const f=a/fr*.86,q=(j+(a%2)*.5)/8*6.283,p=pts[0][0].clone().lerp(pts[3][0],f),r=lerp(.07,.02,f)*(chick?.75:1);
     const n=V(Math.cos(q),.1,Math.sin(q)).normalize();feather(b,p.addScaledVector(n,r),V(0,-1,-.3),n,.075*(1-f*.35),.05*(1-f*.4)*(detail?1:1.5),.1,.05,col('fluff'),[th])}
   const lc=q=>yel.clone().multiplyScalar(.82+.18*Math.sin(q*60));const r0=chick?.013:cock?.0155:.0135;
   tube(b,[[V(x,hk.y+.03,hk.z+.012),r0*1.1],[V(x,hk.y,hk.z),r0*1.35],[V(x,lerp(hk.y,an.y,.3),lerp(hk.z,an.z,.3)),r0],[V(x,lerp(hk.y,an.y,.65),lerp(hk.z,an.z,.65)),r0*.95],[V(x,an.y,an.z),r0*1.25]],lc,[th+1],8);
   if(cock)tube(b,[[V(x-sd*.005,.1,-.045),.008],[V(x-sd*.02,.105,-.085),.001]],cb,[th+1],6);
   for(const[ang,L]of[[-.5,.105],[0,.13],[.5,.105],[Math.PI-.25*sd,.055]]){const dx=Math.sin(ang),dz=Math.cos(ang),q=(f,y)=>V(x+dx*L*f,y,an.z+dz*L*f);
    tube(b,[[q(0,an.y),r0*.95],[q(.35,.022),r0*.72],[q(.7,.015),r0*.68],[q(.85,.013),r0*.5]],lc,[th+2],6);tube(b,[[q(.84,.014),r0*.42],[q(1.05,.003),.0015]],C('#6b5a3a'),[th+2],5)}}
- return b.geo()}
+ yield;return b.geo()}
 let mat;export function chickenMat(){if(mat)return mat;const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);
  for(let i=0;i<150;i++){const y=i/150*150-10;for(const s of[-1,1]){x.strokeStyle=`rgba(0,0,0,${.05+Math.random()*.2})`;x.lineWidth=1;x.beginPath();x.moveTo(60,y);x.lineTo(60+s*58,y-24);x.stroke()}}
  x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=2.5;x.beginPath();x.moveTo(60,0);x.lineTo(60,128);x.stroke();x.fillStyle='#fff';x.fillRect(120,0,8,128);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;mat=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:.66,metalness:0,side:T.DoubleSide});mat.onBeforeCompile=rim;return mat}
 const rim=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6)*.34*hemisphereLights[0].skyColor;\n#include <opaque_fragment>')};
-const cache={};export const geoFor=(b,k,d)=>cache[b+k+d]??=buildGeo(b,k,d);
+const cache={};export const geoFor=(b,k,d)=>cache[b+k+d]??=fin(buildGen(b,k,d));const bGen=function*(b,k,d){return cache[b+k+d]??=yield* buildGen(b,k,d)};export const warmB=(b,k,d)=>later('b'+b+k+d,()=>bGen(b,k,d))
 const TAU=Math.PI*2,D=(a,b)=>Math.atan2(b.z-a.z,a.y-b.y);
 export class Bird{
  constructor(breed,kind){this.breed=breed;this.kind=kind;const R=this.R=rig(kind),bn=this.b=Array.from({length:16},()=>new T.Bone());
-  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,1),chickenMat().clone());this.mesh.material.onBeforeCompile=rim;{const v=.9+Math.random()*.16;this.mesh.material.color.setRGB(v*(.98+Math.random()*.05),v,v*(.95+Math.random()*.06))}this.teen=1;this.bl=1+Math.random()*4;this.mv=0;this.tr=0;this.wb=0;this.wv=0;this.sd=Math.random()<.5?1:-1;const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
+  this.mesh=new T.SkinnedMesh(geoFor(breed,kind,0),chickenMat().clone());this.mesh.material.onBeforeCompile=rim;{const v=.9+Math.random()*.16;this.mesh.material.color.setRGB(v*(.98+Math.random()*.05),v,v*(.95+Math.random()*.06))}this.teen=1;this.bl=1+Math.random()*4;this.mv=0;this.tr=0;this.wb=0;this.wv=0;this.sd=Math.random()<.5?1:-1;const put=(i,p,par,pp)=>{bn[i].position.copy(p).sub(pp);par.add(bn[i])},O=V(0,0,0),h=R.hip;
   put(0,h,this.mesh,O);put(1,R.n1,bn[0],h);put(2,R.n2,bn[1],R.n1);put(3,R.hd,bn[2],R.n2);put(4,R.wing,bn[0],h);put(5,V(-R.wing.x,R.wing.y,R.wing.z),bn[0],h);put(6,R.tail,bn[0],h);put(13,R.lid,bn[3],R.hd);put(14,R.jaw,bn[3],R.hd);put(15,R.comb,bn[3],R.hd);
   for(const[i,s]of[[7,1],[10,-1]]){const x=s*R.hipX,X=p=>V(x,p.y,p.z);put(i,X(h),bn[0],h);put(i+1,X(R.hock),bn[i],X(h));put(i+2,X(R.ankle),bn[i+1],X(R.hock))}
   this.mesh.updateMatrixWorld(true);this.mesh.bind(new T.Skeleton(bn));this.mesh.boundingSphere=new T.Sphere(V(0,.5,0),1.1);this.mesh.castShadow=this.mesh.receiveShadow=true;
   this.L1=R.hip.distanceTo(R.hock);this.L2=R.hock.distanceTo(R.ankle);this.a1=D(R.hip,R.hock);this.a2=D(R.hock,R.ankle);
-  this.ph=Math.random();this.s={peck:0,sit:0,yaw:0,pitch:0,flap:0,preen:0,sleep:0,crow:0,dust:0,alert:0,scratch:0,roll:0,stretch:0,shake:0,sun:0,jaw:0,tuck:0,fluff:0};this.want={...this.s};this.t=Math.random()*9;this.lod=1}
- setLod(d){if(d!=this.lod){this.lod=d;this.mesh.geometry=geoFor(this.breed,this.kind,d)}}
+  this.ph=Math.random();this.s={peck:0,sit:0,yaw:0,pitch:0,flap:0,preen:0,sleep:0,crow:0,dust:0,alert:0,scratch:0,roll:0,stretch:0,shake:0,sun:0,jaw:0,tuck:0,fluff:0};this.want={...this.s};this.t=Math.random()*9;this.lod=0}
+ setLod(d,now){if(d==this.lod)return;if(!now&&!cache[this.breed+this.kind+d])return warmB(this.breed,this.kind,d);this.lod=d;this.mesh.geometry=geoFor(this.breed,this.kind,d)}
  pose(dt,speed){ // speed in model units per second, with the size it is drawn at taken out, so planted feet stay planted
   const s=this.s,w=this.want,b=this.b,R=this.R;this.t+=dt;const t=this.t,chick=this.kind=='chick';
   for(const k in s)s[k]+=(w[k]-s[k])*Math.min(1,dt*(k=='peck'?14:k=='jaw'?22:k=='shake'?12:k=='yaw'||k=='pitch'?11:k=='flap'?9:4.5));
