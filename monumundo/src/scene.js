@@ -76,7 +76,7 @@ export function makeWorld(canvas){
  /* ground, cut open like an architect's section */
  let gnd=null;function ground(Fd,done,th='city'){const f_={sand:[TX.sand,'#ffffff'],grass:[TX.grass,'#ffffff'],pave:[TX.con,'#c9c8c6'],cob:[TX.cob,'#e6ddd0'],rock:[TX.sand,'#d8d0c0']}[th];M.fld.map=f_[0];M.fld.color.set(f_[1]);if(gnd){sc.remove(gnd);gnd.traverse(o=>o.geometry?.dispose())}gnd=new T.Group();const S=(w,h,d,x,y,z,m,k)=>{const q=new T.Mesh(bx(w,h,d,x,y,z,'#fff',k),m);q.receiveShadow=true;gnd.add(q)};
   const dd=done?170:16;S(170,24,dd,-91,-12.01,F-dd/2,M.soil,.16);S(170,24,dd,91,-12.01,F-dd/2,M.soil,.16);S(12,24,dd,0,-12-Fd,F-dd/2,M.soil,.16);S(12,Fd,done?60:12,0,-Fd/2-.01,done?-F-30:-F-6,M.soil,.16);
-  const g2=done?M.fld:M.dirt;S(20,.05,16,-16,.0,F-8,g2,.2);S(20,.05,16,16,.0,F-8,g2,.2);S(12,.05,13.4,0,0,F-Dp-6.7,g2,.2);if(done)S(330,.04,160,0,-.0,F-95.5,M.fld,.12);
+  const g2=done?M.fld:M.dirt;S(20,.05,16,-16,.0,F-8,g2,.2);S(20,.05,16,16,.0,F-8,g2,.2);S(12,.05,13.4,0,0,F-Dp-6.7,g2,.2);if(done){S(330,.04,160,0,-.0,F-95.5,M.fld,.12);for(const q of[-1,1])S(150,.04,16.2,q*101,0,F-8,M.fld,.12)}
   if(done){S(12.1,.2,Dp+.1,0,-.1,0,M.fld,.12);S(330,.4,300,0,-.2,F+150,M.fld,.12)}
   const pil=[];for(let i=0;i<12;i++){const g=new T.CylinderGeometry(.17,.17,7,12);g.translate(i-5.5,-Fd-3.5,F-.05);pil.push(fin(g,'#d6d1c6'))}const pm=new T.Mesh(mg(pil),M.con);pm.receiveShadow=true;gnd.add(pm);
   if(!done){const sh=[];for(const s of[-1,1])for(let i=0;i<4;i++)sh.push(bx(.1,Fd+.35,.5,s*6.06,-Fd/2+.17,F-.35-i*.6,i%2?'#77838b':'#8a969e'));gnd.add(new T.Mesh(mg(sh),M.met))}
