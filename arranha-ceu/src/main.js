@@ -279,7 +279,7 @@ function look(dt){const b=(G?.b||mkB(0,0)),c=world.cam;let ty,span_=0,ya=PL()&&t
  else if(mode==='party'||mode==='over'){const full=b.N+4,e=mode==='party'?party:ends;ty=(mode==='party'?full:Math.max(5,baseOf(G)+3))/2-.7;span_=(mode==='party'?full:Math.max(5,baseOf(G)+3))+3;ya=.23+Math.min(1,e/2600)*.35+e/26000;el=.12;top=70;bot=mode==='party'?330:380}
  else if(trans?.k==='insp'){const lo=L0(G),hi=L1(G);ty=(lo+hi)/2;span_=Math.max(13,hi-lo+5)}
  else{ty=null;span_=15.4}
- bot=Math.min(bot,VH*(mode==='office'?.62:.5));const usable=VH-top-bot,tan=Math.tan(c.fov*Math.PI/360),need_=Math.max(span_,(mode==='party'?13:mode==='menu'?12.6:mode==='over'?13:12.5)*usable/VW),wv=need_*VH/usable,dist=wv/2/tan;if(ty===null)ty=baseOf(G)-(G.p?1.9:1.2)+usable/VH*wv/2;
+ bot=Math.min(bot,VH*(mode==='office'?.62:.5));const usable=Math.max(VH*.34,VH-top-bot),tan=Math.tan(c.fov*Math.PI/360),need_=Math.max(span_,(mode==='party'?13:mode==='menu'?12.6:mode==='over'?13:12.5)*usable/VW),wv=need_*VH/usable,dist=wv/2/tan;if(ty===null)ty=baseOf(G)-(G.p?1.9:1.2)+usable/VH*wv/2;
  const k=dt===undefined?1:1-Math.exp(-dt/(mode==='play'&&!trans?260:480));cam.y+=(ty-cam.y)*k;cam.d=cam.d?cam.d+(dist-cam.d)*k:dist;cam.r+=(ya-cam.r)*k;cam.e+=(el-cam.e)*k;cam.o=cam.o===undefined?(top-bot)/2:cam.o+((top-bot)/2-cam.o)*k;
  const jt=mode==='menu'?10.9:mode==='play'||mode==='tut'?baseOf(G)+HI+1.6:cam.j||12;cam.j=cam.j?cam.j+(jt-cam.j)*k:jt;
  ppu=VH/(2*cam.d*tan);const oy=cam.o/ppu,sh=shake?Math.sin(tick/16)*shake:0;Z.set(0,cam.y+oy+sh,0);c.position.set(Math.sin(cam.r)*Math.cos(cam.e)*cam.d,Z.y+Math.sin(cam.e)*cam.d,Math.cos(cam.r)*Math.cos(cam.e)*cam.d);c.position.y=Math.max(.7,c.position.y);c.lookAt(Z);c.aspect=asp;c.updateProjectionMatrix();c.updateMatrixWorld();

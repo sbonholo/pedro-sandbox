@@ -110,7 +110,7 @@ async function start() {
 
   // far canopy shadow (static)
   tick('Casting long shadows');
-  const FAR = 4096, farRT = new THREE.WebGLRenderTarget(FAR, FAR, { depthTexture: new THREE.DepthTexture(FAR, FAR, THREE.FloatType) });
+  const FAR = +(params.get('shadow') || 4096), farRT = new THREE.WebGLRenderTarget(FAR, FAR, { depthTexture: new THREE.DepthTexture(FAR, FAR, THREE.FloatType) });
   const farCam = new THREE.OrthographicCamera(-260, 260, 260, -260, 1, 1200);
   farCam.position.copy(SUN_DIR).multiplyScalar(600); farCam.lookAt(0, 0, 0); farCam.updateMatrixWorld(); farCam.updateProjectionMatrix();
   const far = { texture: farRT.depthTexture, matrix: new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(farCam.projectionMatrix).multiply(farCam.matrixWorldInverse) };
@@ -118,7 +118,7 @@ async function start() {
   U.tFar.value = white; sky.visible = false;
   renderer.setRenderTarget(farRT); renderer.render(scene, farCam); renderer.setRenderTarget(null);
   // high-res static shadow for the arena and nearby forest (baked once: no per-frame tree shadow cost)
-  const MID = 4096, midRT = new THREE.WebGLRenderTarget(MID, MID, { depthTexture: new THREE.DepthTexture(MID, MID, THREE.FloatType) });
+  const MID = FAR, midRT = new THREE.WebGLRenderTarget(MID, MID, { depthTexture: new THREE.DepthTexture(MID, MID, THREE.FloatType) });
   const midCam = new THREE.OrthographicCamera(-48, 48, 48, -48, 150, 450);
   midCam.position.copy(SUN_DIR).multiplyScalar(300); midCam.lookAt(0, 0, 0); midCam.updateMatrixWorld(); midCam.updateProjectionMatrix();
   far.mid = { texture: midRT.depthTexture, matrix: new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(midCam.projectionMatrix).multiply(midCam.matrixWorldInverse) };
