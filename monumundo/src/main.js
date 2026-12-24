@@ -192,7 +192,7 @@ const run=()=>{const r=store.get('run5');return r?.v===9&&LM[r.i]?.id===r.id&&Ar
 
 /* ---- screens ---- */
 const SC=['home','win','lose','world','shop','rank','pause','fresh'];let from='home';
-function show(s){closeInfo();for(const i of SC)$(i).hidden=i!==s||s==='win'||s==='lose';const g=s==='game'||s==='pause';$('hud').hidden=!g;$('purse').hidden=g||s==='rank'||s==='pause'||s==='world';$('purse').classList.toggle('won',s==='win');$('purse').disabled=s!=='win';$('pw').hidden=s!=='win'}
+function show(s){closeInfo();$('lm').hidden=true;$('lang').setAttribute('aria-expanded',false);for(const i of SC)$(i).hidden=i!==s||s==='win'||s==='lose';const g=s==='game'||s==='pause';$('hud').hidden=!g;$('purse').hidden=g||s==='rank'||s==='pause'||s==='world';$('purse').classList.toggle('won',s==='win');$('purse').disabled=s!=='win';$('pw').hidden=s!=='win'}
 function texts(){document.documentElement.lang={pt:'pt-BR',en:'en',es:'es'}[lang];for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=IC[e.dataset.i];$('lgt').textContent=lang.toUpperCase();for(const e of document.querySelectorAll('.sni'))e.innerHTML=IC[snd?'snd1':'snd0'];$('msi').innerHTML=IC[mus&&snd?'mus1':'mus0'];$('nm').placeholder=t('name');$('purse').setAttribute('aria-label',t('shop'));for(const b of document.querySelectorAll('.cx'))b.setAttribute('aria-label',t('back'));homeTxt()}
 const homeI=()=>{const r=run();if(r)return r.i;const i=Math.min(S.n,LAST);return left(i).length?i:nextUp(i,S.d)?.[0]??i};
 /* the three sizes of a work, each with a check once it is done; sel is the one chosen, now the one just finished */
@@ -235,7 +235,7 @@ function shot(i){const M_=landmark(i),sc=world.sc,hide=sc.children.filter(o=>o.v
 /*END*/
 function setPause(p){if(mode!=='play'||paused===p)return;paused=p;if(p)save();show(p?'pause':'game')}
 const on=(i,f)=>$(i).onclick=()=>{ac();f()};
-on('play',()=>{const r=run();if(r&&r.d===S.d){G=r;start()}else{const i=homeI();begin(i,S.d)}});on('hw',()=>openWorld('home'));on('hs',()=>openShop('home'));on('hr',()=>openRank());on('lang',()=>{lang={pt:'en',en:'es',es:'pt'}[lang];store.set('lang',lang);texts()});
+on('play',()=>{const r=run();if(r&&r.d===S.d){G=r;start()}else{const i=homeI();begin(i,S.d)}});on('hw',()=>openWorld('home'));on('hs',()=>openShop('home'));on('hr',()=>openRank());on('lang',()=>langMenu($('lm').hidden));
 const flip=()=>{snd=!snd;store.set('snd',snd);if(!snd)quiet?.pause();else ac();texts();sfx('tick')};for(const i of['sn1','sn2','sn3'])$(i).onclick=flip;on('ms',()=>{mus=!mus;store.set('mus',mus);if(mus&&!snd)flip();texts()});
 on('pb',()=>setPause(true));on('res',()=>setPause(false));on('ph',home);on('pr',()=>begin(G.i,G.d));on('pq',()=>{for(const k of[...STEPS,'dump','tap','crown'])delete S.hint[k];keep();setPause(false);if(G.a)teach()});
 on('wst',openDump);on('coinH',()=>{if(mode==='play'&&!paused&&!hint&&!crown)openShop('game')});
@@ -244,6 +244,11 @@ on('hf',()=>show('fresh'));on('fx',home);on('fy',()=>{Object.assign(S,NEW());pur
 on('nx1',()=>{const q=nextUp(G.i,G.d);if(!q)return openWorld('win');S.d=q[1];keep();begin(...q)});on('nw',()=>openWorld('win'));on('ix',closeInfo);$('inf').onclick=e=>{if(e.target===$('inf'))closeInfo()};on('purse',()=>{if(mode==='win'&&!$('win').hidden)openShop('win')});
 on('de',revive);on('db',()=>openShop('lose'));on('dk',goOn);on('lr',()=>begin(G.i,G.d));on('lh',home);on('ls',()=>openShop('lose'));
 /* every menu has the same X in the same corner, and it goes back to the screen it was opened from */
+/* the languages, in a small list under their button; a tap anywhere else closes it */
+function langMenu(open){const m=$('lm'),b=$('lang'),was=!m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open);if(!open){if(was&&m.contains(document.activeElement))b.focus({preventScroll:true});return}
+ const q=b.getBoundingClientRect(),l=$('ll');l.style.left=Math.max(8,q.left)+'px';l.style.top=q.bottom+8+'px';
+ l.replaceChildren(...[['pt','Português'],['en','English'],['es','Español']].map(([k,n])=>{const e=document.createElement('button');e.lang=k;e.textContent=n;e.setAttribute('aria-pressed',k===lang);e.onclick=()=>{lang=k;store.set('lang',k);texts();langMenu(false)};return e}))}
+$('lm').onclick=e=>{if(e.target===$('lm'))langMenu(false)};addEventListener('resize',()=>langMenu(false));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lm').hidden){e.stopImmediatePropagation();langMenu(false)}},true);
 const goBack=()=>{if(from==='game'){paused=false;show('game');hud()}else if(from==='lose'&&why==='broke'&&mode==='lose'&&S.coins>=GAP)goOn();else if(from==='win'||from==='lose'){if(from==='win')setModel(cur);show(from);$(from).hidden=false;if(from==='lose'){if(mode==='play')$('hud').hidden=false,$('purse').hidden=true;dumpCard()}}else home()};
 on('sx',goBack);on('wx',goBack);on('rx',goBack);on('px',()=>setPause(false));addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=[...document.querySelectorAll('.cx')].reverse().find(b=>b.offsetParent&&!b.hidden);if(b){e.stopImmediatePropagation();b.click()}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});addEventListener('pagehide',()=>{save();keep()});
