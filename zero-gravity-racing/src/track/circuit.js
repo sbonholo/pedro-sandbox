@@ -85,7 +85,9 @@ export function circuit(o) {
     drops.push({ a: b - w, b, H });
     free = free.filter((g) => g !== f); if (b - w - f.a > 80) free.push({ a: f.a, b: b - w - 40 });
   }
-  const jumps = [], twists = [];
+  const jumps = [], twists = [], loops = [];
+  // Loop-the-loops need 122 metres of straight road on each side (see addLoops in data.js).
+  for (let i = 0; i < (o.loops || 0); i++) { const t = take(300); if (t) loops.push({ s: t.a + 123, side: rnd() < 0.5 ? 1 : -1, r: 44 + rnd() * 14 }); }
   for (let i = 0; i < (o.jumps || 0); i++) {
     const len = Math.max(60, (o.gap || 90) * (0.85 + rnd() * 0.3)), keep = free;
     // A boosted ship flies about 500 metres, so two jumps closer than that would drop it into the second hole.
@@ -93,7 +95,7 @@ export function circuit(o) {
       const t = take(105 + len + 90) || take(100 + len + 20);
       if (!t) break;
       const at = t.a + 100;
-      if (jumps.every((j) => { const g = Math.abs(j.s - at); return Math.min(g, P.L - g) > 560; })) { jumps.push({ s: at, len, up: 17 + len * 0.072, g: 25 }); break; }
+      if (jumps.every((j) => { const g = Math.abs(j.s - at); return Math.min(g, P.L - g) > 560; }) && loops.every((l) => { const g = (l.s - at + P.L) % P.L; return g > 430; })) { jumps.push({ s: at, len, up: 17 + len * 0.072, g: 25 }); break; }
       free = keep;
     }
   }
@@ -151,10 +153,11 @@ export function circuit(o) {
       twists: twists.map((t) => ({ a: frac(t.a), b: frac(t.b), turns: t.turns })),
       jumps: jumps.map((j) => ({ f: frac(j.s), len: j.len, up: j.up, g: j.g })),
       drops: drops.map((d) => ({ a: frac(d.a), b: frac(d.b) })),
+      loops: loops.map((l) => ({ f: frac(l.s), side: l.side, r: l.r })),
       narrow: thin.map((t) => ({ a: frac(t.a + 30), b: frac(t.b - 30), hw: o.thin || 10 })),
       addPads,
     },
-    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, twists: twists.length, snakes: snakes.length, narrows: thin.length },
+    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, loops: loops.length, twists: twists.length, snakes: snakes.length, narrows: thin.length },
   };
 }
 

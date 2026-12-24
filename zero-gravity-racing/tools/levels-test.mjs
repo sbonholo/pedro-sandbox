@@ -13,7 +13,7 @@ for (let n = 1; n <= count; n++) {
   let minR = 1e9, slope = 0, close = 1e9;
   for (let i = 0; i < td.n; i++) { minR = Math.min(minR, 1 / Math.abs(td.kappa[i])); slope = Math.max(slope, Math.abs(td.slope[i])); }
   // Two parts of the road may pass each other, but never touch.
-  for (let i = 0; i < td.n; i += 3) for (let j = i + 60; j < td.n; j += 3) if (td.n - j + i >= 60) close = Math.min(close, td.pos[i].distanceTo(td.pos[j]));
+  for (let i = 0; i < td.n; i += 3) for (let j = i + 60; j < td.n; j += 3) if (td.n - j + i >= 60 && !td.feat.loops.some((l) => { const a = i * td.ds, b = j * td.ds; return a > l.s0 - 130 && b < l.s1 + 130; })) close = Math.min(close, td.pos[i].distanceTo(td.pos[j]));
   const sim = new Sim(td);
   sim.reset({ mode: 'race', ai: levelAI(n), laps: 2, autopilot: true }); sim.running = true;
   const c = {};
@@ -39,7 +39,7 @@ for (let n = 1; n <= count; n++) {
   }
   const bad = !ok || !p.finished || (c.fall || 0) > 6 || falls > 0 || minR < 60 || close < 40;
   if (bad) fail++;
-  console.log(`${String(n).padStart(3)} ${def.name.padEnd(18)} ${td.L.toFixed(0)} m  R ${minR.toFixed(0)}  steep ${slope.toFixed(2)}  gap to self ${close.toFixed(0)}  drops ${td.feat.drops.length} jumps ${td.feat.jumps.length} twists ${td.feat.twists.length} rocks ${td.feat.rocks.length}/${td.feat.movers.length}/${td.feat.barriers.length}  first ${order[0].finishTime.toFixed(1)}  last ${order[9].finishTime.toFixed(1)}  autopilot ${you.place}. ${you.finishTime.toFixed(1)}  keyboard ${ht.toFixed(1)}  wall ${c.wall || 0} crash ${c.crash || 0} fall ${c.fall || 0} reset ${c.reset || 0}${bad ? '  <-- BAD' : ''}`);
+  console.log(`${String(n).padStart(3)} ${def.name.padEnd(18)} ${td.L.toFixed(0)} m  R ${minR.toFixed(0)}  steep ${slope.toFixed(2)}  gap to self ${close.toFixed(0)}  drops ${td.feat.drops.length} jumps ${td.feat.jumps.length} twists ${td.feat.twists.length} loops ${td.feat.loops.length} tunnels ${td.feat.tunnels.length} stars ${td.feat.stars.length} rocks ${td.feat.rocks.length}/${td.feat.movers.length}/${td.feat.barriers.length}  first ${order[0].finishTime.toFixed(1)}  last ${order[9].finishTime.toFixed(1)}  autopilot ${you.place}. ${you.finishTime.toFixed(1)}  keyboard ${ht.toFixed(1)}  wall ${c.wall || 0} crash ${c.crash || 0} fall ${c.fall || 0} reset ${c.reset || 0}${bad ? '  <-- BAD' : ''}`);
 }
 console.log(fail ? `FAILED (${fail})` : 'OK');
 process.exit(fail ? 1 : 0);

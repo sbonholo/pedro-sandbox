@@ -25,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -469,6 +469,8 @@ function handleEvents() {
       case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
       case 'reset': audio.sfx('reset'); break;
       case 'dash': audio.sfx('roll'); break;
+      case 'star': audio.sfx('star', e.v); break;
+      case 'trail': audio.sfx('trail'); hud.message('STAR TRAIL<small>FREE SPEED</small>', '', 1000); break;
       case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
       case 'land': audio.sfx('land'); cam.shake = 0.4; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
       case 'fall': audio.sfx('fall'); hud.flash(); hud.message('TOO SLOW<small>KEEP THE GAS ON FOR THE JUMP</small>', 'bad', 1500); break;
@@ -606,7 +608,8 @@ function updateCamera(dt) {
     cam.fly = damp(cam.fly || 0, calm ? 0 : u > 0.03 && u < 0.66 ? 1 : 0, u ? 4.2 : 6, dt);
     if (p.air && p.airT < 0.05) cam.side = p.trick || (p.rd > 0 ? -1 : 1);
     // Diving: a wider view that shakes a little more the steeper the road drops.
-    cam.dive = damp(cam.dive || 0, p.air ? 0 : clamp((-td.slopeAt(p.rs) - 0.25) / 0.4, 0, 1), 3, dt);
+    const loop = td.loopAt(p.rs);
+    cam.dive = damp(cam.dive || 0, p.air || loop ? 0 : clamp((-td.slopeAt(p.rs) - 0.25) / 0.4, 0, 1), 3, dt);
     cam.d = damp(cam.d, p.rd, 9, dt);
     cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.035 + p.slip * 0.15, -0.08, 0.08), 5, dt);
     cam.ang = damp(cam.ang, p.rphi * 0.3 + p.rvphi * 0.3, 5, dt);
@@ -618,7 +621,8 @@ function updateCamera(dt) {
     pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height + p.rh * 0.86 - cam.fly * 1.7 + cam.dive * 2.6).addScaledVector(fwd, -dist - cam.fly * 4.6);
     look.copy(P).addScaledVector(R, p.rd).addScaledVector(N, 0.95 + p.rh * 0.92 - cam.dive * 0.6).addScaledVector(fwd, 11 - cam.fly * 7);
     // The camera is slow to tip over the crest, so for a moment you look out over the edge before the plunge.
-    const tip = clamp(((cam.pitch = damp(cam.pitch ?? T.y, T.y, 2.6, dt)) - T.y) * 0.75, -0.3, 0.5);
+    if (loop) cam.pitch = damp(cam.pitch ?? 0, 0, 6, dt);
+    const tip = loop ? 0 : clamp(((cam.pitch = damp(cam.pitch ?? T.y, T.y, 2.6, dt)) - T.y) * 0.75, -0.3, 0.5);
     pos.addScaledVector(N, tip * 9); look.addScaledVector(N, tip * 5);
     fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv * (1 - cam.dive) + 15 * cam.dive - 4 * cam.fly;
   } else {
@@ -698,6 +702,9 @@ function update(dt) {
     const at = td.feat.drops.some((d) => { const into = td.delta(p.s, d.s0); return into > 0 && into < 60; });
     if (at && !G.dived) audio.sfx('drop');
     G.dived = at;
+    const lp = td.loopAt(p.s);
+    if (lp && !G.looped) { audio.sfx('loop'); hud.message('LOOP THE LOOP', '', 1300); }
+    G.looped = !!lp;
   }
   if (G.state === 'race') {
     if (p.v > G.topSpeed) G.topSpeed = p.v;
@@ -744,7 +751,7 @@ function update(dt) {
   engineLight.intensity = 45 * pw + 80 * bs;
   engineLight.position.copy(shipPos).addScaledVector(shipFwd, -3.6).addScaledVector(shipN, 0.5);
 
-  trackMesh.tick(G.time, sim.time, clamp(p.v / TUNE.vmax, 0, 1));
+  trackMesh.tick(G.time, sim.time, clamp(p.v / TUNE.vmax, 0, 1), (k) => sim.got.get(k) === p.lapDone);
   space.tick(G.time, dt, camera);
   hemi.intensity = 0.95 + 2.2 * space.flash();
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45);

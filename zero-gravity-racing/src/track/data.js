@@ -25,19 +25,21 @@ function blur(src, w, passes) {
 // id: a track id, or a whole track definition (the builder tries out designs before they have one).
 export function buildTrackData(id) {
   const def = (typeof id === 'object' && id) || findTrack(id) || TRACKS[0];
-  const FEAT = def.feat, BASE_HW = FEAT.hw || 15; // half width of the road in metres
+  let FEAT = def.feat; const BASE_HW = FEAT.hw || 15; // half width of the road in metres
   const curve = new CatmullRomCurve3(def.ctrl.map((p) => new Vector3(p[0], p[1], p[2])), true, 'centripetal');
   curve.arcLengthDivisions = 8000;
-  const L = curve.getLength();
-  const n = Math.round(L / 3);
-  const ds = L / n;
-  const pos = curve.getSpacedPoints(n).slice(0, n);
   const UP = new Vector3(0, 1, 0);
+  let L = curve.getLength(), pos = null, side = null;
+  if (FEAT.loops && FEAT.loops.length) { const w = addLoops(curve, L, FEAT); L = w.L; pos = w.pos; side = w.side; FEAT = w.feat; }
+  const n = pos ? pos.length : Math.round(L / 3);
+  const ds = L / n;
+  if (!pos) pos = curve.getSpacedPoints(n).slice(0, n);
 
   const T = [], R0 = [], N0 = [];
   for (let i = 0; i < n; i++) {
     const t = pos[(i + 1) % n].clone().sub(pos[(i - 1 + n) % n]).normalize();
-    const r = t.clone().cross(UP).normalize();
+    // Inside a loop the road goes over its own head, so "right" is remembered from where the loop began.
+    const r = side && side[i] ? side[i].clone().addScaledVector(t, -side[i].dot(t)).normalize() : t.clone().cross(UP).normalize();
     T.push(t); R0.push(r); N0.push(r.clone().cross(t).normalize());
   }
   const dT = [];
@@ -129,7 +131,8 @@ export function buildTrackData(id) {
     split: FEAT.split ? { s0: m(sp.a), s1: m(sp.b) } : null,
     bridge: FEAT.bridge ? { s0: m(FEAT.bridge.a), s1: m(FEAT.bridge.b) } : null,
     jumps,
-    checkpoints: [0.25, 0.5, 0.75].map(m),
+    loops: (FEAT.loops || []).map((l) => ({ s0: m(l.a), s1: m(l.b) })),
+    checkpoints: [0.25, 0.5, 0.75].map((f) => { const l = (FEAT.loops || []).find((q) => f > q.a - 20 / L && f < q.b + 20 / L); return m(l ? l.b + 40 / L : f); }),
     drops: (FEAT.drops || (FEAT.plunge ? [FEAT.plunge] : [])).map((d) => ({ s0: m(d.a), s1: m(d.b) })),
     pads: [...F.pads, ...(FEAT.addPads || [])].map((p) => ({ s0: m(p.f), s1: m(p.f) + 18, d0: p.d - 3.6, d1: p.d + 3.6 })),
     recharge: F.recharge.map((p) => ({ s0: m(p.a), s1: m(p.b), d0: p.d0, d1: p.d1 })),
@@ -140,6 +143,12 @@ export function buildTrackData(id) {
       return { s: m(p.f), side: p.side, d0: p.side < 0 ? -h : 3, d1: p.side < 0 ? -3 : h };
     }),
   };
+  // Nothing to crash into inside a loop, or just before and after it.
+  const off = (s, e) => !feat.loops.some((l) => e > l.s0 - 45 && s < l.s1 + 45);
+  for (const k of ['rocks', 'movers', 'barriers']) feat[k] = feat[k].filter((q) => off(q.s, q.s));
+  for (const k of ['pads', 'recharge']) feat[k] = feat[k].filter((q) => off(q.s0, q.s1));
+  feat.tunnels = placeTunnels(feat, L, delta);
+  feat.stars = placeStars(def, feat, L, wrap, delta, (s) => at(hw, s), (s) => at(isl, s));
   // Which side of a rock has room to squeeze past.
   for (const rk of feat.rocks) {
     const h = at(hw, rk.s);
@@ -151,6 +160,7 @@ export function buildTrackData(id) {
     id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
     wrap, delta, at, frame, lift, gap,
     // The gap at s (or null), and the ramp height at s.
+    loopAt: (s) => { for (const l of feat.loops) if (s > l.s0 && s < l.s1) return l; return null; },
     gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
     liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
     kappaAt: (s) => at(kappa, s),
@@ -163,6 +173,105 @@ export function buildTrackData(id) {
     grid: (k) => ({ dist: -(12 + Math.floor(k / 2) * 11 + (k % 2) * 5.5), d: k % 2 ? 5 : -5 }),
     index: (s) => Math.round(wrap(s) / ds) % n,
   };
+}
+
+// Loop-the-loops. FEAT.loops = [{ f, r, side }]: f = where it starts (fraction of the lap without loops), r = radius
+// at the top in metres. The road swings 24 m to one side, goes over, comes down 24 m on the other side and swings back,
+// so the way in and the way out never touch. Every other feature moves along to keep its place on the road.
+const SWING = 24, APPROACH = 122;
+function addLoops(curve, L0, FEAT) {
+  const n0 = Math.round(L0), base = curve.getSpacedPoints(n0).slice(0, n0), B = (i) => base[((i % n0) + n0) % n0];
+  const UP = new Vector3(0, 1, 0), tan = (i) => B(i + 2).clone().sub(B(i - 2)).normalize(), rgt = (i) => tan(i).cross(UP).normalize();
+  const quint = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
+  const list = FEAT.loops.map((l) => {
+    // The shape from the side: the bend tightens and opens gently, so it is a teardrop, not a circle.
+    const r = l.r || 50, len = Math.round((Math.PI * 2 * r) / 0.8), pts = []; let a = 0, x = 0, y = 0, area = 0;
+    const kap = (u) => Math.min(1, u / 0.2, (1 - u) / 0.2);
+    for (let j = 0; j < len; j++) area += kap((j + 0.5) / len);
+    for (let j = 0; j <= len; j++) { pts.push([x, y]); a += (kap((j + 0.5) / len) / area) * Math.PI * 2; x += Math.cos(a); y += Math.sin(a); }
+    const X = pts[len][0], i0 = Math.round(l.f * n0);
+    return { i0, i1: i0 + Math.max(2, Math.round(X)), pts, len, X, Y: pts[len][1], g: l.side || 1 };
+  }).sort((p, q) => p.i0 - q.i0);
+  const P = [], side = [], cum = new Float32Array(n0 + 1), marks = []; let total = 0;
+  const put = (p, s) => { if (P.length) total += p.distanceTo(P[P.length - 1]); P.push(p); side.push(s); };
+  let i = 0;
+  while (i < n0) {
+    const l = list.find((q) => q.i0 === i);
+    if (l) {
+      const t = tan(i), r0 = rgt(i), r1 = rgt(l.i1), up = r0.clone().cross(t).normalize(), A = B(i), C = B(l.i1);
+      const miss = C.clone().sub(A.clone().addScaledVector(t, l.X).addScaledVector(up, l.Y)), start = P.length;
+      for (let j = 0; j <= l.len; j++) {
+        const u = j / l.len, e = quint(u), r = r0.clone().lerp(r1, e).normalize();
+        put(A.clone().addScaledVector(t, l.pts[j][0]).addScaledVector(up, l.pts[j][1]).addScaledVector(miss, e).addScaledVector(r, l.g * SWING * (2 * e - 1)), r);
+        if (j === 0) l.s0 = total;
+      }
+      l.s1 = total; marks.push(l);
+      for (let k = i; k <= Math.min(l.i1, n0); k++) cum[k] = total;
+      i = l.i1 + 1; continue;
+    }
+    let off = 0;
+    for (const q of list) {
+      if (i < q.i0 && i > q.i0 - APPROACH) off -= q.g * SWING * quint((i - q.i0 + APPROACH) / APPROACH);
+      if (i > q.i1 && i < q.i1 + APPROACH) off += q.g * SWING * (1 - quint((i - q.i1) / APPROACH));
+    }
+    put(off ? B(i).clone().addScaledVector(rgt(i), off) : B(i), null); cum[i] = total; i++;
+  }
+  const L = total + P[P.length - 1].distanceTo(P[0]); cum[n0] = L;
+  // Even steps of about 3 metres.
+  const n = Math.round(L / 3), pos = [], out = []; let k = 0, d = 0, seg = P[1].distanceTo(P[0]);
+  for (let j = 0; j < n; j++) {
+    const s = (j / n) * L;
+    while (d + seg < s) { d += seg; k++; seg = P[(k + 1) % P.length].distanceTo(P[k % P.length]); }
+    pos.push(P[k % P.length].clone().lerp(P[(k + 1) % P.length], (s - d) / seg)); out.push(side[k % P.length] || null);
+  }
+  const F = (f) => { const u = clamp(f, 0, 1) * n0, a = Math.min(n0 - 1, Math.floor(u)); return (cum[a] + (cum[a + 1] - cum[a]) * (u - a)) / L; };
+  const feat = {};
+  for (const key in FEAT) {
+    const move = (o) => { const c = { ...o }; for (const w of ['f', 'a', 'b']) if (typeof c[w] === 'number') c[w] = F(c[w]); return c; };
+    const v = FEAT[key];
+    feat[key] = key === 'loops' ? marks.map((l) => ({ a: l.s0 / L, b: l.s1 / L })) : Array.isArray(v) ? v.map(move) : v && typeof v === 'object' ? move(v) : v;
+  }
+  return { L, pos, side: out, feat };
+}
+
+// Neon tunnels: up to three stretches with rings of light round the road, away from flights and loops.
+function placeTunnels(feat, L, delta) {
+  const out = [], len = 240;
+  const clear = (s) => [...feat.jumps.map((j) => [j.s0 - 130, j.s1 + 330]), ...feat.loops.map((l) => [l.s0 - 60, l.s1 + 60]), ...(feat.split ? [[feat.split.s0 - 60, feat.split.s1 + 60]] : []), ...feat.drops.map((d) => [d.s0 - 80, d.s0 + 60])]
+    .every(([a, b]) => s + len < a || s > b);
+  for (const want of [0.12, 0.42, 0.7]) {
+    for (let k = 0; k < 14; k++) {
+      const s = want * L + k * 0.02 * L;
+      if (s + len > L - 120 || out.some((t) => s < t.s1 + 300)) break;
+      if (clear(s)) { out.push({ s0: s, s1: s + len }); break; }
+    }
+  }
+  return out;
+}
+
+// Star trails to collect. g = which trail a star belongs to; take a whole trail for a free burst of speed.
+function placeStars(def, feat, L, wrap, delta, hwAt, islAt) {
+  const rnd = rng((def.seed || 7) * 31 + 5), out = [];
+  const bad = (s, d) => Math.abs(d) > hwAt(s) - 3 || (islAt(s) > 0 && Math.abs(d) < islAt(s) + 2.6)
+    || feat.jumps.some((j) => s > j.s0 - 45 && s < j.s1 + 60)
+    || feat.rocks.some((q) => Math.abs(delta(q.s, s)) < q.r + 9 && Math.abs(q.d - d) < q.r + 3.4)
+    || feat.movers.some((q) => Math.abs(delta(q.s, s)) < 12)
+    || feat.barriers.some((q) => Math.abs(delta(q.s, s)) < 16 && d > q.d0 - 3 && d < q.d1 + 3);
+  let g = 0;
+  const trail = (s0, gap, count) => {
+    for (let k = 0; k < 10; k++) {
+      const w = hwAt(s0) - 4, c = (rnd() * 2 - 1) * w * 0.5, amp = (rnd() * 2 - 1) * w * 0.55, turns = 0.5 + rnd() * 0.6, list = [];
+      for (let i = 0; i < count; i++) list.push({ s: wrap(s0 + i * gap), d: c + amp * Math.sin((i / (count - 1)) * 6.283 * turns), g });
+      if (list.every((q) => !bad(q.s, q.d))) { out.push(...list); g++; return; }
+    }
+  };
+  for (const l of feat.loops) trail(l.s0 + (l.s1 - l.s0) * 0.12, (l.s1 - l.s0) * 0.76 / 9, 10);
+  const step = Math.max(520, L / 13);
+  for (let s = 260; s < L - 260; s += step) {
+    const a = s + rnd() * step * 0.4;
+    if (feat.loops.every((l) => a + 120 < l.s0 || a > l.s1 + 40)) trail(a, 15, 8);
+  }
+  return out;
 }
 
 // Places pads, recharge strips, rocks, drifting debris and energy curtains on a track that does not list them.
@@ -178,6 +287,7 @@ function autoFeatures(def, L, n, ds, k0, hw) {
   for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
   if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
   if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
+  for (const l of F.loops || []) busy.push([l.a - 60 / L, l.b + 60 / L]);
   for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + (def.level ? 150 : 250)) / L]);
   // On levels there can be things to dodge on the way down a drop, once you have seen over the edge.
   for (const d of F.drops || []) if (def.level > 3) busy.push([d.a - 40 / L, d.a + (d.b - d.a) * 0.45], [d.b - 20 / L, d.b + 60 / L]); else busy.push([d.a - 40 / L, d.b + 90 / L]);

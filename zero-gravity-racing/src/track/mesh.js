@@ -380,6 +380,7 @@ export function buildTrackMesh(td, opts) {
     }
   }
   if (junk.length) add(mergeGeometries(junk), sunlitNone(deckTex));
+  for (const l of td.feat.loops) signPanel(idxOf(l.s0) - 34, 'LOOP');
   for (const d of td.feat.drops) signPanel(idxOf(d.s0) - (td.def.level ? 6 : 40), 'HOLD ON');
 
   // Checkpoint gates with a see-through light curtain.
@@ -469,6 +470,22 @@ export function buildTrackMesh(td, opts) {
   const rech = td.feat.recharge.map((z) => strip(td, Math.floor(z.s0 / td.ds), Math.ceil(z.s1 / td.ds), (i, o) => { o[0] = z.d0; o[1] = 0.05; o[2] = z.d1; o[3] = 0.05; }, 0, Math.round((z.s1 - z.s0) / 4.5)));
   add(mergeGeometries(rech), rechMat, 2);
 
+  // ---------- neon tunnels and star trails ----------
+  const hoops = [];
+  td.feat.tunnels.forEach((t, k) => { for (let i = idxOf(t.s0), c = 0; i < idxOf(t.s1); i += 4, c++) hoops.push({ i: i % n, c, k }); });
+  const hoopMesh = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.016, 6, opts.lite ? 28 : 48), new THREE.MeshBasicMaterial({ fog: false }), Math.max(1, hoops.length));
+  const hc = new THREE.Color();
+  hoops.forEach((o, k) => { frameM(td, o.i, _m); const w = hw[o.i] + 4.6; _m.multiply(new THREE.Matrix4().makeScale(w, w, w)); hoopMesh.setMatrixAt(k, _m); hoopMesh.setColorAt(k, hc); });
+  hoopMesh.count = hoops.length; hoopMesh.frustumCulled = false; group.add(hoopMesh);
+  const starShape = new THREE.Shape();
+  for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + Math.PI / 2, r = k % 2 ? 0.68 : 1.5; starShape[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.3, bevelEnabled: false }); starGeo.translate(0, 0, -0.15);
+  const starList = td.feat.stars, starM = [];
+  const starMesh = new THREE.InstancedMesh(starGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.0, 1.75, 0.16) }), Math.max(1, starList.length));
+  starMesh.count = starList.length; starMesh.frustumCulled = false; group.add(starMesh);
+  for (const o of starList) { const w = new THREE.Matrix4(); frameM(td, td.index(o.s), w); td.frame(o.s, _P, null, _R, _N); w.setPosition(_P.addScaledVector(_R, o.d).addScaledVector(_N, 1.5)); starM.push(w); }
+  const spinM = new THREE.Matrix4(), noM = new THREE.Matrix4().makeScale(0, 0, 0);
+
   // ---------- rocks on the road, with red warning beacons ----------
   const rockMat = rockMaterial();
   const rocks = new THREE.InstancedMesh(rockGeometry(7, 77), rockMat, td.feat.rocks.length);
@@ -527,7 +544,12 @@ export function buildTrackMesh(td, opts) {
   add(mergeGeometries(rails), glowMat);
 
   // ---------- per-frame animation ----------
-  function tick(time, simTime, sf = 0) {
+  function tick(time, simTime, sf = 0, taken) {
+    // Colours run through the tunnels towards you; the stars turn, and are gone for the rest of the lap once taken.
+    hoops.forEach((o, k) => { const u = ((o.c * 0.11 - time * 0.9) % 1 + 1) % 1; hc.setHSL((o.k * 0.27 + o.c * 0.018 + time * 0.06) % 1, 1, 0.5).multiplyScalar(0.7 + 2.6 * u * u * u); hoopMesh.setColorAt(k, hc); });
+    if (hoops.length) hoopMesh.instanceColor.needsUpdate = true;
+    for (let k = 0; k < starList.length; k++) starMesh.setMatrixAt(k, taken && taken(k) ? noM : _m.multiplyMatrices(starM[k], spinM.makeRotationY(time * 3 + k * 0.5)));
+    starMesh.instanceMatrix.needsUpdate = true;
     speed.value = Math.max(0, Math.min(0.88, (sf - 0.15) * 1.25)); deckMat.bumpScale = 1.2 - speed.value;
     chevTex.offset.y = -((time * 1.4) % 1);
     rampTex.offset.y = -((time * 1.6) % 1);

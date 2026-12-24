@@ -114,7 +114,7 @@ for (const j of td.feat.jumps) for (const [name, v, gas] of [['slow, gas on', 20
   sim.running = true;
   const key = { steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 };
   const p = sim.player;
-  p.dist = p.s = 0.395 * td.L; p.d = 0; p.v = 120; p.lapDone = 0;
+  p.dist = p.s = 2840; p.d = 0; p.v = 120; p.lapDone = 0;
   let boosts = 0, t = 0, maxSlip = 0;
   while (t < 6) {
     const k = td.kappaAt(p.s + 15);

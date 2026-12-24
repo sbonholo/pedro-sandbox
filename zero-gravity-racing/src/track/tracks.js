@@ -7,8 +7,8 @@ const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / coun
 
 export const TRACKS = [
   {
-    id: 'highway', name: 'Asteroid Highway', blurb: 'Jump the broken road, then dive 470 metres into a giant curve.',
-    rev: 3, // changed in versions 0.7.0 and 0.10.0, so times start fresh (see trackKey in board.js)
+    id: 'highway', name: 'Asteroid Highway', blurb: 'A loop, two jumps, and a 470 metre dive into a giant curve.',
+    rev: 4, // changed in versions 0.7.0, 0.10.0 and 0.11.0, so times start fresh (see trackKey in board.js)
     ctrl: [
       [0, 0, 0], [360, 0, 0], [720, 14, -30], [1010, 70, -190], [1120, 120, -470],
       [1010, 115, -740], [760, 75, -850], [520, 30, -760], [420, 15, -540], [200, 45, -420],
@@ -19,6 +19,7 @@ export const TRACKS = [
       [-1540, -112, -695], [-1700, -88, -545], [-1740, -58, -370], [-1680, -28, -200], [-1540, -6, -60], [-1340, 0, 0], [-1000, 0, 0], [-500, 0, 0],
     ],
     feat: {
+      loops: [{ f: 0.79, side: -1, r: 54 }],
       twists: [{ a: 0.03, b: 0.0753, turns: 1 }],
       narrow: [{ a: 0.475, b: 0.505, hw: 9.5 }, { a: 0.695, b: 0.73, hw: 10 }],
       split: { a: 0.1967, b: 0.261, hw: 22, island: 2.6 },
@@ -59,7 +60,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'nebula', name: 'Nebula Rush', blurb: 'A long, fast run with three jumps through pink and purple clouds.', auto: true, seed: 21, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 2,
+    id: 'nebula', name: 'Nebula Rush', blurb: 'Two loops and three jumps through pink and purple clouds.', auto: true, seed: 21, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 3,
     // A long, wide loop with big climbs: the fastest track.
     ctrl: [
       [0, 0, 0], [650, 0, 0], [1250, 30, -90], [1750, 110, -380], [1950, 170, -820], [1820, 150, -1270],
@@ -67,6 +68,7 @@ export const TRACKS = [
       [-980, 10, -1720], [-1400, 80, -1360], [-1520, 110, -860], [-1280, 70, -400], [-720, 20, -90],
     ],
     feat: {
+      loops: [{ f: 0.53, side: 1, r: 58 }, { f: 0.725, side: -1, r: 50 }],
       jumps: [{ f: 0.17, len: 110, up: 25, g: 25 }, { f: 0.65, len: 130, up: 26, g: 25 }, { f: 0.87, len: 100, up: 24, g: 25 }],
       addPads: [{ f: 0.1597, d: -6 }, { f: 0.1597, d: 6 }, { f: 0.6397, d: -6 }, { f: 0.6397, d: 6 }, { f: 0.8597, d: -6 }, { f: 0.8597, d: 6 }],
       narrow: [{ a: 0.43, b: 0.47, hw: 10 }, { a: 0.765, b: 0.8, hw: 10 }],
@@ -88,7 +90,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty, with two jumps next to a giant black hole.', auto: true, seed: 33, rocks: 10, movers: 4, barriers: 4, pace: 1.4, rev: 2,
+    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty: a loop and a jump next to a black hole.', auto: true, seed: 33, rocks: 10, movers: 4, barriers: 4, pace: 1.4, rev: 3,
     // Short and technical: lots of turns, two corkscrews.
     ctrl: [
       [0, 0, 0], [320, 0, 0], [560, 20, -110], [640, 50, -380], [500, 80, -600], [250, 60, -620],
@@ -97,8 +99,9 @@ export const TRACKS = [
       [-440, -10, -300], [-220, 0, -40],
     ],
     feat: {
-      jumps: [{ f: 0.4, len: 75, up: 22, g: 25 }, { f: 0.805, len: 85, up: 23, g: 25 }],
-      addPads: [{ f: 0.3829, d: -6 }, { f: 0.3829, d: 6 }, { f: 0.7879, d: -6 }, { f: 0.7879, d: 6 }],
+      loops: [{ f: 0.4, side: 1, r: 46 }],
+      jumps: [{ f: 0.805, len: 85, up: 23, g: 25 }],
+      addPads: [{ f: 0.7879, d: -6 }, { f: 0.7879, d: 6 }],
       twists: [{ a: 0.035, b: 0.085, turns: 1 }, { a: 0.585, b: 0.63, turns: -1 }],
       narrow: [{ a: 0.84, b: 0.89, hw: 10 }],
     },
@@ -113,13 +116,14 @@ export const TRACKS = [
     },
   },
   {
-    id: 'ring', name: 'Planetary Ring', blurb: 'Three jumps on a giant circle high above a ringed planet.', auto: true, seed: 47, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 2,
+    id: 'ring', name: 'Planetary Ring', blurb: 'Two loops and three jumps high above a ringed planet.', auto: true, seed: 47, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 3,
     // A big wavy circle around a planet below; the road climbs and dives as it goes round.
     ctrl: ring(16, (a) => {
       const r = 1150 + 250 * Math.sin(3 * a);
       return [r * Math.sin(a), 140 * Math.sin(2 * a + 0.6) + 40, -1150 + r * Math.cos(a)];
     }),
     feat: {
+      loops: [{ f: 0.13, side: 1, r: 54 }, { f: 0.8, side: -1, r: 60 }],
       jumps: [{ f: 0.3, len: 110, up: 25, g: 25 }, { f: 0.61, len: 120, up: 26, g: 25 }, { f: 0.87, len: 100, up: 24, g: 25 }],
       addPads: [{ f: 0.2885, d: -6 }, { f: 0.2885, d: 6 }, { f: 0.5985, d: -6 }, { f: 0.5985, d: 6 }, { f: 0.8585, d: -6 }, { f: 0.8585, d: 6 }],
       narrow: [{ a: 0.52, b: 0.555, hw: 10 }],
@@ -140,10 +144,11 @@ export const TRACKS = [
     },
   },
   {
-    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight with three jumps. The road crosses itself.', auto: true, seed: 59, rocks: 13, movers: 7, barriers: 5, pace: 1.5, rev: 2,
+    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight with two loops and three jumps.', auto: true, seed: 59, rocks: 13, movers: 7, barriers: 5, pace: 1.5, rev: 3,
     // A figure eight: the two lanes cross at the start, one 140 metres above the other.
     ctrl: ring(18, (a) => [1250 * Math.sin(a), 75 * Math.cos(a) + 55 * Math.sin(3 * a), -760 * Math.sin(2 * a)]),
     feat: {
+      loops: [{ f: 0.06, side: 1, r: 52 }, { f: 0.905, side: -1, r: 56 }],
       jumps: [{ f: 0.23, len: 130, up: 26, g: 25 }, { f: 0.54, len: 140, up: 27, g: 25 }, { f: 0.77, len: 120, up: 26, g: 25 }],
       addPads: [{ f: 0.2191, d: -6 }, { f: 0.2191, d: 6 }, { f: 0.5291, d: -6 }, { f: 0.5291, d: 6 }, { f: 0.7591, d: -6 }, { f: 0.7591, d: 6 }],
       twists: [{ a: 0.14, b: 0.19, turns: 1 }, { a: 0.64, b: 0.69, turns: -1 }],

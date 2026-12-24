@@ -34,6 +34,7 @@ export function levelDef(n) {
     tight: Math.max(0.72, 1.12 - n * 0.03), hills: 12 + Math.min(16, n),
     drops: n >= 5 ? 2 : 1, drop: Math.min(460, 150 + n * 34),
     jumps: n >= 9 ? 3 : n >= 4 ? 2 : 1, gap: Math.min(165, 74 + n * 7),
+    loops: n >= 14 ? 3 : n >= 6 ? 2 : 1,
     snakes: n >= 8 ? 3 : n >= 3 ? 2 : 1, bend: Math.max(125, 175 - n * 5),
     twists: n >= 7 ? 2 : n >= 3 ? 1 : 0,
     narrows: n >= 10 ? 2 : n >= 5 ? 1 : 0, thin: Math.max(8.5, 11 - n * 0.15),
@@ -54,7 +55,7 @@ export function levelDef(n) {
 export function levelAI(n, losses = 0) {
   const t = clamp((n - 1) / 29, 0, 1), u = Math.pow(t, 0.8), ease = 1 - Math.min(8, Math.max(0, losses - 1)) * 0.01;
   return {
-    v: [lerp(0.8, 1.08, u) * ease, lerp(0.92, 1.18, u) * ease], skill: [lerp(0.74, 0.96, u), lerp(0.86, 1, u)],
+    v: [lerp(0.82, 1.13, u) * ease, lerp(0.95, 1.24, u) * ease], skill: [lerp(0.74, 0.96, u), lerp(0.86, 1, u)],
     grid: n < 3 ? 5 : n < 8 ? 7 : 9, band: lerp(1, 0, t), grip: lerp(1.05, 1.6, u), boostAt: n < 6 ? null : [lerp(45, 20, t), lerp(80, 40, t)],
   };
 }

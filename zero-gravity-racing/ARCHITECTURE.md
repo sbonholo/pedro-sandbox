@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.10.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.11.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,15 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.11.0: loops, star trails, neon tunnels
+
+Pedro asked for funner maps.
+
+- **Loops:** `feat.loops: [{ f, r, side }]` on a track. `addLoops()` in data.js rebuilds the road with the loop in it and moves every other feature so it stays in place. `td.loopAt(s)` says if a point is in a loop. Hazards near a loop are removed. A loop needs about 122 m of nearly straight road on each side; circuit.js finds such places for levels.
+- **Star trails** (`feat.stars`) and **neon tunnels** (`feat.tunnels`) are placed by themselves on every track, built ones too. Each star gives a little boost, a full trail gives a burst of speed. Only the player collects them; they come back every lap.
+- Built tracks have stars and tunnels but no loops.
+- Leaderboards and level times started fresh again (`rev`).
 
 ## Version 0.10.0: steering that holds, harder tracks
 

@@ -2,7 +2,7 @@
 
 The phone apps (app ID `com.arborium.zerogravityracing`, publisher Arborium App LLC) are built in **sbonholo/formigo**, folder `zero-gravity-racing/`, because the App Store key lives there. Pedro's project may not write to that repo, so a parent, or a Claude session that is allowed to, does the last step.
 
-## Ready now: app version 1.3.0 (game 0.10.0)
+## Ready now: app version 1.3.0 (game 0.11.0)
 
 `zero-gravity-racing-1.3.0.patch` holds the whole update: the game, version numbers, App Store and Google Play text, "what's new" text and review notes. It was made from formigo commit b430c23.
 
