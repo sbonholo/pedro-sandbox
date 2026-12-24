@@ -1,0 +1,10 @@
+import subprocess,base64,re
+subprocess.run('npx esbuild src/game.js --bundle --minify --format=iife --target=es2020,safari15 --legal-comments=none --outfile=out.js',shell=True,check=True)
+b=lambda p:base64.b64encode(open('node_modules/@fontsource/'+p,'rb').read()).decode()
+F=''.join(f"@font-face{{font-family:{n};font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b(p)}) format('woff2')}}" for n,w,p in[('Chango',400,'chango/files/chango-latin-400-normal.woff2'),('Lexend',500,'lexend/files/lexend-latin-500-normal.woff2'),('Lexend',700,'lexend/files/lexend-latin-700-normal.woff2')])
+js=open('out.js').read().replace('</script','<\\/script')
+h=open('src/page.html').read().replace('/*FONTS*/',F).replace('/*GAME*/',js)
+open('artifact.html','w').write(h)
+i=h.index('<canvas id="c"')
+open('index.html','w').write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+h[:i]+'</head>\n<body>\n'+h[i:]+'</body>\n</html>\n')
+print(len(h)//1024,'KB')
