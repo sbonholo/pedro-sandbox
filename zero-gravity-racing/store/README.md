@@ -4,7 +4,7 @@ The phone apps (app ID `com.arborium.zerogravityracing`, publisher Arborium App 
 
 ## Ready now: app version 1.3.0 (game 0.21.0)
 
-`zero-gravity-racing-1.3.0.patch` holds the whole update: the game, version numbers, App Store and Google Play text, "what's new" text and review notes. It was made from formigo commit b430c23.
+`zero-gravity-racing-1.3.0.patch` holds the whole update: the game, version numbers, App Store and Google Play text, "what's new" text, review notes, and new iPhone, iPad and Google Play pictures. It was made from formigo commit b430c23.
 
 In sbonholo/formigo:
 
@@ -14,8 +14,8 @@ In sbonholo/formigo:
 
 1. Pushing to `main` starts **Zero Gravity Racing iOS**, which builds the app and uploads it to TestFlight. The Android workflow starts too.
 2. Play the TestFlight build on a real iPhone. Nobody has yet.
-3. New App Store screenshots are needed: the ones in `fastlane/screenshots` show the old look.
-4. The listing workflow has `--app_version 1.0.0` written in it. Set it to 1.3.0 before running it.
+3. Run the **Zero Gravity Racing listing** workflow (store: apple). It sends the new text and pictures for 1.3.0; it never submits.
+4. In App Store Connect, answer the age rating questions again: players can now throw asteroids at rival ships (mild cartoon action).
 5. Submit the version for review in App Store Connect.
 
 ## Later updates
