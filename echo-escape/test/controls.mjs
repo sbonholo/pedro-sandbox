@@ -1,0 +1,22 @@
+// Real taps and drags: walking, Echo, undo, hint, pause, running out of time, saving progress.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/opt/npm-tools/')('playwright');
+const out = process.argv[2];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const cx = await b.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 0.6 }); const pg = await cx.newPage();
+const errs = []; pg.on('pageerror', e => errs.push(e.message)); const ok = (n, v) => console.log(v ? 'pass' : 'FAIL', n);
+const url = new URL("../index.html", import.meta.url).href, E = f => pg.evaluate(f);
+await pg.goto(url); await pg.waitForFunction(() => window.__echo?.view.title.visible);
+await pg.click('#play'); await pg.waitForFunction(() => __echo.mode === 'ready'); ok('Play opens room 1', await E(() => __echo.view.level.w === 7));
+await pg.waitForTimeout(700); ok('clock waits for you', await E(() => __echo.world.tick === 0));
+await pg.mouse.move(195, 450); await pg.mouse.down(); await pg.mouse.move(195, 380, { steps: 4 }); await pg.waitForFunction(() => __echo.mode === 'win', null, { timeout: 60000 }); await pg.mouse.up(); ok('drag up wins room 1', true);
+await pg.waitForSelector('#win:not([hidden])'); await pg.waitForTimeout(800); ok('cog shown as missed', (await pg.innerText('#goals')).includes('Still in the room'));
+await pg.click('#next'); await pg.waitForFunction(() => __echo.mode === 'ready'); await pg.click('#hintB'); ok('hint', (await pg.innerText('#tip')).includes('Walk to the plate'));
+await pg.keyboard.down('ArrowLeft'); await pg.waitForFunction(() => __echo.world.tick > 20); await pg.keyboard.up('ArrowLeft'); await pg.click('#echo');
+await pg.waitForFunction(() => __echo.n === 1 && __echo.mode === 'ready', null, { timeout: 60000 }); ok('Echo button saves a ghost', true);
+await pg.click('#undo'); await pg.waitForFunction(() => __echo.n === 0 && __echo.mode === 'ready'); ok('undo', true);
+await pg.keyboard.press('Escape'); ok('pause', await pg.isVisible('#pause .sheet')); await pg.screenshot({ path: out + '/pause.png' }); await pg.click('#resume'); ok('resume', !(await pg.isVisible('#pause')));
+await pg.keyboard.down('ArrowRight'); await pg.waitForFunction(() => __echo.world.tick > 5); await pg.keyboard.up('ArrowRight'); await pg.waitForFunction(() => __echo.n === 1 && __echo.mode === 'ready', null, { timeout: 90000 }); ok('time up saves a ghost', true);
+await pg.reload(); await pg.waitForFunction(() => window.__echo?.view.title.visible); ok('progress saved', (await pg.innerText('#score')).startsWith('2 of 30')); await pg.click('#toRooms'); ok('rooms 1-2 open, 3 locked', await E(() => { const r = document.querySelectorAll('.room'); return !r[1].disabled && r[2].disabled; }));
+const small = await E(() => [...document.querySelectorAll('button')].filter(e => e.offsetWidth && (e.offsetWidth < 44 || e.offsetHeight < 44)).length); ok('all buttons 44px+', small === 0);
+ok('no errors ' + errs.join('|'), !errs.length); await b.close();

@@ -1,0 +1,99 @@
+<title>Pedro · Echo Escape</title>
+<meta name="claude:search" content="Echo Escape is a 3D puzzle game with ten rooms. The player steers a red wind-up robot, records ten-second tries, and those tries come back as glass echoes that hold doors, block beams and stand on plates. Plays with one thumb or a keyboard. Also called a time loop, ghost clone or cooperate-with-yourself puzzle.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*FONT*/
+:root{color-scheme:light;--ink:#12343d;--paper:#fff6e2;--red:#f2432b;--redd:#b3260f;--brass:#ffc53d;--edge:#d9c497}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#0c4350;overscroll-behavior:none}
+#game{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:max(14px,env(safe-area-inset-left,0px));--sr:max(14px,env(safe-area-inset-right,0px));position:fixed;inset:0;font:600 17px/1.35 Grandstander,ui-rounded,"Trebuchet MS",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1,h2,p,ul{margin:0;padding:0}
+.btn{color:var(--ink);min-height:56px;padding:12px 26px 10px;border-radius:18px;background:var(--paper);box-shadow:0 5px 0 var(--edge),0 12px 22px #0004;font-weight:800;font-size:20px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 4px 8px #0004}
+.btn.go{background:var(--red);color:#fff;box-shadow:0 6px 0 var(--redd),0 14px 26px #0005;font-size:25px;min-height:66px}
+.btn.go:active{box-shadow:0 2px 0 var(--redd)}
+.round{width:52px;height:52px;border-radius:50%;padding:0;background:var(--paper);box-shadow:0 4px 0 var(--edge),0 8px 16px #0003;display:grid;place-items:center}
+.round:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.round svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.screen{position:absolute;inset:0;pointer-events:none}.screen button,.sheet{pointer-events:auto}
+.cog{width:26px;height:26px;fill:#0002}.cog.on{fill:var(--brass);stroke:#b97400;stroke-width:1.2}
+
+#title{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--st) + 6vh) var(--sr) calc(var(--sb) + 5vh) var(--sl);color:#fff}
+#title h1{font-size:clamp(58px,19vw,104px);line-height:.84;font-weight:800;letter-spacing:-.02em;text-shadow:0 5px 0 #0a3a45,0 14px 30px #0005;transform:rotate(-3deg)}
+#title h1 span{display:block;position:relative}
+#title .tag{margin-top:18px;font-size:19px;text-wrap:balance;text-shadow:0 2px 8px #0006}
+#title .col{display:flex;flex-direction:column;gap:16px;width:min(320px,100%)}#title .row{display:flex;gap:12px}#title .row .btn{flex:1;padding-inline:12px}
+#score{min-height:24px;text-shadow:0 2px 8px #0006}
+
+#rooms{pointer-events:auto;background:#0c4350f2;overflow-y:auto;padding:calc(var(--st) + 16px) var(--sr) calc(var(--sb) + 28px) var(--sl);color:#fff}
+#rooms header{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto 18px}#rooms h2{font-size:32px;font-weight:800;flex:1;line-height:1}
+#total{display:flex;align-items:center}#rooms header .cog{margin-right:7px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;max-width:760px;margin:auto}
+.room{border-radius:20px;padding:12px 14px 12px;text-align:left;color:#fff;display:grid;gap:2px;box-shadow:0 5px 0 #0005;align-content:start}
+.room:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.room b{font-size:44px;line-height:1;font-weight:800;height:46px}.room b svg{width:36px;height:36px;fill:#fff9}.room span{min-height:23px;line-height:1.2}.room i{display:flex;gap:4px;margin-top:6px}
+.room .cog{fill:#0004}.room .cog.on{fill:var(--brass);stroke:none}
+.look0{background:#23858b}.look1{background:#9d4a7d}.look2{background:#4265bd}.look3{background:#c25734}.room:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none}
+
+#hud .top{position:absolute;top:calc(var(--st) + 12px);left:var(--sl);right:var(--sr);display:grid;grid-template-columns:52px 1fr 52px;align-items:start}
+#clock{justify-self:center;position:relative;width:78px;height:78px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px #e2a53a,0 5px 0 5px #a66f16,0 14px 22px #0004;display:grid;place-items:center}
+#clock svg{position:absolute;inset:3px;transform:rotate(-90deg)}#clock circle{fill:none;stroke-width:5}#arc{stroke:#12a594;stroke-dasharray:100;stroke-dashoffset:0}
+#hand{position:absolute;left:50%;top:4px;width:4px;height:35px;margin-left:-2px;border-radius:3px;background:linear-gradient(var(--red) 42%,#0000 42%);transform-origin:50% 100%}
+#sec{font-size:36px;font-weight:800;line-height:1;padding-top:5px}
+#clock.low #arc{stroke:var(--red)}#clock.low #sec{color:var(--red)}#clock.low{animation:beat .5s infinite alternate}@keyframes beat{to{transform:scale(1.07)}}
+#tip{position:absolute;top:calc(var(--st) + 108px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(100% - 28px));padding:10px 18px 8px;border-radius:16px;background:var(--paper);box-shadow:0 8px 20px #0004;text-align:center;text-wrap:balance;transition:opacity .25s,transform .25s;font-size:16px}
+#tip.gone{opacity:0;transform:translate(-50%,-10px);pointer-events:none}#tip.strong{background:var(--brass)}
+#name{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 12px);text-align:center;color:#fffc;font-size:15px;text-shadow:0 1px 6px #0007}
+#undo{position:absolute;left:var(--sl);bottom:calc(var(--sb) + 26px);width:64px;height:64px}#undo:disabled{opacity:.4}
+#echo{position:absolute;right:var(--sr);bottom:calc(var(--sb) + 22px);width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:23px;line-height:1;box-shadow:0 6px 0 var(--redd),0 14px 26px #0005;display:grid;place-content:center;justify-items:center;gap:7px;padding-top:8px;touch-action:none;transition:transform .08s,opacity .2s}
+#echo:active{transform:translateY(4px);box-shadow:0 2px 0 var(--redd)}#echo:disabled{background:#8d6a62;box-shadow:0 6px 0 #5f443e;opacity:.85}
+#pips{display:flex;gap:4px}#pips i{width:11px;height:11px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #fff}
+#echo kbd,#undo kbd{display:none}
+#base{position:absolute;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#fff2;pointer-events:none}#knob{position:absolute;left:29px;top:29px;width:48px;height:48px;border-radius:50%;background:#fffd;box-shadow:0 4px 10px #0004}
+#veil{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;background:repeating-linear-gradient(0deg,#fff3 0 2px,#0000 2px 7px),radial-gradient(#0000 45%,#35cfff66)}.rewinding #veil{opacity:1}
+
+.sheet{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 12px);max-width:440px;margin:auto;background:var(--paper);border-radius:28px;padding:22px 20px 20px;box-shadow:0 7px 0 var(--edge),0 24px 50px #0007}
+#win .sheet{animation:up .5s cubic-bezier(.2,1.3,.4,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet h2{font-size:34px;line-height:1;font-weight:800;text-align:center;margin-bottom:14px}
+#goals{list-style:none;display:grid;gap:9px;margin-bottom:18px}#goals li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;line-height:1.15}#goals .cog{width:36px;height:36px}#goals b{font-weight:800}#goals span{font-size:15px;opacity:.75;text-align:right}
+#goals li.on .cog{animation:pop .5s var(--d) backwards cubic-bezier(.2,1.8,.4,1)}@keyframes pop{from{transform:scale(0) rotate(-160deg)}}
+.acts{display:grid;gap:14px;grid-template-columns:1fr 1fr}.acts .go{grid-column:1/-1}.acts .btn{padding-inline:10px;background:#f4e3bd}.acts .btn.go{background:var(--red)}
+#pause{background:#0a2f39b0;pointer-events:auto;display:grid;place-items:center}#pause .sheet{position:relative;inset:auto;width:min(360px,calc(100% - 28px))}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 40px);background:var(--ink);color:#fff;padding:13px 20px 11px;border-radius:16px;text-align:center;box-shadow:0 10px 30px #0006;pointer-events:none;text-wrap:balance}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#fff;background:#0c4350}
+
+@media (min-aspect-ratio:105/100){
+ #title{align-items:flex-start;text-align:left;justify-content:center;gap:34px;padding-left:max(6vw,var(--sl));right:52%}#title h1{font-size:clamp(56px,9.4vw,138px)}#title .tag{font-size:clamp(17px,1.7vw,23px)}
+ #win .sheet{left:auto;right:max(24px,var(--sr));top:50%;bottom:auto;width:min(400px,38vw);translate:0 -50%}
+ #tip{top:calc(var(--st) + 100px)}
+}
+@media (max-height:560px){#win .sheet,#pause .sheet{padding:14px 16px 16px}.sheet h2{font-size:26px;margin-bottom:8px}#goals{gap:4px;margin-bottom:10px}#goals .cog{width:26px;height:26px}.btn,.btn.go{min-height:46px;font-size:18px;padding-block:8px 6px}.acts{gap:10px}#title h1{font-size:clamp(44px,17vh,90px)}#title{gap:16px}#clock{width:62px;height:62px}#hand{height:27px}#sec{font-size:28px}#tip{top:calc(var(--st) + 84px)}}
+@media (hover:hover) and (pointer:fine){#echo kbd,#undo kbd{display:block;font:600 12px/1 Grandstander,sans-serif;opacity:.85}#undo{align-content:center;gap:1px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cog" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 2.7 2 .8L19 3l2.9 2.9-1.5 2.4.8 2L24 11v3l-2.8.6-.8 2 1.5 2.4-2.8 2.9-2.5-1.5-2 .8L14 24h-4l-.6-2.8-2-.8L5 21.900 2.100 19l1.500-2.400-.8-2L0 14v-3l2.800-.7.8-2L2.100 5.900 5 3l2.400 1.500 2-.8zM12 8.200a4.300 4.300 0 1 0 0 8.600 4.300 4.300 0 0 0 0-8.600z"/></symbol><symbol id="lock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 10V7a6 6 0 0 1 12 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm3 0h6V7a3 3 0 0 0-6 0z"/></symbol></svg>
+<main id="game" data-screen="title">
+ <canvas id="stage" aria-label="Echo Escape game"></canvas>
+ <div id="veil"></div>
+ <section id="title" class="screen">
+  <div><h1><span>Echo</span><span>Escape</span></h1><p class="tag">You have ten seconds. Your past selves have your back.</p></div>
+  <div class="col"><p id="score"></p><button id="play" class="btn go">Play</button><div class="row"><button id="toRooms" class="btn">Rooms</button><button data-t="music" class="btn" aria-label="Music"><span>Music on</span></button></div></div>
+ </section>
+ <section id="rooms" class="screen" hidden><header><button id="back" class="round" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Rooms</h2><svg class="cog on" viewBox="0 0 24 24" aria-hidden="true"><use href="#cog"/></svg><span id="total"></span></header><div id="grid"></div></section>
+ <section id="hud" class="screen" hidden>
+  <div class="top"><button id="pauseB" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.500"/></svg></button>
+   <div id="clock" role="timer" aria-label="Seconds left"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14.500" stroke="#12343d1f"/><circle id="arc" cx="18" cy="18" r="14.500" pathLength="100"/></svg><i id="hand"></i><span id="sec">10</span></div>
+   <button id="hintB" class="round" aria-label="Show a hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.500h4M8.500 14.500C6 12.500 5.500 10.800 5.500 9a6.500 6.500 0 0 1 13 0c0 1.800-.5 3.500-3 5.500z"/></svg></button></div>
+  <p id="tip" aria-live="polite"></p><p id="name"></p>
+  <button id="undo" class="round" aria-label="Undo last echo"><svg viewBox="0 0 24 24"><path d="M8 4L3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H9"/></svg><kbd>Z</kbd></button>
+  <button id="echo" aria-label="Save this try as an echo"><span>Echo</span><span id="pips"></span><kbd>Space</kbd></button>
+  <div id="base" hidden><div id="knob"></div></div>
+ </section>
+ <section id="win" class="screen" hidden><div class="sheet"><h2 id="wtitle"></h2><ul id="goals"></ul><div class="acts"><button id="next" class="btn go">Next room</button><button id="again" class="btn">Play again</button><button id="wrooms" class="btn">Rooms</button></div></div></section>
+ <section id="pause" class="screen" hidden><div class="sheet"><h2 id="ptitle"></h2><div class="acts"><button id="resume" class="btn go">Resume</button><button id="restart" class="btn">Restart</button><button id="leave" class="btn">Rooms</button><button data-t="music" class="btn"><span></span></button><button data-t="sfx" class="btn"><span></span></button></div></div></section>
+ <div id="toast" role="status" hidden></div>
+ <div id="nogl" hidden><p>Echo Escape needs 3D graphics, and this browser has them turned off. Try Chrome or Safari on another device.</p></div>
+</main>
