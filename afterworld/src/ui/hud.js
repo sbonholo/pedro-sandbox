@@ -358,6 +358,12 @@ export class Hud {
       ['M, I, Esc', 'Map, backpack, pause.'],
     ];
     this.add(body, `<div class="help">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div>`);
+    this.btn(body, icon('i-play') + 'Play the tutorial', () => {
+      const g = this.g;
+      this.el.sheet.hidden = true; this.panel = null; this._fromMenu = false; g.onPanel(false);
+      if (g.state !== 'play') g.play();
+      g.tutorial.start(true);
+    });
     this.add(body, '<p>Follow the task at the top of the screen. Faint lights in the sky mark places nobody has discovered yet. Deep water stops you, but floors can be built across it.</p>');
   }
 }

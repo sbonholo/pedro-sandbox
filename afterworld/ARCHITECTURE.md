@@ -43,6 +43,7 @@ tools/make-artifact.mjs   makes the page that is published as the Claude Artifac
 | Inventory | `systems/inventory.js` | Counts of wood, stone, crystal, berries. Pay and refund. |
 | Gathering | `systems/gather.js` | Nearest-target pick, hit, yield, regrow. |
 | Building | `systems/build.js` | Nine piece types on a 4 unit grid, 3 unit levels, wood or stone, ghost preview, remove with refund, instanced rendering. |
+| Tutorial | `ui/tutorial.js` | First play only, three steps the player really does: walk to the stone, look around, chop a tree. `ui/tutorial-kit.js` draws it (shared file, do not edit here). Again from How to play. Test: `tools/tutorial.test.mjs`. |
 | Tasks | `systems/tasks.js` | Ten goals that check real progress. |
 | Save | `core/save.js` | One JSON record in `localStorage`. Autosave every 8 seconds and when the tab is hidden. |
 

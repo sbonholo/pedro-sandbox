@@ -40,8 +40,12 @@ Everything is generated on the device, no image or model files.
 - Smooth: tested on an Apple M1 laptop at 60 fps. Speed comes from a pixel budget (not the full Retina resolution), FXAA instead of slow MSAA, a baked shadow map for the arena and forest (only the beasts cast live shadows), a baked sky, beast-only reflections, and automatic resolution scaling with sharpening.
 - Picks Balanced or High by itself on first run. The bottom-left corner shows fps and render size.
 
+## Tutorial
+New players get three steps while they play: press Fight, walk up to the rival, bite. The rival stands still and the clock waits until it is over (`tutorial()` in `src/main.js`, drawn by the shared `src/tutorial-kit.js`, which is not edited here). The Help button in the garage plays it again. Test: `tools/tutorial.test.mjs`.
+
 ## Build
 ```
 npm install
 node build.mjs   # writes dist/index.html
+cp dist/index.html index.html
 ```

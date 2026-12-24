@@ -20,6 +20,7 @@ Browser game, ES modules, Three.js r170 vendored in `vendor/`. No build step, no
 | `src/world/materials.js` | Shared material library, cached per texture size. |
 | `src/player/player.js` | Input (keyboard, mouse, touch), first-person controller, collision, crouch, jump, head bob, the visible hand, interaction ray, coin throwing. |
 | `src/systems/guards.js` | Guard and curator bodies, walk animation, state-machine AI, navigation, sight and hearing. |
+| `src/ui/tutorial.js` | First mission only, three steps the player really does: walk, look, crouch. Guards notice nothing until it ends, then Juno's briefing starts. `src/ui/tutorial-kit.js` draws it (shared file, do not edit here). Again from the pause menu. Test: `tools/tutorial.test.mjs`. |
 | `src/ui/ui.js` | DOM helpers: menu, sheet, HUD, 3D object inspector. |
 
 ## How the important parts work
