@@ -16,14 +16,15 @@ export const TUNE = {
   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
 // Upgrades bought with coins: 5 parts, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
-export const PARTS = ['Speed', 'Pickup', 'Turning', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
+export const PARTS = ['Speed', 'Pickup', 'Curves', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
 export const upCost = (level) => (level + 1) * 100;
-// Everybody flies the same ship, so all numbers start at 1. Only the player's upgrades change them.
+// Everybody flies the same ship, so all numbers start at 1. Only the player's upgrades change them, and
+// each level has to be big enough to feel: one Speed level is 15 km/h.
 // speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
-// sharp bends. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
+// sharp bends. curve: extra top speed in curves. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
 export function kitOf(up) {
   const u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
-  return { speed: 1 + 0.012 * u[0], accel: 1 + 0.1 * u[1], turn: 1 + 0.05 * u[2], grip: 1 + 0.08 * u[2], boost: 1 + 0.03 * u[3], drain: 1 - 0.07 * u[3], hit: 1 - 0.14 * u[4] };
+  return { speed: 1 + 0.03 * u[0], accel: 1 + 0.18 * u[1], turn: 1 + 0.08 * u[2], grip: 1 + 0.2 * u[2], curve: 1 + 0.05 * u[2], boost: 1 + 0.05 * u[3], drain: 1 - 0.13 * u[3], hit: 1 - 0.2 * u[4] };
 }
 // Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
 export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
@@ -226,7 +227,7 @@ export class Sim {
 
     // Speed
     const pad = r.padT > 0;
-    const vmax = r.vmax * (r.boosting ? 1 + (T.boostV - 1) * K.boost : 1) + (pad ? 26 : 0);
+    const vmax = r.vmax * (r.boosting ? 1 + (T.boostV - 1) * K.boost : 1) * (1 + (K.curve - 1) * clamp(Math.abs(td.bendAt(r.s)) * 400, 0, 1)) + (pad ? 26 : 0);
     const A = T.accel * K.accel * (r.boosting ? T.boostA : 1) + (pad ? 45 : 0);
     let a = 0;
     if (c.gas || r.boosting || pad) a += A * (1 - r.v / vmax);

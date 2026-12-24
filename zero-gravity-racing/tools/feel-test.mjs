@@ -21,13 +21,13 @@ const run = (td, v, secs, press) => {
 };
 // The road itself: no hard corners (more than 1.2 degrees of sudden bend in 3 metres), and hands off no wall is hit hard.
 let bad = 0;
-for (const T of TRACKS) {
+for (const T of TRACKS) for (const up of [[], [3, 3, 3, 3, 3]]) { // a new ship, and one with every upgrade
   const td = buildTrackData(T); let worst = 0, where = 0;
   for (let i = 0; i < td.n; i++) { const t = (j) => td.T[(i + j + td.n) % td.n], q = t(1).clone().sub(t(0)).sub(t(0).clone().sub(t(-1))).length() * 57.3; if (q > worst) { worst = q; where = i * td.ds; } }
-  const sim = new Sim(td); sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 }); sim.running = true;
+  const sim = new Sim(td); sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1, up }); sim.running = true;
   let hits = 0; for (let t = 0; t < 200 && !sim.player.finished; t += 1 / 60) { sim.step(1 / 60, key()); hits += sim.events.filter((e) => e.type === 'wall').length; sim.events.length = 0; }
   if (worst > 1.2 || hits) bad++;
-  console.log(`${T.name}: sharpest corner ${worst.toFixed(2)} degrees at ${where | 0} m, walls hit without touching the arrows ${hits}`);
+  console.log(`${T.name}${up.length ? ' (all upgrades)' : ''}: sharpest corner ${worst.toFixed(2)} degrees at ${where | 0} m, walls hit without touching the arrows ${hits}`);
 }
 console.log(bad ? 'FAILED: the road throws the ship around' : 'OK: smooth road');
 const hold = run(road(0, 500), 135, 2, (i) => { i.steer = 1; }), tap = run(road(0, 500), 135, 1.5, (i, t) => { i.steer = t < 0.12 ? 1 : 0; });

@@ -326,6 +326,8 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
 
 /* ---------- toast and loading ---------- */
 #toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 460px); padding: 10px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-left: 3px solid var(--amber); font: 500 14px var(--body); text-align: center; z-index: 5; }
+body:has(#pShip:not([hidden])) #toast { top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; pointer-events: none; }
+@media (orientation: landscape) { body:has(#pShip:not([hidden])) #toast { left: 27%; max-width: 42vw; } }
 #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--ink); z-index: 6; text-align: center; padding: 0 var(--gr) 0 var(--gl); }
 #loading b { font-size: 22px; letter-spacing: .3em; }
 #loading span { color: var(--muted); font: 500 13px var(--body); }

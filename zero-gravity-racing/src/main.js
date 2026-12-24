@@ -15,7 +15,7 @@ import { buildSpace, SUN_DIR } from './world/space.js';
 import { Garage } from './ships/garage.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
-import { Sim, TUNE, DIFFICULTY, DIFF_ORDER, PARTS, MAX_UP, WIN_COINS, upCost } from './game/sim.js';
+import { Sim, TUNE, DIFFICULTY, DIFF_ORDER, PARTS, MAX_UP, WIN_COINS, upCost, kitOf } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, store, addTime } from './core/save.js';
@@ -26,7 +26,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const QUALITY = {
   // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
   // metres away a rival is drawn as one simple piece.
@@ -210,6 +210,8 @@ function buyPart(i) {
   ga.coins -= cost;
   ga.parts[i] = level + 1;
   store(save); hud.sync(save); audio.sfx('coin');
+  const km = Math.round(TUNE.vmax * kitOf(ga.parts).speed * 3.6);
+  hud.toast([`Top speed is now ${km} km/h.`, 'You reach top speed sooner.', 'You are faster in curves and steer quicker.', 'Turbo is faster and lasts longer.', 'Crashes slow you down less.'][i]);
 }
 const mine = () => ({ up: save.garage.parts }); // this player's upgrades
 function setSetting(key, val, auto) {
