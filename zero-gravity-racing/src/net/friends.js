@@ -90,7 +90,18 @@ export class Friends {
     const out = {};
     let any = false;
     for (const k in patch) if (JSON.stringify(this.mine[k]) !== JSON.stringify(patch[k])) { out[k] = patch[k]; this.mine[k] = patch[k]; any = true; }
-    if (any) this.room.presence(out).catch(() => { /* dropped: the next update carries the whole state */ });
+    if (any) {
+      const room = this.room;
+      room.presence(out).catch(() => { // dropped: forget it was sent, and send what is still missing a moment later
+        for (const k in out) if (this.mine[k] === out[k]) delete this.mine[k];
+        setTimeout(() => {
+          if (this.room !== room) return;
+          const again = {};
+          for (const k in out) if (!(k in this.mine)) again[k] = out[k];
+          this.send(again);
+        }, 600);
+      });
+    }
   }
 
   // ----- who is here -----

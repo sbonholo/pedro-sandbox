@@ -1163,7 +1163,7 @@ index ef394ac..aa51af1 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..23f5965 100644
+index 8faba4c..b8c5220 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,63 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -1431,7 +1431,7 @@ index 8faba4c..23f5965 100644
    if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
    G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
 -  G.online = mode === 'online'; G.onlinePaused = false;
-+  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false;
++  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false; G.force = false;
    G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 -  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
@@ -1903,7 +1903,7 @@ index 8faba4c..23f5965 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,15 +979,19 @@ function updateRemotes(dt, p) {
+@@ -762,15 +979,20 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -1922,10 +1922,11 @@ index 8faba4c..23f5965 100644
 -      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: Math.round(p.v * 10) / 10,
 +      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: G.onlinePaused ? 0 : Math.round(p.v * 10) / 10,
 +      y: Math.round(p.h * 100) / 100, au: p.air ? Math.max(0.01, Math.round(clamp(p.airT / p.airDur, 0, 1) * 1000) / 1000) : 0, tk: p.trick,
++      pn: G.pn, pr: G.onlinePaused && !G.ready ? 0 : G.pn, pf: G.force ? G.pn : 0, // again every time, in case one got lost
        f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
    }
    // The host left: carry on alone.
-@@ -801,6 +1022,11 @@ function onlineResults() {
+@@ -801,6 +1023,11 @@ function onlineResults() {
  }
  
  function render() {
@@ -1937,7 +1938,7 @@ index 8faba4c..23f5965 100644
    if (composer) composer.render(); else renderer.render(scene, camera);
  }
  
-@@ -812,6 +1038,7 @@ function shipPhoto(ctx, w, h) {
+@@ -812,6 +1039,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -1945,7 +1946,7 @@ index 8faba4c..23f5965 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -840,6 +1067,7 @@ function frame(now) {
+@@ -840,6 +1068,7 @@ function frame(now) {
    last = now;
    if (document.hidden) return;
    if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
@@ -1953,7 +1954,7 @@ index 8faba4c..23f5965 100644
    if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
    update(dt);
    render();
-@@ -853,4 +1081,10 @@ function bindCanvas() {
+@@ -853,4 +1082,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -1965,7 +1966,7 @@ index 8faba4c..23f5965 100644
 +
  boot().catch((e) => { console.error(e); fail('The game could not start. Restart the app to try again.'); });
 diff --git a/zero-gravity-racing/www/src/net/friends.js b/zero-gravity-racing/www/src/net/friends.js
-index fa8748b..96e78c4 100644
+index fa8748b..5322449 100644
 --- a/zero-gravity-racing/www/src/net/friends.js
 +++ b/zero-gravity-racing/www/src/net/friends.js
 @@ -6,11 +6,15 @@
@@ -1986,7 +1987,27 @@ index fa8748b..96e78c4 100644
  export const MAX_PLAYERS = 10;
  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1, which are easy to mix up
  export const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[IO01]/g, '').slice(0, 5);
-@@ -100,22 +104,23 @@ export class Friends {
+@@ -86,7 +90,18 @@ export class Friends {
+     const out = {};
+     let any = false;
+     for (const k in patch) if (JSON.stringify(this.mine[k]) !== JSON.stringify(patch[k])) { out[k] = patch[k]; this.mine[k] = patch[k]; any = true; }
+-    if (any) this.room.presence(out).catch(() => { /* dropped: the next update carries the whole state */ });
++    if (any) {
++      const room = this.room;
++      room.presence(out).catch(() => { // dropped: forget it was sent, and send what is still missing a moment later
++        for (const k in out) if (this.mine[k] === out[k]) delete this.mine[k];
++        setTimeout(() => {
++          if (this.room !== room) return;
++          const again = {};
++          for (const k in out) if (!(k in this.mine)) again[k] = out[k];
++          this.send(again);
++        }, 600);
++      });
++    }
+   }
+ 
+   // ----- who is here -----
+@@ -100,22 +115,23 @@ export class Friends {
    }
    config() {
      const h = this.hostPeer(), c = h && h.presence && h.presence.cfg;
@@ -2014,7 +2035,7 @@ index fa8748b..96e78c4 100644
      this.send({ go });
      return go;
    }
-@@ -125,10 +130,12 @@ export class Friends {
+@@ -125,10 +141,12 @@ export class Friends {
      const s = p.presence || {};
      const look = Array.isArray(s.look) ? s.look : [];
      return {

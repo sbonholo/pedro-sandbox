@@ -349,7 +349,7 @@ function startRace(mode, go) {
   const trackId = go ? go.track : save.settings.track;
   if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
   G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
-  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false;
+  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false; G.force = false;
   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   sim.reset({ mode, difficulty: G.level, laps: G.laps, ship: save.look.design, autopilot: params.has('autopilot') });
@@ -981,6 +981,7 @@ function updateRemotes(dt, p) {
     friends.send({ ph: p.finished ? 'done' : 'race', r: G.go.n, x: Math.round(p.dist * 10) / 10, d: Math.round(p.d * 100) / 100,
       a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: G.onlinePaused ? 0 : Math.round(p.v * 10) / 10,
       y: Math.round(p.h * 100) / 100, au: p.air ? Math.max(0.01, Math.round(clamp(p.airT / p.airDur, 0, 1) * 1000) / 1000) : 0, tk: p.trick,
+      pn: G.pn, pr: G.onlinePaused && !G.ready ? 0 : G.pn, pf: G.force ? G.pn : 0, // again every time, in case one got lost
       f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
   }
   // The host left: carry on alone.
