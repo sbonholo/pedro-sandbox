@@ -22,6 +22,7 @@ Pedro's 3D open-world farming simulator. You move a free camera and tap things; 
 | `src/creatures.js`, `src/creatures-data.js` | Animal and farmer models (data is made by the tool below) |
 | `src/audio.js` | All sounds and music, made by code |
 | `src/input.js`, `src/ui.js` | Controls and menus |
+| `src/tutorial.js`, `src/tutorial-kit.js` | The three-step tutorial a new player sees (replay: Menu, How to play) |
 | `tools/bake.mjs` | Sculpts the animals and farmer. Needs `npm i meshoptimizer@0.22.0`, then `node tools/bake.mjs` |
 
 ## Easy things to change

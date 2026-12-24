@@ -8,6 +8,7 @@ import { BUILD } from './buildings.js';
 import { Drive } from './drive.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
+import { wantsTutorial, runTutorial } from './tutorial.js';
 import { NIGHT } from './kit.js';
 import { startAudio, setVolume, ambience, pauseAudio, sfx } from './audio.js';
 import { clamp, lerp, damp, dampAng, smooth, rand, pick, angDiff } from './util.js';
@@ -19,7 +20,7 @@ async function boot(data) {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.showError('The 3D view stopped. Reload to continue. Your farm is saved.'); });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .3, 1900); cam.layers.enable(1); await wait();
   buildGround(scene); await wait(); const water = buildWater(scene), sky = buildSky(scene), trees = buildTrees(scene); await wait(); const rocks = buildRocks(scene), air = buildAir(scene), fx = new Particles(scene);
-  const G = new Game(scene, trees, rocks, fx); G.canvas = cv; const isNew = G.start(data), S = G.S; await wait();
+  const G = new Game(scene, trees, rocks, fx); G.canvas = cv; const isNew = G.start(data), S = G.S, tutorial = wantsTutorial(isNew); G.hooks.tutorial = () => runTutorial(G, true); await wait();
   const pl = G.player = new Drive(G), foc0 = isNew ? [-2, -2] : [S.px ?? -2, S.pz ?? -2]; pl.x = foc0[0]; pl.z = foc0[1];
   let ui, grass = null, post = null, Q, scale = 1, W = 1, H = 1;
   const C = { yaw: .5, pitch: .88, dist: 26, ty: .5, tp: .88, td: 26, x: pl.x, y: 1, z: pl.z, tx: pl.x, tz: pl.z, vx: 0, vz: 0 }; G.view = { x: pl.x, z: pl.z };
@@ -61,7 +62,7 @@ async function boot(data) {
   }
   C.x = C.tx = -15; C.tz = -6; C.z = -6; C.y = height(-15, -6) + 2; C.yaw = C.ty = .75; C.pitch = C.tp = .36; C.dist = C.td = 27;
   const foc = new THREE.Vector3(), amb = {}; let last = performance.now(), avg = 16, slow = 0, frames = 0, playing = false, hidden = false;
-  function start() { if (!document.body.classList.contains('intro') || go.disabled) return; startAudio(); setVolume(S.set.sound, S.set.music); document.body.classList.remove('intro'); $('#intro').classList.add('out'); setTimeout(() => $('#intro').hidden = true, 700); playing = true; C.tx = foc0[0]; C.tz = foc0[1]; C.td = W < H ? 30 : 26; C.tp = .86; C.ty = .5; cv.focus(); ui.status(); if (isNew) setTimeout(() => ui.toast(input.touch ? 'Drag to move, pinch to zoom, tap things to use them' : 'Drag to move, wheel to zoom, right-drag to turn. Click things to use them'), 900); }
+  function start() { if (!document.body.classList.contains('intro') || go.disabled) return; startAudio(); setVolume(S.set.sound, S.set.music); document.body.classList.remove('intro'); $('#intro').classList.add('out'); setTimeout(() => $('#intro').hidden = true, 700); playing = true; C.tx = foc0[0]; C.tz = foc0[1]; C.td = W < H ? 30 : 26; C.tp = .86; C.ty = .5; cv.focus(); ui.status(); if (tutorial) setTimeout(() => runTutorial(G), 900); }
   go.addEventListener('click', start);
   const step = G.step = dt => {
     input.poll(dt); weather(dt); if (pl.drive) { const [ix, iy] = ui.isOpen ? [0, 0] : input.move(), s = Math.sin(C.yaw), c = Math.cos(C.yaw); pl.update(dt, ix * c + iy * s, -ix * s + iy * c, input.run); } G.update(dt, w.rain); if (playing) { S.px = C.tx; S.pz = C.tz; }

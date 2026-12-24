@@ -11,6 +11,8 @@ Play: https://claude.ai/artifact/LxhE37WKuAPR9Qru2HpmWq
 - **H** hides the interface (photo mode).
 - Quality: Ultra, High, Balanced. It drops one step by itself if the frame rate stays low.
 
+On a first visit a two-step tutorial (look, walk) plays: `tutorial()` in `src/main.js`, bubbles in `src/tutorial-kit.js`.
+
 ## How it is made
 Everything is generated on your device when the page loads. No image files are downloaded.
 - **Textures**: the GPU bakes 2048px PBR maps (colour, normal, roughness, AO, height) for leaf litter, bark, moss, rock and riverbed stones.

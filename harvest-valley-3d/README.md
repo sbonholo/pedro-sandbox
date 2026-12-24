@@ -15,6 +15,7 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | `src/world.js` | Land, roads, river, sky, `LANDS` prices |
 | `src/animals.js` | How animals think and move, breeds |
 | `src/ui.js` | Every menu, small map |
+| `src/tutorial.js`, `src/tutorial-kit.js` | The three-step tutorial a new player sees (replay: Menu, How to play) |
 | `src/player.js`, `src/input.js`, `src/main.js`, `src/gfx.js`, `src/audio.js` | Farmer, controls, camera and loop, picture quality, sound |
 
 Built on the Sunfield Valley engine (`../sunfield-valley`). The save key is `pedro-harvest-valley-3d-v1`.

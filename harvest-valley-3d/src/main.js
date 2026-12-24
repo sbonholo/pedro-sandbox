@@ -10,6 +10,7 @@ import { glowTex } from './textures.js';
 import { Player } from './player.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
+import { wantsTutorial, runTutorial } from './tutorial.js';
 import { NIGHT } from './kit.js';
 import { startAudio, setVolume, ambience, pauseAudio, sfx } from './audio.js';
 import { clamp, lerp, damp, dampAng, smooth, rand, pick, angDiff } from './util.js';
@@ -21,7 +22,7 @@ async function boot(data) {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.showError('The 3D view stopped. Reload to continue. Your farm is saved.'); });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .3, 1900); cam.layers.enable(1); await wait();
   buildGround(scene); await wait(); const water = buildWater(scene), sky = buildSky(scene), trees = buildTrees(scene); await wait(); const rocks = buildRocks(scene), air = buildAir(scene), fx = new Particles(scene);
-  await Promise.race([document.fonts?.load('400 40px "Bree Serif"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); const G = new Game(scene, trees, rocks, fx); G.canvas = cv; const isNew = G.start(data), S = G.S; await wait();
+  await Promise.race([document.fonts?.load('400 40px "Bree Serif"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); const G = new Game(scene, trees, rocks, fx); G.canvas = cv; const isNew = G.start(data), S = G.S, tutorial = wantsTutorial(isNew); G.hooks.tutorial = () => runTutorial(G, cam, true); await wait();
   const pl = G.player = new Player(G, scene); pl.x = S.px ?? -8.7; pl.z = S.pz ?? -4; pl.a = isNew ? -Math.PI / 2 : S.pa ?? 0; pl.y = walkY(pl.x, pl.z);
   let ui, grass = null, post = null, Q, scale = 1, W = 1, H = 1;
   const C = { yaw: .5, pitch: .88, dist: 14, ty: .5, tp: .88, td: 14, x: pl.x, y: pl.y + 1, z: pl.z, lx: 0, lz: 0 };
@@ -51,7 +52,7 @@ async function boot(data) {
   }
   const show = { a: { d: { x: 8, z: -8 } }, t: 1e9 }; G.look = show; C.x = 8; C.z = -8; C.y = height(8, -8) + 2; C.yaw = C.ty = .55; C.pitch = C.tp = .34; C.dist = C.td = 34;
   const foc = new THREE.Vector3(), amb = {}; let last = performance.now(), avg = 16, slow = 0, frames = 0, playing = false, hidden = false;
-  function start() { if (!document.body.classList.contains('intro') || go.disabled) return; startAudio(); setVolume(S.set.sound, S.set.music); document.body.classList.remove('intro'); $('#intro').classList.add('out'); setTimeout(() => $('#intro').hidden = true, 700); playing = true; G.look = null; C.td = W < H ? 15 : 14; C.tp = .88; C.ty = .5; cv.focus(); ui.status(); if (isNew) setTimeout(() => ui.toast(input.touch ? 'Left thumb walks. Drag the right side to turn the camera' : 'W A S D to walk. Hold E for actions. Drag to turn the camera'), 900); }
+  function start() { if (!document.body.classList.contains('intro') || go.disabled) return; startAudio(); setVolume(S.set.sound, S.set.music); document.body.classList.remove('intro'); $('#intro').classList.add('out'); setTimeout(() => $('#intro').hidden = true, 700); playing = true; G.look = null; C.td = W < H ? 15 : 14; C.tp = .88; C.ty = .5; cv.focus(); ui.status(); if (tutorial) setTimeout(() => runTutorial(G, cam), 900); }
   go.addEventListener('click', start);
   const step = G.step = dt => {
     input.poll(dt); weather(dt); let [ix, iy] = ui.isOpen || !playing ? [0, 0] : input.move(); const s = Math.sin(C.yaw), c = Math.cos(C.yaw); let mx = ix * c + iy * s, mz = -ix * s + iy * c;

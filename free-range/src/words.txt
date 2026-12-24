@@ -1161,3 +1161,7 @@ Pike!|Lúcio!|¡Lucio!
 Koi!|Carpa colorida!|¡Carpa koi!
 Golden fish!|Peixe dourado!|¡Pez dorado!
 Old boot!|Bota velha!|¡Bota vieja!
+How to play|Como jogar|Cómo jugar
+Press Corn, then tap the grass to feed.|Aperte Milho e toque no capim para alimentar.|Pulsa Maíz y toca el pasto para alimentar.
+Tap the egg. Then hold the button to pick it up.|Toque no ovo. Depois segure o botão para pegar.|Toca el huevo. Luego mantén el botón para recogerlo.
+Open the Market and sell your egg.|Abra o Mercado e venda seu ovo.|Abre el Mercado y vende tu huevo.

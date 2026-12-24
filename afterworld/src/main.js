@@ -20,6 +20,7 @@ import { Gather } from './systems/gather.js';
 import { Build, PIECES } from './systems/build.js';
 import { Tasks } from './systems/tasks.js';
 import { Hud } from './ui/hud.js';
+import { Tutorial } from './ui/tutorial.js';
 
 const _fwd = new THREE.Vector3();
 
@@ -62,6 +63,7 @@ class Game {
     this.gather = new Gather(this.scene, this.flora, this.player, this.inventory, this.ambient, this.sound);
     this.tasks = new Tasks(this);
     this.hud = new Hud(this);
+    this.tutorial = new Tutorial(this, !!(saved && saved.world));
 
     this.player.onStep = (wet) => this.sound.play(wet ? 'splash' : 'step');
     this.player.onRescue = () => this.hud.toast('The water is too deep here. You are back on dry land.');
@@ -135,10 +137,7 @@ class Game {
     this.cam.mode = 'follow';
     this.input.enabled = true;
     this.hud.showGame();
-    if (!this.tipped && this.tasks.index === 0) {
-      this.tipped = true;
-      this.hud.toast(this.input.touchMode ? 'Drag on the left to move. Drag on the right to look around.' : 'W A S D to move. Click the view, then move the mouse to look.');
-    }
+    this.tutorial.start();
     this.fps = { t: 0, n: 0, acc: 0 };
   }
   fresh() {
@@ -147,7 +146,7 @@ class Game {
     this.player.teleport(SITES.spawn.x, SITES.spawn.z + 13, Math.PI);
     this.player.energy = 100; this.player.fed = 0;
     this.cam.yaw = 0; this.cam.pitch = 0.3; this.cam.dist = 7;
-    this.hasWorld = true; this.tipped = false;
+    this.hasWorld = true;
   }
   newWorld() {
     this.build.setActive(false);
