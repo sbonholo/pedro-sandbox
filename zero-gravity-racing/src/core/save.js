@@ -9,6 +9,8 @@ export function defaults() {
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
     stats: { races: 0, wins: 0, podiums: 0 },
+    // The Levels game: open = the level to beat now, tries = losses in a row on it, best = best time per level won.
+    levels: { open: 1, tries: 0, best: {} },
     // Tracks this player built: [{ id, name, loop, opts }] (see track/builder.js). At most 12.
     custom: [],
   };
@@ -31,6 +33,9 @@ export function load() {
       for (const lv in r.race) if (typeof r.race[lv] === 'number') r.boards[`highway_race_${lv}_3`] = [{ t: r.race[lv], at: '' }];
       delete r.race;
     }
+    const lv = d.levels;
+    lv.open = Number.isInteger(lv.open) && lv.open > 0 && lv.open < 10000 ? lv.open : 1; lv.tries = lv.tries > 0 ? lv.tries | 0 : 0;
+    if (!lv.best || typeof lv.best !== 'object') lv.best = {};
     if (!Array.isArray(d.custom)) d.custom = [];
     d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
     if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }

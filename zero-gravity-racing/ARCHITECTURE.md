@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.7.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.8.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -17,6 +17,8 @@ src/core/input.js       keyboard and on-screen buttons as one set of controls
 src/core/audio.js       engine, effects and music, all made in code (Web Audio)
 src/core/save.js        settings, ship look and records in browser storage
 src/track/data.js       the track as pure maths: curve, frames, width, racing line, everything placed on it
+src/track/circuit.js    makes race circuits from straights and corners
+src/track/levels.js     the Levels game: builds level n and its opponents
 src/track/mesh.js       the track you see: deck, edge lights, walls, gantries, pads, rocks, barriers
 src/game/sim.js         ship physics, AI drivers, collisions, laps, checkpoints, positions (pure maths)
 src/ships/ship.js       three ship designs built from code, flames, glow, soft shadow
@@ -44,6 +46,17 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.8.0: Grand Prix and Levels
+
+Pedro asked for a Formula 1 style track, and levels that get harder, more fun and different every time you finish 1st.
+
+- **`src/track/circuit.js`** draws circuits as straights joined by round corners. Give it corner points `[x, z, radius]` and a wish list (drops, jumps, corkscrews); it puts each on a straight long enough for it, starts the race on the longest straight, and turns the corner after a drop into a giant one. A drop is a steep fall plus a slow climb spread over the rest of the lap, so the loop always closes. `SHAPES` holds our own seven layouts.
+- **`src/track/levels.js`**: `levelDef(n)` builds level n from its number alone, so it is the same for everyone and the levels never run out. The shape, sky, colours, mirror image, drop height, number of jumps, road width, corner size and obstacles all come from n. `levelAI(n, losses)` sets the other ships: from slower than Easy at level 1 to as fast as Impossible at level 30. After two losses in a row on the newest level they slow down 1% per loss, up to 5%.
+- **Playing**: `startLevel(n)` in `main.js`, mode `level`, 2 laps. 1st place opens the next level. Progress is `save.levels = { open, tries, best }`, on this device only. Level times do not go on the shared leaderboard.
+- **Circuit dressing** (`def.gp`, in `mesh.js`): five start lights (`trackMesh.lights()`), grid boxes, kerbs, grandstands (`td.stands`, placed in `data.js`), pit garages and boards with made-up brands. Rocks keep clear of the stands.
+- **Fixed**: changing the graphics level while paused rebuilt the track and broke the race that was on. It now waits until you are back on the menu.
+- `node tools/levels-test.mjs 40` builds and races the first 40 levels with ten ships and with a simple keyboard player.
 
 ## Version 0.7.0: gaps to jump and the big drop
 

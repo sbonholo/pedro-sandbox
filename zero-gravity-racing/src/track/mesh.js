@@ -193,7 +193,7 @@ export function buildTrackMesh(td, opts) {
   };
   const sunlitNone = (map) => new THREE.MeshStandardMaterial({ map, metalness: 0.3, roughness: 0.6 });
   const deckLen = td.L / Math.round(td.L / 32);
-  const deckMat = sunlit(opts.simple ? new THREE.MeshLambertMaterial({ map: deckTex, color: 0xc8ccd6 }) : new THREE.MeshStandardMaterial({ map: deckTex, bumpMap: opts.lite ? null : bumpTex, bumpScale: 1.2, metalness: 0.3, roughness: 0.5, envMapIntensity: 0.8 }), deckLen, 'vMapUv.x', (f) => f
+  const deckMat = sunlit(opts.simple ? new THREE.MeshLambertMaterial({ map: deckTex, color: 0xc8ccd6 }) : new THREE.MeshStandardMaterial({ map: deckTex, bumpMap: opts.lite ? null : bumpTex, bumpScale: 1.2, metalness: 0.22, roughness: 0.64, envMapIntensity: 0.8 }), deckLen, 'vMapUv.x', (f) => f
     // Near the ship the road smears into streaks; further ahead it stays sharp.
     .replace('#include <map_fragment>', `#include <map_fragment>
       { float near = 1.0 - smoothstep(14.0, 75.0, length(vViewPosition));
@@ -380,7 +380,95 @@ export function buildTrackMesh(td, opts) {
     }
   }
   if (junk.length) add(mergeGeometries(junk), sunlitNone(deckTex));
-  if (td.feat.plunge) signPanel(idxOf(td.feat.plunge.s0) - 40, 'HOLD ON');
+  for (const d of td.feat.drops) signPanel(idxOf(d.s0) - (td.def.gp ? 6 : 40), 'HOLD ON');
+
+  // ---------- race circuit dressing: start lights, grid boxes, kerbs, grandstands, pits, boards ----------
+  const lamps = [];
+  let crowdTex = null;
+  if (td.def.gp) {
+    frameM(td, 0, _m);
+    box(metal, _m, 15, 2.5, 0.8, 0, 7.6, 0.4);
+    for (let k = 0; k < 5; k++) {
+      const m = new THREE.MeshBasicMaterial({ color: 0x1a0406 }), g = new THREE.CircleGeometry(0.95, 24);
+      g.translate((k - 2) * 2.8, 7.6, 0.85); g.applyMatrix4(_m); add(g, m); lamps.push(m);
+    }
+    const white = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.95, 0.97, 1.0), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+    const paintList = [];
+    for (let k = 0; k < 10; k++) {
+      const q = td.grid(k), at = td.index(q.dist);
+      frameM(td, at, _m);
+      const bar = (w, l, x, z) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); g.translate(q.d + x, 0.05, z); g.applyMatrix4(_m); paintList.push(g); };
+      bar(5.4, 0.35, 0, -4.4); bar(0.3, 2.4, -2.55, -3.2); bar(0.3, 2.4, 2.55, -3.2);
+    }
+    add(mergeGeometries(paintList), white, 1);
+    // Red and white kerbs on the inside of every real corner.
+    const kerbTex = canvasTex(32, 64, (g, w, h) => { g.fillStyle = '#d81420'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#f3f4f6'; g.fillRect(0, h / 2, w, h / 2); });
+    kerbTex.anisotropy = aniso;
+    const kerbs = [], K0 = 1 / 420;
+    for (let i = 0; i < n; i++) if (Math.abs(td.kappa[i]) > K0 && !(Math.abs(td.kappa[(i + n - 1) % n]) > K0)) {
+      let j = i; const sg = Math.sign(td.kappa[i]);
+      while (j < i + n && Math.abs(td.kappa[j % n]) > K0 && Math.sign(td.kappa[j % n]) === sg) j++;
+      if (j - i > 8) kerbs.push(strip(td, i, j, (q, o) => { const w = 2.5 * Math.min(1, (Math.abs(td.kappa[q]) / K0 - 1) * 1.6 + 0.05), e = hw[q] - 0.4; if (sg > 0) { o[0] = e - w; o[2] = e; } else { o[0] = -e; o[2] = -e + w; } o[1] = o[3] = 0.045; }, 5));
+    }
+    if (kerbs.length) add(mergeGeometries(kerbs), new THREE.MeshLambertMaterial({ map: kerbTex, emissive: 0xffffff, emissiveMap: kerbTex, emissiveIntensity: 0.18, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 1);
+    // Grandstands full of people, and pit garages opposite the start.
+    crowdTex = canvasTex(1024, 512, (g, w, h) => {
+      const cr = rng(71), cols = ['#e8384a', '#ffd23c', '#3aa0ff', '#f4f6fa', '#ff8a2a', '#43c978', '#b05cff', '#1c2740', '#f2b8c6'], rows = 11;
+      g.fillStyle = '#10141f'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < rows; y++) {
+        const y0 = (y * h) / rows, rh = h / rows;
+        g.fillStyle = y % 2 ? '#2b3448' : '#343f56'; g.fillRect(0, y0 + rh * 0.72, w, rh * 0.28);
+        for (let x = 6; x < w; x += 17) if (cr() < 0.9) {
+          const up = cr() * rh * 0.16;
+          g.fillStyle = cols[Math.floor(cr() * cols.length)]; g.fillRect(x - 6, y0 + rh * 0.38 - up, 12, rh * 0.42);
+          g.fillStyle = ['#f0c8a0', '#c68e62', '#7d5136', '#e6b48a'][Math.floor(cr() * 4)]; g.beginPath(); g.arc(x, y0 + rh * 0.27 - up, 5, 0, 7); g.fill();
+        }
+      }
+    });
+    crowdTex.anisotropy = aniso;
+    const pitTex = canvasTex(1024, 256, (g, w, h) => {
+      g.fillStyle = '#d7dce6'; g.fillRect(0, 0, w, h); g.fillStyle = '#18202f'; g.fillRect(0, 0, w, h * 0.3);
+      g.font = '800 46px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const cols = ['#e8384a', '#3aa0ff', '#ffb627', '#43c978', '#b05cff', '#ff7a2a'];
+      for (let k = 0; k < 6; k++) { const x = (k * w) / 6; g.fillStyle = cols[k]; g.fillRect(x + 8, h * 0.3, w / 6 - 16, 12); g.fillStyle = '#0b0f18'; g.fillRect(x + 16, h * 0.4, w / 6 - 32, h * 0.6); g.fillStyle = 'rgba(255,240,205,.92)'; g.fillRect(x + 28, h * 0.45, w / 6 - 56, 12); g.fillStyle = '#eef3ff'; g.fillText(String(k + 1), x + w / 12, h * 0.16); }
+    });
+    const seats = [], pits = [];
+    for (const q of td.stands) {
+      frameM(td, q.i, _m);
+      const sg = q.side, x0 = hw[q.i] + 8, L = 45;
+      if (q.pit) {
+        const g = new THREE.PlaneGeometry(L, 9); g.rotateY(-Math.PI / 2); g.translate(x0, 4.4, 0); g.applyMatrix4(_m); pits.push(g);
+        box(metal, _m, 14, 9.4, L, x0 + 7.2, 4.4, 0); box(metal, _m, 17, 0.5, L + 1, x0 + 5.4, 9.4, 0); box(glow, _m, 0.2, 0.25, L, x0 - 3, 9.2, 0, WHITE);
+        continue;
+      }
+      // The seats are one sloping picture; blocks underneath hold it up and a roof hangs over it.
+      const g = new THREE.PlaneGeometry(L, 21); g.rotateX(-Math.PI / 2 + 0.6); g.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); g.translate(sg * (x0 + 8.8), 8.6, 0); g.applyMatrix4(_m); seats.push(g);
+      box(metal, _m, 0.6, 3.4, L, sg * (x0 - 0.2), 1.1, 0); box(metal, _m, 0.8, 18, L, sg * (x0 + 18.4), 8, 0); box(metal, _m, 19, 0.7, L, sg * (x0 + 9), -0.7, 0);
+      box(metal, _m, 17, 0.45, L + 1, sg * (x0 + 11.5), 20.5, 0); box(glow, _m, 0.25, 0.3, L + 1, sg * (x0 + 3), 20.4, 0, HOT);
+      for (const z of [-L / 2 + 1, L / 2 - 1]) box(metal, _m, 0.5, 21, 0.5, sg * (x0 + 17.5), 10, z);
+    }
+    if (seats.length) add(mergeGeometries(seats), new THREE.MeshLambertMaterial({ map: crowdTex, emissive: 0xffffff, emissiveMap: crowdTex, emissiveIntensity: 0.32, side: THREE.DoubleSide }));
+    if (pits.length) add(mergeGeometries(pits), new THREE.MeshLambertMaterial({ map: pitTex, emissive: 0xffffff, emissiveMap: pitTex, emissiveIntensity: 0.4, side: THREE.DoubleSide }));
+    // Boards along the barriers, with made-up space brands.
+    const ads = ['ORBIT FUEL', 'NOVA TYRES', 'COMET ENERGY', 'ZERO G RACING', 'STARLANE', 'PULSAR AUDIO'], adCol = ['#0d1b3e', '#b3121f', '#0a5a3c', '#11131a', '#5a1a8a', '#b85a08'];
+    const adTex = canvasTex(1024, 768, (g, w, h) => {
+      g.font = '800 92px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      ads.forEach((t, k) => { const y = k * 128; g.fillStyle = adCol[k]; g.fillRect(0, y, w, 128); g.fillStyle = '#fff'; g.fillRect(0, y + 6, w, 5); g.fillRect(0, y + 117, w, 5); g.fillText(t, w / 2, y + 68, w - 60); });
+    });
+    adTex.anisotropy = aniso;
+    const boards = [];
+    for (let i = 20, k = 0; i < n - 6; i += 27, k++) {
+      if (nearGap(i, 16, 4)) continue;
+      const sg = k % 2 ? 1 : -1, row = k % 6;
+      frameM(td, i, _m);
+      const g = new THREE.PlaneGeometry(15, 1.9), uv = g.attributes.uv;
+      for (let q = 0; q < uv.count; q++) uv.setY(q, 1 - (row + 1 - uv.getY(q)) / 6);
+      g.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); g.translate(sg * (hw[i] + 2.5), 2.5, 0); g.applyMatrix4(_m); boards.push(g);
+    }
+    add(mergeGeometries(boards), new THREE.MeshLambertMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.3, side: THREE.DoubleSide }));
+  }
+  // lit = how many red lights are on (0 to 5); go = all green.
+  function lights(lit, go) { lamps.forEach((m, k) => { if (go) m.color.setRGB(0.2, 3.2, 0.7); else if (k < lit) m.color.setRGB(4.2, 0.12, 0.1); else m.color.setRGB(0.1, 0.015, 0.02); }); }
 
   // Checkpoint gates with a see-through light curtain.
   const scanTex = canvasTex(8, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#777' : '#fff'; g.fillRect(0, y, w, 3); } });
@@ -389,6 +477,7 @@ export function buildTrackMesh(td, opts) {
   const holo = [];
   for (const s of td.feat.checkpoints) {
     const i = idxOf(s);
+    if (nearGap(i, 8, 90)) continue; // nothing stands in a flight path
     arch(i, 10.5, false);
     frameM(td, i, _m);
     const g = new THREE.PlaneGeometry(hw[i] * 2, 9.4); g.translate(0, 5, 0); g.applyMatrix4(_m); holo.push(g);
@@ -529,6 +618,7 @@ export function buildTrackMesh(td, opts) {
   function tick(time, simTime, sf = 0) {
     speed.value = Math.max(0, Math.min(0.88, (sf - 0.15) * 1.25)); deckMat.bumpScale = 1.2 - speed.value;
     chevTex.offset.y = -((time * 1.4) % 1);
+    if (crowdTex) crowdTex.offset.y = 0.006 * Math.abs(Math.sin(time * 5.2));
     rampTex.offset.y = -((time * 1.6) % 1);
     barTex.offset.y = (time * 0.7) % 1;
     const pulse = 0.75 + 0.25 * Math.sin(time * 5);
@@ -544,5 +634,5 @@ export function buildTrackMesh(td, opts) {
     }
   }
   tick(0, 0);
-  return { group, tick };
+  return { group, tick, lights };
 }

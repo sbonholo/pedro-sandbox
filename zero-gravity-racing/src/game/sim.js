@@ -60,7 +60,7 @@ export class Sim {
     this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
     this.pendReset = false; this.pendDash = 0;
     this.events.length = 0;
-    const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
+    const D = o.ai || DIFFICULTY[o.difficulty] || DIFFICULTY.normal; // Levels bring their own opponents (see levelAI)
     this.band = D.band;
     const rnd = rng(o.seed || 20261205);
     const count = o.mode === 'trial' || o.mode === 'online' ? 1 : 10; // friend races: other players are not simulated here
@@ -502,6 +502,8 @@ export class Sim {
     }
     c.gas = r.v < vAllow;
     c.brake = r.v > vAllow + 5;
+    // Never lift off just before a jump: a corner after the landing can wait.
+    for (const j of F.jumps) { const to = td.delta(j.s0, r.s); if (to > 0 && to < 130 && r.v < 135) { c.gas = true; c.brake = false; } }
     const open = vAllow > r.vmax * 1.3 && Math.abs(r.phi) < 0.15;
     if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
     if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;

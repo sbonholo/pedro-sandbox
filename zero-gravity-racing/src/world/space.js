@@ -256,7 +256,7 @@ export function buildSpace(renderer, td, q, theme) {
   const c = new THREE.Vector3();
   const place = (i, lat, vert, r) => {
     c.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
-    if (near(c, 0) < r * 1.3 + 20) return false;
+    if (near(c, 0) < r * 1.3 + (td.stands.length ? 52 : 20)) return false;
     for (const p of theme.planets) if (p.near && c.distanceTo(tmpV.set(...p.at)) < p.r * 1.25 + r) return false;
     for (const g of giants) if (g.position.distanceTo(c) < (g.userData.r + r) * 0.95) return false;
     const mesh = new THREE.Mesh(giantGeos[giants.length % 3], mat);
@@ -301,7 +301,7 @@ export function buildSpace(renderer, td, q, theme) {
   scatter(q.medium, q.mediumDetail, 200, (out) => {
     const i = Math.floor(rnd() * td.n), r = 6 + Math.pow(rnd(), 2) * 34;
     out.copy(td.pos[i]).add(new THREE.Vector3(rnd() * 2 - 1, (rnd() * 2 - 1) * 0.55, rnd() * 2 - 1).multiplyScalar(90 + rnd() * 620));
-    return near(out, 0) < r * 1.3 + 28 ? 0 : r;
+    return near(out, 0) < r * 1.3 + (td.stands.length ? 50 : 28) ? 0 : r;
   });
   // Small debris right beside and above the road, for a strong sense of speed.
   scatter(q.small, 2, 300, (out) => {
@@ -310,6 +310,7 @@ export function buildSpace(renderer, td, q, theme) {
     if (above && td.feat.jumps.some((j) => i > j.i0 - 15 && i < j.i1 + 110)) return 0; // keep the flight path clear
     const lat = above ? (rnd() * 2 - 1) * hw : (rnd() < 0.5 ? -1 : 1) * (hw + 7 + rnd() * 85);
     const vert = above ? 13 + rnd() * 50 : -12 + rnd() * 48;
+    if (td.stands.some((q) => Math.abs(q.i - i) < 14)) return 0;
     out.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
     return near(out, 0) < (above ? 11 : hw + 5) ? 0 : r;
   });

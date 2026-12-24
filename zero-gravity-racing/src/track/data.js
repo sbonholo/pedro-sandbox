@@ -5,7 +5,6 @@ import { clamp, smooth, TAU, rng } from '../core/util.js';
 import { TRACKS, findTrack } from './tracks.js';
 export { TRACKS, findTrack };
 
-const BASE_HW = 15; // half width of the road in metres
 
 function blur(src, w, passes) {
   const n = src.length;
@@ -26,7 +25,7 @@ function blur(src, w, passes) {
 // id: a track id, or a whole track definition (the builder tries out designs before they have one).
 export function buildTrackData(id) {
   const def = (typeof id === 'object' && id) || findTrack(id) || TRACKS[0];
-  const FEAT = def.feat;
+  const FEAT = def.feat, BASE_HW = FEAT.hw || 15; // half width of the road in metres
   const curve = new CatmullRomCurve3(def.ctrl.map((p) => new Vector3(p[0], p[1], p[2])), true, 'centripetal');
   curve.arcLengthDivisions = 8000;
   const L = curve.getLength();
@@ -108,6 +107,23 @@ export function buildTrackData(id) {
   for (let i = 0; i < n; i++) line[i] = clamp(k0[(i + 14) % n] * 2600, -1, 1) * (hw[i] - 5);
   line = blur(line, 24, 2);
 
+  // Race circuits get grandstands: along the start straight (pit garages on the other side), at the sharpest
+  // corners, and where ships land after a jump. i = middle of a 45 metre block, side = -1 left, 1 right.
+  const stands = [];
+  if (def.gp) {
+    for (const m0 of [-130, -82, -34, 14, 62, 110]) stands.push({ i: (Math.round(m0 / ds) + n) % n, side: -1 }, { i: (Math.round(m0 / ds) + n) % n, side: 1, pit: true });
+    const block = Math.round(48 / ds), clear = (i) => stands.every((q) => { const g = Math.abs(q.i - i); return Math.min(g, n - g) > block * 2.5; });
+    for (const j of jumps) { const i = (j.i1 + Math.round(120 / ds)) % n; if (clear(i)) stands.push({ i, side: 1 }, { i: (i + block) % n, side: 1 }); }
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.abs(k0[b]) - Math.abs(k0[a]));
+    let corners = 0;
+    for (const i of order) {
+      if (corners >= 4 || Math.abs(k0[i]) < 1 / 300) break;
+      if (Math.abs(slope[i]) > 0.2 || !clear(i)) continue;
+      const side = k0[i] > 0 ? -1 : 1; // the outside of the corner
+      stands.push({ i, side }, { i: (i + block) % n, side }); corners++;
+    }
+  }
+
   const wrap = (s) => ((s % L) + L) % L;
   const delta = (a, b) => { let x = (a - b) % L; if (x > L / 2) x -= L; else if (x < -L / 2) x += L; return x; };
   const at = (arr, s) => {
@@ -129,9 +145,10 @@ export function buildTrackData(id) {
     twists: (FEAT.twists || []).map((t) => ({ s0: m(t.a), s1: m(t.b) })),
     split: FEAT.split ? { s0: m(sp.a), s1: m(sp.b) } : null,
     bridge: FEAT.bridge ? { s0: m(FEAT.bridge.a), s1: m(FEAT.bridge.b) } : null,
-    jumps, plunge: FEAT.plunge ? { s0: m(FEAT.plunge.a), s1: m(FEAT.plunge.b) } : null,
+    jumps,
     checkpoints: [0.25, 0.5, 0.75].map(m),
-    pads: F.pads.map((p) => ({ s0: m(p.f), s1: m(p.f) + 18, d0: p.d - 3.6, d1: p.d + 3.6 })),
+    drops: (FEAT.drops || (FEAT.plunge ? [FEAT.plunge] : [])).map((d) => ({ s0: m(d.a), s1: m(d.b) })),
+    pads: [...F.pads, ...(FEAT.addPads || [])].map((p) => ({ s0: m(p.f), s1: m(p.f) + 18, d0: p.d - 3.6, d1: p.d + 3.6 })),
     recharge: F.recharge.map((p) => ({ s0: m(p.a), s1: m(p.b), d0: p.d0, d1: p.d1 })),
     rocks: F.rocks.map((p) => ({ s: m(p.f), d: p.d, r: p.r })),
     movers: F.movers.map((p) => ({ s: m(p.f), c: p.c, amp: p.amp, w: p.w, ph: p.ph, r: p.r })),
@@ -149,7 +166,7 @@ export function buildTrackData(id) {
 
   return {
     id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
-    wrap, delta, at, frame, lift, gap,
+    wrap, delta, at, frame, lift, gap, stands,
     // The gap at s (or null), and the ramp height at s.
     gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
     liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
@@ -178,13 +195,15 @@ function autoFeatures(def, L, n, ds, k0, hw) {
   for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
   if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
   if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
+  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + 250) / L]);
+  for (const d of F.drops || []) busy.push([d.a - 40 / L, d.b + 90 / L]);
   for (const nr of F.narrow || []) busy.push([nr.a - 0.015, nr.b + 0.015]);
   const used = [];
   const free = (f, gap) => !busy.some(([a, b]) => f > a && f < b) && !used.some((u) => Math.abs(u - f) < gap);
   // On a twisty track there are few gentle stretches, so each round of tries accepts a little more curve.
   const pick = (count, gap, kmax, span) => {
     const out = [];
-    for (const relax of [1, 1.5, 2.2]) {
+    for (const relax of def.gp ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
       for (let i = 0; i < 300 && out.length < count; i++) {
         const f = 0.05 + rnd() * 0.88;
         if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
