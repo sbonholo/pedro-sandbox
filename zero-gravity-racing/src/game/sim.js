@@ -15,32 +15,18 @@ export const TUNE = {
   // Barrel roll: a quick hop sideways.
   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
-// What each ship is good and bad at, in the order of DESIGNS in ship.js. 1 = the Falcon, which is the middle of the road.
-// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it
-// loses in sharp bends. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
-// Only the player's ship uses these; opponents get theirs from the difficulty. After a change run tools/ships-test.mjs:
-// no ship may be the best on every track.
-export const SHIPS = [
-  { speed: 1, accel: 1, turn: 1, grip: 1, boost: 1, drain: 1, hit: 1 },
-  { speed: 0.965, accel: 1.15, turn: 1.25, grip: 1.45, boost: 0.88, drain: 0.8, hit: 0.5 },
-  { speed: 1.035, accel: 0.78, turn: 0.74, grip: 0.54, boost: 1.12, drain: 1.25, hit: 1.5 },
-  { speed: 0.99, accel: 1.4, turn: 1.3, grip: 1.05, boost: 1.02, drain: 0.65, hit: 1.6 },
-];
-// Upgrades bought with coins: 5 parts per ship, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
+// Upgrades bought with coins: 5 parts, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
 export const PARTS = ['Speed', 'Pickup', 'Turning', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
 export const upCost = (level) => (level + 1) * 100;
-export function kitOf(i, up) {
-  const k = SHIPS[(i || 0) % SHIPS.length], u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
-  return { speed: k.speed * (1 + 0.012 * u[0]), accel: k.accel * (1 + 0.1 * u[1]), turn: k.turn * (1 + 0.05 * u[2]), grip: k.grip * (1 + 0.08 * u[2]),
-    boost: k.boost * (1 + 0.03 * u[3]), drain: k.drain * (1 - 0.07 * u[3]), hit: k.hit * (1 - 0.14 * u[4]) };
+// Everybody flies the same ship, so all numbers start at 1. Only the player's upgrades change them.
+// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
+// sharp bends. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
+export function kitOf(up) {
+  const u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
+  return { speed: 1 + 0.012 * u[0], accel: 1 + 0.1 * u[1], turn: 1 + 0.05 * u[2], grip: 1 + 0.08 * u[2], boost: 1 + 0.03 * u[3], drain: 1 - 0.07 * u[3], hit: 1 - 0.14 * u[4] };
 }
 // Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
 export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
-// The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
-export const shipBars = (i, up) => {
-  const k = kitOf(i, up), bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
-  return [['Speed', bar(5 + (k.speed - 1) * 60)], ['Pickup', bar(5 + (k.accel - 1) * 6)], ['Turning', bar(5 + ((k.turn + k.grip) / 2 - 1) * 7)], ['Turbo', bar(5 + (k.boost - 1) * 15 + (1 / k.drain - 1) * 4)], ['Armor', bar(5 + (1 - k.hit) * 5)]];
-};
 const H = 1 / 120; // physics step
 
 export const DIFFICULTY = {
@@ -66,7 +52,7 @@ function makeRacer(id, isPlayer) {
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
     ammo: THROW.start, ammoT: 0, spinT: 0,
-    kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
+    kit: kitOf(), auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
     finished: false, finishTime: 0, place: 1,
     ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
   };
@@ -111,7 +97,7 @@ export class Sim {
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
-    p.kit = kitOf(o.ship, o.up);
+    p.kit = kitOf(o.up);
     p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
     const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();

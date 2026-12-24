@@ -64,7 +64,6 @@ export class Garage {
     this.ship.setLook(look);
     this.back.material.uniforms.uC.value.copy(this.ship.engine); this.floor.material.uniforms.uC.value.copy(this.ship.engine);
     if (!what) return;
-    if (what === 'design') this.pop = 0;
     if (what === 'engine') this.pulse = 1.6;
     const want = what === 'engine' ? 0.55 : 2.6; // 0 = seen from behind, pi = from the front
     this.goal = want + Math.round((this.yaw - want) / (Math.PI * 2)) * Math.PI * 2;
@@ -81,9 +80,9 @@ export class Garage {
     this.ship.setFx(0.35, clamp(this.pulse, 0, 1) * 0.8, this.t, hover);
     this.ship.turnHead(Math.sin(this.t * 0.9) * 0.9); // looking around
     this.table.rotation.y = this.yaw;
-    // The ship goes in the part of the field that is free: under its name and above the arrows.
-    const all = this.stage.getBoundingClientRect(), arrow = this.stage.querySelector('.ship-arrow'), over = Math.min(54, all.height * 0.3), under = arrow && arrow.offsetParent ? Math.min(46, all.height * 0.14) : 0;
-    const box = { left: all.left, top: all.top + over, width: all.width, height: all.height - over - under };
+    // The ship goes in the part of the field that is free: under its name.
+    const all = this.stage.getBoundingClientRect(), over = Math.min(54, all.height * 0.3);
+    const box = { left: all.left, top: all.top + over, width: all.width, height: all.height - over };
     const bw = Math.max(40, box.width), bh = Math.max(40, box.height), c = this.camera;
     const half = (c.fov * Math.PI) / 360, side = Math.atan(Math.tan(half) * (bw / bh));
     const dist = Math.max(2.7 / Math.sin(half), 4.0 / Math.sin(side));

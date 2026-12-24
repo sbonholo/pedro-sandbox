@@ -4,12 +4,12 @@ const KEY = 'pedro.zero-gravity-racing.v1';
 export function defaults() {
   return {
     settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
-    look: { design: 0, paint: 0, engine: 0 },
+    look: { paint: 0, engine: 0 },
     // boards: this device's 5 best times per board (keys from boardKey() in board.js).
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
-    // coins: 100 for every win. up: upgrade levels bought per ship, in the order of SHIPS and PARTS in sim.js.
-    garage: { coins: 0, up: [] },
+    // coins: 100 for every win. parts: upgrade levels, in the order of PARTS in sim.js.
+    garage: { coins: 0, parts: [0, 0, 0, 0, 0] },
     stats: { races: 0, wins: 0, podiums: 0 },
     // The Levels game was taken out in version 0.12.0. Its progress is kept here in case it comes back.
     // open = the level to beat now, tries = losses in a row on it, best = best time per level won.
@@ -43,7 +43,12 @@ export function load() {
     if (!s.levels || s.levels.rev !== 3) { lv.best = {}; lv.rev = 3; }
     const ga = d.garage;
     ga.coins = ga.coins > 0 ? Math.floor(ga.coins) || 0 : 0;
-    ga.up = (Array.isArray(ga.up) ? ga.up : []).slice(0, 12).map((u) => (Array.isArray(u) ? u.slice(0, 5).map((v) => (v > 0 && v <= 3 ? v | 0 : 0)) : []));
+    const five = (u) => [0, 1, 2, 3, 4].map((k) => (Array.isArray(u) && u[k] > 0 ? Math.min(3, u[k] | 0) : 0));
+    if (Array.isArray(ga.up)) { // version 0.16.0 had upgrades for four kinds of ship: keep the first one's, give the coins of the others back
+      ga.parts = five(ga.up[0]);
+      for (const u of ga.up.slice(1, 4)) for (const n of five(u)) ga.coins += 50 * n * (n + 1);
+    }
+    delete ga.up; delete d.look.design; ga.parts = five(ga.parts);
     // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
     if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
     if (!Array.isArray(d.custom)) d.custom = [];

@@ -10,7 +10,7 @@ const big = Array.from({ length: 10 }, (_, i) => i);
   for (const [w, h] of SIZES) {
     if (only && !only.split(',').includes(w + 'x' + h)) continue;
     const touch = w !== 1280, c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
-    await c.addInitScript(() => localStorage.setItem('pedro.zero-gravity-racing.v1', JSON.stringify({ settings: { track: 'blackhole', difficulty: 'impossible', laps: 10 }, stats: { races: 40, wins: 128 }, garage: { coins: 12800, up: [[1, 2, 3, 0, 0]] }, records: { lap: { blackhole2: 65.43, blackhole3: 65.43, blackhole4: 65.43 }, race: {}, boards: Object.fromEntries([2, 3, 4].map((r) => ['blackhole' + r + '_race_impossible_10', Array.from({ length: 10 }, (_, i) => ({ t: 612.34 + i, at: '24 Dec 2026' }))])) } })));
+    await c.addInitScript(() => localStorage.setItem('pedro.zero-gravity-racing.v1', JSON.stringify({ settings: { track: 'blackhole', difficulty: 'impossible', laps: 10 }, stats: { races: 40, wins: 128 }, garage: { coins: 12800, parts: [1, 2, 3, 0, 0] }, records: { lap: { blackhole2: 65.43, blackhole3: 65.43, blackhole4: 65.43 }, race: {}, boards: Object.fromEntries([2, 3, 4].map((r) => ['blackhole' + r + '_race_impossible_10', Array.from({ length: 10 }, (_, i) => ({ t: 612.34 + i, at: '24 Dec 2026' }))])) } })));
     const p = await c.newPage();
     p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
     await p.goto(url + '?q=low'); await p.waitForFunction(() => window.__zgBooted, null, { timeout: 120000 });
@@ -50,7 +50,7 @@ const big = Array.from({ length: 10 }, (_, i) => i);
     };
     const click = (id) => p.evaluate((id) => document.querySelector(id).click(), id);
     await p.evaluate(() => __zg.render()); await check('menu');
-    await click('#mShip'); for (let k = 0; k < 4; k++) { await click('#shipNext'); await check('ship' + (k + 1)); } await click('#sTabs [data-t=color]'); await check('ship5'); await click('#sTabs [data-t=up]'); await check('ship6'); await click('#pShip [data-close]');
+    await click('#mShip'); await check('ship1'); await click('#sTabs [data-t=up]'); await check('ship2'); await click('#pShip [data-close]');
     await click('#mSettings'); await check('settings'); await click('#pSettings [data-close]');
     await click('#mHelp'); const tabs = await p.evaluate(() => document.querySelectorAll('#hTabs button').length);
     for (let i = 0; i < Math.max(1, tabs); i++) { if (tabs) await click(`#hTabs button:nth-child(${i + 1})`); await check('help' + (i + 1)); }

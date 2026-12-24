@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.16.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.17.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -21,7 +21,7 @@ src/track/circuit.js    makes race circuits from straights and corners
 src/track/levels.js     the Levels game: builds level n and its opponents
 src/track/mesh.js       the track you see: deck, edge lights, walls, gantries, pads, rocks, barriers
 src/game/sim.js         ship physics, AI drivers, collisions, laps, checkpoints, positions (pure maths)
-src/ships/ship.js       three ship designs built from code, flames, glow, soft shadow
+src/ships/ship.js       the ship, built from code, flames, glow, soft shadow
 src/world/space.js      baked nebula sky (also used for reflections), stars, planets, asteroid fields
 src/world/rocks.js      asteroid shapes
 src/fx/fx.js            engine trails, sparks and fireworks, speed streaks
@@ -39,7 +39,7 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 ## What is in Stage 1
 
 - **Tracks:** five (see version 0.3.0 above). Asteroid Highway, 7.2 km since 0.7.0, Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
-- **Ships:** three designs (Falcon, Manta, Dart), eight paints, five engine colours. Flames and trails grow with throttle and boost.
+- **Ship:** one ship for everybody, eight paints, five engine colours. Flames and trails grow with throttle and boost.
 - **Driving:** momentum, braking, drift, wall scrapes, slopes, and a barrel roll that hops the ship 7 metres sideways.
 - **Boost:** an energy bar. It drains while boosting, refills slowly, quickly on blue strips, and a little while drifting. Orange pads give a free kick.
 - **Race:** 10 ships, countdown, 3 laps, 3 checkpoints with split times, positions, minimap, finish fireworks, results table.
@@ -50,15 +50,19 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
+## Version 0.17.0: one ship
+
+Pedro asked for one ship with one speed. Manta, Dart, UFO, their pilots and the strengths of each ship were taken out (the code is in commit b4f5665). Only paint, engine glow and upgrades differ. Upgrades bought for the other ships were paid back in coins when an old save is loaded.
+
 ## Version 0.16.0: smoother, coins and upgrades, throwing asteroids
 
 **Lag.** `warm()` draws the whole scene once behind the loading screen, through the same passes as a race. Before, shaders were built for the wrong output, built again, and some only during the race. Call it after anything that changes the scene or the passes. `tuneSpeed()` lowers the picture size and then the graphics level when a second runs below 50 frames, and never raises it during a race (each change is a small freeze). `QUALITY.px` caps the dots drawn on big screens. Rivals further than `farShip` metres are one simple mesh (`Ship.setFar`). Everyone starts on Balanced; old saves on Best were moved once (`settings.rev`).
 
-**Coins and upgrades.** `save.garage = { coins, up }`. 1st place in a race, or in a friends race with 2 or more players, pays `WIN_COINS`. `up[ship][part]` is 0 to `MAX_UP`; `kitOf()` in sim.js turns it into numbers, and the bars on the Ship screen use the same numbers. Only on this device. Autopilot runs earn nothing.
+**Coins and upgrades.** `save.garage = { coins, parts }`. 1st place in a race, or in a friends race with 2 or more players, pays `WIN_COINS`. `parts[i]` is 0 to `MAX_UP`; `kitOf()` in sim.js turns it into numbers. Only on this device. Autopilot runs earn nothing.
 
 **Throwing asteroids.** `THROW` and `throwFrom()`, `addShot()`, `fly2()` in sim.js. Only players throw. In friend races each player publishes the newest throw (`th`) and who hit them last (`hb`). The player who is hit decides it on their own screen; the others then remove that asteroid. Test: `node tools/throw-test.mjs`.
 
-## Version 0.15.0: ships that differ, pilots, pausing together
+## Version 0.15.0 (the ships were taken out in 0.17.0): ships that differ, pilots, pausing together
 
 **Pausing a friends race** (`freezeOnline()`, `pauseTogether()` in main.js): a pause by anyone stops everyone. Each player publishes `pn` (newest pause known) and `pr` (pause agreed to end); the race goes on after 3, 2, 1 when every player still racing has `pr === pn`. Finished or gone players are not waited for. After 20 seconds of waiting a player can go on without the others (`pf`).
 

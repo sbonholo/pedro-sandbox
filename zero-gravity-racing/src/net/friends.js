@@ -13,7 +13,6 @@
 // A new `go.n` from the host starts a race for every player listed in `order` (the grid, front to back).
 // Nothing here is trusted: every field is checked before the game uses it.
 
-import { DESIGNS } from '../ships/ship.js';
 
 export const MAX_PLAYERS = 10;
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1, which are easy to mix up
@@ -141,7 +140,7 @@ export class Friends {
     const s = p.presence || {};
     const look = Array.isArray(s.look) ? s.look : [];
     return {
-      look: { design: num(look[0], 0, DESIGNS.length - 1) | 0, paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
+      look: { paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
       ph: s.ph === 'race' || s.ph === 'done' ? s.ph : 'lobby', r: num(s.r, 0, 1e9),
       x: num(s.x, -500, 2e6), d: num(s.d, -30, 30), a: num(s.a, -1.6, 1.6), sl: num(s.sl, -1, 1), st: num(s.st, -1, 1),
       sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
