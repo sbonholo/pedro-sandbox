@@ -18,7 +18,7 @@ export class Sim {
     this.nextId = 1;
     this.cash = 700; this.xp = 0; this.level = 1; this.rp = 0;
     this.tech = new Set(); this.land = new Set([MID * NP + MID]);
-    this.goal = 0; this.time = 0;
+    this.goal = 0; this.time = 0; this.tut = -1;
     this.c = { made: {}, soldBy: {}, upg: 0, boxed: 0, earned: 0, spent: 0, orders: 0, armMoves: 0, researched: 0, best: 0 };
     this.orders = []; this.orderT = 0;
     this.hot = null; this.hotT = 100;
@@ -327,10 +327,10 @@ export class Sim {
       if (e.items) o.push(e.flt ?? 0, e.items.map(i => [i.k, Math.round(i.p * 100) / 100, i.d])); else if (e.kind !== 'arm') o.push(e.rec || 0, { i: e.inp, o: e.out, p: Math.round(e.p * 1000) / 1000, q: pack(e.q), c: e.cur, n: e.n }); else if (e.k >= 0) o.push(e.k);
       es.push(o);
     }
-    return { v: 1, at: Date.now(), cash: this.cash, xp: this.xp, level: this.level, rp: this.rp, tech: [...this.tech], land: [...this.land], goal: this.goal, time: this.time, c: this.c, orders: this.orders, last: this.last, hist: this.hist.map(Math.round), rate: this.rate, es };
+    return { v: 1, at: Date.now(), cash: this.cash, xp: this.xp, level: this.level, rp: this.rp, tech: [...this.tech], land: [...this.land], goal: this.goal, tut: this.tut, time: this.time, c: this.c, orders: this.orders, last: this.last, hist: this.hist.map(Math.round), rate: this.rate, es };
   }
   load(d) {
-    this.reset(); Object.assign(this, { cash: d.cash, xp: d.xp, level: d.level, rp: d.rp, goal: d.goal, time: d.time || 0, orders: d.orders || [], last: d.last || {}, hist: d.hist || [0], rate: d.rate || {} });
+    this.reset(); Object.assign(this, { cash: d.cash, xp: d.xp, level: d.level, rp: d.rp, goal: d.goal, tut: d.tut ?? -1, time: d.time || 0, orders: d.orders || [], last: d.last || {}, hist: d.hist || [0], rate: d.rate || {} });
     Object.assign(this.c, d.c); this.tech = new Set(d.tech.filter(t => TECH[t])); this.land = new Set(d.land);
     for (const o of d.es) {
       if (!BUILD[o[0]] || !this.canPlace(o[0], o[1], o[2], o[3])) continue;

@@ -10,6 +10,7 @@ Play: https://claude.ai/artifact/JAAxCFfNqCpwRTYdkymn35
 - `src/sim.js`: the factory rules (belts, machines, arms, power, orders, saving). No drawing.
 - `src/models.js`, `src/geo.js`: every 3D model, made in code.
 - `src/render.js`: lighting, world, instancing, smoke, workers, drones, menu pictures.
+- `src/tutorial.js`: the guided first lesson. Steps are at the top of the file.
 - `src/ui.js`, `src/style.css`: menus. `src/main.js`: camera, touch, mouse, keys. `src/audio.js`: sound. `src/demo.js`: title screen factory.
 
 ## Build and test
@@ -17,5 +18,5 @@ Play: https://claude.ai/artifact/JAAxCFfNqCpwRTYdkymn35
 npm install
 npm run build      # makes index.html, and page.html for the Claude artifact
 npm test           # tests the factory rules
-node test/play.mjs # plays the opening in Chrome (also touch.mjs and deep.mjs)
+node test/play.mjs # plays the opening in Chrome (also touch.mjs, deep.mjs and tutorial.mjs)
 ```

@@ -1,6 +1,6 @@
 // Every panel, tool and rule, plus a very big factory.
 import { open } from './shot.mjs'; import assert from 'node:assert';
-const { b, p } = await open(1280, 800); const G = (f, a) => p.evaluate(f, a); await p.click('#go'); await p.waitForTimeout(500); await p.click('#big .btn'); await G(() => { __game.opt.q = 'low'; __game.view.quality('low'); });
+const { b, p } = await open(1280, 800); const G = (f, a) => p.evaluate(f, a); await p.click('#go'); await p.waitForTimeout(500); await p.click('#big .alt'); await G(() => { __game.opt.q = 'low'; __game.view.quality('low'); });
 console.log(await G(async () => {
   const g = __game, U = g.ui, out = [], wait = ms => new Promise(r => setTimeout(r, ms)); let s = g.sim; s.cash = 1e9; s.rp = 1e9; s.level = 20; s.goal = 27; for (let i = 0; i < 25; i++) s.land.add(i);
   // research everything through the menu

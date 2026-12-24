@@ -1,7 +1,7 @@
 // Plays the opening of the game with a real mouse, clicking real buttons.
 import { open } from './shot.mjs'; import assert from 'node:assert';
 const { b, p, c } = await open(1280, 720); const shot = n => p.screenshot({ path: `/tmp/p_${n}.png` }), G = f => p.evaluate(f);
-await p.click('#go'); await p.waitForTimeout(1500); await shot('welcome'); await p.click('#big .btn'); await G(() => { __game.view.quality('low'); __game.opt.q = 'low'; }); await p.waitForTimeout(1500);
+await p.click('#go'); await p.waitForTimeout(1500); await shot('welcome'); await p.click('#big .alt'); await G(() => { __game.view.quality('low'); __game.opt.q = 'low'; }); await p.waitForTimeout(1500);
 const at = (x, z) => p.evaluate(([x, z]) => __game.screen(x + .5 - 30, 0, z + .5 - 30), [x, z]);
 const build = async (t, x, z) => {  if (await p.locator('#big .btn').isVisible()) await p.click('#big .btn'); await p.click('#nav [data-k=build]'); await p.waitForTimeout(150); const cat = await p.evaluate(t => __game.ui && Object.values({}).length || t, t); await p.click(`.tabs [data-c=${{ silo: 'make', smelter: 'make', press: 'make', dock: 'sell', packer: 'sell', lab: 'sell' }[t]}]`); await p.click(`.bc[data-t=${t}]`); await p.waitForTimeout(250); const [a, b2] = await at(x, z); await p.mouse.move(a, b2); await p.waitForTimeout(200); await p.mouse.click(a, b2); await p.waitForTimeout(300); if (await p.locator('#tx').isVisible()) await p.click('#tx'); };
 const ok = async () => { if (await p.locator('#big .btn').isVisible()) await p.click('#big .btn'); };

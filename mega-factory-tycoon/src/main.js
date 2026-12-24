@@ -5,6 +5,7 @@ import { MODELS } from './models.js';
 import { BUILD, ITEMS, TECH, CH, NP, W, PACK } from './data.js';
 import { UI, $, ico, money, num } from './ui.js';
 import { demoSim } from './demo.js';
+import { Tutorial } from './tutorial.js';
 import * as A from './audio.js';
 const KEY = 'pedro-mega-factory-v1', OKEY = 'pedro-mega-factory-opt', HALF = W / 2, PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del: k => { try { localStorage.removeItem(k); } catch { } } };
@@ -20,24 +21,27 @@ const G = {
     Object.assign(this.opt, JSON.parse(store.get(OKEY) || '{}')); let raw = store.get(KEY); const hot = window.claude?.hot?.data; if (hot?.save) raw = JSON.stringify(hot.save); let data = null; try { data = raw && JSON.parse(raw); if (data && !Array.isArray(data.es)) data = null; } catch { }
     this.view = new View($('#gl')); this.ui = new UI(this); this.applyOpt(); this.view.dist = 40; $('#ui').hidden = true;
     const T = await this.view.thumbs(p => { $('#lb').style.width = p * 80 + '%'; }); this.ui.T = T; this.demo = demoSim(); this.view.sim = this.demo; this.view.noIcons = true; $('#lb').style.width = '100%';
-    const cont = data && data.es.length; $('#load').outerHTML = `<div class="acts">${cont ? `<button class="btn go" id="go">Continue</button><button class="btn" id="nf">New factory</button>` : `<button class="btn go" id="go">Start building</button>`}</div>`;
-    $('#go').onclick = () => this.enter(cont ? data : null); if (cont) { let n = 0; $('#nf').onclick = e => { if (!n) { n = 1; e.currentTarget.textContent = 'Erase the old one?'; return; } store.del(KEY); this.enter(null); }; }
+    const cont = data && data.es.length; $('#load').outerHTML = `<div class="acts">${cont ? `<button class="btn go" id="go">Continue</button><button class="btn" id="tt">Tutorial</button><button class="btn" id="nf">New factory</button>` : `<button class="btn go" id="go">Start building</button>`}</div>`;
+    $('#go').onclick = () => this.enter(cont ? data : null); if (cont) $('#tt').onclick = () => { data.at = Date.now(); this.enter(data); this.practice(); }; if (cont) { let n = 0; $('#nf').onclick = e => { if (!n) { n = 1; e.currentTarget.textContent = 'Erase the old one?'; return; } store.del(KEY); this.enter(null); }; }
     this.controls(); addEventListener('resize', () => this.view.resize()); this.last = performance.now(); requestAnimationFrame(t => this.loop(t));
     document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; A.hush(document.hidden); if (document.hidden) { this.save(); this.away = Date.now(); } else { this.last = performance.now(); if (this.playing && this.away) this.back((Date.now() - this.away) / 1000); this.away = 0; } }); addEventListener('pagehide', () => this.save());
-    window.claude?.hot?.snapshot?.(() => this.playing ? { save: this.sim.save() } : {});
+    window.claude?.hot?.snapshot?.(() => this.playing ? { save: (this.real || this.sim).save() } : {});
   },
   enter(data) {
     A.wake(); this.applyOpt(); this.sim = new Sim(data); this.view.sim = this.sim; this.view.noIcons = !this.opt.icons; this.view.workers = []; this.view.parts = []; this.demo = null; this.playing = true; $('#title').style.opacity = 0; $('#title').style.pointerEvents = 'none'; setTimeout(() => $('#title').remove(), 520); $('#ui').hidden = false;
-    const c = this.centre(); Object.assign(this.cam, { x: c[0], z: c[1], d: 46, yaw: this.cam.yaw % (2 * PI), pitch: 1.05 }); Object.assign(this.to, { x: c[0], z: c[1], d: innerWidth < innerHeight ? 25 : innerHeight < 470 ? 24 : 21, yaw: .72, pitch: .86 }); this.ui.show(null); if (data) this.back((Date.now() - data.at) / 1000, true);
-    else this.ui.modal(`<h2>Welcome, boss</h2><p>Bring in iron ore, melt it, and sell it. Follow the goal card and your empty plot will grow into a mega factory.</p>`, 'Let\'s build');
+    const c = this.centre(); Object.assign(this.cam, { x: c[0], z: c[1], d: 46, yaw: this.cam.yaw % (2 * PI), pitch: 1.05 }); Object.assign(this.to, { x: c[0], z: c[1], d: innerWidth < innerHeight ? 25 : innerHeight < 470 ? 24 : 21, yaw: .72, pitch: .86 }); this.ui.show(null); if (data) { this.back((Date.now() - data.at) / 1000, true); if (this.sim.tut >= 0) this.tut = new Tutorial(this, false, this.sim.tut); }
+    else this.ui.modal(`<h2>Welcome, boss</h2><p>Bring in iron ore, melt it, and sell it. The tutorial takes you to your first money, one step at a time.</p>`, 'Show me how', () => { this.tut = new Tutorial(this, false); }, 'I know how to play');
   },
+  // the tutorial on an empty practice plot, while the real factory waits
+  practice() { if (this.tut) return; if (!this.real) { this.real = this.sim; this.save(); } const s = new Sim(); this.setMode(null); this.ui.show(null); this.sim = this.view.sim = s; this.view.workers = []; this.lvq = []; this.to.x = this.to.z = 0; this.to.d = innerWidth < innerHeight ? 25 : 21; this.to.yaw = .72; this.to.pitch = .86; this.tut = new Tutorial(this, true); },
+  endPractice() { const s = this.real; this.real = null; this.lvq = []; if (s) this.swap(s); },
   centre() { let x = 0, z = 0, n = 0; for (const e of this.sim.ents.values()) { x += e.x - HALF; z += e.z - HALF; n++; } if (n) return [x / n + 1, z / n + 1]; return [0, 0]; },
-  back(sec, first) { if (sec < 60) return; const v = this.sim.offline(sec); if (v > 0) this.ui.modal(`<h2>Welcome back</h2><p>Your factory kept working while you were away and earned</p><div class="num" style="font-size:52px;line-height:1;color:var(--cash);margin-bottom:16px">${money(v)}</div>`, 'Collect', () => A.play('cash')); },
+  back(sec, first) { if (sec < 60 || this.real) return; const v = this.sim.offline(sec); if (v > 0) this.ui.modal(`<h2>Welcome back</h2><p>Your factory kept working while you were away and earned</p><div class="num" style="font-size:52px;line-height:1;color:var(--cash);margin-bottom:16px">${money(v)}</div>`, 'Collect', () => A.play('cash')); },
   // ---- saving ----
-  save() { if (!this.playing) return false; return store.set(KEY, JSON.stringify(this.sim.save())); },
-  code() { return btoa(unescape(encodeURIComponent(JSON.stringify(this.sim.save())))); },
-  loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s/g, ''))))); if (!Array.isArray(d.es)) return false; const s = new Sim(d); this.swap(s); return true; } catch { return false; } },
-  fresh() { store.del(KEY); this.swap(new Sim()); this.to.x = this.to.z = 0; }, swap(s) { this.setMode(null); this.sim = s; this.view.sim = s; this.view.workers = []; const c = this.centre(); this.to.x = c[0]; this.to.z = c[1]; this.save(); },
+  save() { if (!this.playing) return false; return store.set(KEY, JSON.stringify((this.real || this.sim).save())); },
+  code() { return btoa(unescape(encodeURIComponent(JSON.stringify((this.real || this.sim).save())))); },
+  loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s/g, ''))))); if (!Array.isArray(d.es)) return false; const s = new Sim(d); this.leave(); this.swap(s); return true; } catch { return false; } },
+  leave() { this.tut?.clear(); this.real = null; this.lvq = []; }, fresh() { store.del(KEY); this.leave(); this.swap(new Sim()); this.to.x = this.to.z = 0; this.tut = new Tutorial(this, false); }, swap(s) { this.setMode(null); this.sim = s; this.view.sim = s; this.view.workers = []; const c = this.centre(); this.to.x = c[0]; this.to.z = c[1]; this.save(); },
   setOpt(k, v) { this.opt[k] = v; store.set(OKEY, JSON.stringify(this.opt)); this.applyOpt(); },
   applyOpt() { const o = this.opt; A.AU.sfx = o.sfx; A.AU.music = o.music; A.volume(); this.view.cycle = o.cycle; if (!o.cycle) this.view.setDay(.3); this.view.noIcons = !o.icons; const touch = matchMedia('(pointer:coarse)').matches, q = o.q === 'auto' ? (this.autoQ || (touch ? 'med' : 'high')) : o.q; if (this.view.q !== q) this.view.quality(q); this.fps = null; },
 
@@ -46,7 +50,7 @@ const G = {
     requestAnimationFrame(q => this.loop(q)); if (this.hidden || document.hidden) return; const raw = (t - this.last) / 1000; this.last = t; const dt = clamp(raw, 0, .1), s = this.view.sim;
     try {
       this.acc += dt; let n = 0; while (this.acc >= 1 / 30 && n++ < 4) { s.tick(1 / 30); this.acc -= 1 / 30; if (!this.playing) s.feed?.(); } if (n >= 4) this.acc = Math.min(this.acc, 1 / 30);
-      this.camera(dt); if (this.playing) { this.events(); this.floats(dt); this.tags(); this.ut = (this.ut || 0) + dt; if (this.ut > .12) { this.ut = 0; this.ui.tick(); A.humLevel(s.ents.size * .0012 * clamp(1.6 - this.cam.d / 50, .2, 1)); } this.st = (this.st || 0) + dt; if (this.st > 10) { this.st = 0; this.save(); } }
+      this.camera(dt); if (this.playing) { this.events(); this.floats(dt); this.tags(); this.view.calm = !!this.tut; this.tut?.tick(dt); this.ut = (this.ut || 0) + dt; if (this.ut > .12) { this.ut = 0; this.ui.tick(); A.humLevel(s.ents.size * .0012 * clamp(1.6 - this.cam.d / 50, .2, 1)); } this.st = (this.st || 0) + dt; if (this.st > 10) { this.st = 0; this.save(); } }
       this.view.frame(dt, clamp(this.acc * 30, 0, 1));
     } catch (e) { oops(e); } this.tune(raw);
   },
@@ -84,9 +88,9 @@ const G = {
   freeSpot(t) { const c = [Math.floor(this.cam.x + HALF), Math.floor(this.cam.z + HALF)]; let best = c, bd = 1e9; for (let z = -10; z <= 10; z++) for (let x = -10; x <= 10; x++) if (this.sim.canPlace(t, c[0] + x, c[1] + z, 0)) { const d = x * x + z * z; if (d < bd) { bd = d; best = [c[0] + x, c[1] + z]; } } return best; },
   rotate() { if (!this.pl) return; A.play('tap'); this.pl.r = (this.pl.r + 1) & 3; this.lastR = this.pl.r; this.showGhost(); },
   showGhost() { const p = this.pl, ok = this.sim.canPlace(p.t, p.x, p.z, p.r, p.move) && (p.move || this.sim.cash >= BUILD[p.t].cost); p.ok = ok; this.view.moveGhost(p.t, p.x, p.z, p.r, ok); const b = $('#tp'); if (b) b.disabled = !ok; },
-  ghostTo(c) { const p = this.pl, [w, h] = this.sim.size(p.t, p.r), x = clamp(c[0] - ((w - 1) >> 1), 0, W - w), z = clamp(c[1] - ((h - 1) >> 1), 0, W - h); if (x !== p.x || z !== p.z) { p.x = x; p.z = z; this.showGhost(); } },
+  ghostTo(c) { const p = this.pl, [w, h] = this.sim.size(p.t, p.r), x = clamp(c[0] - ((w - 1) >> 1), 0, W - w), z = clamp(c[1] - ((h - 1) >> 1), 0, W - h); if (x !== p.x || z !== p.z) { p.x = x; p.z = z; this.tut?.snap(p); this.showGhost(); } },
   put() {
-    const p = this.pl, s = this.sim; if (!p) return; if (!this.sim.canPlace(p.t, p.x, p.z, p.r, p.move)) { A.play('no'); this.ui.toast(s.owned(p.x, p.z) ? 'Something is in the way.' : 'That is not your land yet.', 'bad'); return; }
+    const p = this.pl, s = this.sim; if (!p) return; if (this.tut && !this.tut.allow(p)) return; if (!this.sim.canPlace(p.t, p.x, p.z, p.r, p.move)) { A.play('no'); this.ui.toast(s.owned(p.x, p.z) ? 'Something is in the way.' : 'That is not your land yet.', 'bad'); return; }
     if (p.move) { s.move(p.move, p.x, p.z, p.r); const e = s.ents.get(p.move); this.setMode(null); if (e) this.select(e); return; } const e = s.place(p.t, p.x, p.z, p.r); if (!e) { A.play('no'); this.ui.toast(`You need ${money(BUILD[p.t].cost)}.`, 'bad'); return; }
     this.lastR = p.r; const pickMe = (e.kind === 'machine' && Object.values(s.last).indexOf(e.rec) < 0 && this.choices(e) > 1) || e.t === 'sorter'; if (pickMe) { this.setMode(null); this.select(e); return; } if (s.cash < BUILD[p.t].cost || ['silo', 'smelter', 'dock'].includes(p.t) && s.goal < 5) { this.setMode(null); return; } if (this.touch) { const c = this.freeSpot(p.t); p.x = c[0]; p.z = c[1]; } this.showGhost();
   },
@@ -116,9 +120,10 @@ const G = {
     });
     const up = (e, cancel) => {
       if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (act === 'pinch') { if (P.size === 0) { act = null; this.drag = false; this.vel.x = this.vel.z = 0; } else if (P.size === 1) { const [q] = P.values(); act = 'pan'; moved = 99; panFrom(q.x, q.y); } return; } const a = act; act = null; this.drag = false; if (cancel) { this.path = null; this.view.plan = null; return; } if (performance.now() - lastMove > 70) this.vel.x = this.vel.z = 0; const tap = moved < 9 && performance.now() - t0 < 600;
+      if (a === 'belt' && this.path && this.tut) { this.path = this.tut.path(this.path); if (!this.path) { this.view.plan = null; return; } }
       if (a === 'belt' && this.path) { const pl = this.sim.planBelt(this.path, this.beltR); if (pl.ok) { const n = this.sim.layBelt(pl); A.play(n ? 'place' : 'no'); } else { A.play('no'); this.ui.toast(pl.cost0 > this.sim.cash ? 'Not enough cash for that belt.' : pl.cells.some(c => this.sim.at(c.x, c.z)?.kind === 'belt') && !this.sim.unlocked('junction') ? 'Belts can cross from factory level 2.' : 'The belt is blocked there.', 'bad'); } this.path = null; this.view.plan = null; $('#th').textContent = this.touch ? 'Drag one finger to draw. Two fingers move the camera.' : 'Drag to draw another belt.'; return; }
       if (a === 'del' && this.path) { let v = 0; for (const q of this.path) v += this.sim.remove(q.id); if (this.path.length) { A.play('remove'); const h = $('#th'); if (h) h.textContent = `Got ${money(v)} back.`; } this.path = null; this.view.plan = null; return; }
-      if (!tap) return; this.vel.x = this.vel.z = 0; if (this.pl) { const c = this.tile(e.clientX, e.clientY); if (!c) return; if (e.pointerType === 'mouse') { this.ghostTo(c); this.put(); } else if (a !== 'ghost') { this.ghostTo(c); A.play('tap'); } return; } if (this.mode) return; const h = this.pick(e.clientX, e.clientY); if (h) { A.play('tap'); this.select(h); } else if (this.ui.open) this.ui.show(null);
+      if (!tap) return; this.vel.x = this.vel.z = 0; if (this.pl) { const c = this.tile(e.clientX, e.clientY); if (!c) return; if (e.pointerType === 'mouse') { this.ghostTo(c); this.put(); } else { this.ghostTo(c); A.play('tap'); } return; } if (this.mode) return; const h = this.pick(e.clientX, e.clientY); if (h) { A.play('tap'); this.select(h); } else if (this.ui.open) this.ui.show(null);
     }; el.addEventListener('pointerup', e => up(e)); el.addEventListener('pointercancel', e => up(e, true));
     el.addEventListener('wheel', e => { e.preventDefault(); if (this.playing) this.to.d = clamp(this.to.d * Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * .0016), 8, 78); }, { passive: false }); for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     addEventListener('keydown', e => { if (!this.playing || /TEXTAREA|INPUT/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); this.keys[k] = true; if (/^arrow/.test(k)) e.preventDefault(); if (e.repeat) return; if (k === 'r') this.pl ? this.rotate() : this.mode === 'belt' && $('#tr').click(); if (k === 'escape') { if (!$('#big').hidden) $('#big .btn').click(); else if (this.mode) this.setMode(null); else this.ui.show(null); } if (k === 'b') this.setMode(this.mode === 'belt' ? null : 'belt'); if (k === 'x' || k === 'delete') this.setMode(this.mode === 'remove' ? null : 'remove'); }); addEventListener('keyup', e => { this.keys[e.key.toLowerCase()] = false; }); addEventListener('blur', () => { this.keys = {}; });
@@ -126,10 +131,10 @@ const G = {
 
   // ---- things the factory tells us ----
   events() {
-    if (this.lvq?.length && !this.mode && $('#big').hidden) { A.play('level'); this.ui.level(...this.lvq.shift()); }
+    if (this.lvq?.length && !this.tut && !this.ui.open && !this.mode && $('#big').hidden) { A.play('level'); this.ui.level(...this.lvq.shift()); }
     const s = this.sim, V = this.view, U = this.ui; for (const [k, a, b, c] of s.ev.splice(0)) {
       if (k === 'place') { V.pop.set(a.id, .3); if (a.kind !== 'belt') { const q = s.size(a.t, a.r); V.burst(a.x + q[0] / 2 - HALF, a.z + q[1] / 2 - HALF, q[0]); A.play('place'); } } else if (k === 'remove') { const q = s.size(a.t, a.r); if (a.kind !== 'belt') V.burst(a.x + q[0] / 2 - HALF, a.z + q[1] / 2 - HALF, q[0]); if (V.selE === a) V.selE = null; }
-      else if (k === 'upgrade') { V.pop.set(a.id, .8); const q = s.size(a.t, a.r); V.burst(a.x + q[0] / 2 - HALF, a.z + q[1] / 2 - HALF, q[0], 1); A.play('up'); } else if (k === 'level') { (this.lvq = this.lvq || []).push([a, b, c]); } else if (k === 'goal') { A.play('goal'); U.toast(`Goal done: ${a.t}. ${money(a.cash)}${a.rp ? ` and ${a.rp} research points` : ''}.`, 'good'); $('#goal').classList.remove('min'); }
+      else if (k === 'upgrade') { V.pop.set(a.id, .8); const q = s.size(a.t, a.r); V.burst(a.x + q[0] / 2 - HALF, a.z + q[1] / 2 - HALF, q[0], 1); A.play('up'); } else if (k === 'level') { (this.lvq = this.lvq || []).push([a, b, c]); } else if (k === 'goal' && this.tut) { A.play('goal'); } else if (k === 'goal') { A.play('goal'); U.toast(`Goal done: ${a.t}. ${money(a.cash)}${a.rp ? ` and ${a.rp} research points` : ''}.`, 'good'); $('#goal').classList.remove('min'); }
       else if (k === 'tech') { A.play('tech'); U.toast(`${TECH[a].n} researched.`, 'good'); } else if (k === 'land') { A.play('land'); const x = (a % NP + .5) * CH - HALF, z = (Math.floor(a / NP) + .5) * CH - HALF; V.burst(x, z, CH, 1); V.burst(x, z, CH, 2); } else if (k === 'hot') { A.play('goal'); U.toast(`${ITEMS[a.k].n} sells for ${a.m} times the price for 90 seconds.`, '', U.T.i[a.k]); } else if (k === 'orderdone') { A.play('goal'); U.toast(`Order ready: collect it from ${a.who}.`, 'good', U.T.i[a.k]); }
       else if (k === 'made' && a.t === 'press' && this.cam.d < 26) A.play('stamp', 160); else if (k === 'rp' && b >= 1) this.pop3(a, '+' + num(b), 'rp');
     }

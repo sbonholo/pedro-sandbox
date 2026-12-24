@@ -27,11 +27,11 @@ export class UI {
   tick() {
     const s = this.s; const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
     set('#cv', money(s.cash)); set('#ci', money(s.perMin()) + ' a minute'); set('#rv', num(s.rp)); set('#lv', '' + s.level); set('#pv', `${Math.ceil(s.power.use)}/${Math.round(s.power.cap)}`); $('#pow').classList.toggle('low', s.power.r < 1); $('#ring').style.setProperty('--p', Math.min(100, s.xp / s.xpNeed() * 100) + '%');
-    const g = GOALS[s.goal]; $('#goal').hidden = !g || !!this.g.mode || (this.open && (innerWidth < 640 || innerHeight < 470 || this.open === 'lab')); if (g) { const [h, w] = g.f(s); set('#gt', g.t); set('#gh', g.h); set('#gc', '+' + money(g.cash)); $('#gb').style.width = Math.min(100, h / w * 100) + '%'; }
+    const g = GOALS[s.goal]; $('#goal').hidden = !g || (this.g.tut && !this.g.tut.showGoal) || !!this.g.mode || (this.open && (innerWidth < 640 || innerHeight < 470 || this.open === 'lab')); if (g) { const [h, w] = g.f(s); set('#gt', g.t); set('#gh', g.h); set('#gc', '+' + money(g.cash)); $('#gb').style.width = Math.min(100, h / w * 100) + '%'; }
     const H = $('#hot'); H.hidden = !s.hot || !!this.g.mode || !!this.open; if (s.hot && this.hk !== s.hot) { this.hk = s.hot; H.innerHTML = `<img src="${this.T.i[s.hot.k]}" alt=""><div><b>${s.hot.m} times price</b><span id="ht"></span></div>`; } if (s.hot) set('#ht', `${ITEMS[s.hot.k].n}, ${Math.ceil(s.hotT)} s left`);
     const dot = (k, on) => { const b = $(`#nav [data-k=${k}]`); let e = b.querySelector('em'); if (on && !e) b.append(document.createElement('em')); else if (!on && e) e.remove(); };
     dot('lab', Object.keys(TECH).some(t => s.techState(t) === 'ready')); dot('order', s.orders.some(o => o.on && o.got >= o.n) || (s.orders.length > 0 && !s.orders.some(o => o.on))); dot('land', s.cash >= s.landCost() && s.land.size < 25);
-    const u = g && g.ui; for (const b of document.querySelectorAll('#nav button')) b.classList.toggle('pulse', s.goal < 7 && !this.open && !this.g.mode && (u === 'belt' ? b.dataset.k === 'belt' : !!u && BUILD[u] && u !== 'belt' && b.dataset.k === 'build'));
+    const u = g && g.ui; for (const b of document.querySelectorAll('#nav button')) b.classList.toggle('pulse', s.goal < 7 && !this.g.tut && !this.open && !this.g.mode && (u === 'belt' ? b.dataset.k === 'belt' : !!u && BUILD[u] && u !== 'belt' && b.dataset.k === 'build'));
     if (this.open) this.live?.();
   }
   show(k, arg) {
@@ -104,19 +104,35 @@ export class UI {
   // ---- settings and saving ----
   p_set(el) {
     const G = this.g, body = this.sheet(el, 'Settings'), O = G.opt; const draw = () => {
-      body.innerHTML = `<div class="set"><span>Graphics</span><div class="seg" id="gq">${[['auto', 'Auto'], ['low', 'Fast'], ['med', 'Good'], ['high', 'Best']].map(([k, n]) => `<button data-q="${k}" class="${O.q === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      body.innerHTML = `<div class="row" style="margin:0 0 8px"><button class="btn go" id="stu">${this.g.tut ? 'Tutorial is running' : 'Play the tutorial'}</button><button class="btn" id="sgd">Factory guide</button></div><div class="set"><span>Graphics</span><div class="seg" id="gq">${[['auto', 'Auto'], ['low', 'Fast'], ['med', 'Good'], ['high', 'Best']].map(([k, n]) => `<button data-q="${k}" class="${O.q === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       ${[['sfx', 'Sounds', ''], ['music', 'Music', ''], ['cycle', 'Day and night', 'Off keeps it sunny all the time.'], ['icons', 'Problem signs', 'Shows a sign over machines that need help.']].map(([k, n, d]) => `<div class="set"><span>${n}${d ? `<small>${d}</small>` : ''}</span><button class="sw ${O[k] ? 'on' : ''}" role="switch" aria-checked="${!!O[k]}" aria-label="${n}" data-o="${k}"></button></div>`).join('')}
       <div class="set"><span>Save<small id="sinfo">The game saves by itself every 10 seconds on this device.</small></span><button class="btn ink" id="sv">Save now</button></div>
       <div class="lab">Move your factory to another device</div><p style="margin:0 0 8px;font-size:14px;color:var(--mut)">Get a save code here. Paste it in this box on the other device, then load it.</p><textarea id="code" aria-label="Save code" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button class="btn" id="sx">Get my code</button><button class="btn" id="sl">Load a code</button></div>
       <div class="lab">Controls</div><p style="margin:0;font-size:14px;line-height:1.5;color:var(--mut)">Touch: drag to move, pinch to zoom, twist two fingers to turn.<br>Mouse: drag to move, wheel to zoom, right-drag to turn and tilt.<br>Keys: W A S D move, Q and E turn, R rotates a building, B belt, X remove, Esc stops.</p>
       <div class="row"><button class="btn bad full" id="nw">Start a new factory</button></div>`;
       body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { play('tap'); G.setOpt('q', b.dataset.q); draw(); }); body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { G.setOpt(b.dataset.o, !O[b.dataset.o]); play('tap'); draw(); });
+      $('#stu').onclick = () => { play('tap'); this.show(null); G.practice(); }; $('#sgd').onclick = () => { play('tap'); this.show('guide'); };
       $('#sv').onclick = () => { play('tap'); $('#sinfo').textContent = G.save() ? 'Saved just now.' : 'This browser is blocking saves. Use a save code instead.'; }; $('#sx').onclick = async () => { play('tap'); const c = $('#code'); c.value = G.code(); c.select(); try { await navigator.clipboard.writeText(c.value); this.toast('Save code copied.', 'good'); } catch { this.toast('Select the code and copy it.'); } }; let l = 0; $('#sl').onclick = e => { if (!$('#code').value.trim()) { play('no'); return this.toast('Paste a save code in the box first.', 'bad'); } if (!l) { l = 1; e.currentTarget.textContent = 'Replace this factory?'; return; } if (G.loadCode($('#code').value)) { this.show(null); this.toast('Factory loaded.', 'good'); } else { play('no'); this.toast('That code did not work. Copy all of it and try again.', 'bad'); draw(); } }; let n = 0; $('#nw').onclick = e => { if (!n) { n = 1; e.currentTarget.textContent = 'Tap again to erase this factory'; return; } G.fresh(); this.show(null); };
     }; draw();
+  }
+  // ---- the guide: one short trick per building ----
+  p_guide(el) {
+    const s = this.s, body = this.sheet(el, 'Factory guide'), L = [
+      ['smelter', 'Read the orange arrow', 'Things leave a machine at its orange arrow. They can enter from any side.'],
+      ['splitter', 'Feed two machines', 'Put a Splitter at the end of a belt. Start a new belt from each side of it.'],
+      ['junction', 'Cross two belts', 'Drag a belt straight over another one. A Crossing appears by itself.'],
+      ['belt', 'Join two belts', 'End a belt on the side of another belt. Items slide in when there is a gap.'],
+      ['arm', 'Skip the belt', 'Leave one empty tile between two machines. A Robotic arm there passes items across.'],
+      ['packer', 'Box before you sell', `A boxed product pays ${s.packMul} times the price. Put a Packaging station just before the dock.`],
+      ['sorter', 'Untangle a mixed belt', 'The item you pick goes forward. Everything else leaves at the sides.'],
+      ['gen', 'Fix low power', 'A red power number means every machine is slow. Build a Generator, then Wind turbines.'],
+      ['lab', 'Research faster', 'Send products to a lab. Valuable products give more points.'],
+      ['dock', 'Sell at the right time', 'When a hot price appears, sell that product. Take orders for extra cash and points.'],
+      ['store', 'Find what is stuck', 'Open Stats. It lists every machine that needs help, and Go takes you there.']]; body.innerHTML = L.map(([k, t, d]) => `<div class="gd"><img src="${this.T.b[k]}" alt=""><div><b>${t}</b><span>${d}</span>${s.unlocked(k) ? '' : `<small>${BUILD[k].tech && !s.has(BUILD[k].tech) ? 'Research ' + TECH[BUILD[k].tech].n : 'Reach level ' + BUILD[k].lvl} to build it</small>`}</div></div>`).join('');
   }
   // ---- messages ----
   toast(t, c = '', img) { const e = document.createElement('div'); e.className = 'toast ' + c; if (img) { const i = new Image(); i.src = img; i.alt = ''; e.append(i); } e.append(t); const b = $('#toasts'); b.append(e); while (b.children.length > 3) b.firstChild.remove(); setTimeout(() => e.remove(), 3400); }
   level(l, cash, rp) { const un = Object.values(BUILD).filter(b => b.lvl === l), te = Object.values(TECH).filter(t => t.lvl === l); if (!un.length && l > 4) return this.toast(`Factory level ${l}! ${money(cash)} and ${rp} research points.`, 'good'); this.modal(`<div class="badge">${l}</div><h2>Level ${l}</h2><p>You earned ${money(cash)} and ${rp} research points.${te.length ? ` New research: ${te.map(t => t.n).join(', ')}.` : ''}</p>${un.length ? `<div class="un">${un.map(b => `<div><img src="${this.T.b[b.k]}" alt="">${b.n}</div>`).join('')}</div>` : ''}`, 'Keep building'); }
-  modal(h, btn, f) { const b = $('#big'); b.innerHTML = `<div class="bx">${h}<button class="btn go full">${btn}</button></div>`; b.hidden = false; b.querySelector('.btn').onclick = () => { play('tap'); b.hidden = true; f?.(); }; }
+  modal(h, btn, f, alt) { const b = $('#big'); b.innerHTML = `<div class="bx">${h}<button class="btn go full">${btn}</button>${alt ? `<button class="alt">${alt}</button>` : ''}</div>`; b.hidden = false; b.querySelector('.btn').onclick = () => { play('tap'); b.hidden = true; f?.(); }; if (alt) b.querySelector('.alt').onclick = () => { play('tap'); b.hidden = true; }; }
   tool(h) { const t = $('#tool'); t.hidden = !h; $('#nav').hidden = !!h || this.open === 'build'; if (h) t.innerHTML = h; return t; }
 }
