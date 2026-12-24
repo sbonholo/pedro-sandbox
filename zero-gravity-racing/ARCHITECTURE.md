@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.8.0, 23 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.8.1, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -25,7 +25,7 @@ src/ships/ship.js       three ship designs built from code, flames, glow, soft s
 src/world/space.js      baked nebula sky (also used for reflections), stars, planets, asteroid fields
 src/world/rocks.js      asteroid shapes
 src/fx/fx.js            engine trails, sparks and fireworks, speed streaks
-src/ui/tutorial.js      the first race teaches itself in three steps: steer, boost, orange arrows (the store version has the same file)
+src/ui/tutorial.js      the first race teaches itself in three steps: steer, boost, blue arrows (the store version has the same file)
 src/ui/tutorial-kit.js  draws the tutorial (shared file, do not edit here)
 src/ui/hud.js           race HUD, minimap, menu and the sheet with every panel
 vendor/                 Three.js r170, its post-processing add-ons, and the Oxanium font (no CDN at runtime)
@@ -163,3 +163,7 @@ The menu only has buttons that work. These parts of the blueprint are for later 
 3. Stage 2 polish: real shadows on Best, ship detail, more sound.
 4. Stage 3: a second map is mostly a new `FEAT` list and control points in `src/track/data.js` plus a new sky colour set.
 5. If it grows past a test, move it to its own repo `pedro-zero-gravity-racing`.
+
+## Store version
+
+`node tools/make-store.mjs` turns this folder into the web part of the iPhone and Android apps. See `store/README.md`.

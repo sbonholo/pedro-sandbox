@@ -25,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },

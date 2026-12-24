@@ -1,4 +1,4 @@
-// The first race teaches itself in three steps: steer, boost, drive over the orange arrows (tutorial-kit.js draws them).
+// The first race teaches itself in three steps: steer, boost, drive over the blue arrows (tutorial-kit.js draws them).
 // Players who have a lap or a race on this device never see it. Help > Show me plays it again.
 // ctx: { G, save, input, hud, startRace, click, sim(), td(), camera() }
 import { Vector3 } from '../three.js';
@@ -47,7 +47,7 @@ export function initTutorial(ctx) {
     return [
       step({ text: touch ? 'Hold an arrow to steer.' : gas ? 'Steer with A and D.' : 'Hold W to go. Steer with A and D.', at: touch ? '#tR' : null, gesture: 'hold', done: held(0.5, () => Math.abs(me().ctl.steer) > 0 && me().v > 12) }),
       step({ text: touch ? 'Hold BOOST to go faster.' : 'Hold Space to boost.', at: touch ? '#tBoost' : null, gesture: 'hold', done: held(0.6, () => me().ctl.boost) }),
-      step({ text: 'Drive over the orange arrows for free speed!', at: nextPad, gesture: null, wait: 16, done: held(0.01, () => me().padT > 1.2) }),
+      step({ text: 'Drive over the blue arrows for free speed!', at: nextPad, gesture: null, wait: 16, done: held(0.01, () => me().padT > 1.2) }),
     ];
   };
   $('hTut').addEventListener('click', () => { ctx.click(); hud.close(); replay = true; ctx.startRace('race'); });

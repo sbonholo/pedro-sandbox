@@ -32,8 +32,8 @@ Press **Race friends**, then **Make a race**. You get a 5-letter code: send it t
 | Back to the middle of the road | | R |
 | Pause | Pause button | Esc |
 
-- Orange arrows on the road are boost pads.
-- Blue strips refill the boost bar. Drifting refills it a little too.
+- Blue arrows on the road are boost pads.
+- Green strips refill the boost bar. Drifting refills it a little too.
 - Steering: tap for a small move, hold for a big one. Let go and the ship straightens up.
 - Drift boost: hold DRIFT through a turn until the sparks under the ship turn blue, then let go for a free burst of speed.
 - Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.
