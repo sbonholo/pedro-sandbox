@@ -187,7 +187,7 @@ const run=()=>{const r=store.get('run5');return r?.v===9&&LM[r.i]?.id===r.id&&Ar
 
 /* ---- screens ---- */
 const SC=['home','win','lose','world','shop','rank','pause','fresh'];let from='home';
-function show(s){closeInfo();for(const i of SC)$(i).hidden=i!==s||s==='win'||s==='lose';const g=s==='game'||s==='pause';$('hud').hidden=!g;$('purse').hidden=g||s==='rank'||s==='pause'}
+function show(s){closeInfo();for(const i of SC)$(i).hidden=i!==s||s==='win'||s==='lose';const g=s==='game'||s==='pause';$('hud').hidden=!g;$('purse').hidden=g||s==='rank'||s==='pause'||s==='world'}
 function texts(){document.documentElement.lang={pt:'pt-BR',en:'en',es:'es'}[lang];for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(const e of document.querySelectorAll('[data-i]'))e.innerHTML=IC[e.dataset.i];$('lgt').textContent=lang.toUpperCase();for(const e of document.querySelectorAll('.sni'))e.innerHTML=IC[snd?'snd1':'snd0'];$('msi').innerHTML=IC[mus&&snd?'mus1':'mus0'];$('nm').placeholder=t('name');for(const b of document.querySelectorAll('.cx'))b.setAttribute('aria-label',t('back'));$('nf1').setAttribute('aria-label',t('info'));homeTxt()}
 const homeI=()=>run()?.i??Math.min(S.n,LAST);
 const untouched=()=>!run()&&!S.n&&!Object.keys(S.best).length&&!Object.keys(S.hint).length;
