@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.20.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.21.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,10 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.21.0: ships that look like real aircraft
+
+The hulls looked see-through because many pieces were inside out (faces pointing inward), and the engine glow washed out their colour. All shapes are new, in `src/ships/hulls.js`. Every solid goes through `solid()`, which turns the faces outward and smooths them; use it for every new part. Each ship starts from a known kind of aircraft with its own details: Falcon twin-tail fighter, Manta stealth flying wing, Dart delta interceptor, UFO flying saucer, Rhino armoured attack plane. Keep that rule for new ships: the outline has to be recognisable, but never a copy of one real aircraft. Older notes below about ship shapes describe the previous designs.
 
 ## Version 0.20.0: five ships, one for each track
 
