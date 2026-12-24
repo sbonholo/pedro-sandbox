@@ -3,11 +3,13 @@ const KEY = 'pedro.zero-gravity-racing.v1';
 
 export function defaults() {
   return {
-    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3 },
+    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
     look: { design: 0, paint: 0, engine: 0 },
     // boards: this device's 5 best times per board (keys from boardKey() in board.js).
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
+    // coins: 100 for every win. up: upgrade levels bought per ship, in the order of SHIPS and PARTS in sim.js.
+    garage: { coins: 0, up: [] },
     stats: { races: 0, wins: 0, podiums: 0 },
     // The Levels game was taken out in version 0.12.0. Its progress is kept here in case it comes back.
     // open = the level to beat now, tries = losses in a row on it, best = best time per level won.
@@ -39,6 +41,11 @@ export function load() {
     if (!lv.best || typeof lv.best !== 'object') lv.best = {};
     // The level tracks changed in versions 0.10.0 and 0.11.0: keep the levels won, start their times fresh.
     if (!s.levels || s.levels.rev !== 3) { lv.best = {}; lv.rev = 3; }
+    const ga = d.garage;
+    ga.coins = ga.coins > 0 ? Math.floor(ga.coins) || 0 : 0;
+    ga.up = (Array.isArray(ga.up) ? ga.up : []).slice(0, 12).map((u) => (Array.isArray(u) ? u.slice(0, 5).map((v) => (v > 0 && v <= 3 ? v | 0 : 0)) : []));
+    // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
+    if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
     if (!Array.isArray(d.custom)) d.custom = [];
     d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
     if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }

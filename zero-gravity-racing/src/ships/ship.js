@@ -309,6 +309,16 @@ void main(){
   gl_FragColor = vec4(c * k, k * 0.85);
 }`;
 
+// The same ship as one simple piece, for ships far away: 1 drawing step instead of 7.
+function farGeometry(G) {
+  return mergeGeometries([[G.paint, 1, 1, 1], [G.trim, 0.09, 0.1, 0.13], [G.plate, 0.6, 0.62, 0.66], [G.glass, 0.05, 0.12, 0.2]].map(([src, r, g, b]) => {
+    const o = new THREE.BufferGeometry(), n = src.attributes.position.count, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = g; c[i * 3 + 2] = b; }
+    o.setAttribute('position', src.attributes.position); o.setAttribute('normal', src.attributes.normal); o.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    return o;
+  }));
+}
+
 export class Ship {
   constructor(look) {
     const S = sharedAssets();
@@ -327,6 +337,8 @@ export class Ship {
     this.meshes = { paint: new THREE.Mesh(undefined, this.paintMat), trim: new THREE.Mesh(undefined, S.trimMat), plate: new THREE.Mesh(undefined, S.plateMat), glass: new THREE.Mesh(undefined, S.glassMat), glow: new THREE.Mesh(undefined, this.glowMat), core: new THREE.Mesh(undefined, this.coreMat) };
     for (const k in this.meshes) this.body.add(this.meshes[k]);
     this.meshes.glass.renderOrder = 4;
+    this.farMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.4 });
+    this.farMesh = new THREE.Mesh(undefined, this.farMat); this.farMesh.visible = false; this.body.add(this.farMesh); this.far = false;
     this.pilot = new THREE.Mesh(undefined, S.pilotMat); this.spin = new THREE.Mesh(undefined, this.glowMat); this.body.add(this.pilot, this.spin); this.head = 0;
     this.decal = new THREE.Mesh(S.plane, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     this.body.add(this.decal);
@@ -350,7 +362,9 @@ export class Ship {
     if (!geoCache.has(D.name)) geoCache.set(D.name, shipGeometry(D));
     const G = geoCache.get(D.name);
     for (const k in this.meshes) this.meshes[k].geometry = G[k];
-    this.spin.visible = !!G.spin; if (G.spin) this.spin.geometry = G.spin;
+    if (!geoCache.has('far-' + D.name)) geoCache.set('far-' + D.name, farGeometry(G));
+    this.farMesh.geometry = geoCache.get('far-' + D.name); this.farMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex); this.hasSpin = !!G.spin; this.hasDecal = !!D.decal;
+    if (G.spin) this.spin.geometry = G.spin;
     const [kind, px, py, pz, size] = D.pilot;
     if (!geoCache.has('pilot-' + kind)) geoCache.set('pilot-' + kind, pilotGeometry(kind));
     this.pilot.geometry = geoCache.get('pilot-' + kind); this.pilot.position.set(px, py, pz); this.pilot.scale.setScalar(size);
@@ -368,9 +382,14 @@ export class Ship {
       f.visible = s.visible = !!e;
       if (e) { f.position.set(e[0], e[1], e[2] - 0.06); s.position.set(e[0], e[1], e[2] + 0.5); }
     }
-    this.decal.visible = !!D.decal;
     if (D.decal) { const [y, z, tilt, size] = D.decal; this.decal.position.set(0, y, z); this.decal.rotation.x = tilt; this.decal.scale.set(0.74 * size, 1, 0.66 * size); }
     this.shadow.scale.set(D.span * 2.4, 1, 6.4);
+    this.setFar(this.far);
+  }
+  setFar(far) {
+    this.far = far; this.farMesh.visible = far;
+    for (const k in this.meshes) if (k !== 'glow') this.meshes[k].visible = !far;
+    this.pilot.visible = !far; this.spin.visible = this.hasSpin && !far; this.decal.visible = this.hasDecal && !far;
   }
 
   // The pilot looks where the ship is going. a: -1 (left) to 1 (right).
@@ -378,7 +397,7 @@ export class Ship {
 
   // power 0..1 = throttle, boost 0..1 = turbo. hover = height above the road.
   setFx(power, boost, time, hover, road = true) {
-    this.shadow.visible = this.pool.visible = road;
+    this.shadow.visible = road; this.pool.visible = road && !this.far;
     this.shadow.material.opacity = 0.6 / (1 + Math.max(0, hover - 1) * 0.25);
     const p = 0.25 + 0.6 * power + boost * 0.5;
     this.flameMat.uniforms.uPower.value = p;

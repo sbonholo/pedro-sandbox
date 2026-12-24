@@ -26,10 +26,20 @@ export const SHIPS = [
   { speed: 1.035, accel: 0.78, turn: 0.74, grip: 0.54, boost: 1.12, drain: 1.25, hit: 1.5 },
   { speed: 0.99, accel: 1.4, turn: 1.3, grip: 1.05, boost: 1.02, drain: 0.65, hit: 1.6 },
 ];
+// Upgrades bought with coins: 5 parts per ship, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
+export const PARTS = ['Speed', 'Pickup', 'Turning', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
+export const upCost = (level) => (level + 1) * 100;
+export function kitOf(i, up) {
+  const k = SHIPS[(i || 0) % SHIPS.length], u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
+  return { speed: k.speed * (1 + 0.012 * u[0]), accel: k.accel * (1 + 0.1 * u[1]), turn: k.turn * (1 + 0.05 * u[2]), grip: k.grip * (1 + 0.08 * u[2]),
+    boost: k.boost * (1 + 0.03 * u[3]), drain: k.drain * (1 - 0.07 * u[3]), hit: k.hit * (1 - 0.14 * u[4]) };
+}
+// Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
+export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
 // The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
-export const shipBars = (i) => {
-  const k = SHIPS[i % SHIPS.length], bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
-  return [['Speed', bar(6 + (k.speed - 1) * 95)], ['Pickup', bar(6 + (k.accel - 1) * 16)], ['Turning', bar(6 + ((k.turn + k.grip) / 2 - 1) * 10)], ['Turbo', bar(6 + (k.boost - 1) * 25 + (1 / k.drain - 1) * 6)], ['Armor', bar(6 + (1 - k.hit) * 7)]];
+export const shipBars = (i, up) => {
+  const k = kitOf(i, up), bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
+  return [['Speed', bar(5 + (k.speed - 1) * 60)], ['Pickup', bar(5 + (k.accel - 1) * 6)], ['Turning', bar(5 + ((k.turn + k.grip) / 2 - 1) * 7)], ['Turbo', bar(5 + (k.boost - 1) * 15 + (1 / k.drain - 1) * 4)], ['Armor', bar(5 + (1 - k.hit) * 5)]];
 };
 const H = 1 / 120; // physics step
 
@@ -55,6 +65,7 @@ function makeRacer(id, isPlayer) {
     pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
+    ammo: THROW.start, ammoT: 0, spinT: 0,
     kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
     finished: false, finishTime: 0, place: 1,
     ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
@@ -67,6 +78,8 @@ export class Sim {
     this.racers = [];
     this.events = [];
     this.blocks = [];
+    this.shots = []; // asteroids in flight
+    this.others = []; // friend races: the other players' ships, which are not simulated here
     this.tick = 0;
     this.player = null;
     this.reset({ mode: 'race', difficulty: 'normal', laps: 3 });
@@ -76,8 +89,8 @@ export class Sim {
     const td = this.td;
     this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
     this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
-    this.pendReset = false; this.pendDash = 0;
-    this.events.length = 0;
+    this.pendReset = false; this.pendDash = 0; this.pendThrow = false;
+    this.events.length = 0; this.shots.length = 0; this.others = [];
     const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     this.band = D.band;
     const rnd = rng(o.seed || 20261205);
@@ -98,7 +111,7 @@ export class Sim {
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
-    p.kit = SHIPS[(o.ship || 0) % SHIPS.length];
+    p.kit = kitOf(o.ship, o.up);
     p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
     const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();
@@ -119,6 +132,7 @@ export class Sim {
     // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
     if (input.reset) this.pendReset = true;
     if (input.dash) this.pendDash = input.dash;
+    if (input.throw) this.pendThrow = true;
     this.acc += dt;
     let nsub = 0;
     while (this.acc >= H && nsub < 14) {
@@ -145,7 +159,8 @@ export class Sim {
           r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
           this.emit('dash', r, r.dashDir);
         }
-        this.pendReset = false; this.pendDash = 0;
+        if (this.pendThrow && this.running && this.mode !== 'trial') this.throwFrom(r);
+        this.pendReset = false; this.pendDash = 0; this.pendThrow = false;
       } else {
         // Opponents speed up a little when far behind the player and ease off when far ahead.
         const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
@@ -156,7 +171,58 @@ export class Sim {
       this.move(r, c, h);
     }
     this.collide();
-    if (this.running) this.progress();
+    if (this.running) { this.progress(); this.fly2(h); }
+  }
+
+  // The nearest ship ahead that an asteroid thrown by r could reach.
+  targetFor(r) {
+    let best = null, near = THROW.reach;
+    for (const list of [this.racers, this.others]) for (const o of list) {
+      if (o === r || o.finished || o.present === false) continue;
+      const a = this.td.delta(o.s, r.s);
+      if (a > 4 && a < near) { near = a; best = o; }
+    }
+    return best;
+  }
+  throwFrom(r) {
+    if (r.finished || r.fall > 0) return;
+    if (r.ammo < 1) { this.emit('noammo', r); return; }
+    r.ammo--;
+    const shot = this.addShot(r, r.dist + 4, r.d, r.v + THROW.speed, this.targetFor(r));
+    this.emit('throw', r, shot);
+  }
+  addShot(owner, dist, d, v, target) {
+    const shot = { owner, target, dist, s: this.td.wrap(dist), d, v, h: owner.h || 0, t: 0 };
+    this.shots.push(shot); return shot;
+  }
+  // Asteroids in flight: along the road, pulled a little towards their target, so a barrel roll still dodges them.
+  fly2(h) {
+    const p = this.player, td = this.td;
+    if (p.ammo < THROW.max && !p.finished && (p.ammoT += h) >= THROW.refill) { p.ammoT = 0; p.ammo++; this.emit('ammo', p); }
+    for (const r of this.racers) r.spinT = Math.max(0, r.spinT - h);
+    for (let i = this.shots.length - 1; i >= 0; i--) {
+      const q = this.shots[i], g = q.target;
+      q.t += h; q.dist += q.v * h; q.s = td.wrap(q.s + q.v * h);
+      let hit = null;
+      if (g) {
+        const a = td.delta(g.s, q.s);
+        if (a > 0) { q.d += clamp((g.d - q.d) * 4, -THROW.aim, THROW.aim) * h; q.h += ((g.h || 0) - q.h) * Math.min(1, h * 5); }
+      }
+      const lim = td.hwAt(q.s) - 1; q.d = clamp(q.d, -lim, lim);
+      for (const list of [this.racers, this.others]) for (const r of list) {
+        if (hit || r === q.owner || r.finished || r.fall > 0 || r.present === false) continue;
+        const a = td.delta(q.s, r.s);
+        if (a > -2.6 && a < 2.6 + q.v * h && Math.abs(q.d - r.d) < 2.9 && Math.abs(q.h - (r.h || 0)) < 4) hit = r;
+      }
+      if (hit) {
+        // A friend's ship decides on its own screen whether it was hit; here the asteroid only bursts.
+        if (this.racers.includes(hit)) {
+          hit.v *= 1 - Math.min(0.75, 0.55 * hit.kit.hit); hit.hitT = 0.6; hit.spinT = 0.9; hit.boosting = false; hit.padT = 0;
+        }
+        this.emit('smash', hit, q);
+      }
+      if (hit || q.t > THROW.life) this.shots.splice(i, 1);
+    }
   }
 
   move(r, c, h) {

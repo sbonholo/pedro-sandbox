@@ -39,10 +39,10 @@ index 3b914a5..99619dc 100644
          aaptOptions {
               // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/description.txt b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-index 7cd1e0d..4d7e87f 100644
+index 7cd1e0d..bb8ff20 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/description.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-@@ -1,27 +1,30 @@
+@@ -1,27 +1,31 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -81,10 +81,11 @@ index 7cd1e0d..4d7e87f 100644
  BUILD YOUR SHIP
 -- 3 ship designs: Falcon, Manta and Dart
 +- 4 ships with their own strengths and pilots: Falcon, Manta, Dart and a UFO
++- Win coins, upgrade your ship and throw asteroids at rivals
  - 8 paint colors and 5 engine glow colors
  
  SIMPLE CONTROLS
-@@ -31,6 +34,6 @@ SIMPLE CONTROLS
+@@ -31,6 +35,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -100,10 +101,10 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..3e78c22 100644
+index 93e53f6..4d2d1f7 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,11 @@
+@@ -1 +1,14 @@
 -New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
 +The biggest update yet!
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
@@ -112,6 +113,9 @@ index 93e53f6..3e78c22 100644
 +- A whole new look: new ships, roads, rocks and skies.
 +- Loop-the-loops and neon tunnels.
 +- Four ships with their own strengths and pilots, and one is a UFO.
++- Win races to get coins and upgrade your ship.
++- Throw asteroids at the ships ahead.
++- Smoother racing.
 +- See your ship live while you design and paint it.
 +- Every screen now fits your phone, with no scrolling.
 +- Better steering and harder tracks.
@@ -129,10 +133,10 @@ index 95d3b01..d914c69 100644
  Setup and access: No account, sign-in or setup. Launch the app and tap Race. Steer with the on-screen left and right buttons; gas, brake, turbo, drift and barrel-roll buttons are on screen. Track, opponents and laps are chosen on the main menu. Time Trial, Leaderboard (this device only), Ship (designs and colors), Settings and How to Play are on the main menu. Progress saves on the device. The game is landscape only.
  
 diff --git a/zero-gravity-racing/fastlane/play/en-US/full_description.txt b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-index 7cd1e0d..4d7e87f 100644
+index 7cd1e0d..bb8ff20 100644
 --- a/zero-gravity-racing/fastlane/play/en-US/full_description.txt
 +++ b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-@@ -1,27 +1,30 @@
+@@ -1,27 +1,31 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -171,10 +175,11 @@ index 7cd1e0d..4d7e87f 100644
  BUILD YOUR SHIP
 -- 3 ship designs: Falcon, Manta and Dart
 +- 4 ships with their own strengths and pilots: Falcon, Manta, Dart and a UFO
++- Win coins, upgrade your ship and throw asteroids at rivals
  - 8 paint colors and 5 engine glow colors
  
  SIMPLE CONTROLS
-@@ -31,6 +34,6 @@ SIMPLE CONTROLS
+@@ -31,6 +35,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -236,7 +241,7 @@ index 0da7ccf..76c841e 100644
    "private": true,
    "scripts": {
 diff --git a/zero-gravity-racing/www/index.html b/zero-gravity-racing/www/index.html
-index fc73895..cbaaf29 100644
+index fc73895..aa70ced 100644
 --- a/zero-gravity-racing/www/index.html
 +++ b/zero-gravity-racing/www/index.html
 @@ -1,6 +1,9 @@
@@ -386,7 +391,7 @@ index fc73895..cbaaf29 100644
  #msg.warn { color: var(--amber); text-shadow: 0 0 22px rgba(255, 182, 39, .7), 0 2px 8px #000; }
  #msg.bad { color: var(--red); text-shadow: 0 0 22px rgba(255, 66, 87, .7), 0 2px 8px #000; }
  #count { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: clamp(72px, 22vh, 200px); font-weight: 800; line-height: 1; text-shadow: 0 0 60px rgba(62, 195, 255, .9); }
-@@ -167,40 +193,62 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -167,40 +193,75 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .tb.on { background: rgba(62, 195, 255, .5); border-color: #fff; }
  .tb.big { width: 92px; height: 92px; border-color: var(--blue); color: var(--blue); font-size: 13px; }
  .tb.big.on { color: #fff; }
@@ -426,6 +431,19 @@ index fc73895..cbaaf29 100644
 +.bar-row b { text-align: right; font-family: var(--display); }
 +.card .why { font: 600 13px/1.25 var(--body); padding-left: 18px; position: relative; } .why::before { position: absolute; left: 2px; font-weight: 800; }
 +.card .why.good { color: var(--good); } .why.good::before { content: "+"; } .card .why.bad { color: #ff8a98; } .why.bad::before { content: "\2212"; }
++.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
++.part, .wallet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 54px; padding: 5px 10px; text-align: left; border: 1px solid var(--line); background: rgba(20, 36, 66, .55); }
++.part b { font-size: 14px; } .part span { grid-column: 1 / -1; font: 600 12.5px/1.2 var(--body); color: var(--muted); }
++.part i { display: flex; gap: 3px; } .part u { width: 9px; height: 13px; background: rgba(120, 190, 255, .18); } .part u.on { background: var(--good); }
++.part.can { border-color: var(--amber); } .part.can span { color: var(--amber); } .part.top span { color: var(--good); }
++.wallet { grid-template-columns: 1fr; border-color: transparent; background: none; } .wallet b { font-size: 24px; line-height: 1; color: var(--amber); } .wallet span { font: 600 12.5px/1.2 var(--body); color: #cfdcf0; }
++.big-place em { font-style: normal; color: var(--amber); }
++#ammo { display: flex; gap: 6px; align-items: center; font-size: 11px; letter-spacing: .1em; color: #dbe9fb; text-shadow: 0 1px 4px #001; }
++#ammo i { width: 13px; height: 13px; border-radius: 45% 55% 50% 50%; border: 1px solid rgba(255, 182, 39, .7); } #ammo i.on { background: var(--amber); }
++#touch .pad.r #tBoost { grid-column: -2 / -1; }
++#hud.touch #ammo { display: none; }
++#tRock { border-color: rgba(255, 182, 39, .8); color: #ffd58a; line-height: 1.15; align-content: center; } #tRock span { font-size: 15px; } #tRock.empty { opacity: .45; }
++@media (orientation: landscape) { #touch .pad.r:has(#tGas:not([hidden])) { grid-template-columns: repeat(3, auto); } }
 +.ship-ctl .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 +.ship-ctl #engineSw { grid-template-columns: repeat(5, 1fr); }
 +.ship-ctl .swatch { width: 100%; height: 44px; }
@@ -467,7 +485,7 @@ index fc73895..cbaaf29 100644
  .table { display: grid; gap: 2px; font-size: 13.5px; }
  .table .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 5px 8px; background: rgba(20, 36, 66, .45); }
  .table .tr span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@@ -209,8 +257,80 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -209,8 +270,80 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .table .tr span:last-child { color: var(--muted); }
  .table .tr.you span:last-child { color: var(--text); }
  
@@ -549,7 +567,7 @@ index fc73895..cbaaf29 100644
  #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--ink); z-index: 6; text-align: center; padding: 0 var(--gr) 0 var(--gl); }
  #loading b { font-size: 22px; letter-spacing: .3em; }
  #loading span { color: var(--muted); font: 500 13px var(--body); }
-@@ -219,6 +339,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -219,6 +352,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
  @media (prefers-reduced-motion: reduce) { .bar i, #wrong, #count.pop { animation: none; } }
  </style>
@@ -558,7 +576,23 @@ index fc73895..cbaaf29 100644
  <canvas id="view" tabindex="-1" aria-label="Zero Gravity Racing game view"></canvas>
  
  <div id="hud" hidden>
-@@ -273,12 +395,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -239,6 +374,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+     <div class="spd num"><span id="spdN">0</span><span class="unit">KM/H</span></div>
+     <div class="boost" id="boostBar"><div id="boostFill"></div></div>
+     <div class="boost-lbl" id="boostLbl">BOOST</div>
++    <div id="ammo">ASTEROIDS (F) <i></i><i></i><i></i></div>
+   </div>
+   <div id="msg" role="status"></div>
+   <div id="count" hidden></div>
+@@ -256,6 +392,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+       </div>
+     </div>
+     <div class="pad r">
++      <button class="tb sm" id="tRock" aria-label="Throw an asteroid">THROW<span>x2</span></button>
+       <button class="tb sm" id="tDrift">DRIFT</button>
+       <button class="tb sm" id="tBrake">BRAKE</button>
+       <button class="tb" id="tGas">GAS</button>
+@@ -273,12 +410,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
    </div>
    <div class="menu-col">
      <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
@@ -573,7 +607,7 @@ index fc73895..cbaaf29 100644
      <div class="row3"><button class="btn" id="mShip">Ship</button><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">Help</button></div>
      <div class="records" id="records"></div>
      <div id="rotateTip" hidden>Turn your phone sideways for a wider view.</div>
-@@ -286,13 +408,26 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -286,13 +423,27 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  </div>
  
  <div id="sheet" hidden>
@@ -592,7 +626,7 @@ index fc73895..cbaaf29 100644
 +      <span class="ship-tip">Drag to spin</span>
 +    </div>
 +    <div class="ship-ctl">
-+    <div class="seg" id="sTabs"><button data-t="ship">1. Ship</button><button data-t="color">2. Colors</button></div>
++    <div class="seg" id="sTabs"><button data-t="ship">Ship</button><button data-t="color">Colors</button><button data-t="up">Upgrade</button></div>
 +    <div class="ship-page" data-p="ship">
 +      <div class="seg" id="designSeg"></div>
 +      <div class="bars" id="shipBars"></div>
@@ -602,12 +636,13 @@ index fc73895..cbaaf29 100644
 +      <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
 +      <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
 +    </div>
++    <div class="ship-page" data-p="up" hidden><div class="parts" id="partGrid"><div class="wallet"><b class="num" id="coinN">0</b><span>coins. A win pays 100</span></div></div></div>
 +    <button class="btn primary" data-close>Done</button>
 +    </div>
    </div>
    <div class="card" id="pSettings" hidden>
      <h2>SETTINGS</h2>
-@@ -302,79 +437,99 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -302,79 +453,102 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
        <div><h3>SOUND EFFECTS</h3><div class="seg" id="soundSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
        <div><h3>MUSIC</h3><div class="seg" id="musicSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
      </div>
@@ -636,6 +671,8 @@ index fc73895..cbaaf29 100644
 +      <kbd class="for-touch">DRIFT</kbd><span class="for-touch">Hold in a sharp turn. Blue sparks: let go for free speed</span>
 +      <kbd class="for-touch">BRAKE</kbd><span class="for-touch">Slow down before a sharp turn</span>
 +      <kbd class="for-touch">ROLL</kbd><span class="for-touch">Hop sideways past a rock</span>
++      <kbd class="for-touch">THROW</kbd><span class="for-touch">Throw an asteroid at the ship ahead</span>
++      <kbd class="for-keys">F</kbd><span class="for-keys">Throw an asteroid at the ship ahead</span>
 +      <kbd class="for-keys">W</kbd><span class="for-keys">Gas</span>
 +      <kbd class="for-keys">A, D</kbd><span class="for-keys">Steer (arrow keys work too)</span>
 +      <kbd class="for-keys">S</kbd><span class="for-keys">Brake</span>
@@ -664,6 +701,7 @@ index fc73895..cbaaf29 100644
 -      </ul>
 +    <div class="keys" data-p="race" hidden>
 +      <kbd>RACE</kbd><span>Finish 1st against 9 ships</span>
++      <kbd>COINS</kbd><span>Every win pays 100. Upgrade your ship with them</span>
 +      <kbd>TRIAL</kbd><span>No other ships. Beat your best time</span>
 +      <kbd>BUILD</kbd><span>Draw a loop and race on it</span>
 +      <kbd>BOARD</kbd><span>The best times on every track</span>
@@ -754,7 +792,7 @@ index fc73895..cbaaf29 100644
    </div>
  </div>
  
-@@ -382,7 +537,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -382,7 +556,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  <div id="loading"><b>ZERO GRAVITY</b><div class="bar"><i></i></div><span id="loadTxt">Building the track</span></div>
  
  <script src="share-kit.js"></script>
@@ -762,7 +800,7 @@ index fc73895..cbaaf29 100644
  <script type="module" src="src/main.js"></script>
  <script>
  // If the game script cannot start at all, say so instead of showing a blank screen.
-@@ -391,5 +545,5 @@ window.addEventListener('error', function (e) {
+@@ -391,5 +564,5 @@ window.addEventListener('error', function (e) {
    if (t && !window.__zgBooted) t.textContent = 'The game could not start. Restart the app to try again.';
  });
  </script>
@@ -772,7 +810,7 @@ index fc73895..cbaaf29 100644
 +</body>
 +</html>
 diff --git a/zero-gravity-racing/www/src/core/audio.js b/zero-gravity-racing/www/src/core/audio.js
-index 7e1d99d..e62b759 100644
+index 7e1d99d..dd652b1 100644
 --- a/zero-gravity-racing/www/src/core/audio.js
 +++ b/zero-gravity-racing/www/src/core/audio.js
 @@ -101,6 +101,7 @@ export class GameAudio {
@@ -783,12 +821,15 @@ index 7e1d99d..e62b759 100644
        case 'boost': this.tone(180, 0.45, 'sawtooth', 0.12, 900); this.burst(0.5, 'bandpass', 1200, 0.2); break;
        case 'empty': this.tone(220, 0.14, 'square', 0.07, 150); break;
        case 'crash': this.burst(0.45, 'lowpass', 520, 0.6 * a); this.tone(150, 0.4, 'sine', 0.5 * a, 38); break;
-@@ -110,6 +111,10 @@ export class GameAudio {
+@@ -110,6 +111,13 @@ export class GameAudio {
        case 'reset': this.tone(300, 0.3, 'sine', 0.14, 900); break;
        case 'roll': this.burst(0.32, 'bandpass', 950, 0.34, 0, null, 1.2); this.tone(480, 0.26, 'sine', 0.1, 1150); break;
        case 'driftboost': this.tone(440, 0.18, 'sawtooth', 0.11, 990); this.tone(880, 0.32, 'triangle', 0.13, 1320, t + 0.08); this.burst(0.3, 'highpass', 2500, 0.1); break;
 +      case 'jump': this.tone(150, 1.1, 'sawtooth', 0.12, 1250); this.burst(1.3, 'bandpass', 700, 0.34, 0, null, 0.7); this.tone(620, 0.9, 'sine', 0.08, 1500, t + 0.12); break;
 +      case 'land': this.tone(120, 0.5, 'sine', 0.6, 34); this.burst(0.4, 'lowpass', 700, 0.5); this.tone(700, 0.25, 'triangle', 0.12, 1400, t + 0.06); break;
++      case 'throw': this.burst(0.4, 'bandpass', 600, 0.45, 0, null, 0.9); this.tone(320, 0.35, 'sawtooth', 0.12, 90); break;
++      case 'smash': this.burst(0.7, 'lowpass', 900, 0.7 * a); this.tone(190, 0.5, 'sine', 0.5 * a, 36); break;
++      case 'coin': [988, 1319, 1568].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.16, 0, t + i * 0.07)); break;
 +      case 'fall': this.tone(900, 1.1, 'sine', 0.2, 70); break;
 +      case 'drop': this.tone(90, 1.6, 'sawtooth', 0.12, 520); this.burst(2.2, 'bandpass', 500, 0.4, 0, null, 0.5); break;
        case 'finish': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.34, 'triangle', 0.17, 0, t + i * 0.11)); break;
@@ -812,13 +853,79 @@ index 3f8225c..a94f45f 100644
    kind === 'lap' ? `${track}_lap` : kind === 'trial' ? `${track}_trial_${laps}` : `${track}_race_${level}_${laps}`;
  
  const okTime = (t) => typeof t === 'number' && isFinite(t) && t > 5 && t < 36000;
+diff --git a/zero-gravity-racing/www/src/core/input.js b/zero-gravity-racing/www/src/core/input.js
+index a0aa429..40997c3 100644
+--- a/zero-gravity-racing/www/src/core/input.js
++++ b/zero-gravity-racing/www/src/core/input.js
+@@ -1,7 +1,7 @@
+ // One set of controls from the keyboard and the on-screen buttons.
+ const MAP = {
+   KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+-  Space: 'boost', ShiftLeft: 'drift', ShiftRight: 'drift', KeyR: 'reset', KeyQ: 'rollL', KeyE: 'rollR',
++  Space: 'boost', ShiftLeft: 'drift', ShiftRight: 'drift', KeyR: 'reset', KeyQ: 'rollL', KeyE: 'rollR', KeyF: 'throw', KeyX: 'throw',
+ };
+ 
+ export class Input {
+@@ -11,9 +11,10 @@ export class Input {
+     this.autoGas = false;
+     this.resetQueued = false;
+     this.dashQueued = 0; // -1 or 1: a barrel roll was asked for
++    this.throwQueued = false;
+     this.enabled = false;
+     this.onMenuKey = null; // called with 'pause' or 'confirm'
+-    this.out = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0 };
++    this.out = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0, throw: false };
+     addEventListener('keydown', (e) => this.key(e, true));
+     addEventListener('keyup', (e) => this.key(e, false));
+     addEventListener('blur', () => this.clear());
+@@ -27,9 +28,10 @@ export class Input {
+     if (this.enabled) e.preventDefault();
+     if (a === 'reset') { if (down && !e.repeat) this.resetQueued = true; return; }
+     if (a === 'rollL' || a === 'rollR') { if (down && !e.repeat && this.enabled) this.dashQueued = a === 'rollL' ? -1 : 1; return; }
++    if (a === 'throw') { if (down && !e.repeat && this.enabled) this.throwQueued = true; return; }
+     this.k[a] = down;
+   }
+-  clear() { for (const n in this.k) { this.k[n] = false; this.t[n] = false; } this.dashQueued = 0; }
++  clear() { for (const n in this.k) { this.k[n] = false; this.t[n] = false; } this.dashQueued = 0; this.throwQueued = false; }
+   // Makes an on-screen button hold a control while a finger is on it.
+   bind(el, name) {
+     const set = (v) => { this.t[name] = v; el.classList.toggle('on', v); };
+@@ -37,9 +39,9 @@ export class Input {
+     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => set(false));
+     el.addEventListener('contextmenu', (e) => e.preventDefault());
+   }
+-  // Makes an on-screen button fire a barrel roll once per tap.
++  // Makes an on-screen button fire once per tap: a barrel roll (dir -1 or 1), or an asteroid (dir 0).
+   bindTap(el, dir) {
+-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.enabled) this.dashQueued = dir; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 180); });
++    el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.enabled) { if (dir) this.dashQueued = dir; else this.throwQueued = true; } el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 180); });
+     el.addEventListener('contextmenu', (e) => e.preventDefault());
+   }
+   read() {
+@@ -53,6 +55,7 @@ export class Input {
+     this.resetQueued = false;
+     o.dash = this.dashQueued;
+     this.dashQueued = 0;
++    o.throw = this.throwQueued; this.throwQueued = false;
+     return o;
+   }
+ }
 diff --git a/zero-gravity-racing/www/src/core/save.js b/zero-gravity-racing/www/src/core/save.js
-index 51f8468..3b6976f 100644
+index 51f8468..d77fe20 100644
 --- a/zero-gravity-racing/www/src/core/save.js
 +++ b/zero-gravity-racing/www/src/core/save.js
-@@ -9,6 +9,11 @@ export function defaults() {
+@@ -3,12 +3,19 @@ const KEY = 'pedro.zero-gravity-racing.v1';
+ 
+ export function defaults() {
+   return {
+-    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3 },
++    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
+     look: { design: 0, paint: 0, engine: 0 },
+     // boards: this device's 5 best times per board (keys from boardKey() in board.js).
      // lap: best lap per track. splits: checkpoint times of that best lap, per track.
      records: { boards: {}, lap: {}, splits: {} },
++    // coins: 100 for every win. up: upgrade levels bought per ship, in the order of SHIPS and PARTS in sim.js.
++    garage: { coins: 0, up: [] },
      stats: { races: 0, wins: 0, podiums: 0 },
 +    // The Levels game was taken out in version 0.12.0. Its progress is kept here in case it comes back.
 +    // open = the level to beat now, tries = losses in a row on it, best = best time per level won.
@@ -828,7 +935,7 @@ index 51f8468..3b6976f 100644
    };
  }
  
-@@ -29,6 +34,13 @@ export function load() {
+@@ -29,6 +36,18 @@ export function load() {
        for (const lv in r.race) if (typeof r.race[lv] === 'number') r.boards[`highway_race_${lv}_3`] = [{ t: r.race[lv], at: '' }];
        delete r.race;
      }
@@ -837,6 +944,11 @@ index 51f8468..3b6976f 100644
 +    if (!lv.best || typeof lv.best !== 'object') lv.best = {};
 +    // The level tracks changed in versions 0.10.0 and 0.11.0: keep the levels won, start their times fresh.
 +    if (!s.levels || s.levels.rev !== 3) { lv.best = {}; lv.rev = 3; }
++    const ga = d.garage;
++    ga.coins = ga.coins > 0 ? Math.floor(ga.coins) || 0 : 0;
++    ga.up = (Array.isArray(ga.up) ? ga.up : []).slice(0, 12).map((u) => (Array.isArray(u) ? u.slice(0, 5).map((v) => (v > 0 && v <= 3 ? v | 0 : 0)) : []));
++    // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
++    if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
 +    if (!Array.isArray(d.custom)) d.custom = [];
 +    d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
      if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }
@@ -875,10 +987,10 @@ index 6db7dbf..ac49f77 100644
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/game/sim.js b/zero-gravity-racing/www/src/game/sim.js
-index ef394ac..aa51af1 100644
+index ef394ac..916f5ce 100644
 --- a/zero-gravity-racing/www/src/game/sim.js
 +++ b/zero-gravity-racing/www/src/game/sim.js
-@@ -9,10 +9,28 @@ export const TUNE = {
+@@ -9,10 +9,38 @@ export const TUNE = {
    rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
    shipHalf: 1.7,
    // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
@@ -900,15 +1012,25 @@ index ef394ac..aa51af1 100644
 +  { speed: 1.035, accel: 0.78, turn: 0.74, grip: 0.54, boost: 1.12, drain: 1.25, hit: 1.5 },
 +  { speed: 0.99, accel: 1.4, turn: 1.3, grip: 1.05, boost: 1.02, drain: 0.65, hit: 1.6 },
 +];
++// Upgrades bought with coins: 5 parts per ship, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
++export const PARTS = ['Speed', 'Pickup', 'Turning', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
++export const upCost = (level) => (level + 1) * 100;
++export function kitOf(i, up) {
++  const k = SHIPS[(i || 0) % SHIPS.length], u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
++  return { speed: k.speed * (1 + 0.012 * u[0]), accel: k.accel * (1 + 0.1 * u[1]), turn: k.turn * (1 + 0.05 * u[2]), grip: k.grip * (1 + 0.08 * u[2]),
++    boost: k.boost * (1 + 0.03 * u[3]), drain: k.drain * (1 - 0.07 * u[3]), hit: k.hit * (1 - 0.14 * u[4]) };
++}
++// Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
++export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
 +// The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
-+export const shipBars = (i) => {
-+  const k = SHIPS[i % SHIPS.length], bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
-+  return [['Speed', bar(6 + (k.speed - 1) * 95)], ['Pickup', bar(6 + (k.accel - 1) * 16)], ['Turning', bar(6 + ((k.turn + k.grip) / 2 - 1) * 10)], ['Turbo', bar(6 + (k.boost - 1) * 25 + (1 / k.drain - 1) * 6)], ['Armor', bar(6 + (1 - k.hit) * 7)]];
++export const shipBars = (i, up) => {
++  const k = kitOf(i, up), bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
++  return [['Speed', bar(5 + (k.speed - 1) * 60)], ['Pickup', bar(5 + (k.accel - 1) * 6)], ['Turning', bar(5 + ((k.turn + k.grip) / 2 - 1) * 7)], ['Turbo', bar(5 + (k.boost - 1) * 15 + (1 / k.drain - 1) * 4)], ['Armor', bar(5 + (1 - k.hit) * 5)]];
 +};
  const H = 1 / 120; // physics step
  
  export const DIFFICULTY = {
-@@ -32,10 +50,12 @@ function makeRacer(id, isPlayer) {
+@@ -32,10 +60,13 @@ function makeRacer(id, isPlayer) {
      s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
      energy: 55, boosting: false, drifting: false, inRecharge: false,
      padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
@@ -918,21 +1040,45 @@ index ef394ac..aa51af1 100644
      vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
      lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
 -    auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
++    ammo: THROW.start, ammoT: 0, spinT: 0,
 +    kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
      finished: false, finishTime: 0, place: 1,
      ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
    };
-@@ -78,6 +98,8 @@ export class Sim {
+@@ -47,6 +78,8 @@ export class Sim {
+     this.racers = [];
+     this.events = [];
+     this.blocks = [];
++    this.shots = []; // asteroids in flight
++    this.others = []; // friend races: the other players' ships, which are not simulated here
+     this.tick = 0;
+     this.player = null;
+     this.reset({ mode: 'race', difficulty: 'normal', laps: 3 });
+@@ -56,8 +89,8 @@ export class Sim {
+     const td = this.td;
+     this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
+     this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
+-    this.pendReset = false; this.pendDash = 0;
+-    this.events.length = 0;
++    this.pendReset = false; this.pendDash = 0; this.pendThrow = false;
++    this.events.length = 0; this.shots.length = 0; this.others = [];
+     const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
+     this.band = D.band;
+     const rnd = rng(o.seed || 20261205);
+@@ -78,6 +111,8 @@ export class Sim {
      ais.sort((a, b) => b.vmax0 - a.vmax0);
      const p = makeRacer(0, true);
      p.auto = !!o.autopilot;
-+    p.kit = SHIPS[(o.ship || 0) % SHIPS.length];
++    p.kit = kitOf(o.ship, o.up);
 +    p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
      const slot = count === 1 ? 0 : D.grid;
      const order = ais.slice();
      order.splice(Math.min(slot, order.length), 0, p);
-@@ -99,8 +121,13 @@ export class Sim {
+@@ -97,10 +132,16 @@ export class Sim {
+     // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
+     if (input.reset) this.pendReset = true;
      if (input.dash) this.pendDash = input.dash;
++    if (input.throw) this.pendThrow = true;
      this.acc += dt;
      let nsub = 0;
 -    while (this.acc >= H && nsub < 14) { this.sub(H, input); this.acc -= H; nsub++; }
@@ -946,7 +1092,73 @@ index ef394ac..aa51af1 100644
      this.standings();
    }
  
-@@ -133,7 +160,7 @@ export class Sim {
+@@ -118,7 +159,8 @@ export class Sim {
+           r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
+           this.emit('dash', r, r.dashDir);
+         }
+-        this.pendReset = false; this.pendDash = 0;
++        if (this.pendThrow && this.running && this.mode !== 'trial') this.throwFrom(r);
++        this.pendReset = false; this.pendDash = 0; this.pendThrow = false;
+       } else {
+         // Opponents speed up a little when far behind the player and ease off when far ahead.
+         const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
+@@ -129,11 +171,62 @@ export class Sim {
+       this.move(r, c, h);
+     }
+     this.collide();
+-    if (this.running) this.progress();
++    if (this.running) { this.progress(); this.fly2(h); }
++  }
++
++  // The nearest ship ahead that an asteroid thrown by r could reach.
++  targetFor(r) {
++    let best = null, near = THROW.reach;
++    for (const list of [this.racers, this.others]) for (const o of list) {
++      if (o === r || o.finished || o.present === false) continue;
++      const a = this.td.delta(o.s, r.s);
++      if (a > 4 && a < near) { near = a; best = o; }
++    }
++    return best;
++  }
++  throwFrom(r) {
++    if (r.finished || r.fall > 0) return;
++    if (r.ammo < 1) { this.emit('noammo', r); return; }
++    r.ammo--;
++    const shot = this.addShot(r, r.dist + 4, r.d, r.v + THROW.speed, this.targetFor(r));
++    this.emit('throw', r, shot);
++  }
++  addShot(owner, dist, d, v, target) {
++    const shot = { owner, target, dist, s: this.td.wrap(dist), d, v, h: owner.h || 0, t: 0 };
++    this.shots.push(shot); return shot;
++  }
++  // Asteroids in flight: along the road, pulled a little towards their target, so a barrel roll still dodges them.
++  fly2(h) {
++    const p = this.player, td = this.td;
++    if (p.ammo < THROW.max && !p.finished && (p.ammoT += h) >= THROW.refill) { p.ammoT = 0; p.ammo++; this.emit('ammo', p); }
++    for (const r of this.racers) r.spinT = Math.max(0, r.spinT - h);
++    for (let i = this.shots.length - 1; i >= 0; i--) {
++      const q = this.shots[i], g = q.target;
++      q.t += h; q.dist += q.v * h; q.s = td.wrap(q.s + q.v * h);
++      let hit = null;
++      if (g) {
++        const a = td.delta(g.s, q.s);
++        if (a > 0) { q.d += clamp((g.d - q.d) * 4, -THROW.aim, THROW.aim) * h; q.h += ((g.h || 0) - q.h) * Math.min(1, h * 5); }
++      }
++      const lim = td.hwAt(q.s) - 1; q.d = clamp(q.d, -lim, lim);
++      for (const list of [this.racers, this.others]) for (const r of list) {
++        if (hit || r === q.owner || r.finished || r.fall > 0 || r.present === false) continue;
++        const a = td.delta(q.s, r.s);
++        if (a > -2.6 && a < 2.6 + q.v * h && Math.abs(q.d - r.d) < 2.9 && Math.abs(q.h - (r.h || 0)) < 4) hit = r;
++      }
++      if (hit) {
++        // A friend's ship decides on its own screen whether it was hit; here the asteroid only bursts.
++        if (this.racers.includes(hit)) {
++          hit.v *= 1 - Math.min(0.75, 0.55 * hit.kit.hit); hit.hitT = 0.6; hit.spinT = 0.9; hit.boosting = false; hit.padT = 0;
++        }
++        this.emit('smash', hit, q);
++      }
++      if (hit || q.t > THROW.life) this.shots.splice(i, 1);
++    }
    }
  
    move(r, c, h) {
@@ -955,7 +1167,7 @@ index ef394ac..aa51af1 100644
      const k = td.kappaAt(r.s), hw = td.hwAt(r.s), slope = td.slopeAt(r.s);
      const prevS = r.s;
      r.padT = Math.max(0, r.padT - h); r.hitT = Math.max(0, r.hitT - h);
-@@ -142,20 +169,23 @@ export class Sim {
+@@ -142,20 +235,23 @@ export class Sim {
      // Boost energy
      const want = c.boost && r.energy > 0.5 && r.v > 12;
      r.boosting = want && (r.boosting || r.energy >= 6);
@@ -984,7 +1196,7 @@ index ef394ac..aa51af1 100644
      r.v = Math.max(0, r.v + a * h);
  
      // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
-@@ -163,21 +193,23 @@ export class Sim {
+@@ -163,21 +259,23 @@ export class Sim {
      const stick = clamp(c.steer, -1, 1);
      // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
      const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
@@ -1011,7 +1223,7 @@ index ef394ac..aa51af1 100644
        r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
      } else {
        let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
-@@ -185,8 +217,14 @@ export class Sim {
+@@ -185,8 +283,14 @@ export class Sim {
        r.phi += (r.steer * wmax * low - bend) * h;
      }
      // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
@@ -1028,7 +1240,7 @@ index ef394ac..aa51af1 100644
      r.vphi += (turn - bend) * h;
      r.slip = r.phi - r.vphi;
      const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
-@@ -215,32 +253,41 @@ export class Sim {
+@@ -215,32 +319,41 @@ export class Sim {
      r.d += r.v * Math.sin(r.vphi) * h;
      const adv = sdot * h;
      r.s = td.wrap(r.s + adv); r.dist += adv;
@@ -1077,7 +1289,7 @@ index ef394ac..aa51af1 100644
      const iw = td.islandAt(r.s);
      if (iw > 0) {
        const il = iw + T.shipHalf;
-@@ -257,12 +304,43 @@ export class Sim {
+@@ -257,12 +370,43 @@ export class Sim {
      }
    }
  
@@ -1122,7 +1334,7 @@ index ef394ac..aa51af1 100644
        r.vphi = -r.vphi * 0.2;
        r.phi = r.phi * 0.55 - dir * 0.02;
        if (imp > 5) this.emit('wall', r, imp);
-@@ -281,9 +359,9 @@ export class Sim {
+@@ -281,9 +425,9 @@ export class Sim {
      if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
      if (r.hitT <= 0) {
        const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
@@ -1134,7 +1346,7 @@ index ef394ac..aa51af1 100644
        this.emit('crash', r, head);
      }
      // Slide sideways around it; hold position until clear.
-@@ -305,6 +383,7 @@ export class Sim {
+@@ -305,6 +449,7 @@ export class Sim {
          if (dsr > 5.2 || dsr < -5.2) continue;
          const dd = b.d - a.d;
          if (dd > 3.5 || dd < -3.5) continue;
@@ -1142,7 +1354,7 @@ index ef394ac..aa51af1 100644
          const nx = dsr / 5.2, ny = dd / 3.5;
          if (nx * nx + ny * ny >= 1) continue;
          if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
-@@ -380,6 +459,10 @@ export class Sim {
+@@ -380,6 +525,10 @@ export class Sim {
  
    resetRacer(r) {
      if (r.resetCool > 0) return;
@@ -1153,7 +1365,7 @@ index ef394ac..aa51af1 100644
      const iw = this.td.islandAt(r.s);
      r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
      r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
-@@ -452,6 +535,8 @@ export class Sim {
+@@ -452,6 +601,8 @@ export class Sim {
      }
      c.gas = r.v < vAllow;
      c.brake = r.v > vAllow + 5;
@@ -1163,10 +1375,10 @@ index ef394ac..aa51af1 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..b8c5220 100644
+index 8faba4c..fc60244 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
-@@ -6,33 +6,63 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
+@@ -6,33 +6,66 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
  import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
  import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
  import { buildTrackData, TRACKS } from './track/data.js';
@@ -1174,12 +1386,14 @@ index 8faba4c..b8c5220 100644
 +import { makeTrackDef, packDesign, unpackDesign } from './track/builder.js';
 +import { Builder } from './ui/builder.js';
  import { buildTrackMesh } from './track/mesh.js';
++import { rockGeometry } from './world/rocks.js';
  import { buildSpace, SUN_DIR } from './world/space.js';
 +import { Garage } from './ships/garage.js';
  import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 -import { Trails, Particles, Streaks } from './fx/fx.js';
+-import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
 +import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
- import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
++import { Sim, TUNE, DIFFICULTY, DIFF_ORDER, PARTS, MAX_UP, WIN_COINS, upCost } from './game/sim.js';
  import { GameAudio } from './core/audio.js';
  import { Input } from './core/input.js';
  import { load, store, addTime } from './core/save.js';
@@ -1193,14 +1407,16 @@ index 8faba4c..b8c5220 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.15.0';
++const VERSION = '0.16.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
 -  high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
-+  low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
-+  medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
-+  high: { pr: 2, post: true, blur: true, taps: 12, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
++  // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
++  // metres away a rival is drawn as one simple piece.
++  low: { pr: 1, px: 1.3e6, farShip: 35, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
++  medium: { pr: 1.5, px: 2.3e6, farShip: 45, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
++  high: { pr: 2, px: 5e6, farShip: 90, post: true, blur: true, taps: 12, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
  };
 +// Edge smoothing (FXAA) for when the graphics chip cannot smooth edges itself (most phones): removes the
 +// jagged stair-steps on the track edges and ship outlines for very little cost.
@@ -1237,27 +1453,33 @@ index 8faba4c..b8c5220 100644
        gl_FragColor = c / tot; }`,
  };
  
-@@ -42,7 +72,8 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
+@@ -42,7 +75,8 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less shake and no speed blur for players who ask for it
  const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
  // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
 -const perf = { t: 0, frames: 0, scale: touchDevice ? 0.85 : 1, min: 0.55, lock: false, lastFps: 0, good: 0 };
-+const perf = { t: 0, frames: 0, scale: 1, min: 0.6, lock: false, lastFps: 0, good: 0 };
++const perf = { t: 0, frames: 0, scale: 1, lock: false, lastFps: 0, good: 0, skip: 0, from: null, bad: 9 };
 +let builder;
  let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, tutorial, quality, Q, sun, hemi;
  const board = new Board();
  const friends = new Friends();
-@@ -51,7 +82,7 @@ const remotes = new Map();
+@@ -50,8 +84,8 @@ const friends = new Friends();
+ const remotes = new Map();
  let names = {};
  const audio = new GameAudio(), input = new Input();
- const ships = [];
+-const ships = [];
 -let trails, particles, streaks, engineLight;
++const ships = [], shotMeshes = [];
 +let tags, trails, particles, streaks, engineLight;
  
  // Scratch vectors
  const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3(), N = new THREE.Vector3();
-@@ -72,7 +103,14 @@ async function boot() {
-   if (!QUALITY[save.settings.quality]) save.settings.quality = touch ? 'medium' : 'high';
+@@ -69,17 +103,25 @@ function fail(text) {
+ async function boot() {
+   save = load();
+   const touch = touchDevice;
+-  if (!QUALITY[save.settings.quality]) save.settings.quality = touch ? 'medium' : 'high';
++  if (!QUALITY[save.settings.quality]) save.settings.quality = 'medium';
    if (save.settings.autoGas == null) save.settings.autoGas = touch;
    if (QUALITY[params.get('q')]) save.settings.quality = params.get('q');
 -  if (!TRACKS.some((t) => t.id === save.settings.track)) save.settings.track = 'highway';
@@ -1272,13 +1494,25 @@ index 8faba4c..b8c5220 100644
    if (!DIFFICULTY[save.settings.difficulty]) save.settings.difficulty = 'normal';
    if (!LAP_CHOICES.includes(save.settings.laps)) save.settings.laps = 3;
    quality = save.settings.quality; Q = QUALITY[quality];
-@@ -104,19 +142,21 @@ async function boot() {
++  perf.scale = clamp(+save.settings.scale || 1, 0.6, 1); if (params.has('q')) perf.scale = 1;
+   try { await Promise.race([document.fonts.load('800 40px Oxanium'), new Promise((r) => setTimeout(r, 1200))]); } catch (e) { /* fall back to system font */ }
+ 
+   try {
+-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
++    renderer = new THREE.WebGLRenderer({ canvas, antialias: !Q.post, powerPreference: 'high-performance' });
+   } catch (e) { fail('This device cannot show 3D graphics, so the game cannot run here.'); return; }
+   const canFloat = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+   if (!canFloat && Q.post) { quality = save.settings.quality = 'low'; Q = QUALITY.low; }
+@@ -104,19 +146,25 @@ async function boot() {
      ship.pw = 0.2; ship.bs = 0; ship.lean = 0; ship.fresh = true;
      ships.push(ship); scene.add(ship.group);
    }
 +  tags = new Tags(scene, 10);
    trails = new Trails(10); particles = new Particles(700); streaks = new Streaks(150);
    scene.add(trails.mesh, particles.points, streaks.lines);
++  // Asteroids that ships throw: a few shapes that are used again and again.
++  const shotGeo = rockGeometry(4, 404), shotMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color().setRGB(0.9, 0.26, 0.03) });
++  for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(shotGeo, shotMat); m.scale.setScalar(1.6); m.visible = false; shotMeshes.push(m); scene.add(m); }
  
    hud = new Hud({
      click: () => { audio.unlock(); audio.sfx('click'); },
@@ -1288,6 +1522,7 @@ index 8faba4c..b8c5220 100644
 +    friendsCreate, friendsJoin, friendsLeave, friendsStart, buildOpen,
      setSetting, setLook, sheetChanged,
      shareGame, shareResult: (o) => shareResult(o, td.name, shipPhoto),
++    buyPart,
    }, input, td, board, save);
 +  builder = new Builder({ click: () => { audio.unlock(); audio.sfx('click'); }, save: saveDesign, race: raceDesign, remove: removeDesign, refit: () => hud.refit() });
    tutorial = initTutorial({ G, save, input, hud, startRace, click: () => audio.sfx('click'), sim: () => sim, td: () => td, camera: () => camera });
@@ -1297,20 +1532,49 @@ index 8faba4c..b8c5220 100644
      if (k === 'confirm' && G.state === 'menu' && !hud.sheet) { audio.unlock(); startRace('race'); }
    };
    // Android Back (called by the app): closes the open panel, pauses or goes on. False on the plain menu: the app goes to the background.
-@@ -153,7 +193,7 @@ async function boot() {
+@@ -143,7 +191,7 @@ async function boot() {
+   addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
+ 
+   update(0);
+-  try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
++  warm();
+   render();
+   window.__zgBooted = true;
+   board.start();
+@@ -153,7 +201,7 @@ async function boot() {
    hud.loaded();
    last = performance.now();
    requestAnimationFrame(frame);
 -  window.__zg = { G, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
-+  window.__zg = { G, get builder() { return builder; }, buildOpen, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, get hud() { return hud; }, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
++  window.__zg = { G, setSetting, buyPart, get builder() { return builder; }, buildOpen, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, get hud() { return hud; }, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
      stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
  }
  
-@@ -168,13 +208,14 @@ function setSetting(key, val) {
+@@ -164,17 +212,32 @@ function applySettings() {
+   input.autoGas = !!s.autoGas;
+   hud.sync(save);
+ }
+-function setSetting(key, val) {
++// Buys the next level of a part for the ship that is picked now.
++function buyPart(i) {
++  const ga = save.garage, n = save.look.design, up = ga.up[n] || (ga.up[n] = []), level = up[i] | 0;
++  if (level >= MAX_UP) { hud.toast(PARTS[i] + ' is already at the top.'); return; }
++  const cost = upCost(level);
++  if (ga.coins < cost) { hud.toast(`This costs ${cost} coins and you have ${ga.coins}. Win a race to get ${WIN_COINS}.`); audio.sfx('empty'); return; }
++  ga.coins -= cost;
++  for (let k = 0; k < PARTS.length; k++) up[k] = up[k] | 0;
++  up[i] = level + 1;
++  for (let k = 0; k < ga.up.length; k++) if (!ga.up[k]) ga.up[k] = [];
++  store(save); hud.sync(save); audio.sfx('coin');
++}
++// The ship this player races with: its design and its upgrades.
++const mine = () => ({ ship: save.look.design, up: save.garage.up[save.look.design] });
++function setSetting(key, val, auto) {
    save.settings[key] = val;
    if (key === 'quality' && val !== quality) {
-     quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; buildComposer(); resize();
+-    quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; buildComposer(); resize();
 -    if (G.state === 'menu' || G.state === 'paused') switchTrack(td.id, true); // asteroid counts and detail depend on it
++    quality = val; Q = QUALITY[val]; if (!auto) { perf.scale = 1; perf.lock = false; perf.from = null; perf.bad = 9; save.settings.scale = 1; } buildComposer(); resize(); warm();
 +    // Asteroid counts and detail depend on it, so the track is built again: now on the menu, or after the race that is on.
 +    if (G.state === 'menu') switchTrack(td.id, true); else G.stale = true;
    }
@@ -1320,20 +1584,20 @@ index 8faba4c..b8c5220 100644
 +  if ((key === 'track' || key === 'laps') && friends.host) { friends.send({ cfg: cfg() }); drawFriends(); }
    if (G.state === 'menu') {
 -    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps }); freshShips(); }
-+    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps, ship: save.look.design }); freshShips(); }
++    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps, ...mine() }); freshShips(); }
      hud.showMenu(save);
    }
  }
-@@ -198,7 +239,7 @@ function loadTrack(id, force) {
+@@ -198,7 +261,7 @@ function loadTrack(id, force) {
    if (space) { scene.remove(space.group); disposeTree(space.group); space.dispose(); }
    td = buildTrackData(id);
    sim = new Sim(td);
 -  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
-+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ship: save.look.design });
++  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ...mine() });
    const th = td.def.theme;
    space = buildSpace(renderer, td, Q, th);
    scene.add(space.group);
-@@ -206,9 +247,10 @@ function loadTrack(id, force) {
+@@ -206,9 +269,10 @@ function loadTrack(id, force) {
    scene.environment = space.env;
    scene.environmentIntensity = 0.95;
    scene.fog.color.set(th.fog); scene.fog.density = th.fogDensity;
@@ -1345,7 +1609,7 @@ index 8faba4c..b8c5220 100644
    scene.add(trackMesh.group);
    if (hud) hud.setTrack(td);
    if (ships.length) freshShips();
-@@ -218,7 +260,7 @@ let switchT = 0;
+@@ -218,27 +282,47 @@ let switchT = 0;
  function switchTrack(id, force) {
    clearTimeout(switchT);
    if (!force && td && td.id === id) return;
@@ -1354,7 +1618,12 @@ index 8faba4c..b8c5220 100644
    hud.loading('Building ' + name);
    switchT = setTimeout(() => {
      try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
-@@ -230,12 +272,14 @@ function switchTrack(id, force) {
+     if (G.state === 'menu') setCam('orbit');
+-    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
++    warm();
+     hud.loaded();
+   }, 380);
+ }
  function setLook(key, idx) {
    save.look[key] = idx;
    ships[0].setLook(save.look);
@@ -1369,17 +1638,41 @@ index 8faba4c..b8c5220 100644
 +  if (name === 'ship') { if (!garage) garage = new Garage(save.look, document.getElementById('shipStage')); garage.open(save.look); }
  }
  
- function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
-@@ -257,7 +301,7 @@ function buildComposer() {
+-function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
++function pixelRatio() {
++  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
++  return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr, Math.sqrt(Q.px / Math.max(1, w * h))) * perf.scale);
++}
++// Draws everything once behind the loading screen, seen or not, through the same steps as a race. The graphics chip then
++// has every shader and picture ready, and nothing has to be prepared (a freeze) while racing.
++function warm() {
++  const cull = [], hid = [];
++  scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; cull.push(o); } if (!o.visible) { o.visible = true; hid.push(o); } });
++  const blur = blurPass && blurPass.enabled;
++  try {
++    for (const t of tags.tex) renderer.initTexture(t);
++    if (blurPass) blurPass.enabled = true;
++    if (composer) composer.render(); else renderer.render(scene, camera);
++  } catch (e) { /* gets ready on first draw instead */ }
++  if (blurPass) blurPass.enabled = blur;
++  for (const o of cull) o.frustumCulled = true;
++  for (const o of hid) o.visible = false;
++}
+ 
+ function buildComposer() {
+   if (composer) { composer.dispose(); composer = null; }
+@@ -257,17 +341,24 @@ function buildComposer() {
    // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
    composer.setPixelRatio(1);
    composer.addPass(new RenderPass(scene, camera));
 -  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
+-  if (touchDevice) {
+-    // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
 +  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
-   if (touchDevice) {
-     // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
++  if (quality !== 'high') {
++    // The glow is worked out at half the usual size: it looks almost the same and costs a quarter.
      const setSize = bloom.setSize.bind(bloom);
-@@ -265,9 +309,16 @@ function buildComposer() {
+     bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2));
    }
    composer.addPass(bloom);
    blurPass = new ShaderPass(RadialBlur);
@@ -1396,7 +1689,7 @@ index 8faba4c..b8c5220 100644
  }
  
  let vw = 0, vh = 0;
-@@ -279,6 +330,7 @@ function resize() {
+@@ -279,6 +370,7 @@ function resize() {
    renderer.setSize(w, h, false);
    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
    if (composer) composer.setSize(size.x, size.y);
@@ -1404,7 +1697,7 @@ index 8faba4c..b8c5220 100644
    camera.aspect = w / h; camera.updateProjectionMatrix();
    if (hud) hud.fit();
  }
-@@ -288,12 +340,12 @@ function freshShips() {
+@@ -288,12 +380,15 @@ function freshShips() {
    if (!sim) return;
    for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
  }
@@ -1415,11 +1708,14 @@ index 8faba4c..b8c5220 100644
    G.onlinePaused = false;
    G.state = 'menu';
 -  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
-+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ship: save.look.design });
++  if (perf.restore) { const f = perf.restore; perf.restore = null; perf.scale = f.scale; if (f.quality !== quality) setSetting('quality', f.quality, true); else resize(); }
++  else if (perf.good > 25 && perf.scale < 1 && perf.scale + 0.1 < perf.bad) { perf.scale = Math.min(1, perf.scale + 0.1); resize(); }
++  if (save.settings.scale !== perf.scale) { save.settings.scale = perf.scale; store(save); }
++  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ...mine() });
    freshShips();
    hud.sheet = null; document.getElementById('sheet').hidden = true;
    hud.showMenu(save); hud.sync(save);
-@@ -301,16 +353,17 @@ function toMenu() {
+@@ -301,16 +396,17 @@ function toMenu() {
    audio.intense = false; audio.setPaused(false); audio.quiet();
    cam.orbit = 2.55;
    setCam('orbit');
@@ -1428,25 +1724,28 @@ index 8faba4c..b8c5220 100644
  function startRace(mode, go) {
    audio.unlock();
    const trackId = go ? go.track : save.settings.track;
-   if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
+-  if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
++  if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); warm(); hud.loaded(); }
    G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
 -  G.online = mode === 'online'; G.onlinePaused = false;
+-  G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
 +  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false; G.force = false;
-   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
++  G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false; G.paid = false; G.th = null; G.hb = null;
    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 -  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
-+  sim.reset({ mode, difficulty: G.level, laps: G.laps, ship: save.look.design, autopilot: params.has('autopilot') });
++  sim.reset({ mode, difficulty: G.level, laps: G.laps, ...mine(), autopilot: params.has('autopilot') });
    freshShips();
    hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
    hud.showHud(mode); hud.sync(save);
-@@ -318,24 +371,21 @@ function startRace(mode, go) {
+@@ -318,30 +414,27 @@ function startRace(mode, go) {
    else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
    input.enabled = true; input.clear();
    audio.intense = true; audio.setPaused(false);
 -  cam.d = sim.player.d; cam.ang = 0;
-+  cam.d = sim.player.d; cam.ang = 0; cam.fly = 0; cam.dive = 0; G.slow = 1; G.dived = false;
++  cam.d = sim.player.d; cam.ang = 0; cam.fly = 0; cam.dive = 0; G.dived = false;
    setCam('chase');
-   perf.t = 0; perf.frames = 0;
+-  perf.t = 0; perf.frames = 0;
++  perf.t = 0; perf.frames = 0; perf.skip = 1; perf.good = 0;
    tutorial.start(mode);
  }
  function pause() {
@@ -1467,19 +1766,53 @@ index 8faba4c..b8c5220 100644
    if (G.state !== 'paused') return;
    G.state = G.prev;
    hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true;
-@@ -376,7 +426,7 @@ function showResults() {
-   if (G.online) { hud.results(onlineResults()); return; }
+   input.enabled = true;
+   audio.setPaused(false);
+-  last = performance.now();
++  last = performance.now(); perf.t = 0; perf.frames = 0; perf.skip = 1;
+ }
+ function setCam(mode) {
+   cam.mode = mode;
+@@ -349,13 +442,19 @@ function setCam(mode) {
+   cam.blend = 0;
+ }
+ 
++// Coins for a win. Test runs with the autopilot get none.
++function pay() {
++  if (G.paid || params.has('autopilot')) return;
++  G.paid = true; save.garage.coins += WIN_COINS; store(save);
++}
+ function finishRace() {
+   const p = sim.player;
+   G.state = 'finished'; G.finT = 0; G.fireT = 0;
+   input.enabled = false; input.clear();
+   setCam('orbit'); cam.orbit = 2.2;
+   audio.sfx('finish');
+-  hud.message(G.mode === 'trial' ? 'FINISH' : p.place === 1 ? 'YOU WIN' : 'FINISH', '', 2200);
++  if (G.mode === 'race' && p.place === 1) pay();
++  hud.message(G.mode === 'trial' ? 'FINISH' : p.place === 1 ? `YOU WIN${G.paid ? `<small>+${WIN_COINS} COINS</small>` : ''}` : 'FINISH', '', 2200);
+   // Records
+   if (G.online) {
+     // Friend races go on the best-lap board only: race times there are for races against the AI.
+@@ -373,10 +472,11 @@ function finishRace() {
+   if (!params.has('autopilot')) board.submit({ [G.key]: p.finishTime, ...(isFinite(p.bestLap) ? { [boardKey(td.id, 'lap')]: p.bestLap } : {}) });
+ }
+ function showResults() {
+-  if (G.online) { hud.results(onlineResults()); return; }
++  if (G.online) { if (G.go.order.length > 1 && onlinePlace().place === 1) { pay(); if (G.paid) audio.sfx('coin'); } hud.results(onlineResults()); return; }
    const p = sim.player, order = sim.standings();
++  if (G.paid) audio.sfx('coin');
    hud.results({
 -    mode: G.mode, laps: G.laps, levelLabel: DIFFICULTY[G.level].label, rank: () => (board.shared ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
-+    mode: G.mode, laps: G.laps, levelLabel: DIFFICULTY[G.level].label, rank: () => (board.shared && G.key ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
++    coins: G.paid ? WIN_COINS : 0, mode: G.mode, laps: G.laps, levelLabel: DIFFICULTY[G.level].label, rank: () => (board.shared && G.key ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
      newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
      table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
    });
-@@ -388,26 +438,30 @@ function handleEvents() {
+@@ -388,26 +488,37 @@ function handleEvents() {
    for (let i = 0; i < ev.length; i++) {
      const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
      if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
++    if (e.type === 'smash') { smash(r, e.v, p); continue; }
 +    if (e.type === 'land' || e.type === 'jump') landFx(r, e.type === 'land');
      if (!mine) { if (e.type === 'finish' && r === p) finishRace(); continue; }
      switch (e.type) {
@@ -1490,6 +1823,12 @@ index 8faba4c..b8c5220 100644
        case 'zap': audio.sfx('zap'); cam.shake = 0.6; hud.flash(); hud.message('ENERGY BARRIER', 'bad', 900); break;
        case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
        case 'reset': audio.sfx('reset'); break;
++      case 'throw':
++        audio.sfx('throw'); cam.shake = Math.max(cam.shake, 0.2);
++        if (G.online) G.th = [(G.th ? G.th[0] : 0) + 1, Math.round(e.v.dist), Math.round(e.v.d * 10) / 10, Math.round(e.v.v), (e.v.target && e.v.target.peer) || ''];
++        break;
++      case 'noammo': audio.sfx('empty'); hud.message('NO ASTEROIDS<small>A NEW ONE COMES EVERY 10 SECONDS</small>', 'warn', 1000); break;
++      case 'ammo': audio.sfx('click'); break;
        case 'dash': audio.sfx('roll'); break;
 +      case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
 +      case 'land': audio.sfx('land'); cam.shake = 0.4; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
@@ -1511,7 +1850,36 @@ index 8faba4c..b8c5220 100644
          if (!p.finished) {
            const lapNo = p.lapDone + 1;
            hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
-@@ -423,7 +477,14 @@ function handleEvents() {
+@@ -418,12 +529,43 @@ function handleEvents() {
+   }
+   ev.length = 0;
+ }
++// An asteroid hit a ship: r is the ship, q the asteroid.
++function smash(r, q, p) {
++  sparkAt(r, 'crash'); sparkAt(r, 'crash');
++  const gap = Math.abs(td.delta(r.s, p.s)), name = r.peer ? names[r.peer] || 'Player' : r.name;
++  if (r === p) {
++    audio.sfx('smash'); cam.shake = 0.8; hud.flash(); hud.message('ASTEROID HIT', 'bad', 1100);
++    if (q.owner.peer) G.hb = [(G.hb ? G.hb[0] : 0) + 1, q.owner.peer];
++  } else {
++    if (gap < 260) audio.sfx('smash', 1 - gap / 320);
++    if (q.owner === p && !r.peer) hitMsg(name); // a friend's ship tells us itself (see updateRemotes)
++  }
++}
++function hitMsg(name) { hud.message(`DIRECT HIT<small>${String(name).slice(0, 18).replace(/[<>&"]/g, '')}</small>`, '', 1200); }
++function drawShots(dt) {
++  shotMeshes.forEach((m, i) => {
++    const q = sim.shots[i];
++    m.visible = !!q;
++    if (!q) return;
++    td.frame(q.s, P, T, R, N);
++    m.position.copy(P).addScaledVector(R, q.d).addScaledVector(N, 1.3 + q.h);
++    m.rotation.set(G.time * 7 + i, G.time * 5, 0);
++    if (dt > 0) particles.spawn(m.position, tmp.copy(T).multiplyScalar(q.v * 0.75), 5, 2, [3, 1.2, 0.2], 0.4, 0.35);
++  });
++}
+ // Vapour off the wingtips in a hard turn, and sparks under the ship in a drift.
+ // The sparks go white, then blue, then orange as the drift boost charges up.
  function steerFx(p) {
    const ship = ships[0];
    tmp.copy(shipFwd).multiplyScalar(p.v * 0.86);
@@ -1527,7 +1895,7 @@ index 8faba4c..b8c5220 100644
      const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
      for (const side of [-1, 1]) {
        pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
-@@ -440,6 +501,18 @@ function steerFx(p) {
+@@ -440,6 +582,18 @@ function steerFx(p) {
      particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
    }
  }
@@ -1546,7 +1914,7 @@ index 8faba4c..b8c5220 100644
  const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
  function sparkAt(r, type) {
    td.frame(r.s, P, T, R, N);
-@@ -450,13 +523,23 @@ function sparkAt(r, type) {
+@@ -450,13 +604,23 @@ function sparkAt(r, type) {
  }
  
  // ---------- per-frame update ----------
@@ -1573,7 +1941,7 @@ index 8faba4c..b8c5220 100644
    const c = Math.cos(yawShown), s = Math.sin(yawShown);
    fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
    right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
-@@ -470,35 +553,59 @@ function placeShip(i, r, dt, gasOn) {
+@@ -470,35 +634,60 @@ function placeShip(i, r, dt, gasOn) {
    // Barrel roll: one full spin and a small hop while the ship slides sideways.
    let spin = 0, hop = 0;
    if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
@@ -1586,12 +1954,13 @@ index 8faba4c..b8c5220 100644
 +    else { pitch = 0.34 * (1 - 2 * u); if (r.trick) spin += r.trick * Math.PI * 4 * e; else pitch += Math.PI * 2 * e; }
 +  } else if (r.landT > 0) { const u = r.landT / 0.5; hop -= 0.5 * Math.sin(u * Math.PI) * u; pitch = -0.08 * u; }
 +  else if (r.rh > 0.05) pitch = 0.13; // driving up the ramp
++  const whirl = r.spinT > 0 ? (() => { const u = 1 - r.spinT / 0.9; return Math.PI * 4 * u * (2 - u); })() : 0; // hit by an asteroid
 +  ship.pitch = r.air ? pitch : damp(ship.pitch > 3 ? ship.pitch - Math.PI * 2 : ship.pitch || 0, pitch, 12, dt);
    ship.body.position.y = hop;
 -  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0), 0, -ship.lean - spin);
 -  ship.setFx(ship.pw, ship.bs, G.time + i, hover);
 -  nozL.copy(pos).addScaledVector(right, -ship.nx).addScaledVector(back, 2.2);
-+  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0) + ship.pitch, 0, -ship.lean - spin);
++  ship.body.rotation.set(0.03 * ship.bs + (r.hitT > 0.3 ? 0.08 : 0) + ship.pitch, whirl, -ship.lean - spin);
 +  // The shadow stays on the road below and fades with height; over a gap there is no road to fall on.
 +  const lift = td.liftAt(r.rs);
 +  ship.setFx(ship.pw, Math.max(ship.bs, r.air && !(r.fall > 0) ? 0.55 : 0), G.time + i, hover + r.rh - lift, !td.gapAt(r.rs) && r.rh - lift < 14);
@@ -1648,7 +2017,7 @@ index 8faba4c..b8c5220 100644
      pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
      look.copy(shipPos).addScaledVector(N, 0.5);
      fov = portrait ? 62 : 46;
-@@ -511,15 +618,14 @@ function updateCamera(dt) {
+@@ -511,15 +700,14 @@ function updateCamera(dt) {
      // Slide the view sideways so the ship sits clear of the menu.
      camera.updateMatrixWorld();
      tmp.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -1666,10 +2035,11 @@ index 8faba4c..b8c5220 100644
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
      const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
-@@ -533,12 +639,33 @@ function updateCamera(dt) {
+@@ -533,12 +721,33 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
+-let boostWas = false, mapTick = 0;
 +// Small place numbers floating over the ships near the player.
 +function updateTags(live) {
 +  tags.hide();
@@ -1685,7 +2055,7 @@ index 8faba4c..b8c5220 100644
 +    tags.show(r.id, placeOf(r), pos.copy(P).addScaledVector(R, r.rd).addScaledVector(N, 2.6 + (r.rh || 0)), clamp((gap - 6) / 8, 0, 1) * clamp((260 - gap) / 60, 0, 1));
 +  }
 +}
- let boostWas = false, mapTick = 0;
++let boostWas = false, mapTick = 0, hudTick = 0;
  function update(dt) {
    G.time += dt;
    const inp = input.read();
@@ -1701,16 +2071,14 @@ index 8faba4c..b8c5220 100644
      G.countT -= dt;
      const n = Math.ceil(G.countT);
      if (n !== G.countN && n <= 3) {
-@@ -549,7 +676,19 @@ function update(dt) {
+@@ -548,8 +757,16 @@ function update(dt) {
+     }
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
-   if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
+-  if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
 -  if (live) { sim.step(dt, inp); handleEvents(); }
-+  // The middle of a jump plays in slow motion. The race clock slows down with it, so nobody gains or loses time.
-+  // Not in friend races: everyone's clock has to run at the same speed there.
-+  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.55;
-+  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.6 : 1, mid ? 9 : 6, dt);
-+  if (live && !G.onlinePaused) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
++  if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; inp.throw = false; }
++  if (live && !G.onlinePaused) { sim.step(dt, inp); handleEvents(); }
 +  if (G.state === 'race') {
 +    const at = td.feat.drops.some((d) => { const into = td.delta(p.s, d.s0); return into > 0 && into < 60; });
 +    if (at && !G.dived) audio.sfx('drop');
@@ -1722,7 +2090,7 @@ index 8faba4c..b8c5220 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +715,26 @@ function update(dt) {
+@@ -576,19 +793,31 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -1732,12 +2100,17 @@ index 8faba4c..b8c5220 100644
    }
    trails.commit();
 -  if (G.state === 'race' && dt > 0) steerFx(p);
++  drawShots(G.onlinePaused ? 0 : dt);
 +  if (G.state === 'race' && dt > 0 && !G.onlinePaused) steerFx(p);
    updateCamera(dt);
 +  // A rival right in front of the lens would hide the whole race: leave it out until it moves on.
 +  if (live && cam.mode === 'chase') for (let i = 1; i < ships.length; i++) {
 +    const g = ships[i].group, near = tmp.setFromMatrixPosition(g.matrix).distanceToSquared(camera.position) < 30;
 +    if (near) { g.visible = false; ships[i].hid = true; } else if (ships[i].hid) { g.visible = G.online ? g.visible : i < R_.length; ships[i].hid = false; }
++  }
++  for (let i = 1; i < ships.length; i++) {
++    const s = ships[i], m = Q.farShip * (s.far ? 0.9 : 1), far = tmp.setFromMatrixPosition(s.group.matrix).distanceToSquared(camera.position) > m * m;
++    if (far !== s.far) s.setFar(far);
 +  }
 +  updateTags(live);
    // The player's engines light up the road.
@@ -1751,24 +2124,70 @@ index 8faba4c..b8c5220 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -600,11 +746,11 @@ function update(dt) {
+@@ -599,49 +828,89 @@ function update(dt) {
+     blurPass.enabled = amt > 0.004; blurPass.uniforms.uAmount.value = amt;
    }
  
++  hudTick++;
    if (live) {
 -    audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
 +    if (G.onlinePaused) audio.quiet(); else audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
++    if (hudTick % 2 === 0) { // the numbers change 30 times a second, which is plenty
      const op = G.online ? onlinePlace() : null;
      hud.race({
        place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
 -      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[td.id],
+-      speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
 +      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[trackKey(td.id)],
-       speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
++      speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7, ammo: p.ammo,
      });
++    }
      if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
-@@ -636,12 +782,51 @@ function update(dt) {
+   }
+ 
+-  // Keep it smooth: once a second, check the frame rate. Below 50 frames a second the picture gets a little
+-  // softer, and when it runs well again it gets sharper. A phone in battery saver is held at 30 whatever
+-  // we do, so if a step down did not help, it is undone and left alone. If the picture is already as soft
+-  // as it goes (or a softer picture does not help) and it is still slow, the graphics level steps down.
+-  if ((G.state === 'race' || G.state === 'countdown') && dt > 0 && !(window.__zg && window.__zg.noAuto)) {
++  // Keep it smooth: every second of racing, check the frame rate. Below 50 the picture gets clearly softer, then the graphics
++  // level steps down. Each change costs a moment, so nothing goes back up during a race: that happens on the menu (toMenu).
++  // A phone in battery saver is held at 30 whatever we do. If nothing helped, the picture gets its quality back after the race.
++  if ((G.state === 'race' || G.state === 'countdown') && dt > 0 && !G.onlinePaused && !perf.lock && !(window.__zg && window.__zg.noAuto)) {
+     perf.t += dt; perf.frames++;
+     if (perf.t >= 1) {
+-      const fps = perf.frames / perf.t;
+-      perf.t = 0; perf.frames = 0;
+-      if (fps < 50 && !perf.lock && perf.scale > perf.min + 0.01) {
+-        if (perf.dropped && fps < perf.lastFps + 2) { perf.lock = true; perf.scale = Math.min(1, perf.scale + 0.1); perf.dropped = false; }
+-        else { perf.scale = Math.max(perf.min, perf.scale - 0.1); perf.dropped = true; }
+-        resize(); perf.good = 0;
+-      } else if (fps >= 57) {
+-        perf.dropped = false;
+-        if (++perf.good >= 4 && perf.scale < 1) { perf.scale = Math.min(1, perf.scale + 0.05); perf.good = 0; resize(); }
+-      } else { perf.dropped = false; perf.good = 0; }
++      const fps = perf.frames / perf.t; perf.t = 0; perf.frames = 0;
++      if (perf.skip > 0) perf.skip--;
++      else tuneSpeed(fps);
+       perf.lastFps = fps;
+-      if (fps < 26 && (perf.scale <= perf.min + 0.01 || perf.lock) && quality !== 'low') {
+-        setSetting('quality', quality === 'high' ? 'medium' : 'low');
+-        hud.toast('Graphics set to ' + (quality === 'medium' ? 'Balanced' : 'Fast') + ' to keep the race smooth.');
+-      }
+     }
    }
  }
- 
++function tuneSpeed(fps) {
++  if (fps >= 50) { if (fps >= 57) perf.good++; return; }
++  perf.good = 0;
++  if (!perf.from) perf.from = { fps, scale: perf.scale, quality };
++  const min = quality === 'low' ? 0.75 : 0.65;
++  if (perf.scale > min + 0.01) { perf.bad = Math.min(perf.bad, perf.scale); perf.scale = Math.max(min, perf.scale * 0.8); resize(); }
++  else if (quality !== 'low') { setSetting('quality', quality === 'high' ? 'medium' : 'low', true); hud.toast('Graphics set to ' + (quality === 'medium' ? 'Balanced' : 'Fast') + ' to keep the race smooth.'); }
++  else { perf.lock = true; if (fps < perf.from.fps + 4) perf.restore = perf.from; return; }
++  perf.skip = 1; // the second with the change in it does not count
++}
++
 +// ---------- track builder ----------
 +function buildOpen() {
 +  const t = findTrack(save.settings.track);
@@ -1806,7 +2225,7 @@ index 8faba4c..b8c5220 100644
 +  if (!findTrack(save.settings.track) || save.settings.track === entry.id) setSetting('track', 'highway');
 +  hud.sync(save);
 +}
-+
+ 
  // ---------- race friends ----------
  function notHere() {
 -  return 'Racing friends works when the game is opened from its Claude link. Your friends need to be able to open it too: ask the owner to share it with them.';
@@ -1819,7 +2238,7 @@ index 8faba4c..b8c5220 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +861,8 @@ async function friendsLeave() {
+@@ -676,7 +945,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -1829,7 +2248,7 @@ index 8faba4c..b8c5220 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +881,12 @@ function onFriends() {
+@@ -695,6 +965,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -1842,7 +2261,7 @@ index 8faba4c..b8c5220 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,20 +918,44 @@ function setupOnline(go) {
+@@ -726,21 +1002,46 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -1854,15 +2273,18 @@ index 8faba4c..b8c5220 100644
      if (i >= ships.length) break;
      const gg = td.grid(go.order.indexOf(peer));
 -    remotes.set(peer, { id: i, peer, isPlayer: false, present: false, grid: gg, dist: gg.dist, s: td.wrap(gg.dist), d: gg.d, phi: 0, v: 0, steer: 0, slip: 0,
+-      boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
 +    remotes.set(peer, { id: i, peer, isPlayer: false, present: false, grid: gg, dist: gg.dist, s: td.wrap(gg.dist), d: gg.d, phi: 0, v: 0, steer: 0, slip: 0, h: 0, air: false, airT: 0, airDur: 1, trick: 0, fall: 0, landT: 0,
-       boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
++      boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, th: 0, hb: 0, spinT: 0, upd: -1, recv: 0, tx: gg.dist, look: null });
      i++;
    }
++  sim.others = [...remotes.values()];
    for (let j = 1; j < ships.length; j++) { ships[j].group.visible = false; trails.hide(j); }
 -  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr() });
-+  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr(), pn: 0, pr: 0, pf: 0 });
++  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr(), th: null, hb: null, pn: 0, pr: 0, pf: 0 });
    hud.message(`FRIENDS RACE<small>${go.order.length} PLAYERS, ${go.laps} ${go.laps === 1 ? 'LAP' : 'LAPS'}</small>`, '', 2600);
  }
+-let sendTick = 0;
 +// Pausing a friends race. Nobody is in charge: every player publishes the number of the newest pause they know (pn) and
 +// the pause they agreed to end (pr). A higher pn from anyone stops the race here too. The race goes on, after 3, 2, 1,
 +// when every player who is still racing has agreed. Players who finished or left are not waited for.
@@ -1887,10 +2309,11 @@ index 8faba4c..b8c5220 100644
 +  const o = { by: G.pausedBy, ready: G.ready, missing: missing.map(who), keen: racing.filter(ok).map(who), skip: G.ready && G.waitT > 20 }, key = JSON.stringify(o);
 +  if (key !== G.pauseKey && hud.sheet === 'pause') { G.pauseKey = key; hud.drawPause(o); }
 +}
- let sendTick = 0;
++let lastSend = 0;
  function updateRemotes(dt, p) {
    const now = performance.now();
-@@ -749,10 +965,11 @@ function updateRemotes(dt, p) {
+   const byPeer = new Map(friends.peers.map((q) => [q.peer, q]));
+@@ -749,10 +1050,11 @@ function updateRemotes(dt, p) {
      const st = q ? friends.state(q) : null;
      const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
      r.present = !!q;
@@ -1903,30 +2326,60 @@ index 8faba4c..b8c5220 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,15 +979,20 @@ function updateRemotes(dt, p) {
+@@ -762,16 +1064,38 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
 +    r.h = Math.abs(st.h - r.h) > 12 ? st.h : damp(r.h, st.h, 14, dt);
 +    r.air = st.au > 0; r.airT = r.air ? (r.airT > 0 ? damp(r.airT, st.au, 14, dt) : st.au) : 0; r.trick = st.tk; r.fall = st.h < -0.5 ? 0.4 : 0;
      r.ddPrev = st.dd; r.dashT = Math.max(0, r.dashT - dt);
-     r.fin = st.fin; r.lapDone = st.lap;
+-    r.fin = st.fin; r.lapDone = st.lap;
++    r.fin = st.fin; r.finished = !!st.fin; r.lapDone = st.lap; r.spinT = Math.max(0, r.spinT - dt);
++    // They threw an asteroid, or were hit by one.
++    const meP = friends.me(), my = meP ? meP.peer : '';
++    if (st.th && st.th.n > r.th) {
++      r.th = st.th.n;
++      if (Math.abs(st.th.x - st.x) < 500 && sim.shots.length < 40) {
++        const at = st.th.to === my && my;
++        sim.addShot(r, st.th.x, st.th.d, st.th.v, at ? p : remotes.get(st.th.to) || null);
++        if (at && !p.finished) { hud.message('ASTEROID BEHIND YOU<small>ROLL TO DODGE</small>', 'warn', 1100); audio.sfx('zap'); }
++      }
++    }
++    if (st.hb && st.hb.n > r.hb) {
++      r.hb = st.hb.n; r.spinT = 0.9;
++      const from = st.hb.by === my ? p : remotes.get(st.hb.by), k = sim.shots.findIndex((q) => q.owner === from);
++      if (k >= 0) sim.shots.splice(k, 1); // it broke on that ship, so it cannot hit anyone else
++      if (st.hb.by === my && my) hitMsg(names[r.peer] || 'Player');
++    }
    }
 -  for (const r of remotes.values()) if (r.present) placeShip(r.id, r, dt, true);
+-  // Send this player's state about 30 times a second.
+-  if (sendTick++ % 2 === 0) {
 +  for (const r of remotes.values()) if (r.present) { viewOf(r, false); placeShip(r.id, r, dt, true); }
 +  if (G.state === 'race' || G.state === 'countdown') pauseTogether(dt);
-   // Send this player's state about 30 times a second.
-   if (sendTick++ % 2 === 0) {
++  // Send this player's state about 20 times a second.
++  if (now - lastSend > 48) {
++    lastSend = now;
      const f = (p.boosting ? 1 : 0) | (p.drifting ? 2 : 0) | (p.padT > 0 ? 4 : 0) | (p.hitT > 0.3 ? 8 : 0);
      friends.send({ ph: p.finished ? 'done' : 'race', r: G.go.n, x: Math.round(p.dist * 10) / 10, d: Math.round(p.d * 100) / 100,
 -      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: Math.round(p.v * 10) / 10,
+-      f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
 +      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: G.onlinePaused ? 0 : Math.round(p.v * 10) / 10,
 +      y: Math.round(p.h * 100) / 100, au: p.air ? Math.max(0.01, Math.round(clamp(p.airT / p.airDur, 0, 1) * 1000) / 1000) : 0, tk: p.trick,
 +      pn: G.pn, pr: G.onlinePaused && !G.ready ? 0 : G.pn, pf: G.force ? G.pn : 0, // again every time, in case one got lost
-       f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
++      th: G.th, hb: G.hb, f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
    }
    // The host left: carry on alone.
-@@ -801,6 +1023,11 @@ function onlineResults() {
+   if (G.state === 'race' && friends.room && !friends.hostPeer()) {
+@@ -794,13 +1118,18 @@ function onlinePlace() {
+ function onlineResults() {
+   const p = sim.player, list = onlineList();
+   return {
+-    mode: 'online', laps: G.laps, levelLabel: '', rank: () => null, place: list.findIndex((x) => x.you) + 1, total: list.length,
++    coins: G.paid ? WIN_COINS : 0, mode: 'online', laps: G.laps, levelLabel: '', rank: () => null, place: list.findIndex((x) => x.you) + 1, total: list.length,
+     time: p.finishTime, bestLap: p.bestLap, newLap: !!G.newLap, newRace: false, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
+     table: list.map((x, i) => ({ place: i + 1, name: x.you ? 'You' : names[x.peer] || 'Player', you: x.you, time: x.fin || 0, racing: !x.fin })),
+   };
  }
  
  function render() {
@@ -1938,7 +2391,7 @@ index 8faba4c..b8c5220 100644
    if (composer) composer.render(); else renderer.render(scene, camera);
  }
  
-@@ -812,6 +1039,7 @@ function shipPhoto(ctx, w, h) {
+@@ -812,6 +1141,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -1946,7 +2399,7 @@ index 8faba4c..b8c5220 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -840,6 +1068,7 @@ function frame(now) {
+@@ -840,6 +1170,7 @@ function frame(now) {
    last = now;
    if (document.hidden) return;
    if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
@@ -1954,7 +2407,7 @@ index 8faba4c..b8c5220 100644
    if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
    update(dt);
    render();
-@@ -853,4 +1082,10 @@ function bindCanvas() {
+@@ -853,4 +1184,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -1966,7 +2419,7 @@ index 8faba4c..b8c5220 100644
 +
  boot().catch((e) => { console.error(e); fail('The game could not start. Restart the app to try again.'); });
 diff --git a/zero-gravity-racing/www/src/net/friends.js b/zero-gravity-racing/www/src/net/friends.js
-index fa8748b..5322449 100644
+index fa8748b..3cf909e 100644
 --- a/zero-gravity-racing/www/src/net/friends.js
 +++ b/zero-gravity-racing/www/src/net/friends.js
 @@ -6,11 +6,15 @@
@@ -2035,7 +2488,7 @@ index fa8748b..5322449 100644
      this.send({ go });
      return go;
    }
-@@ -125,10 +141,12 @@ export class Friends {
+@@ -125,10 +141,15 @@ export class Friends {
      const s = p.presence || {};
      const look = Array.isArray(s.look) ? s.look : [];
      return {
@@ -2046,6 +2499,9 @@ index fa8748b..5322449 100644
        sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
 +      h: num(s.y, -80, 60), au: num(s.au, 0, 1), tk: num(s.tk, -1, 1) | 0,
 +      pn: num(s.pn, 0, 1e6) | 0, pr: num(s.pr, 0, 1e6) | 0, pf: num(s.pf, 0, 1e6) | 0,
++      // th: this player's newest thrown asteroid [number, distance, across, speed, target player]. hb: who hit them last [number, player].
++      th: Array.isArray(s.th) ? { n: num(s.th[0], 0, 1e6) | 0, x: num(s.th[1], -500, 2e6), d: num(s.th[2], -30, 30), v: num(s.th[3], 0, 500), to: String(s.th[4] || '') } : null,
++      hb: Array.isArray(s.hb) ? { n: num(s.hb[0], 0, 1e6) | 0, by: String(s.hb[1] || '') } : null,
        fin: typeof s.fin === 'number' && isFinite(s.fin) && s.fin > 0 ? s.fin : null,
      };
    }
@@ -2150,7 +2606,7 @@ index 0000000..c1fd217
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ships/ship.js b/zero-gravity-racing/www/src/ships/ship.js
-index f769361..4a3edf8 100644
+index f769361..ced2cb1 100644
 --- a/zero-gravity-racing/www/src/ships/ship.js
 +++ b/zero-gravity-racing/www/src/ships/ship.js
 @@ -2,10 +2,17 @@
@@ -2378,6 +2834,33 @@ index f769361..4a3edf8 100644
 -    const strip = new THREE.BoxGeometry(len, 0.05, 0.07);
 -    strip.rotateY(-Math.atan2(z1 - z0, x1 - x0) * sgn); strip.translate(((x0 + x1) / 2) * sgn, 0.0, (z0 + z1) / 2);
 -    glow.push(strip);
+-  }
+-  // Engine pods, nozzles and fins.
+-  for (const sgn of [1, -1]) {
+-    const x = D.nx * sgn;
+-    const pod = lathe([[0.3, -1.3], [0.43, -1.28], [0.47, -0.6], [0.47, 0.5], [0.4, 1.2], [0.3, 1.5], [0.22, 1.48], [0.2, 1.2]], 18);
+-    pod.translate(x, 0.04, 0.9);
+-    trim.push(pod);
+-    const ring = new THREE.TorusGeometry(0.4, 0.06, 8, 20); ring.translate(x, 0.04, 2.2); trim.push(ring);
+-    const band = new THREE.CylinderGeometry(0.485, 0.485, 0.5, 18, 1, true); band.rotateX(Math.PI / 2); band.translate(x, 0.04, 0.9); paint.push(band);
+-    const nozzle = new THREE.CircleGeometry(0.31, 18); nozzle.translate(x, 0.04, 2.1); glow.push(nozzle);
+-    const intake = new THREE.CircleGeometry(0.2, 14); intake.rotateY(Math.PI); intake.translate(x, 0.04, -0.3); trim.push(intake);
+-    const fin = extrude([[0.5, 0], [1.9, 0], [2.25, D.finH], [1.75, D.finH]], 0.07, 0);
+-    fin.rotateY(-Math.PI / 2); fin.translate(0.035, 0, 0);
+-    fin.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x, 0.44, 0));
+-    paint.push(fin);
+-    const tip = new THREE.BoxGeometry(0.09, 0.06, 0.5);
+-    tip.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x + Math.sin(D.cant) * D.finH * sgn, 0.44 + Math.cos(D.cant) * D.finH, 2.0));
+-    glow.push(tip);
+-    const canard = new THREE.BoxGeometry(0.95, 0.045, 0.34);
+-    canard.rotateY(0.42 * sgn); canard.translate(0.82 * D.bodyW * sgn, 0.0, -1.75 * D.len);
+-    paint.push(canard);
+-    const side = new THREE.BoxGeometry(0.05, 0.05, 2.5 * D.len); side.translate(0.83 * D.bodyW * sgn, 0.07, 0.15); glow.push(side);
+-    const scoop = new THREE.BoxGeometry(0.26, 0.13, 0.55); scoop.translate(0.42 * sgn, 0.3, 0.95); trim.push(scoop);
+-    for (const [hx, hz] of [[0.62, -1.15], [0.95, 1.1]]) {
+-      const pad = new THREE.CylinderGeometry(0.22, 0.27, 0.1, 12); pad.translate(hx * sgn, -0.26, hz); trim.push(pad);
+-      const disc = new THREE.CircleGeometry(0.16, 12); disc.rotateX(Math.PI / 2); disc.translate(hx * sgn, -0.315, hz); glow.push(disc);
+-    }
 +  for (const g of [1, -1]) {
 +    const x = D.nx * g;
 +    // Cockpit frame and light plates beside the engine deck.
@@ -2411,33 +2894,6 @@ index f769361..4a3edf8 100644
 +    const line = new THREE.BoxGeometry(0.035, 0.035, 1.25 * L); line.rotateY(0.13 * g); line.translate(0.47 * B * g, 0.12, -1.72 * L); glow.push(line);
 +    for (const [hx, hz] of [[0.45 * B, -1.3], [D.nx, 0.7]]) { const disc = new THREE.CircleGeometry(0.2, 12); disc.rotateX(Math.PI / 2); disc.translate(hx * g, hz > 0 ? -0.48 : -0.22, hz); glow.push(disc); }
    }
--  // Engine pods, nozzles and fins.
--  for (const sgn of [1, -1]) {
--    const x = D.nx * sgn;
--    const pod = lathe([[0.3, -1.3], [0.43, -1.28], [0.47, -0.6], [0.47, 0.5], [0.4, 1.2], [0.3, 1.5], [0.22, 1.48], [0.2, 1.2]], 18);
--    pod.translate(x, 0.04, 0.9);
--    trim.push(pod);
--    const ring = new THREE.TorusGeometry(0.4, 0.06, 8, 20); ring.translate(x, 0.04, 2.2); trim.push(ring);
--    const band = new THREE.CylinderGeometry(0.485, 0.485, 0.5, 18, 1, true); band.rotateX(Math.PI / 2); band.translate(x, 0.04, 0.9); paint.push(band);
--    const nozzle = new THREE.CircleGeometry(0.31, 18); nozzle.translate(x, 0.04, 2.1); glow.push(nozzle);
--    const intake = new THREE.CircleGeometry(0.2, 14); intake.rotateY(Math.PI); intake.translate(x, 0.04, -0.3); trim.push(intake);
--    const fin = extrude([[0.5, 0], [1.9, 0], [2.25, D.finH], [1.75, D.finH]], 0.07, 0);
--    fin.rotateY(-Math.PI / 2); fin.translate(0.035, 0, 0);
--    fin.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x, 0.44, 0));
--    paint.push(fin);
--    const tip = new THREE.BoxGeometry(0.09, 0.06, 0.5);
--    tip.applyMatrix4(new THREE.Matrix4().makeRotationZ(-D.cant * sgn).setPosition(x + Math.sin(D.cant) * D.finH * sgn, 0.44 + Math.cos(D.cant) * D.finH, 2.0));
--    glow.push(tip);
--    const canard = new THREE.BoxGeometry(0.95, 0.045, 0.34);
--    canard.rotateY(0.42 * sgn); canard.translate(0.82 * D.bodyW * sgn, 0.0, -1.75 * D.len);
--    paint.push(canard);
--    const side = new THREE.BoxGeometry(0.05, 0.05, 2.5 * D.len); side.translate(0.83 * D.bodyW * sgn, 0.07, 0.15); glow.push(side);
--    const scoop = new THREE.BoxGeometry(0.26, 0.13, 0.55); scoop.translate(0.42 * sgn, 0.3, 0.95); trim.push(scoop);
--    for (const [hx, hz] of [[0.62, -1.15], [0.95, 1.1]]) {
--      const pad = new THREE.CylinderGeometry(0.22, 0.27, 0.1, 12); pad.translate(hx * sgn, -0.26, hz); trim.push(pad);
--      const disc = new THREE.CircleGeometry(0.16, 12); disc.rotateX(Math.PI / 2); disc.translate(hx * sgn, -0.315, hz); glow.push(disc);
--    }
--  }
 -  const deck = new THREE.BoxGeometry(0.52, 0.12, 0.9); deck.translate(0, 0.34, 1.25); trim.push(deck);
 -  const spine = new THREE.BoxGeometry(0.06, 0.36, 1.25); spine.translate(0, 0.5, 1.3); paint.push(spine);
 -  const tail = new THREE.BoxGeometry(0.9, 0.16, 0.24); tail.translate(0, 0.1, 2.02 * D.len); trim.push(tail);
@@ -2469,7 +2925,7 @@ index f769361..4a3edf8 100644
  }
  
  const geoCache = new Map();
-@@ -97,28 +275,38 @@ function sharedAssets() {
+@@ -97,48 +275,75 @@ function sharedAssets() {
      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
    };
@@ -2517,8 +2973,18 @@ index f769361..4a3edf8 100644
 +  gl_FragColor = vec4(c * k, k * 0.85);
  }`;
  
++// The same ship as one simple piece, for ships far away: 1 drawing step instead of 7.
++function farGeometry(G) {
++  return mergeGeometries([[G.paint, 1, 1, 1], [G.trim, 0.09, 0.1, 0.13], [G.plate, 0.6, 0.62, 0.66], [G.glass, 0.05, 0.12, 0.2]].map(([src, r, g, b]) => {
++    const o = new THREE.BufferGeometry(), n = src.attributes.position.count, c = new Float32Array(n * 3);
++    for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = g; c[i * 3 + 2] = b; }
++    o.setAttribute('position', src.attributes.position); o.setAttribute('normal', src.attributes.normal); o.setAttribute('color', new THREE.BufferAttribute(c, 3));
++    return o;
++  }));
++}
++
  export class Ship {
-@@ -126,19 +314,24 @@ export class Ship {
+   constructor(look) {
      const S = sharedAssets();
      this.group = new THREE.Group();
      this.group.matrixAutoUpdate = false;
@@ -2540,6 +3006,8 @@ index f769361..4a3edf8 100644
 -    this.flames = [new THREE.Mesh(S.flame, this.flameMat), new THREE.Mesh(S.flame, this.flameMat)];
 -    this.sprites = [0, 1].map(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })));
 +    this.meshes.glass.renderOrder = 4;
++    this.farMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.4 });
++    this.farMesh = new THREE.Mesh(undefined, this.farMat); this.farMesh.visible = false; this.body.add(this.farMesh); this.far = false;
 +    this.pilot = new THREE.Mesh(undefined, S.pilotMat); this.spin = new THREE.Mesh(undefined, this.glowMat); this.body.add(this.pilot, this.spin); this.head = 0;
 +    this.decal = new THREE.Mesh(S.plane, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 +    this.body.add(this.decal);
@@ -2548,11 +3016,13 @@ index f769361..4a3edf8 100644
      for (const f of this.flames) { f.renderOrder = 5; this.body.add(f); }
      for (const s of this.sprites) { s.renderOrder = 6; this.body.add(s); }
      // Soft shadow and engine light on the road under the ship (not tilted with the body).
-@@ -157,25 +350,44 @@ export class Ship {
+@@ -157,25 +362,51 @@ export class Ship {
      if (!geoCache.has(D.name)) geoCache.set(D.name, shipGeometry(D));
      const G = geoCache.get(D.name);
      for (const k in this.meshes) this.meshes[k].geometry = G[k];
-+    this.spin.visible = !!G.spin; if (G.spin) this.spin.geometry = G.spin;
++    if (!geoCache.has('far-' + D.name)) geoCache.set('far-' + D.name, farGeometry(G));
++    this.farMesh.geometry = geoCache.get('far-' + D.name); this.farMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex); this.hasSpin = !!G.spin; this.hasDecal = !!D.decal;
++    if (G.spin) this.spin.geometry = G.spin;
 +    const [kind, px, py, pz, size] = D.pilot;
 +    if (!geoCache.has('pilot-' + kind)) geoCache.set('pilot-' + kind, pilotGeometry(kind));
 +    this.pilot.geometry = geoCache.get('pilot-' + kind); this.pilot.position.set(px, py, pz); this.pilot.scale.setScalar(size);
@@ -2573,18 +3043,23 @@ index f769361..4a3edf8 100644
 +      f.visible = s.visible = !!e;
 +      if (e) { f.position.set(e[0], e[1], e[2] - 0.06); s.position.set(e[0], e[1], e[2] + 0.5); }
 +    }
-+    this.decal.visible = !!D.decal;
 +    if (D.decal) { const [y, z, tilt, size] = D.decal; this.decal.position.set(0, y, z); this.decal.rotation.x = tilt; this.decal.scale.set(0.74 * size, 1, 0.66 * size); }
 +    this.shadow.scale.set(D.span * 2.4, 1, 6.4);
++    this.setFar(this.far);
    }
- 
++  setFar(far) {
++    this.far = far; this.farMesh.visible = far;
++    for (const k in this.meshes) if (k !== 'glow') this.meshes[k].visible = !far;
++    this.pilot.visible = !far; this.spin.visible = this.hasSpin && !far; this.decal.visible = this.hasDecal && !far;
++  }
++
 +  // The pilot looks where the ship is going. a: -1 (left) to 1 (right).
 +  turnHead(a) { this.head += (a - this.head) * 0.14; this.pilot.rotation.set(0, -this.head * 0.75, -this.head * 0.22); }
-+
+ 
    // power 0..1 = throttle, boost 0..1 = turbo. hover = height above the road.
 -  setFx(power, boost, time, hover) {
 +  setFx(power, boost, time, hover, road = true) {
-+    this.shadow.visible = this.pool.visible = road;
++    this.shadow.visible = road; this.pool.visible = road && !this.far;
 +    this.shadow.material.opacity = 0.6 / (1 + Math.max(0, hover - 1) * 0.25);
      const p = 0.25 + 0.6 * power + boost * 0.5;
      this.flameMat.uniforms.uPower.value = p;
@@ -3054,7 +3529,7 @@ index 1dee9be..14057a2 100644
    return { pads, recharge, rocks, movers, barriers };
  }
 diff --git a/zero-gravity-racing/www/src/track/mesh.js b/zero-gravity-racing/www/src/track/mesh.js
-index 60f25c4..5a3d570 100644
+index 60f25c4..b905c41 100644
 --- a/zero-gravity-racing/www/src/track/mesh.js
 +++ b/zero-gravity-racing/www/src/track/mesh.js
 @@ -5,9 +5,9 @@ import { mergeGeometries as mergeAll } from '../../vendor/addons/utils/BufferGeo
@@ -3483,7 +3958,7 @@ index 60f25c4..5a3d570 100644
    add(mergeGeometries(pads), padMat, 2);
    const rechTex = canvasTex(64, 64, (g, w, h) => {
      g.fillStyle = '#060606'; g.fillRect(0, 0, w, h);
-@@ -318,10 +466,17 @@ export function buildTrackMesh(td, opts) {
+@@ -318,12 +466,19 @@ export function buildTrackMesh(td, opts) {
      g.fillStyle = '#000'; g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h);
    });
    rechTex.repeat.set(2, 1);
@@ -3500,8 +3975,11 @@ index 60f25c4..5a3d570 100644
 +  hoops.forEach((o, k) => { frameM(td, o.i, _m); const w = hw[o.i] + 4.6; _m.multiply(new THREE.Matrix4().makeScale(w, w, w)); hoopMesh.setMatrixAt(k, _m); hoopMesh.setColorAt(k, hc); });
 +  hoopMesh.count = hoops.length; hoopMesh.frustumCulled = false; group.add(hoopMesh);
    // ---------- rocks on the road, with red warning beacons ----------
-   const rockMat = rockMaterial();
+-  const rockMat = rockMaterial();
++  const rockMat = rockMaterial(opts.lite);
    const rocks = new THREE.InstancedMesh(rockGeometry(7, 77), rockMat, td.feat.rocks.length);
+   const beacons = [];
+   const rnd = rng(5);
 @@ -380,8 +535,13 @@ export function buildTrackMesh(td, opts) {
    add(mergeGeometries(rails), glowMat);
  
@@ -3896,7 +4374,7 @@ index 0000000..203724f
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ui/hud.js b/zero-gravity-racing/www/src/ui/hud.js
-index f507888..77f55ca 100644
+index f507888..bc9abe1 100644
 --- a/zero-gravity-racing/www/src/ui/hud.js
 +++ b/zero-gravity-racing/www/src/ui/hud.js
 @@ -1,17 +1,18 @@
@@ -3904,7 +4382,7 @@ index f507888..77f55ca 100644
  import { fmtTime, ordinal } from '../core/util.js';
  import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
 -import { TRACKS } from '../track/tracks.js';
-+import { shipBars } from '../game/sim.js';
++import { shipBars, PARTS, MAX_UP, upCost } from '../game/sim.js';
 +import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
  import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 -import { boardKey } from '../core/board.js';
@@ -3960,30 +4438,38 @@ index f507888..77f55ca 100644
        stepper('bLevel', DIFF_ORDER, () => this.bsel.level, (v) => { this.bsel.level = v; this.drawBoard(); }, (v) => DIFFICULTY[v].label),
        stepper('fTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
        stepper('fLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
-@@ -89,6 +94,11 @@ export class Hud {
+@@ -89,6 +94,17 @@ export class Hud {
        b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
        $('designSeg').appendChild(b);
      });
 +    for (const b of $('sTabs').children) b.addEventListener('click', () => { h.click(); this.shipTab(b.dataset.t); });
 +    // The bars stay in place and slide to the new length, so two designs are easy to compare.
 +    $('shipBars').replaceChildren(...shipBars(0).map(([name]) => { const el = document.createElement('div'); el.className = 'bar-row'; el.innerHTML = `<span>${name}</span><i></i><b></b>`; return el; }));
++    PARTS.forEach((name, i) => {
++      const b = document.createElement('button'); b.className = 'part';
++      b.innerHTML = `<b>${name}</b><i>${'<u></u>'.repeat(MAX_UP)}</i><span></span>`;
++      b.addEventListener('click', () => h.buyPart(i));
++      $('partGrid').appendChild(b);
++    });
 +    const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
 +    click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
      const swatches = (host, list, key, css) => list.forEach((p, i) => {
        const b = document.createElement('button'); b.className = 'swatch'; b.dataset.i = i;
        b.style.background = css(p); b.setAttribute('aria-label', p.name); b.title = p.name;
-@@ -100,7 +110,9 @@ export class Hud {
+@@ -99,8 +115,10 @@ export class Hud {
+     swatches('engineSw', ENGINES, 'engine', (p) => `radial-gradient(circle, #fff 0%, rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')}) 45%, #05070c 100%)`);
  
      for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
-     input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
+-    input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
 -    $('touch').hidden = !this.touch;
++    input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1); input.bindTap($('tRock'), 0);
 +    $('touch').hidden = !this.touch; $('hud').classList.toggle('touch', !!this.touch); document.body.classList.toggle('touch', !!this.touch);
 +    for (const b of $('hTabs').children) b.addEventListener('click', () => { h.click(); this.helpTab(b.dataset.t); });
 +    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.refit());
  
      this.map = $('map'); this.mctx = this.map.getContext('2d');
      this.setTrack(td);
-@@ -132,19 +144,42 @@ export class Hud {
+@@ -132,19 +150,43 @@ export class Hud {
    // ----- menu -----
    showMenu(save) {
      $('menu').hidden = false; $('hud').hidden = true;
@@ -3996,10 +4482,11 @@ index f507888..77f55ca 100644
 -    if (race) parts.push(`Best race <b>${fmtTime(race[0].t)}</b>`);
 -    if (save.stats.wins) parts.push(`Wins <b>${save.stats.wins}</b>`);
 -    $('records').innerHTML = parts.length ? parts.join(' &nbsp;·&nbsp; ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
-+    if (lap) parts.push(`<span>Lap <b>${fmtTime(lap)}</b></span>`);
++    if (lap) parts.push(`<span>Best lap <b>${fmtTime(lap)}</b></span>`);
 +    if (race) parts.push(`<span>Race <b>${fmtTime(race[0].t)}</b></span>`);
++    if (save.garage.coins) parts.push(`<span>Coins <b>${save.garage.coins}</b></span>`);
 +    if (save.stats.wins) parts.push(`<span>Wins <b>${save.stats.wins}</b></span>`);
-+    $('records').innerHTML = parts.length ? 'Best: ' + parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
++    $('records').innerHTML = parts.length ? parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
      $('trackKicker').textContent = t.name.toUpperCase();
      $('trackBlurb').textContent = t.blurb;
      this.fit();
@@ -4033,16 +4520,25 @@ index f507888..77f55ca 100644
  
    sync(save) {
      const s = save.settings, press = (host, test) => { for (const b of $(host).children) b.setAttribute('aria-pressed', test(b) ? 'true' : 'false'); };
-@@ -156,7 +191,16 @@ export class Hud {
+@@ -156,7 +198,25 @@ export class Hud {
      press('designSeg', (b) => +b.dataset.i === save.look.design);
      press('paintSw', (b) => +b.dataset.i === save.look.paint);
      press('engineSw', (b) => +b.dataset.i === save.look.engine);
 +    $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
 +    const D = DESIGNS[save.look.design % DESIGNS.length];
 +    $('shipSub').textContent = D.role; $('shipPro').textContent = D.pro; $('shipCon').textContent = D.con;
-+    shipBars(save.look.design).forEach(([name, v], i) => {
++    const up = save.garage.up[save.look.design] || [], coins = save.garage.coins;
++    $('coinN').textContent = coins;
++    PARTS.forEach((name, i) => {
++      const el = $('partGrid').children[i + 1], lv = up[i] | 0, top = lv >= MAX_UP, cost = upCost(lv);
++      [...el.children[1].children].forEach((u, k) => u.classList.toggle('on', k < lv));
++      el.lastChild.textContent = top ? 'Full' : cost + ' coins';
++      el.classList.toggle('can', !top && coins >= cost); el.classList.toggle('top', top);
++      el.setAttribute('aria-label', `${name}, level ${lv} of ${MAX_UP}` + (top ? '' : `, ${cost} coins`));
++    });
++    shipBars(save.look.design, up).forEach(([name, v], i) => {
 +      const el = $('shipBars').children[i];
-+      el.className = 'bar-row' + (v >= 7.5 ? ' hi' : v <= 4 ? ' lo' : ''); el.style.setProperty('--v', v);
++      el.className = 'bar-row' + (v >= 7 ? ' hi' : v <= 3.1 ? ' lo' : ''); el.style.setProperty('--v', v);
 +      el.lastChild.textContent = Math.round(v); el.setAttribute('aria-label', `${name} ${Math.round(v)} of 10`);
 +    });
      $('tGas').hidden = !!s.autoGas;
@@ -4050,7 +4546,7 @@ index f507888..77f55ca 100644
    }
  
    // ----- sheet -----
-@@ -167,7 +211,10 @@ export class Hud {
+@@ -167,7 +227,10 @@ export class Hud {
      for (const k in PANELS) $(PANELS[k]).hidden = k !== name;
      if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
      $(PANELS[name]).scrollTop = 0;
@@ -4061,7 +4557,7 @@ index f507888..77f55ca 100644
    }
    close() {
      const was = this.sheet;
-@@ -191,6 +238,7 @@ export class Hud {
+@@ -191,6 +254,7 @@ export class Hud {
      for (const st of this.steppers) st.refresh();
      $('bLevel').hidden = b.kind !== 'race'; $('bLaps').hidden = b.kind === 'lap'; $('bRow').hidden = b.kind === 'lap';
      $('bRow').style.gridTemplateColumns = b.kind === 'race' ? '' : '1fr';
@@ -4069,7 +4565,7 @@ index f507888..77f55ca 100644
      const table = $('bTable'), note = $('bNote'), draw = ++this.boardDraw || (this.boardDraw = 1);
      const row = (place, name, t, you) => {
        const el = document.createElement('div');
-@@ -199,7 +247,7 @@ export class Hud {
+@@ -199,7 +263,7 @@ export class Hud {
        return el;
      };
      const local = b.kind === 'lap'
@@ -4078,7 +4574,7 @@ index f507888..77f55ca 100644
        : this.save.records.boards[key] || [];
      if (B.shared) {
        const top = B.top(key, 10);
-@@ -207,14 +255,14 @@ export class Hud {
+@@ -207,14 +271,14 @@ export class Hud {
        if (draw !== this.boardDraw) return; // a newer draw started while names were loading
        table.replaceChildren(...top.map((r, i) => row(i + 1, r.me ? 'You' : (names[r.id] && names[r.id].name) || 'Racer', r.t, r.me)));
        if (!top.length) table.replaceChildren(Object.assign(document.createElement('p'), { className: 'note', textContent: B.state === 'live' ? 'No times yet. Be the first!' : 'Loading times...' }));
@@ -4098,15 +4594,37 @@ index f507888..77f55ca 100644
      }
    }
  
-@@ -222,6 +270,7 @@ export class Hud {
+@@ -222,7 +286,9 @@ export class Hud {
    showHud(mode) {
      $('hud').hidden = false; $('menu').hidden = true;
      $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
 +    $('pResume').disabled = false; $('pResume').textContent = 'Resume'; $('pSkip').hidden = true;
      $('posOf').parentElement.parentElement.hidden = mode === 'trial';
++    $('tRock').hidden = $('ammo').hidden = mode === 'trial'; // nobody to throw at
      $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
    }
-@@ -288,10 +337,27 @@ export class Hud {
+   race(o) {
+@@ -236,6 +302,10 @@ export class Hud {
+     const cls = (o.boosting ? 'on ' : '') + (o.recharge ? 'charge' : '');
+     if (this.cache.bc !== cls) { this.cache.bc = cls; $('boostBar').className = 'boost ' + cls; }
+     this.set('boostLbl', o.recharge ? 'RECHARGING' : o.boosting ? 'TURBO' : o.energy < 6 ? 'BOOST EMPTY' : 'BOOST');
++    if (this.cache.am !== o.ammo) {
++      this.cache.am = o.ammo; $('tRock').lastElementChild.textContent = 'x' + o.ammo; $('tRock').classList.toggle('empty', !o.ammo);
++      [...$('ammo').querySelectorAll('i')].forEach((e, i) => e.classList.toggle('on', i < o.ammo));
++    }
+     if (this.cache.wrong !== o.wrong) { this.cache.wrong = o.wrong; $('wrong').hidden = !o.wrong; }
+   }
+   drawMap(racers) {
+@@ -271,7 +341,7 @@ export class Hud {
+     const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
+     $('rPlace').innerHTML = o.mode === 'trial'
+       ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
+-      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}</small>`;
++      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}${o.coins ? ` &middot; <em>+${o.coins} COINS</em>` : ''}</small>`;
+     this.lastResults = o;
+     const kind = shareKind(o);
+     $('rShare').hidden = !kind || !window.ShareKit;
+@@ -288,10 +358,27 @@ export class Hud {
        ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
        : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
      $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
@@ -4135,7 +4653,7 @@ index f507888..77f55ca 100644
    selectCode() {
      const r = document.createRange(); r.selectNodeContents($('fCodeShow'));
      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-@@ -299,30 +365,35 @@ export class Hud {
+@@ -299,30 +386,35 @@ export class Hud {
    }
    // o: { available, inRoom, code, host, players: [{name, you, host, status}], config, canStart, waiting }
    drawFriends(o) {

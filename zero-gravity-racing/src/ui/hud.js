@@ -1,7 +1,7 @@
 // Everything drawn with HTML on top of the 3D view: race HUD, menu, and the sheet with every panel.
 import { fmtTime, ordinal } from '../core/util.js';
 import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
-import { shipBars } from '../game/sim.js';
+import { shipBars, PARTS, MAX_UP, upCost } from '../game/sim.js';
 import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 import { boardKey, trackKey } from '../core/board.js';
@@ -91,6 +91,12 @@ export class Hud {
     for (const b of $('sTabs').children) b.addEventListener('click', () => { h.click(); this.shipTab(b.dataset.t); });
     // The bars stay in place and slide to the new length, so two designs are easy to compare.
     $('shipBars').replaceChildren(...shipBars(0).map(([name]) => { const el = document.createElement('div'); el.className = 'bar-row'; el.innerHTML = `<span>${name}</span><i></i><b></b>`; return el; }));
+    PARTS.forEach((name, i) => {
+      const b = document.createElement('button'); b.className = 'part';
+      b.innerHTML = `<b>${name}</b><i>${'<u></u>'.repeat(MAX_UP)}</i><span></span>`;
+      b.addEventListener('click', () => h.buyPart(i));
+      $('partGrid').appendChild(b);
+    });
     const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
     click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
     const swatches = (host, list, key, css) => list.forEach((p, i) => {
@@ -103,7 +109,7 @@ export class Hud {
     swatches('engineSw', ENGINES, 'engine', (p) => `radial-gradient(circle, #fff 0%, rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')}) 45%, #05070c 100%)`);
 
     for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
-    input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
+    input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1); input.bindTap($('tRock'), 0);
     $('touch').hidden = !this.touch; $('hud').classList.toggle('touch', !!this.touch); document.body.classList.toggle('touch', !!this.touch);
     for (const b of $('hTabs').children) b.addEventListener('click', () => { h.click(); this.helpTab(b.dataset.t); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.refit());
@@ -141,10 +147,11 @@ export class Hud {
     const s = save.settings, r = save.records, t = findTrack(s.track) || TRACKS[0];
     const race = r.boards[boardKey(s.track, 'race', s.difficulty, s.laps)], lap = r.lap[trackKey(s.track)];
     const parts = [];
-    if (lap) parts.push(`<span>Lap <b>${fmtTime(lap)}</b></span>`);
+    if (lap) parts.push(`<span>Best lap <b>${fmtTime(lap)}</b></span>`);
     if (race) parts.push(`<span>Race <b>${fmtTime(race[0].t)}</b></span>`);
+    if (save.garage.coins) parts.push(`<span>Coins <b>${save.garage.coins}</b></span>`);
     if (save.stats.wins) parts.push(`<span>Wins <b>${save.stats.wins}</b></span>`);
-    $('records').innerHTML = parts.length ? 'Best: ' + parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
+    $('records').innerHTML = parts.length ? parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
     $('trackKicker').textContent = t.name.toUpperCase();
     $('trackBlurb').textContent = t.blurb;
     this.fit();
@@ -188,9 +195,18 @@ export class Hud {
     $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
     const D = DESIGNS[save.look.design % DESIGNS.length];
     $('shipSub').textContent = D.role; $('shipPro').textContent = D.pro; $('shipCon').textContent = D.con;
-    shipBars(save.look.design).forEach(([name, v], i) => {
+    const up = save.garage.up[save.look.design] || [], coins = save.garage.coins;
+    $('coinN').textContent = coins;
+    PARTS.forEach((name, i) => {
+      const el = $('partGrid').children[i + 1], lv = up[i] | 0, top = lv >= MAX_UP, cost = upCost(lv);
+      [...el.children[1].children].forEach((u, k) => u.classList.toggle('on', k < lv));
+      el.lastChild.textContent = top ? 'Full' : cost + ' coins';
+      el.classList.toggle('can', !top && coins >= cost); el.classList.toggle('top', top);
+      el.setAttribute('aria-label', `${name}, level ${lv} of ${MAX_UP}` + (top ? '' : `, ${cost} coins`));
+    });
+    shipBars(save.look.design, up).forEach(([name, v], i) => {
       const el = $('shipBars').children[i];
-      el.className = 'bar-row' + (v >= 7.5 ? ' hi' : v <= 4 ? ' lo' : ''); el.style.setProperty('--v', v);
+      el.className = 'bar-row' + (v >= 7 ? ' hi' : v <= 3.1 ? ' lo' : ''); el.style.setProperty('--v', v);
       el.lastChild.textContent = Math.round(v); el.setAttribute('aria-label', `${name} ${Math.round(v)} of 10`);
     });
     $('tGas').hidden = !!s.autoGas;
@@ -266,6 +282,7 @@ export class Hud {
     $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
     $('pResume').disabled = false; $('pResume').textContent = 'Resume'; $('pSkip').hidden = true;
     $('posOf').parentElement.parentElement.hidden = mode === 'trial';
+    $('tRock').hidden = $('ammo').hidden = mode === 'trial'; // nobody to throw at
     $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
   }
   race(o) {
@@ -279,6 +296,10 @@ export class Hud {
     const cls = (o.boosting ? 'on ' : '') + (o.recharge ? 'charge' : '');
     if (this.cache.bc !== cls) { this.cache.bc = cls; $('boostBar').className = 'boost ' + cls; }
     this.set('boostLbl', o.recharge ? 'RECHARGING' : o.boosting ? 'TURBO' : o.energy < 6 ? 'BOOST EMPTY' : 'BOOST');
+    if (this.cache.am !== o.ammo) {
+      this.cache.am = o.ammo; $('tRock').lastElementChild.textContent = 'x' + o.ammo; $('tRock').classList.toggle('empty', !o.ammo);
+      [...$('ammo').querySelectorAll('i')].forEach((e, i) => e.classList.toggle('on', i < o.ammo));
+    }
     if (this.cache.wrong !== o.wrong) { this.cache.wrong = o.wrong; $('wrong').hidden = !o.wrong; }
   }
   drawMap(racers) {
@@ -314,7 +335,7 @@ export class Hud {
     const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
     $('rPlace').innerHTML = o.mode === 'trial'
       ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
-      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}</small>`;
+      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}${o.coins ? ` &middot; <em>+${o.coins} COINS</em>` : ''}</small>`;
     this.lastResults = o;
     this.drawStats();
     // Names can come from other players, so the table is built with textContent, never as HTML.

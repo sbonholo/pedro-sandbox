@@ -147,6 +147,9 @@ export class Friends {
       sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
       h: num(s.y, -80, 60), au: num(s.au, 0, 1), tk: num(s.tk, -1, 1) | 0,
       pn: num(s.pn, 0, 1e6) | 0, pr: num(s.pr, 0, 1e6) | 0, pf: num(s.pf, 0, 1e6) | 0,
+      // th: this player's newest thrown asteroid [number, distance, across, speed, target player]. hb: who hit them last [number, player].
+      th: Array.isArray(s.th) ? { n: num(s.th[0], 0, 1e6) | 0, x: num(s.th[1], -500, 2e6), d: num(s.th[2], -30, 30), v: num(s.th[3], 0, 500), to: String(s.th[4] || '') } : null,
+      hb: Array.isArray(s.hb) ? { n: num(s.hb[0], 0, 1e6) | 0, by: String(s.hb[1] || '') } : null,
       fin: typeof s.fin === 'number' && isFinite(s.fin) && s.fin > 0 ? s.fin : null,
     };
   }

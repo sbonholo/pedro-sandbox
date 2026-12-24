@@ -1,7 +1,7 @@
 // One set of controls from the keyboard and the on-screen buttons.
 const MAP = {
   KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  Space: 'boost', ShiftLeft: 'drift', ShiftRight: 'drift', KeyR: 'reset', KeyQ: 'rollL', KeyE: 'rollR',
+  Space: 'boost', ShiftLeft: 'drift', ShiftRight: 'drift', KeyR: 'reset', KeyQ: 'rollL', KeyE: 'rollR', KeyF: 'throw', KeyX: 'throw',
 };
 
 export class Input {
@@ -11,9 +11,10 @@ export class Input {
     this.autoGas = false;
     this.resetQueued = false;
     this.dashQueued = 0; // -1 or 1: a barrel roll was asked for
+    this.throwQueued = false;
     this.enabled = false;
     this.onMenuKey = null; // called with 'pause' or 'confirm'
-    this.out = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0 };
+    this.out = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0, throw: false };
     addEventListener('keydown', (e) => this.key(e, true));
     addEventListener('keyup', (e) => this.key(e, false));
     addEventListener('blur', () => this.clear());
@@ -27,9 +28,10 @@ export class Input {
     if (this.enabled) e.preventDefault();
     if (a === 'reset') { if (down && !e.repeat) this.resetQueued = true; return; }
     if (a === 'rollL' || a === 'rollR') { if (down && !e.repeat && this.enabled) this.dashQueued = a === 'rollL' ? -1 : 1; return; }
+    if (a === 'throw') { if (down && !e.repeat && this.enabled) this.throwQueued = true; return; }
     this.k[a] = down;
   }
-  clear() { for (const n in this.k) { this.k[n] = false; this.t[n] = false; } this.dashQueued = 0; }
+  clear() { for (const n in this.k) { this.k[n] = false; this.t[n] = false; } this.dashQueued = 0; this.throwQueued = false; }
   // Makes an on-screen button hold a control while a finger is on it.
   bind(el, name) {
     const set = (v) => { this.t[name] = v; el.classList.toggle('on', v); };
@@ -37,9 +39,9 @@ export class Input {
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => set(false));
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  // Makes an on-screen button fire a barrel roll once per tap.
+  // Makes an on-screen button fire once per tap: a barrel roll (dir -1 or 1), or an asteroid (dir 0).
   bindTap(el, dir) {
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.enabled) this.dashQueued = dir; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 180); });
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.enabled) { if (dir) this.dashQueued = dir; else this.throwQueued = true; } el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 180); });
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   read() {
@@ -53,6 +55,7 @@ export class Input {
     this.resetQueued = false;
     o.dash = this.dashQueued;
     this.dashQueued = 0;
+    o.throw = this.throwQueued; this.throwQueued = false;
     return o;
   }
 }

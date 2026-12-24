@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.15.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.16.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -50,6 +50,14 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
+## Version 0.16.0: smoother, coins and upgrades, throwing asteroids
+
+**Lag.** `warm()` draws the whole scene once behind the loading screen, through the same passes as a race. Before, shaders were built for the wrong output, built again, and some only during the race. Call it after anything that changes the scene or the passes. `tuneSpeed()` lowers the picture size and then the graphics level when a second runs below 50 frames, and never raises it during a race (each change is a small freeze). `QUALITY.px` caps the dots drawn on big screens. Rivals further than `farShip` metres are one simple mesh (`Ship.setFar`). Everyone starts on Balanced; old saves on Best were moved once (`settings.rev`).
+
+**Coins and upgrades.** `save.garage = { coins, up }`. 1st place in a race, or in a friends race with 2 or more players, pays `WIN_COINS`. `up[ship][part]` is 0 to `MAX_UP`; `kitOf()` in sim.js turns it into numbers, and the bars on the Ship screen use the same numbers. Only on this device. Autopilot runs earn nothing.
+
+**Throwing asteroids.** `THROW` and `throwFrom()`, `addShot()`, `fly2()` in sim.js. Only players throw. In friend races each player publishes the newest throw (`th`) and who hit them last (`hb`). The player who is hit decides it on their own screen; the others then remove that asteroid. Test: `node tools/throw-test.mjs`.
+
 ## Version 0.15.0: ships that differ, pilots, pausing together
 
 **Pausing a friends race** (`freezeOnline()`, `pauseTogether()` in main.js): a pause by anyone stops everyone. Each player publishes `pn` (newest pause known) and `pr` (pause agreed to end); the race goes on after 3, 2, 1 when every player still racing has `pr === pn`. Finished or gone players are not waited for. After 20 seconds of waiting a player can go on without the others (`pf`).
@@ -94,7 +102,7 @@ Pedro asked for funner maps.
 Pedro said the movements got worse and asked for harder maps.
 
 - **Steering** (`move()` in sim.js): in bends tighter than about 130 m the old grip limit threw the ship into the wall even with the arrow held. Steering into a bend now always holds the road (`TUNE.hold`) and costs speed when too fast (`TUNE.scrub`). The stick answers faster. AI ships use their own rules and did not change.
-- **Camera:** a little further back, follows sideways faster, sways less, no shaking during boost, shorter and milder slow motion in jumps.
+- **Camera:** a little further back, follows sideways faster, sways less, no shaking during boost, shorter and milder slow motion in jumps (slow motion was taken out in 0.16.0).
 - **Levels:** a jump from level 1, snakes (left-right-left swings on a straight, `snakes` in circuit.js), narrow stretches, bigger drops and gaps, more and faster obstacles, also on the way down a drop. Faster opponents. Level times on the device start fresh; levels won are kept.
 - **The five tracks:** jumps on all of them, narrow stretches, more obstacles. `rev` went up, so leaderboards start fresh.
 - `node tools/feel-test.mjs [levels]` prints steering in numbers and races a phone player who never brakes. Run it after any change to steering or levels.
@@ -121,7 +129,7 @@ Pedro asked for a break in the track that you fly over with a cool animation, an
 - **Gaps** are a track feature: `feat.jumps: [{ f, len, up, g }]` in `tracks.js`. `data.js` turns each into a 36 m ramp (`lift`, `liftAt`) and a stretch with no road (`gap`, `gapAt`). `strip()` in `mesh.js` follows the ramp and skips the gap, so every ribbon (road, barriers, rails) is cut at once. Keep rocks away from the 300 m after a jump; keep the 90 m before it straight.
 - **Flying** is `fly()` in `sim.js`: height `h` above the road's line, launch speed `up`, pull `g`. Above 2 m nothing on the road can be touched. The last 90 m before a ramp speeds slow ships up, so only letting go of the gas makes you fall. Falling puts the ship 14 m past the gap at 35 m/s. A landing gives the player 25 boost.
 - **Tricks**: steering while leaving the ramp picks a double corkscrew that way, straight gives a backflip. `placeShip()` draws it from `airT / airDur`; it changes nothing in the physics.
-- **Slow motion** in the middle of a jump scales the time given to `sim.step`, so the race clock slows too and times stay fair. It is off in friend races and with reduced motion.
+- **Slow motion** (taken out in 0.16.0, because it felt like lag) in the middle of a jump scales the time given to `sim.step`, so the race clock slows too and times stay fair. It is off in friend races and with reduced motion.
 - **The drop**: `ctrl` climbs to y = 350 and dives to y = -126 at up to 62 degrees. Slopes steeper than 0.25 pull ships faster (`move()`), so they pass 800 km/h. `cam.dive` and `cam.pitch` in `updateCamera()` make the view tip over the crest.
 - **Records**: the track is longer, so its times start fresh. `rev: 2` on the track and `trackKey()` in `board.js` give it new record names. Old times stay stored but are not shown.
 - Friend races send `y` (height; `h` was already the host flag), `au` (progress through the jump) and `tk` (trick).

@@ -478,7 +478,7 @@ export function buildTrackMesh(td, opts) {
   hoops.forEach((o, k) => { frameM(td, o.i, _m); const w = hw[o.i] + 4.6; _m.multiply(new THREE.Matrix4().makeScale(w, w, w)); hoopMesh.setMatrixAt(k, _m); hoopMesh.setColorAt(k, hc); });
   hoopMesh.count = hoops.length; hoopMesh.frustumCulled = false; group.add(hoopMesh);
   // ---------- rocks on the road, with red warning beacons ----------
-  const rockMat = rockMaterial();
+  const rockMat = rockMaterial(opts.lite);
   const rocks = new THREE.InstancedMesh(rockGeometry(7, 77), rockMat, td.feat.rocks.length);
   const beacons = [];
   const rnd = rng(5);

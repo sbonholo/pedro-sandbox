@@ -215,6 +215,19 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .bar-row b { text-align: right; font-family: var(--display); }
 .card .why { font: 600 13px/1.25 var(--body); padding-left: 18px; position: relative; } .why::before { position: absolute; left: 2px; font-weight: 800; }
 .card .why.good { color: var(--good); } .why.good::before { content: "+"; } .card .why.bad { color: #ff8a98; } .why.bad::before { content: "\2212"; }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.part, .wallet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 54px; padding: 5px 10px; text-align: left; border: 1px solid var(--line); background: rgba(20, 36, 66, .55); }
+.part b { font-size: 14px; } .part span { grid-column: 1 / -1; font: 600 12.5px/1.2 var(--body); color: var(--muted); }
+.part i { display: flex; gap: 3px; } .part u { width: 9px; height: 13px; background: rgba(120, 190, 255, .18); } .part u.on { background: var(--good); }
+.part.can { border-color: var(--amber); } .part.can span { color: var(--amber); } .part.top span { color: var(--good); }
+.wallet { grid-template-columns: 1fr; border-color: transparent; background: none; } .wallet b { font-size: 24px; line-height: 1; color: var(--amber); } .wallet span { font: 600 12.5px/1.2 var(--body); color: #cfdcf0; }
+.big-place em { font-style: normal; color: var(--amber); }
+#ammo { display: flex; gap: 6px; align-items: center; font-size: 11px; letter-spacing: .1em; color: #dbe9fb; text-shadow: 0 1px 4px #001; }
+#ammo i { width: 13px; height: 13px; border-radius: 45% 55% 50% 50%; border: 1px solid rgba(255, 182, 39, .7); } #ammo i.on { background: var(--amber); }
+#touch .pad.r #tBoost { grid-column: -2 / -1; }
+#hud.touch #ammo { display: none; }
+#tRock { border-color: rgba(255, 182, 39, .8); color: #ffd58a; line-height: 1.15; align-content: center; } #tRock span { font-size: 15px; } #tRock.empty { opacity: .45; }
+@media (orientation: landscape) { #touch .pad.r:has(#tGas:not([hidden])) { grid-template-columns: repeat(3, auto); } }
 .ship-ctl .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .ship-ctl #engineSw { grid-template-columns: repeat(5, 1fr); }
 .ship-ctl .swatch { width: 100%; height: 44px; }
@@ -354,6 +367,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
     <div class="spd num"><span id="spdN">0</span><span class="unit">KM/H</span></div>
     <div class="boost" id="boostBar"><div id="boostFill"></div></div>
     <div class="boost-lbl" id="boostLbl">BOOST</div>
+    <div id="ammo">ASTEROIDS (F) <i></i><i></i><i></i></div>
   </div>
   <div id="msg" role="status"></div>
   <div id="count" hidden></div>
@@ -371,6 +385,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
       </div>
     </div>
     <div class="pad r">
+      <button class="tb sm" id="tRock" aria-label="Throw an asteroid">THROW<span>x2</span></button>
       <button class="tb sm" id="tDrift">DRIFT</button>
       <button class="tb sm" id="tBrake">BRAKE</button>
       <button class="tb" id="tGas">GAS</button>
@@ -408,7 +423,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
       <span class="ship-tip">Drag to spin</span>
     </div>
     <div class="ship-ctl">
-    <div class="seg" id="sTabs"><button data-t="ship">1. Ship</button><button data-t="color">2. Colors</button></div>
+    <div class="seg" id="sTabs"><button data-t="ship">Ship</button><button data-t="color">Colors</button><button data-t="up">Upgrade</button></div>
     <div class="ship-page" data-p="ship">
       <div class="seg" id="designSeg"></div>
       <div class="bars" id="shipBars"></div>
@@ -418,6 +433,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
       <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
       <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
     </div>
+    <div class="ship-page" data-p="up" hidden><div class="parts" id="partGrid"><div class="wallet"><b class="num" id="coinN">0</b><span>coins. A win pays 100</span></div></div></div>
     <button class="btn primary" data-close>Done</button>
     </div>
   </div>
@@ -441,6 +457,8 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
       <kbd class="for-touch">DRIFT</kbd><span class="for-touch">Hold in a sharp turn. Blue sparks: let go for free speed</span>
       <kbd class="for-touch">BRAKE</kbd><span class="for-touch">Slow down before a sharp turn</span>
       <kbd class="for-touch">ROLL</kbd><span class="for-touch">Hop sideways past a rock</span>
+      <kbd class="for-touch">THROW</kbd><span class="for-touch">Throw an asteroid at the ship ahead</span>
+      <kbd class="for-keys">F</kbd><span class="for-keys">Throw an asteroid at the ship ahead</span>
       <kbd class="for-keys">W</kbd><span class="for-keys">Gas</span>
       <kbd class="for-keys">A, D</kbd><span class="for-keys">Steer (arrow keys work too)</span>
       <kbd class="for-keys">S</kbd><span class="for-keys">Brake</span>
@@ -459,6 +477,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
     </div>
     <div class="keys" data-p="race" hidden>
       <kbd>RACE</kbd><span>Finish 1st against 9 ships</span>
+      <kbd>COINS</kbd><span>Every win pays 100. Upgrade your ship with them</span>
       <kbd>TRIAL</kbd><span>No other ships. Beat your best time</span>
       <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players. Pause stops everyone</span>
       <kbd>BUILD</kbd><span>Draw a loop and race on it</span>
