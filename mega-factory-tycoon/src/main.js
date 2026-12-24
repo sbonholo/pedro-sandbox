@@ -42,7 +42,7 @@ const G = {
   code() { return btoa(unescape(encodeURIComponent(JSON.stringify((this.real || this.sim).save())))); },
   loadCode(c) { try { const d = JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s/g, ''))))); if (!Array.isArray(d.es)) return false; const s = new Sim(d); this.leave(); this.swap(s); return true; } catch { return false; } },
   leave() { this.tut?.clear(); this.real = null; this.lvq = []; }, fresh() { store.del(KEY); this.leave(); this.swap(new Sim()); this.to.x = this.to.z = 0; this.tut = new Tutorial(this, false); }, swap(s) { this.setMode(null); this.sim = s; this.view.sim = s; this.view.workers = []; const c = this.centre(); this.to.x = c[0]; this.to.z = c[1]; this.save(); },
-  setOpt(k, v) { this.opt[k] = v; store.set(OKEY, JSON.stringify(this.opt)); this.applyOpt(); },
+  setOpt(k, v) { this.opt[k] = v; if (k === 'q') { this.view.noAO = false; this.autoQ = null; this.view.q = null; } store.set(OKEY, JSON.stringify(this.opt)); this.applyOpt(); },
   applyOpt() { const o = this.opt; A.AU.sfx = o.sfx; A.AU.music = o.music; A.volume(); this.view.cycle = o.cycle; if (!o.cycle) this.view.setDay(.3); this.view.noIcons = !o.icons; const touch = matchMedia('(pointer:coarse)').matches, q = o.q === 'auto' ? (this.autoQ || (touch ? 'med' : 'high')) : o.q; if (this.view.q !== q) this.view.quality(q); this.fps = null; },
 
   // ---- main loop ----
@@ -56,7 +56,7 @@ const G = {
   },
   tune(raw) { // keeps the game smooth: lowers picture size first, then effects
     if (raw > .5) return; const f = this.fps || (this.fps = { t: 0, n: 0, w: 0 }); f.w += raw; if (f.w < 3) return; f.t += raw; f.n++; if (f.t < 2.5) return; const fps = f.n / f.t; this.lastFps = fps; f.t = f.n = 0; const v = this.view;
-    if (fps < 42 && v.pr > .95) v.scalePR(.85); else if (fps < 34 && this.opt.q === 'auto' && v.q !== 'low') { this.autoQ = v.q === 'high' ? 'med' : 'low'; v.quality(this.autoQ); f.w = 0; } else if (fps > 57 && this.opt.q !== 'auto') { const m = Math.min(devicePixelRatio, { low: 1, med: 1.6, high: 2 }[v.q]); if (v.pr < m * .8) v.scalePR(1.1); }
+    const auto = this.opt.q === 'auto', drop = q => { this.autoQ = q; v.quality(q); f.w = 0; }; if (fps < 44) { if (auto && v.aoOn) { v.noAO = true; drop('high'); } else if (v.pr > 1.3) v.scalePR(.85); else if (auto && v.q === 'high') drop('med'); else if (v.pr > 1) v.scalePR(.85); else if (auto && v.q === 'med' && fps < 34) drop('low'); else if (v.pr > .8 && fps < 34) v.scalePR(.85); } else if (fps > 57 && this.opt.q !== 'auto') { const m = Math.min(devicePixelRatio, { low: 1.25, med: 1.7, high: 2 }[v.q]); if (v.pr < m * .8) v.scalePR(1.1); }
   },
   camera(dt) {
     const c = this.cam, o = this.to, k = 1 - Math.exp(-dt * 11); if (!this.playing) { o.yaw += dt * .05; o.d = innerWidth < innerHeight ? 40 : 31; o.pitch = .62; o.x = -1; o.z = 1.5; }
