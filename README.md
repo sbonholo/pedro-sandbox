@@ -38,3 +38,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Storm Brat (3D baby-tornado action game: five lands, five bosses, upgrades, eight storms, split screen, high scores) | `storm-brat/` | https://claude.ai/artifact/Ji1LES7u62dtABE6pHwi4n |
 | Cloud Cheddar (3D mouse on a rolling cheese wheel, endless platforms above the clouds) | `cloud-cheddar/` | https://claude.ai/artifact/L4yXB3sWbJ4XH2yPuD3Hpg |
 | Ant Empire (realistic 3D ant colony: dig a cutaway nest, six species, seasons, raids) | `ant-empire/` | https://claude.ai/artifact/M4JShMDeBeyASfTtywpGhT |
+| Mega Factory Tycoon (3D factory builder: belts, robot arms, 24 products, research, land, orders) | `mega-factory-tycoon/` | https://claude.ai/artifact/JAAxCFfNqCpwRTYdkymn35 |

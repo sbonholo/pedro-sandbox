@@ -1,0 +1,5 @@
+import { open } from './shot.mjs'; const { b, p } = await open(1280, 800);
+await p.evaluate(() => { document.getElementById('title').style.display = 'none'; window.C = (x, z, d, yaw, pitch, day) => { const g = __game; g.camera = function () { const c = { x, z, d, yaw, pitch }; g.cam = c; const V = g.view, q = V.cam.position; q.set(x + Math.cos(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d + .5, z + Math.sin(yaw) * Math.cos(pitch) * d); V.target = { x, z }; V.dist = d; V.cam.lookAt(x, .6, z); V.cam.updateMatrixWorld(); }; g.view.setDay(day); g.view.cycle = false; }; });
+await p.evaluate(q => __game.view.quality(q), process.argv[3] || 'high'); const V = [[-11, -14, 13, .9, .55, .2], [0, -8, 12, .8, .6, .3], [-7, 3, 13, .9, .5, .45], [7, 6, 14, .8, .55, .3], [8, 13, 16, .9, .4, .55], [0, 2, 30, .8, .55, .86]];
+const pick = process.argv[2] ? process.argv[2].split(',').map(Number) : V.map((_, i) => i);
+for (const i of pick) { await p.evaluate(a => C(...a), V[i]); await p.waitForTimeout(2500); await p.screenshot({ path: `/tmp/c${i}.png` }); } console.log(p.errs.filter(e => !/Driver/.test(e))); await b.close();

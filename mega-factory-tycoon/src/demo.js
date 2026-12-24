@@ -1,0 +1,15 @@
+// The busy factory behind the title screen.
+import { Sim } from './sim.js';
+import { K, TECH, RECIPES } from './data.js';
+export function demoSim() {
+  const s = new Sim(); s.cash = 1e12; for (const t in TECH) s.tech.add(t); s.level = 6; for (let z = 1; z < 4; z++) for (let x = 1; x < 4; x++) s.land.add(z * 5 + x);
+  const put = (t, x, z, r, rec, lv = 1) => { const e = s.place(t, x, z, r); if (!e) { console.warn('demo', t, x, z); return null; } if (rec) s.setRecipe(e, rec); if (e.kind === 'machine' || e.kind === 'packer') e.demo = 1; e.lv = lv; return e; };
+  const line = (...p) => { const path = [p[0].slice()]; let [x, z] = p[0]; for (const [a, b] of p.slice(1)) while (x !== a || z !== b) { if (x !== a) x += Math.sign(a - x); else z += Math.sign(b - z); path.push([x, z]); } s.layBelt(s.planBelt(path)); };
+  put('silo', 14, 14, 0, 's_iron'); line([16, 14], [18, 14]); put('smelter', 19, 14, 0, 'iron', 2); line([21, 14], [22, 14]); put('arm', 23, 14, 0); put('press', 24, 14, 0, 'gear', 3); line([26, 14], [28, 14]); put('packer', 29, 14, 0, 0, 2); line([31, 14], [33, 14]); put('dock', 34, 14, 0);
+  put('silo', 14, 18, 0, 's_copper'); line([16, 18], [18, 18]); put('smelter', 19, 18, 0, 'copper'); line([21, 18], [23, 18]); put('press', 24, 18, 0, 'wire', 2); line([26, 18], [28, 18], [28, 20], [29, 20]); put('assembler', 30, 19, 0, 'circuit', 2); line([33, 20], [38, 20], [38, 25], [41, 25]);
+  put('silo', 14, 22, 0, 's_oil'); line([16, 22], [18, 22]); put('refinery', 19, 22, 0, 'plastic', 2); line([21, 22], [29, 22], [29, 21]); put('silo', 14, 26, 0, 's_sand'); line([16, 26], [18, 26]); put('smelter', 19, 26, 0, 'glass'); line([21, 26], [23, 26]); put('assembler', 24, 25, 0, 'display', 3); line([27, 26], [31, 26]); put('electro', 32, 25, 0, 'phone', 2); line([35, 26], [36, 26]); put('packer', 37, 26, 0, 0, 3); line([39, 26], [41, 26]); put('dock', 42, 25, 0);
+  put('assembler', 14, 30, 0, 'engine', 2); line([17, 31], [20, 31]); put('autoplant', 21, 30, 0, 'car', 3); line([25, 31], [29, 31]); put('packer', 30, 31, 0, 0, 2); line([32, 31], [34, 31]); put('dock', 35, 31, 0); put('roboworks', 14, 35, 0, 'robot', 2); line([17, 36], [27, 36]); put('store', 28, 36, 0); line([30, 36], [32, 36]); put('aero', 33, 35, 0, 'rocket', 4); line([37, 36], [40, 36]); put('dock', 41, 36, 0);
+  put('refinery', 14, 40, 0, 'battery'); line([16, 40], [23, 40], [23, 37]); put('lab', 40, 30, 0, 0, 2); put('lab', 43, 30, 0); put('fusion', 40, 40, 0); put('turbine', 44, 44, 0); put('turbine', 40, 44, 0); put('turbine', 35, 44, 0); put('turbine', 30, 44, 0); put('gen', 26, 42, 0); put('gen', 22, 43, 0); put('gen', 18, 43, 0); put('silo', 38, 14, 1, 's_iron'); line([39, 16], [39, 18], [42, 18]); put('smelter', 43, 18, 0, 'iron');
+  s.feed = () => { for (const e of s.ents.values()) if (e.demo && e.kind === 'machine' && e.rec) for (const [k, n] of RECIPES[e.rec].in) if ((e.inp[k] || 0) < n) e.inp[k] = n; s.cash = 1e12; s.level = 6; s.xp = 0; s.ev.length = 0; };
+  s.ents.forEach(e => { if (e.t === 'store') for (let i = 0; i < 16; i++) e.q.push(K.robot); }); for (let i = 0; i < 900; i++) { s.tick(1 / 30); s.feed(); } return s;
+}
