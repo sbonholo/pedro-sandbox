@@ -1,5 +1,5 @@
 import {buildSync} from 'esbuild';import fs from 'fs'
-const r=buildSync({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:'es2021'});const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script')
+const r=buildSync({entryPoints:['src/main.js'],bundle:true,loader:{'.txt':'text'},minify:true,format:'iife',write:false,target:'es2021'});const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script')
 const f=(n,p,w)=>`@font-face{font-family:'${n}';font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(p).toString('base64')}) format('woff2')}`
 let h=fs.readFileSync('src/page.html','utf8').replace('/*FONTS*/',()=>f('Bree Serif','node_modules/@fontsource/bree-serif/files/bree-serif-latin-400-normal.woff2','400')+f('Figtree Variable','node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2','300 900')).replace('/*JS*/',()=>js)
 fs.writeFileSync('page.html',h);const i=h.indexOf('<canvas');fs.writeFileSync('index.html',`<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n${h.slice(0,i)}<style>[hidden]{display:none!important}</style></head><body>\n${h.slice(i)}</body></html>\n`);console.log((h.length/1024|0)+'KB')

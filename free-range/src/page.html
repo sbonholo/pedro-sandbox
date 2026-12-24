@@ -1,5 +1,5 @@
 <title>Pedro · Free Range</title>
-<meta name="claude:search" content="A realistic 3D chicken farm game seen from above. Drag to look around, pinch to zoom, drop corn, and every chicken decides for itself. Hatch chicks, mix breeds to find rare chickens for the chicken book, raise cows, pigs and sheep, breed giant bulls, win the bull contest, sneak eggs, milk, cook for a farm shop, fill orders, win the farm fair, sell tickets to visitors, bargain with buyers, and hunt for treats each season. Rain, snow and four seasons. A cosy farming simulator.">
+<meta name="claude:search" content="A realistic 3D chicken farm game seen from above. Drag to look around, pinch to zoom, drop corn, and every chicken decides for itself. Hatch chicks, mix breeds to find rare chickens for the chicken book, raise cows, pigs and sheep, breed giant bulls, win the bull contest, sneak eggs, milk, cook for a farm shop, fill orders, win the farm fair, sell tickets to visitors, bargain with buyers, and hunt for treats each season. Rain, snow and four seasons. English, Portuguese and Spanish. A cosy farming simulator.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -12,7 +12,7 @@ button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-he
 h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(var(--t) + 5vh) var(--r) calc(var(--b) + 5vh) var(--l);color:#fffdf6;background:linear-gradient(#17304a55,#0000 34%,#0000 60%,#1d1408cc)}
 #title h1{font-size:clamp(52px,13vw,104px);line-height:.95;text-shadow:0 3px 0 #5c1a10,0 10px 30px #0007}#title p{margin:0 auto 16px;max-width:34ch;font-size:17px;text-shadow:0 1px 6px #000a}
-#go{background:var(--red);color:#fffdf6;font:400 24px 'Bree Serif',Georgia,serif;padding:12px 38px 14px;box-shadow:0 5px 0 #611509}#go:active{transform:translateY(3px);box-shadow:0 2px 0 #611509}
+#go{background:var(--red);color:#fffdf6;font:400 24px 'Bree Serif',Georgia,serif;padding:12px 38px 14px;box-shadow:0 5px 0 #611509}#lang{max-width:320px;margin:18px auto 0;color:var(--ink)}#go:active{transform:translateY(3px);box-shadow:0 2px 0 #611509}
 .ui{display:none}.on .ui{display:flex}
 #hud{position:fixed;top:0;left:0;right:0;padding:var(--t) var(--r) 26px var(--l);gap:6px;pointer-events:none;background:linear-gradient(#14251a80,#14251a00)}#hud div{display:flex;align-items:center;gap:6px;background:var(--pa);border-radius:11px;padding:0 11px;height:38px;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}#hud svg{width:20px;height:20px}#s-money svg{color:#b27a00}#s-corn svg{color:#5b7f22}#s-egg svg{color:var(--red)}
 #s-day{margin-left:auto}#s-day i{width:46px;height:8px;border-radius:9px;background:linear-gradient(90deg,#f7c66b,#8cc3e8 25% 65%,#e88b4e 78%,#1d2a55 86%);position:relative;display:block;overflow:hidden}#s-day u{display:block;height:100%;border-right:4px solid var(--ink)}
@@ -77,5 +77,5 @@ h1,h2,h3{font-family:'Bree Serif',Georgia,serif;font-weight:400;margin:0}svg{wid
 <section id="sheet" hidden><header><h2></h2><button data-a="close" aria-label="Close">&times;</button></header><div class="in"></div></section>
 <div id="place" hidden><div><b></b></div><button id="p-grid" data-a="grid" aria-pressed="false">Grid</button><button data-a="turn">Turn</button><button id="p-no" data-a="cancel">Cancel</button><button id="p-ok" data-a="put">Place</button></div>
 <div id="toasts" role="status"></div>
-<div id="title"><h1>Free Range</h1><div><p>A real little flock on open land. Feed them, grow the farm, and open it to visitors.</p><button id="go" disabled>Start farming</button></div></div>
+<div id="title"><h1>Free Range</h1><div><p>A real little flock on open land. Feed them, grow the farm, and open it to visitors.</p><button id="go" disabled>Start farming</button><div id="lang" class="seg"></div></div></div>
 <script>/*JS*/</script>

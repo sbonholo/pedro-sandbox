@@ -1,3 +1,4 @@
+import {tr,sign} from './lang.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 export const POND={x:19,z:-13,r:6.2},FARM=81,CELL=41
@@ -118,7 +119,7 @@ const glowTex=tex(cv(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);
 export let waterMat=null;const hayMat=new T.MeshStandardMaterial({map:tex(noiseTile('#c9c2ae',['#ffffff','#a89a78','#f4ead0','#8f8262','#fffbe8'],7000,26),1),vertexColors:true,roughness:.95});
 let bSign=null;export function building(k){const g=bc[k]??=shade(merge(k=='bigcoop'?BD.coop(3.2,2.3,'#3f6b57'):BD[k]()));const m=new T.Mesh(g,k=='hay'?hayMat:woodMat);m.castShadow=m.receiveShadow=true;const o=new T.Group();o.add(m);
  if(k=='lamp'){const b=new T.Mesh(new T.CylinderGeometry(.1,.075,.24,6),glowMat);b.position.set(.42,2.02,0);const h=new T.Sprite(haloMat);h.position.copy(b.position);h.scale.setScalar(2.1);const q=new T.Mesh(new T.PlaneGeometry(7.5,7.5).rotateX(-Math.PI/2),poolMat);q.position.set(.42,.07,0);o.add(b,h,q)}
- if(k=='booth'){const s=new T.Mesh(new T.PlaneGeometry(1.5,.36),new T.MeshStandardMaterial({map:bSign??=tex(cv(384,92,x=>{x.fillStyle='#fbf4e6';x.fillRect(0,0,384,92);x.strokeStyle='#c93a28';x.lineWidth=7;x.strokeRect(6,6,372,80);x.fillStyle='#a8301f';x.font="400 62px 'Bree Serif',Georgia,serif";x.textAlign='center';x.fillText('Tickets',192,68)})),roughness:.9}));s.position.set(0,2.0,.755);s.rotation.x=.0;o.add(s)}
+ if(k=='booth'){const s=new T.Mesh(new T.PlaneGeometry(1.5,.36),new T.MeshStandardMaterial({map:bSign??=(()=>{let X;const go=x=>{X=x;x.fillStyle='#fbf4e6';x.fillRect(0,0,384,92);x.strokeStyle='#c93a28';x.lineWidth=7;x.strokeRect(6,6,372,80);x.fillStyle='#a8301f';x.font="400 62px 'Bree Serif',Georgia,serif";x.textAlign='center';x.fillText(tr('Tickets'),192,68,340)};const t=tex(cv(384,92,go));return sign(t,()=>go(X))})(),roughness:.9}));s.position.set(0,2.0,.755);s.rotation.x=.0;o.add(s)}
  if(k=='windmill'){const f=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;f.push(at(tint(new T.BoxGeometry(.26,.95,.02).translate(0,.68,0).rotateY(.5).rotateZ(a),i%2?'#d8dde0':'#c23a2a'),0,0,0))}f.push(cyl(.09,.09,.14,'#5a5f63',0,0,0,1.57));const b=mesh(f,plainMat);b.position.set(0,4.55,.42);o.add(b);o.userData.spin=b}
  if(k=='smallpond'&&waterMat){const w=new T.Mesh(new T.CircleGeometry(1.62,28).rotateX(-Math.PI/2),waterMat);w.position.y=.13;w.receiveShadow=true;o.add(w)}
  return o}

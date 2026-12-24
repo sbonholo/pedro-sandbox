@@ -1,0 +1,1023 @@
+Something hiccupped. Your farm is saved; reload if it looks stuck.|Algo deu um soluço. Sua fazenda está salva; recarregue se travar.|Algo falló. Tu granja está guardada; recarga si se traba.
+This device could not start 3D graphics. Try another browser or device.|Este aparelho não conseguiu abrir os gráficos 3D. Tente outro navegador ou aparelho.|Este dispositivo no pudo abrir los gráficos 3D. Prueba otro navegador o dispositivo.
+A real little flock on open land. Feed them, grow the farm, and open it to visitors.|Um pequeno bando de verdade em campo aberto. Alimente os bichos, faça a fazenda crescer e receba visitantes.|Un pequeño gallinero de verdad en campo abierto. Aliméntalos, haz crecer la granja y recibe visitantes.
+Start farming|Começar a fazenda|Empezar la granja
+Continue, day {0}|Continuar, dia {0}|Continuar, día {0}
+Language|Idioma|Idioma
+Close|Fechar|Cerrar
+Fence|Cerca|Cerca
+Gate|Porteira|Portón
+Erase|Apagar|Borrar
+Done|Pronto|Listo
+Grid|Grade|Cuadrícula
+Turn|Girar|Girar
+Cancel|Cancelar|Cancelar
+Place|Colocar|Colocar
+Your chicken farm|Sua fazenda de galinhas|Tu granja de gallinas
+Oak tree|Carvalho|Roble
+Big shade. Chickens hide and roost under it.|Sombra grande. As galinhas se escondem e descansam embaixo.|Mucha sombra. Las gallinas se esconden y descansan debajo.
+Apple tree|Macieira|Manzano
+Shade, and it drops apples they love.|Dá sombra e solta maçãs que elas adoram.|Da sombra y suelta manzanas que les encantan.
+Pine tree|Pinheiro|Pino
+Grows fast. Good wind shelter.|Cresce rápido. Protege bem do vento.|Crece rápido. Protege bien del viento.
+Cherry blossom|Cerejeira|Cerezo
+Pink flowers that make the flock happier.|Flores rosas que deixam o bando mais feliz.|Flores rosas que alegran a las gallinas.
+Berry bush|Arbusto de frutinhas|Arbusto de bayas
+Drops berries. Free snacks.|Solta frutinhas. Lanche grátis.|Suelta bayas. Bocadillos gratis.
+Sunflowers|Girassóis|Girasoles
+Pretty, and the seeds are snacks.|Bonitos, e as sementes viram lanche.|Bonitos, y las semillas son bocadillos.
+Flower bed|Canteiro de flores|Cantero de flores
+Makes the whole flock a little happier.|Deixa o bando todo um pouco mais feliz.|Alegra un poco a todas las gallinas.
+Lavender|Lavanda|Lavanda
+Butterflies and bees love it.|As borboletas e abelhas adoram.|A las mariposas y abejas les encanta.
+Tulips|Tulipas|Tulipanes
+Bright spring color for the farm.|Cor de primavera para a fazenda.|Color de primavera para la granja.
+Pumpkin patch|Canteiro de abóboras|Huerto de calabazas
+Big orange pumpkins. Chickens peck the seeds.|Abóboras grandes e laranjas. As galinhas bicam as sementes.|Calabazas grandes y naranjas. Las gallinas picotean las semillas.
+Corn patch|Canteiro de milho|Huerto de maíz
+Tap it when ripe to get 12 corn.|Toque quando estiver maduro para ganhar 12 milhos.|Tócalo cuando esté maduro para obtener 12 de maíz.
+Rose bush|Roseira|Rosal
+Red roses. Visitors love them.|Rosas vermelhas. Os visitantes adoram.|Rosas rojas. A los visitantes les encantan.
+Daisies|Margaridas|Margaritas
+Happy little white flowers.|Florzinhas brancas e alegres.|Florecitas blancas y alegres.
+Hydrangea|Hortênsia|Hortensia
+Big blue and purple flower balls.|Bolas grandes de flores azuis e roxas.|Bolas grandes de flores azules y moradas.
+Lemon tree|Limoeiro|Limonero
+Sunny yellow fruit and some shade.|Frutas amarelas e um pouco de sombra.|Fruta amarilla y algo de sombra.
+Peach tree|Pessegueiro|Duraznero
+Drops sweet peaches the flock loves.|Solta pêssegos doces que o bando adora.|Suelta duraznos dulces que a las gallinas les encantan.
+Maple tree|Bordo|Arce
+Red and orange leaves all year.|Folhas vermelhas e laranjas o ano todo.|Hojas rojas y naranjas todo el año.
+Willow tree|Salgueiro|Sauce
+Long soft branches. Lovely by a pond.|Galhos longos e macios. Lindo perto de um lago.|Ramas largas y suaves. Precioso junto a un estanque.
+Strawberries|Morangos|Fresas
+Tap when ripe to sell them for ${0}.|Toque quando madurar para vender por ${0}.|Tócalo cuando maduren para vender por ${0}.
+Carrots|Cenouras|Zanahorias
+Tomatoes|Tomates|Tomates
+Watermelons|Melancias|Sandías
+Slow, but worth $16 each time.|Demora, mas vale $16 cada vez.|Tarda, pero vale $16 cada vez.
+Wheat|Trigo|Trigo
+Tap when ripe to get 9 chicken feed.|Toque quando madurar para ganhar 9 de ração.|Tócalo cuando madure para obtener 9 de alimento.
+Ticket booth|Bilheteria|Taquilla
+Visitors pay you to look around the farm.|Os visitantes pagam para conhecer a fazenda.|Los visitantes pagan por conocer la granja.
+Beehive|Colmeia|Colmena
+Bees make honey worth $20. Flowers help them.|As abelhas fazem mel que vale $20. Flores ajudam.|Las abejas hacen miel que vale $20. Las flores ayudan.
+Farm shop|Lojinha da fazenda|Tienda de la granja
+Cook eggs and milk. Customers walk in and buy.|Cozinhe ovos e leite. Os clientes entram e compram.|Cocina huevos y leche. Los clientes entran y compran.
+Small coop|Galinheiro pequeno|Gallinero pequeño
+6 chickens sleep safe. 3 nest boxes.|6 galinhas dormem seguras. 3 ninhos.|6 gallinas duermen seguras. 3 nidos.
+Big coop|Galinheiro grande|Gallinero grande
+16 chickens sleep safe. 6 nest boxes.|16 galinhas dormem seguras. 6 ninhos.|16 gallinas duermen seguras. 6 nidos.
+Nest boxes|Caixas de ninho|Cajas nido
+2 more places to lay.|Mais 2 lugares para botar ovos.|2 lugares más para poner huevos.
+Feeder|Comedouro|Comedero
+Feeds the flock from your corn all day.|Alimenta o bando com o seu milho o dia todo.|Alimenta a las gallinas con tu maíz todo el día.
+Water trough|Bebedouro|Bebedero
+A drink close to home.|Água pertinho de casa.|Agua cerca de casa.
+Dust bath|Banho de terra|Baño de tierra
+How chickens get clean. They love it.|É assim que as galinhas se limpam. Elas adoram.|Así se limpian las gallinas. Les encanta.
+Hay bale|Fardo de feno|Fardo de heno
+A cosy windbreak.|Um quebra-vento aconchegante.|Un cortaviento acogedor.
+Scarecrow|Espantalho|Espantapájaros
+Keeps the hawk away.|Afasta o gavião.|Aleja al halcón.
+Cow barn|Estábulo|Establo
+Cows walk in when it rains and at night.|As vacas entram quando chove e à noite.|Las vacas entran cuando llueve y de noche.
+Garden pond|Laguinho|Estanque
+Water for everybody, with lilies.|Água para todos, com vitórias-régias.|Agua para todos, con nenúfares.
+Windmill|Moinho de vento|Molino de viento
+Turns in the wind. You can see it from far away.|Gira com o vento. Dá para ver de longe.|Gira con el viento. Se ve desde lejos.
+Stone well|Poço de pedra|Pozo de piedra
+A pretty old well.|Um poço antigo e bonito.|Un pozo antiguo y bonito.
+Lamp|Lampião|Farol
+Glows warm at night.|Ilumina a noite.|Alumbra de noche.
+Picnic table|Mesa de piquenique|Mesa de picnic
+Visitors love to sit here.|Os visitantes adoram sentar aqui.|A los visitantes les encanta sentarse aquí.
+Bench|Banco|Banco
+The cat likes to nap here.|O gato gosta de cochilar aqui.|Al gato le gusta dormir aquí.
+Rose arch|Arco de rosas|Arco de rosas
+Animals can walk under the roses.|Os animais passam embaixo das rosas.|Los animales pasan bajo las rosas.
+Stepping stones|Pedras de caminho|Piedras de camino
+Make your own path.|Faça o seu próprio caminho.|Haz tu propio camino.
+Egg collector|Coletora de ovos|Recolectora de huevos
+Walks the farm and picks up every egg.|Anda pela fazenda e pega todos os ovos.|Recorre la granja y recoge todos los huevos.
+Throws corn when the flock gets hungry.|Joga milho quando o bando fica com fome.|Echa maíz cuando las gallinas tienen hambre.
+Cow feeder|Tratador de vacas|Cuidador de vacas
+Brings hay and water to hungry cows, bulls, pigs and sheep.|Leva feno e água para vacas, touros, porcos e ovelhas com fome.|Lleva heno y agua a vacas, toros, cerdos y ovejas con hambre.
+Milker|Ordenhadora|Ordeñadora
+Milks your cows as soon as they are ready.|Ordenha as vacas assim que estão prontas.|Ordeña las vacas en cuanto están listas.
+Gardener|Jardineira|Jardinera
+Plants grow twice as fast. Harvests everything that is ripe.|As plantas crescem duas vezes mais rápido. Colhe tudo que está maduro.|Las plantas crecen el doble de rápido. Cosecha todo lo maduro.
+Market seller|Vendedor|Vendedor
+Takes your eggs to the stand and sells them.|Leva seus ovos para a banca e vende.|Lleva tus huevos al puesto y los vende.
+Shepherd|Pastor|Pastor
+Shears your sheep and helps feed pigs and sheep.|Tosa as ovelhas e ajuda a alimentar porcos e ovelhas.|Esquila las ovejas y ayuda a alimentar cerdos y ovejas.
+Cook|Cozinhar|Cocinar
+Bea, cook|Bea, cozinheira|Bea, cocinera
+Sam, feeder|Sam, alimentador|Sam, alimentador
+Cooks eggs and milk to keep your farm shop full.|Cozinha ovos e leite para manter a lojinha cheia.|Cocina huevos y leche para mantener llena la tienda.
+{0} coming|{0} vindo|{0} en camino
+{0} not hungry|{0} sem fome|{0} sin hambre
+{0} behind a fence|{0} atrás da cerca|{0} detrás de la cerca
+Nobody saw it yet|Ninguém viu ainda|Nadie lo vio todavía
+Out of corn. Buy some in Market or grow a corn patch.|O milho acabou. Compre no Mercado ou plante milho.|Sin maíz. Compra en el Mercado o planta maíz.
+Full|Cheio|Lleno
+North field|Campo norte|Campo norte
+South field|Campo sul|Campo sur
+West field|Campo oeste|Campo oeste
+East field|Campo leste|Campo este
+Northwest corner|Canto noroeste|Esquina noroeste
+Northeast corner|Canto nordeste|Esquina noreste
+Southwest corner|Canto sudoeste|Esquina suroeste
+Southeast corner|Canto sudeste|Esquina sureste
+Fences cost $2 a piece. Sell some eggs first.|Cada cerca custa $2. Venda alguns ovos primeiro.|Cada cerca cuesta $2. Vende algunos huevos primero.
+Something is in the way|Tem algo no caminho|Hay algo en medio
+A gate costs $8.|Uma porteira custa $8.|Un portón cuesta $8.
+Gate, open|Porteira, aberta|Portón, abierto
+Gate closed|Porteira fechada|Portón cerrado
+Gate open|Porteira aberta|Portón abierto
+For sale|À venda|En venta
+{0} is yours. You now have {1} acres.|{0} é seu. Agora você tem {1} acres.|{0} es tuyo. Ahora tienes {1} acres.
+Good grass here.|Capim bom aqui.|Buen pasto aquí.
+Munch, munch.|Nhac, nhac.|Ñam, ñam.
+This patch is the best.|Este pedaço é o melhor.|Este trozo es el mejor.
+Chewing my cud.|Ruminando.|Rumiando.
+A nice rest.|Um bom descanso.|Un buen descanso.
+Alright, I am going.|Tá bom, estou indo.|Está bien, ya voy.
+Where are we off to?|Para onde vamos?|¿A dónde vamos?
+A big drink.|Um gole bem grande.|Un buen trago.
+Hello, farmer.|Oi, fazendeiro.|Hola, granjero.
+Just thinking.|Só pensando.|Solo pensando.
+That feels better.|Agora sim, melhor.|Así está mejor.
+Hay! Even better.|Feno! Melhor ainda.|¡Heno! Mejor todavía.
+Corn! My favourite.|Milho! Meu favorito.|¡Maíz! Mi favorito.
+Is that for me?|Isso é para mim?|¿Eso es para mí?
+Thank you, Dale.|Obrigada, Dale.|Gracias, Dale.
+Fresh hay. Yum.|Feno fresco. Delícia.|Heno fresco. Qué rico.
+Gentle hands. Good.|Mãos gentis. Que bom.|Manos suaves. Qué bien.
+I do not mind a little rain.|Não ligo para uma chuvinha.|No me molesta un poco de lluvia.
+I cannot find a way there.|Não acho o caminho até lá.|No encuentro el camino.
+Hello there, beautiful.|Oi, lindeza.|Hola, preciosa.
+Look how strong I am.|Olha como eu sou forte.|Mira qué fuerte soy.
+Get away from my herd!|Fique longe do meu rebanho!|¡Aléjate de mi rebaño!
+Where did everybody go?|Para onde foi todo mundo?|¿A dónde se fueron todos?
+Wait for me!|Me espera!|¡Espérame!
+Too hot. I want shade.|Muito calor. Quero sombra.|Mucho calor. Quiero sombra.
+My milk is ready, farmer.|Meu leite está pronto, fazendeiro.|Mi leche está lista, granjero.
+Psst. The bucket, please.|Psiu. O balde, por favor.|Psst. El balde, por favor.
+You called?|Me chamou?|¿Me llamaste?
+Do you have a snack?|Tem um lanchinho?|¿Tienes algo de comer?
+This is where the corn falls.|É aqui que o milho cai.|Aquí es donde cae el maíz.
+Snort, snort. What is under here?|Oinc, oinc. O que tem aqui embaixo?|Oinc, oinc. ¿Qué hay aquí debajo?
+I smell something good.|Sinto um cheiro bom.|Huelo algo rico.
+Mud! The best bath.|Lama! O melhor banho.|¡Lodo! El mejor baño.
+Stay together.|Fiquem juntas.|Quédense juntas.
+Follow the others.|Siga as outras.|Sigue a las otras.
+Hey, that tickles.|Ei, isso faz cócegas.|Oye, eso da cosquillas.
+I feel so light.|Me sinto tão leve.|Me siento muy ligera.
+It is getting warm in here.|Está ficando quente aqui.|Hace calor aquí dentro.
+What was THAT?|O que foi ISSO?|¿Qué fue ESO?
+Ahh, that is the spot.|Ahh, bem aí.|Ahh, justo ahí.
+Inside, where it is cosy.|Aqui dentro é gostoso.|Aquí dentro se está muy bien.
+Hold still, little one.|Fica quietinho, pequeno.|Quieto, pequeño.
+Wait for me, mama!|Me espera, mamãe!|¡Espérame, mamá!
+Warm milk. The best.|Leite quentinho. O melhor.|Leche tibia. La mejor.
+Catch me!|Tenta me pegar!|¡Atrápame!
+Watch me jump!|Olha eu pulando!|¡Mira cómo salto!
+A tiny nap.|Um cochilinho.|Una siestita.
+Whee, I can fly!|Uhu, eu voo!|¡Yupi, puedo volar!
+More please.|Mais, por favor.|Más, por favor.
+Come here, butterfly.|Vem cá, borboleta.|Ven aquí, mariposa.
+This is my farm, you know.|Esta fazenda é minha, viu?|Esta granja es mía, ¿sabes?
+I see everything.|Eu vejo tudo.|Lo veo todo.
+{0} is all grown up and can give milk now!|{0} cresceu e já pode dar leite!|¡{0} ya creció y puede dar leche!
+{0} is all grown up. What a {1} bull!|{0} cresceu. Que touro {1}!|{0} ya creció. ¡Qué toro {1}!
+{0} is all grown up.|{0} já cresceu.|{0} ya creció.
+{0} had a baby! Tap to see|{0} teve um filhote! Toque para ver|¡{0} tuvo una cría! Toca para ver
+{0} had {1} babies! Tap to see|{0} teve {1} filhotes! Toque para ver|¡{0} tuvo {1} crías! Toca para ver
+Wow! {0} has giant genes and will grow up enormous!|Uau! {0} tem genes gigantes e vai ficar enorme!|¡Guau! ¡{0} tiene genes gigantes y será enorme!
+{0} is a baby boy who will grow up really big.|{0} é um bezerro que vai ficar bem grande.|{0} es un ternero que será muy grande.
+{0} is a baby girl who will grow up really big.|{0} é uma bezerra que vai ficar bem grande.|{0} es una ternera que será muy grande.
+Say hello to {0}, a baby boy.|Diga oi para {0}, um bezerro.|Saluda a {0}, un ternero.
+Say hello to {0}, a baby girl.|Diga oi para {0}, uma bezerra.|Saluda a {0}, una ternera.
+{0} is chasing the fox!|{0} está correndo atrás da raposa!|¡{0} persigue al zorro!
+{0} and {1} are going to have a baby!|{0} e {1} vão ter um filhote!|¡{0} y {1} van a tener una cría!
+{0} is going to have piglets!|{0} vai ter leitões!|¡{0} va a tener lechones!
+{0} is going to have a lamb!|{0} vai ter um cordeiro!|¡{0} va a tener un cordero!
+Small|Pequeno|Pequeño
+Normal|Normal|Normal
+Big|Grande|Grande
+Huge|Enorme|Enorme
+Giant|Gigante|Gigante
+Giant genes!|Genes gigantes!|¡Genes gigantes!
+Will grow up huge|Vai ficar enorme|Será enorme
+Will grow up big|Vai ficar grande|Será grande
+Will stay small|Vai ficar pequeno|Será pequeño
+Will grow up normal|Vai ter tamanho normal|Será de tamaño normal
+{0} the boy pig is walking in through the gate.|{0}, um porco, está entrando pela porteira.|{0}, un cerdo, está entrando por el portón.
+{0} the girl pig is walking in through the gate.|{0}, uma porca, está entrando pela porteira.|{0}, una cerda, está entrando por el portón.
+{0} the boy sheep is walking in through the gate.|{0}, um carneiro, está entrando pela porteira.|{0}, un carnero, está entrando por el portón.
+{0} the girl sheep is walking in through the gate.|{0}, uma ovelha, está entrando pela porteira.|{0}, una oveja, está entrando por el portón.
+{0}'s wool is still growing back.|A lã de {0} ainda está crescendo.|La lana de {0} todavía está creciendo.
++{0} wool, worth ${1}|+{0} de lã, vale ${1}|+{0} de lana, vale ${1}
+The butcher took {0}. You got {1} meat and {2} bacon to sell in Market.|O açougueiro levou {0}. Você ganhou {1} de carne e {2} de bacon para vender no Mercado.|El carnicero se llevó a {0}. Tienes {1} de carne y {2} de tocino para vender en el Mercado.
+Pigs and sheep ({0})|Porcos e ovelhas ({0})|Cerdos y ovejas ({0})
+Get a boy and a girl and they will have babies. Pigs get fatter the more corn they eat, so you get more meat and bacon. Shear sheep when the wool bubble shows. Finn in Helpers can shear for you.|Tenha um macho e uma fêmea e eles terão filhotes. Quanto mais milho os porcos comem, mais engordam e mais carne e bacon você ganha. Tose as ovelhas quando aparecer o balão de lã. O Finn, em Equipe, pode tosar para você.|Ten un macho y una hembra y tendrán crías. Cuanto más maíz comen los cerdos, más engordan y más carne y tocino obtienes. Esquila las ovejas cuando salga el globo de lana. Finn, en Equipo, puede esquilar por ti.
+Meat and bacon|Carne e bacon|Carne y tocino
+Wool again and again|Lã várias vezes|Lana una y otra vez
+Shear|Tosar|Esquilar
+Pet|Carinho|Mimar
+Feed|Alimentar|Alimentar
+Name|Nome|Nombre
+Chicken name|Nome da galinha|Nombre de la gallina
+Slim, about {0} meat and {1} bacon|Magro, uns {0} de carne e {1} de bacon|Delgado, unos {0} de carne y {1} de tocino
+Nice and round, about {0} meat and {1} bacon|Gordinho, uns {0} de carne e {1} de bacon|Gordito, unos {0} de carne y {1} de tocino
+Really fat, about {0} meat and {1} bacon|Bem gordo, uns {0} de carne e {1} de bacon|Muy gordo, unos {0} de carne y {1} de tocino
+Enormous, about {0} meat and {1} bacon|Enorme, uns {0} de carne e {1} de bacon|Enorme, unos {0} de carne y {1} de tocino
+The wool is ready|A lã está pronta|La lana está lista
+The wool is growing|A lã está crescendo|La lana está creciendo
+baby boy|filhote macho|cría macho
+baby girl|filhote fêmea|cría hembra
+boy|macho|macho
+girl|fêmea|hembra
+Babies|Filhotes|Crías
+Baby|Filhote|Cría
+Grown|Crescido|Crecido
+Weight|Peso|Peso
+Wool|Lã|Lana
+Water|Água|Agua
+Trusts|Confia|Confía
+Sure?|Tem certeza?|¿Seguro?
+Sell ${0}|Vender ${0}|Vender ${0}
+Butcher, ${0}|Açougue, ${0}|Carnicero, ${0}
+Stop|Parar|Parar
+Watch|Seguir|Seguir
+{0} animal on the way|{0} animal a caminho|{0} animal en camino
+{0} animals on the way|{0} animais a caminho|{0} animales en camino
+{0} cow on the way|{0} vaca a caminho|{0} vaca en camino
+{0} cows on the way|{0} vacas a caminho|{0} vacas en camino
+They cannot get there. Open a gate.|Eles não conseguem chegar lá. Abra uma porteira.|No pueden llegar. Abre un portón.
+FOX! Not on my farm!|RAPOSA! Na minha fazenda não!|¡ZORRO! ¡En mi granja no!
+One eye open.|Um olho aberto.|Un ojo abierto.
+Checking on everybody.|Vendo se todos estão bem.|Revisando que todos estén bien.
+I am a good dog.|Eu sou um bom cachorro.|Soy un buen perro.
+Come on, cows!|Vamos, vacas!|¡Vamos, vacas!
+Rare chick: {0}!|Pintinho raro: {0}!|¡Pollito raro: {0}!
+New in your chicken book: {0}. +${1}|Novo no seu livro de galinhas: {0}. +${1}|Nueva en tu libro de gallinas: {0}. +${1}
+{0} eggs, about ${1}|Ovos {0}, cerca de ${1}|Huevos {0}, unos ${1}
+Mix a {0} with a {1}|Misture {0} com {1}|Mezcla {0} con {1}
+Super rare. Any hatching egg could be this one|Super rara. Qualquer ovo que chocar pode ser ela|Súper rara. Cualquier huevo que nazca puede ser esta
+Buy one in Animals|Compre em Animais|Compra una en Animales
+{0} found|{0} achados|{0} encontrados
+You found {0} of {1}. To get a rare chick you need a hen of one breed and a rooster of the other. Leave the eggs in the nest and tap|Você achou {0} de {1}. Para nascer um pintinho raro, você precisa de uma galinha de uma raça e um galo da outra. Deixe os ovos no ninho e toque em|Encontraste {0} de {1}. Para tener un pollito raro necesitas una gallina de una raza y un gallo de la otra. Deja los huevos en el nido y toca
+Let them hatch|Deixar chocar|Dejar que nazcan
+Rare chickens|Galinhas raras|Gallinas raras
+Farm breeds|Raças da fazenda|Razas de la granja
+Egg collection|Coleção de ovos|Colección de huevos
+{0} eggs|{0} ovos|{0} huevos
+{0} egg|{0} ovo|{0} huevo
+{0} brown eggs|{0} ovos marrons|{0} huevos marrones
+{0} white eggs|{0} ovos brancos|{0} huevos blancos
+{0} cream eggs|{0} ovos creme|{0} huevos crema
+{0} tinted eggs|{0} ovos rosados|{0} huevos rosados
+{0} blue eggs|{0} ovos azuis|{0} huevos azules
+{0} green eggs|{0} ovos verdes|{0} huevos verdes
+{0} olive eggs|{0} ovos oliva|{0} huevos oliva
+{0} dark eggs|{0} ovos escuros|{0} huevos oscuros
+{0} pink eggs|{0} ovos rosa|{0} huevos rosa
+{0} gold eggs|{0} ovos dourados|{0} huevos dorados
+brown|marrons|marrones
+white|brancos|blancos
+cream|creme|crema
+tinted|rosados|rosados
+blue|azuis|azules
+green|verdes|verdes
+olive|oliva|oliva
+dark|escuros|oscuros
+pink|rosa|rosa
+gold|dourados|dorados
+{0} buckets of milk|{0} baldes de leite|{0} baldes de leche
+{0} bucket of milk|{0} balde de leite|{0} balde de leche
+Corner Bakery|Padaria da Esquina|Panadería de la Esquina
+Sunny Diner|Lanchonete Sol|Cafetería Sol
+School kitchen|Cozinha da escola|Cocina de la escuela
+Pancake House|Casa da Panqueca|Casa de los Panqueques
+Grandpa Lou|Vovô Lou|Abuelo Lou
+Hill Hotel|Hotel da Colina|Hotel de la Colina
+The Kims|Família Kim|Los Kim
+Cafe Rosa|Café Rosa|Café Rosa
+Uncle Ray|Tio Ray|Tío Ray
+Farmer Joe|Fazendeiro Joe|Granjero Joe
+Old Pete|Seu Pete|Don Pete
+Painted egg hunt|Caça aos ovos pintados|Búsqueda de huevos pintados
+painted eggs|ovos pintados|huevos pintados
+Watermelon hunt|Caça às melancias|Búsqueda de sandías
+watermelons|melancias|sandías
+Pumpkin hunt|Caça às abóboras|Búsqueda de calabazas
+tiny pumpkins|abobrinhas|calabacitas
+Gift hunt|Caça aos presentes|Búsqueda de regalos
+gifts|presentes|regalos
+{0} today!|{0} hoje!|¡{0} hoy!
+Found {0} of {1}. +$15|Achou {0} de {1}. +$15|Encontraste {0} de {1}. +$15
+You found all the {0}! +$150|Você achou todos: {0}! +$150|¡Encontraste todo: {0}! +$150
+{0}: {1} of {2}|{0}: {1} de {2}|{0}: {1} de {2}
+{0} of {1}|{0} de {1}|{0} de {1}
+Early bird|Madrugador|Madrugador
+Collect 25 eggs|Colete 25 ovos|Recoge 25 huevos
+Egg master|Mestre dos ovos|Maestro de los huevos
+Collect 250 eggs|Colete 250 ovos|Recoge 250 huevos
+Rainbow basket|Cesta arco-íris|Canasta arcoíris
+Find 5 egg colors|Ache 5 cores de ovos|Encuentra 5 colores de huevos
+Proud parent|Pai orgulhoso|Padre orgulloso
+Hatch 10 chicks|Choque 10 pintinhos|Haz nacer 10 pollitos
+Mad scientist|Cientista maluco|Científico loco
+Find 3 rare chickens|Ache 3 galinhas raras|Encuentra 3 gallinas raras
+Chicken professor|Professor de galinhas|Profesor de gallinas
+Fill the whole chicken book|Complete o livro de galinhas|Completa el libro de gallinas
+Milk hands|Mãos de leite|Manos de leche
+Milk 20 buckets|Ordenhe 20 baldes|Ordeña 20 baldes
+Ranch life|Vida de rancho|Vida de rancho
+Raise 5 calves|Crie 5 bezerros|Cría 5 terneros
+Sneaky fingers|Dedos leves|Dedos sigilosos
+Win 15 egg sneaks|Pegue ovos escondido 15 vezes|Toma huevos a escondidas 15 veces
+Head chef|Chef principal|Chef principal
+Cook 30 times|Cozinhe 30 vezes|Cocina 30 veces
+Town favorite|Favorito da cidade|Favorito del pueblo
+Sell 60 treats|Venda 60 delícias|Vende 60 delicias
+Champion|Campeão|Campeón
+Win 5 blue ribbons|Ganhe 5 fitas azuis|Gana 5 cintas azules
+Bull boss|Chefe dos touros|Jefe de los toros
+Win 5 bull contests|Vença 5 concursos de touros|Gana 5 concursos de toros
+Gene genius|Gênio da genética|Genio de la genética
+Own an animal with giant genes|Tenha um animal com genes gigantes|Ten un animal con genes gigantes
+Warm sweater|Suéter quentinho|Suéter calentito
+Shear 15 sheep|Tose 15 ovelhas|Esquila 15 ovejas
+On time|Na hora certa|A tiempo
+Fill 15 orders|Entregue 15 pedidos|Entrega 15 pedidos
+Treasure eye|Olho de tesouro|Ojo de tesoro
+Finish 4 seasonal hunts|Complete 4 caças da estação|Completa 4 búsquedas de temporada
+Fox friend|Amigo da raposa|Amigo del zorro
+Chase off 6 foxes|Espante 6 raposas|Ahuyenta 6 zorros
+Best buddies|Melhores amigos|Mejores amigos
+Get 8 animals to fully trust you|Ganhe a confiança total de 8 animais|Gana la confianza total de 8 animales
+Land owner|Dono de terras|Dueño de tierras
+Buy every field|Compre todos os campos|Compra todos los campos
+Tour guide|Guia turístico|Guía turístico
+Welcome 100 visitors|Receba 100 visitantes|Recibe 100 visitantes
+Good dealer|Bom negociante|Buen negociante
+Sell to 12 buyers|Venda para 12 compradores|Vende a 12 compradores
+Green thumb|Dedo verde|Pulgar verde
+Harvest 40 crops|Faça 40 colheitas|Haz 40 cosechas
+Sweet tooth|Formiguinha|Goloso
+Collect honey 10 times|Colete mel 10 vezes|Recoge miel 10 veces
+Beautiful farm|Fazenda linda|Granja hermosa
+Place 25 plants and decorations|Coloque 25 plantas e enfeites|Coloca 25 plantas y adornos
+Badge earned: {0}! +${1}|Medalha ganha: {0}! +${1}|¡Medalla ganada: {0}! +${1}
+Look around the farm and tap the {0}. You found {1} of {2}. Find them all for $150.|Procure pela fazenda e toque: {0}. Você achou {1} de {2}. Ache tudo e ganhe $150.|Busca por la granja y toca: {0}. Encontraste {1} de {2}. Encuentra todo y gana $150.
+Next goal|Próxima meta|Próxima meta
+{0}, for ${1}.|{0}, por ${1}.|{0}, por ${1}.
+Badges, {0} of {1}|Medalhas, {0} de {1}|Medallas, {0} de {1}
+Tap again to erase the farm|Toque de novo para apagar a fazenda|Toca otra vez para borrar la granja
+Start over|Recomeçar|Empezar de nuevo
+Picture quality|Qualidade da imagem|Calidad de imagen
+Auto|Auto|Auto
+Low|Baixa|Baja
+Medium|Média|Media
+High|Alta|Alta
+Ultra|Ultra|Ultra
+Auto keeps the game smooth. Pick Low if your phone gets slow, Ultra for a strong computer.|Auto deixa o jogo fluido. Escolha Baixa se o celular ficar lento, Ultra para um computador forte.|Auto mantiene el juego fluido. Elige Baja si el teléfono va lento, Ultra para una computadora potente.
+Sound|Som|Sonido
+Animals and farm|Animais e fazenda|Animales y granja
+Music|Música|Música
+Farm|Fazenda|Granja
+All sound: on|Todo o som: ligado|Todo el sonido: encendido
+All sound: off|Todo o som: desligado|Todo el sonido: apagado
+Skip to morning|Pular para a manhã|Saltar a la mañana
+A fox! Tap it to chase it off|Uma raposa! Toque nela para espantar|¡Un zorro! Tócalo para ahuyentarlo
+You saved {0}!|Você salvou {0}!|¡Salvaste a {0}!
+{0} saved {1}!|{0} salvou {1}!|¡{0} salvó a {1}!
+{0} chased the fox away.|{0} espantou a raposa.|{0} ahuyentó al zorro.
+You scared the fox away!|Você espantou a raposa!|¡Ahuyentaste al zorro!
+{0} more!|Mais {0}!|¡{0} más!
+The fox got away with {0}. A coop or a closed fence keeps the flock safe.|A raposa fugiu com {0}. Um galinheiro ou uma cerca fechada protege o bando.|El zorro se escapó con {0}. Un gallinero o una cerca cerrada protege a las gallinas.
+The fox has {0}! Tap it 3 times|A raposa pegou {0}! Toque nela 3 vezes|¡El zorro tiene a {0}! Tócalo 3 veces
+Everybody was safe. The fox went home hungry.|Todos ficaram seguros. A raposa foi embora com fome.|Todos estuvieron a salvo. El zorro se fue con hambre.
+Bull contest|Concurso de touros|Concurso de toros
+Bull contest, today!|Concurso de touros, hoje!|Concurso de toros, ¡hoy!
+Farm fair|Feira da fazenda|Feria de la granja
+Farm fair, today!|Feira da fazenda, hoje!|Feria de la granja, ¡hoy!
+Tickets|Ingressos|Boletos
+Tap Pull when the line is in the green!|Toque em Puxar quando a linha estiver no verde!|¡Toca Jalar cuando la línea esté en lo verde!
+Pull!|Puxar!|¡Jalar!
+Too early! He slipped.|Muito cedo! Ele escorregou.|¡Muy pronto! Se resbaló.
+Good pull!|Boa puxada!|¡Buen jalón!
+Perfect pull!|Puxada perfeita!|¡Jalón perfecto!
+Pull! Hit the green!|Puxe! Acerte o verde!|¡Jala! ¡Acierta en lo verde!
+1st|1º|1.º
+2nd|2º|2.º
+3rd|3º|3.º
+{0} m to go|faltam {0} m|faltan {0} m
+Strongest bull!|O touro mais forte!|¡El toro más fuerte!
+First place!|Primeiro lugar!|¡Primer lugar!
+Second place!|Segundo lugar!|¡Segundo lugar!
+Third place|Terceiro lugar|Tercer lugar
+You|Você|Tú
+Next time the others will be stronger.|Na próxima, os outros estarão mais fortes.|La próxima vez los otros serán más fuertes.
+Bigger bulls pull harder. Breed your biggest bull and cow.|Touros maiores puxam mais. Cruze seu maior touro com sua maior vaca.|Los toros más grandes jalan más. Cruza tu toro y tu vaca más grandes.
+Food, water and shelter make {0} stronger.|Comida, água e abrigo deixam {0} mais forte.|Comida, agua y refugio hacen más fuerte a {0}.
+Pet {0} more. He pulls harder for a friend.|Faça mais carinho em {0}. Ele puxa mais por um amigo.|Mima más a {0}. Jala más fuerte por un amigo.
+Back to the farm|Voltar para a fazenda|Volver a la granja
+The contest is today! Pick a bull. He pulls a heavy sled and the fastest one wins.|O concurso é hoje! Escolha um touro. Ele puxa um trenó pesado e o mais rápido vence.|¡El concurso es hoy! Elige un toro. Jala un trineo pesado y gana el más rápido.
+You already pulled today.|Você já participou hoje.|Ya participaste hoy.
+The next contest is tomorrow.|O próximo concurso é amanhã.|El próximo concurso es mañana.
+The next contest is in {0} days.|O próximo concurso é em {0} dias.|El próximo concurso es en {0} días.
+The contest is over for today.|O concurso de hoje acabou.|El concurso de hoy terminó.
+First prize is ${0}. You have won {1}.|O primeiro prêmio é ${0}. Você já venceu {1}.|El primer premio es ${0}. Has ganado {1}.
+First prize is ${0}.|O primeiro prêmio é ${0}.|El primer premio es ${0}.
+You have won {0}.|Você já venceu {0}.|Has ganado {0}.
+{0}, power {1}|{0}, força {1}|{0}, fuerza {1}
+Size {0}|Tamanho {0}|Tamaño {0}
+Happy {0}|Feliz {0}|Feliz {0}
+Trusts you {0}|Confia em você {0}|Confía en ti {0}
+Trust {0}|Confiança {0}|Confianza {0}
+Breed {0}|Raça {0}|Raza {0}
+Rare {0}|Rara {0}|Rara {0}
+Enter|Entrar|Entrar
+Wait|Espere|Espera
+Your bulls|Seus touros|Tus toros
+You need a grown bull.|Você precisa de um touro adulto.|Necesitas un toro adulto.
+Buy one in Animals, or raise a bull calf.|Compre em Animais ou crie um bezerro macho.|Compra uno en Animales o cría un ternero macho.
+How to get a champion|Como ter um campeão|Cómo tener un campeón
+Babies get their size from mom and dad, so a big bull and a big cow make big calves. Once in a while a giant is born. Tap a cow or bull to see its size.|Os filhotes herdam o tamanho da mãe e do pai, então um touro grande e uma vaca grande têm bezerros grandes. De vez em quando nasce um gigante. Toque numa vaca ou touro para ver o tamanho.|Las crías heredan el tamaño de mamá y papá, así que un toro grande y una vaca grande tienen terneros grandes. De vez en cuando nace un gigante. Toca una vaca o un toro para ver su tamaño.
+Spring|Primavera|Primavera
+Summer|Verão|Verano
+Autumn|Outono|Otoño
+Winter|Inverno|Invierno
+Spring is here. Everything is growing.|A primavera chegou. Tudo está crescendo.|Llegó la primavera. Todo está creciendo.
+Summer! Long warm days.|Verão! Dias longos e quentes.|¡Verano! Días largos y cálidos.
+Autumn. The leaves are turning.|Outono. As folhas estão mudando de cor.|Otoño. Las hojas cambian de color.
+Winter. The grass is under snow, so your animals need corn and hay.|Inverno. O capim está sob a neve, então os animais precisam de milho e feno.|Invierno. El pasto está bajo la nieve, así que tus animales necesitan maíz y heno.
+Rain! Watch who runs for cover. Your plants love it.|Chuva! Veja quem corre para se abrigar. As plantas adoram.|¡Lluvia! Mira quién corre a refugiarse. A tus plantas les encanta.
+It is snowing.|Está nevando.|Está nevando.
+Cake|Bolo|Pastel
+Crack the eggs|Quebre os ovos|Rompe los huevos
+Mix the batter|Misture a massa|Mezcla la masa
+Bake it|Asse|Hornéalo
+Cheese|Queijo|Queso
+Warm the milk|Esquente o leite|Calienta la leche
+Stir it slowly|Mexa devagar|Revuelve despacio
+Press the cheese|Prense o queijo|Prensa el queso
+Ice cream|Sorvete|Helado
+Whip the cream|Bata o creme|Bate la crema
+Freeze it|Congele|Congélalo
+Pancakes|Panquecas|Panqueques
+Whisk it|Bata|Bátelo
+Flip them|Vire|Voltéalos
+Milkshake|Milk-shake|Malteada
+Pour the milk|Coloque o leite|Vierte la leche
+Add berries|Coloque frutinhas|Añade bayas
+Blend it|Bata no liquidificador|Licúalo
+{0} of 3 stars|{0} de 3 estrelas|{0} de 3 estrellas
+{0} of 5 stars|{0} de 5 estrelas|{0} de 5 estrellas
+Make cake|Fazer bolo|Hacer pastel
+Make {0}|Fazer {0}|Hacer {0}
+Now!|Agora!|¡Ahora!
+{0}: tap in the green|{0}: toque no verde|{0}: toca en lo verde
+Step {0} of 3|Passo {0} de 3|Paso {0} de 3
+Oops, too messy!|Ops, que bagunça!|¡Ups, qué desastre!
+Good!|Bom!|¡Bien!
+Perfect!|Perfeito!|¡Perfecto!
+A bit burnt.|Queimou um pouco.|Un poco quemado.
+Not bad.|Nada mal.|Nada mal.
+Tasty!|Gostoso!|¡Rico!
+Best ever!|O melhor de todos!|¡El mejor de todos!
+{0} ready, ${1} each.|{0} prontos, ${1} cada.|{0} listos, ${1} cada uno.
++${0} with a tip|+${0} com gorjeta|+${0} con propina
+Fair day! Tap to enter an animal|Dia de feira! Toque para inscrever um animal|¡Día de feria! Toca para inscribir un animal
+Bull contest today! Tap to enter|Concurso de touros hoje! Toque para entrar|¡Concurso de toros hoy! Toca para entrar
+Brush|Escovar|Cepillar
+Treat|Petisco|Premio
+Pat|Carinho|Caricia
+Give {0} what the bubble shows. Be quick!|Dê a {0} o que o balão mostra. Rápido!|Dale a {0} lo que muestra el globo. ¡Rápido!
+{0} of 30 points|{0} de 30 pontos|{0} de 30 puntos
+Fast! The judge likes that.|Rápido! O juiz gostou.|¡Rápido! Al juez le gusta.
+Good, a little slow.|Bom, um pouco devagar.|Bien, un poco lento.
+Not that one!|Esse não!|¡Ese no!
+{0} wants something!|{0} quer alguma coisa!|¡{0} quiere algo!
+The judge is thinking...|O juiz está pensando...|El juez está pensando...
+Too slow!|Muito devagar!|¡Muy lento!
+{0} is worth more money now.|{0} vale mais dinheiro agora.|{0} vale más dinero ahora.
+More grass and hay makes {0} bigger.|Mais capim e feno deixam {0} maior.|Más pasto y heno hacen más grande a {0}.
+More corn makes {0} bigger.|Mais milho deixa {0} maior.|Más maíz hace más grande a {0}.
+Food, water and shelter make {0} happier.|Comida, água e abrigo deixam {0} mais feliz.|Comida, agua y refugio hacen más feliz a {0}.
+Pet {0} more to build trust.|Faça mais carinho em {0} para ganhar confiança.|Mima más a {0} para ganar su confianza.
+A rarer breed scores higher.|Uma raça mais rara vale mais pontos.|Una raza más rara da más puntos.
+The fair is today! You can enter one chicken and one cow. The judge looks at size, happiness, trust and how rare the breed is.|A feira é hoje! Você pode inscrever uma galinha e uma vaca. O juiz olha tamanho, felicidade, confiança e se a raça é rara.|¡La feria es hoy! Puedes inscribir una gallina y una vaca. El juez mira el tamaño, la felicidad, la confianza y qué tan rara es la raza.
+The next fair is tomorrow. Feed and pet your best animals to get them ready.|A próxima feira é amanhã. Alimente e faça carinho nos seus melhores animais para prepará-los.|La próxima feria es mañana. Alimenta y mima a tus mejores animales para prepararlos.
+The next fair is in {0} days. Feed and pet your best animals to get them ready.|A próxima feira é em {0} dias. Alimente e faça carinho nos seus melhores animais para prepará-los.|La próxima feria es en {0} días. Alimenta y mima a tus mejores animales para prepararlos.
+The fair is over for today. See you at the next one.|A feira de hoje acabou. Até a próxima.|La feria de hoy terminó. Nos vemos en la próxima.
+{0}, day {1}|{0}, dia {1}|{0}, día {1}
+Your ribbons|Suas fitas|Tus cintas
+Best chicken|Melhor galinha|Mejor gallina
+Best cow|Melhor vaca|Mejor vaca
+{0}, {1} points|{0}, {1} pontos|{0}, {1} puntos
+She is still cross. Wait a moment.|Ela ainda está brava. Espere um pouco.|Sigue enojada. Espera un momento.
+Tip: drop corn far away first and she will leave the nest.|Dica: jogue milho longe primeiro e ela sai do ninho.|Consejo: echa maíz lejos primero y ella dejará el nido.
+Nobody is guarding. Be quick!|Ninguém está vigiando. Rápido!|Nadie vigila. ¡Rápido!
+Sneak the eggs|Pegar os ovos escondido|Tomar los huevos a escondidas
+Hold to reach in|Segure para alcançar|Mantén para alcanzar
+Leave|Sair|Salir
+Those are MY eggs.|Esses ovos são MEUS.|Esos huevos son MÍOS.
+{0} of {1} eggs|{0} de {1} ovos|{0} de {1} huevos
+Nobody is watching. Grab them!|Ninguém está olhando. Pegue!|Nadie mira. ¡Agárralos!
+{0} is running over. Quick!|{0} está vindo correndo. Rápido!|{0} viene corriendo. ¡Rápido!
+{0} is looking at you. Let go!|{0} está olhando para você. Solte!|{0} te está mirando. ¡Suelta!
+Careful, she is turning around...|Cuidado, ela está se virando...|Cuidado, se está volteando...
+{0} is looking away. Reach in!|{0} está distraída. Pegue agora!|{0} está distraída. ¡Ahora!
+Ouch! {0} chased you off.|Ai! {0} espantou você.|¡Ay! {0} te ahuyentó.
+Perfect sneak!|Escondido perfeito!|¡Sigilo perfecto!
+Got them all!|Pegou todos!|¡Los tienes todos!
+{0} +${1} bonus|{0} +${1} de bônus|{0} +${1} extra
+Your farm is full. Buy more land for more chickens.|Sua fazenda está cheia. Compre mais terra para ter mais galinhas.|Tu granja está llena. Compra más tierra para más gallinas.
+A hen will come and keep them warm. No touching!|Uma galinha virá aquecer os ovos. Não mexa!|Una gallina vendrá a calentarlos. ¡No tocar!
+{0} needs more time and more grass to make milk.|{0} precisa de mais tempo e mais capim para dar leite.|{0} necesita más tiempo y más pasto para dar leche.
+{0} is asleep.|{0} está dormindo.|{0} está durmiendo.
+Milk {0}|Ordenhar {0}|Ordeñar a {0}
+Left|Esquerda|Izquierda
+Right|Direita|Derecha
+Tap left, right, left, right.|Toque esquerda, direita, esquerda, direita.|Toca izquierda, derecha, izquierda, derecha.
+Oops, she kicked the bucket! Wait.|Ops, ela chutou o balde! Espere.|¡Ups, pateó el balde! Espera.
+Other hand!|A outra mão!|¡La otra mano!
+Not a drop spilled!|Não caiu nem uma gota!|¡Ni una gota derramada!
+A full bucket, worth ${0}.|Um balde cheio, vale ${0}.|Un balde lleno, vale ${0}.
+Keep going!|Continue!|¡Sigue!
+She is moving. Wait!|Ela está se mexendo. Espere!|Se está moviendo. ¡Espera!
+Now! Left, right.|Agora! Esquerda, direita.|¡Ahora! Izquierda, derecha.
+Any bugs in here?|Tem bichinho aqui?|¿Hay bichos aquí?
+Scratch, look, peck.|Cisca, olha, bica.|Escarba, mira, picotea.
+This clover is tasty.|Esse trevo é gostoso.|Este trébol está rico.
+I smell a worm.|Sinto cheiro de minhoca.|Huelo una lombriz.
+CORN!|MILHO!|¡MAÍZ!
+Mine, mine, mine!|Meu, meu, meu!|¡Mío, mío, mío!
+Best part of the day.|A melhor parte do dia.|La mejor parte del día.
+I am full right now.|Estou de barriga cheia.|Ahora no tengo hambre.
+Maybe later.|Talvez depois.|Quizás luego.
+Saving room for bugs.|Guardando espaço para os bichinhos.|Dejo espacio para los bichos.
+Somebody whistled!|Alguém assobiou!|¡Alguien silbó!
+Coming!|Já vou!|¡Ya voy!
+So thirsty.|Que sede.|Qué sed.
+Cool water, tip my head back.|Água fresca, cabeça para trás.|Agua fresca, cabeza hacia atrás.
+Dust bath time. Bliss.|Hora do banho de terra. Que delícia.|Hora del baño de tierra. Qué gusto.
+Dirt gets the mites out.|A terra tira os bichinhos das penas.|La tierra quita los ácaros.
+Too hot. This tree is perfect.|Muito calor. Esta árvore é perfeita.|Mucho calor. Este árbol es perfecto.
+Resting in the shade.|Descansando na sombra.|Descansando a la sombra.
+Fixing my feathers.|Arrumando minhas penas.|Arreglando mis plumas.
+Looking good.|Que beleza.|Qué bien me veo.
+Where is {0}? There you are.|Cadê {0}? Aí está você.|¿Dónde está {0}? Ahí estás.
+I like walking with {0}.|Gosto de andar com {0}.|Me gusta caminar con {0}.
+I need somewhere quiet to lay.|Preciso de um lugar calmo para botar.|Necesito un lugar tranquilo para poner.
+Almost there...|Quase lá...|Ya casi...
+No nest box free, so I am building my own.|Não tem ninho livre, então vou fazer o meu.|No hay nido libre, así que hago el mío.
+One more bit of straw.|Só mais um pouco de palha.|Un poco más de paja.
+Getting dark. Time to go in.|Está escurecendo. Hora de entrar.|Está oscureciendo. Hora de entrar.
+Bedtime.|Hora de dormir.|Hora de dormir.
+Corn lands around here. I remember.|O milho cai por aqui. Eu lembro.|El maíz cae por aquí. Me acuerdo.
+I will check my lucky spot.|Vou ver meu lugar da sorte.|Voy a mirar mi lugar de la suerte.
+HAWK! Hide!|GAVIÃO! Escondam-se!|¡HALCÓN! ¡Escóndanse!
+Get under something!|Entrem embaixo de algo!|¡Métanse debajo de algo!
+What is over there?|O que tem ali?|¿Qué hay allá?
+Never been here before.|Nunca estive aqui.|Nunca estuve aquí.
+Cock-a-doodle-doo!|Cocoricó!|¡Quiquiriquí!
+Shh, I am keeping my egg warm.|Shh, estou aquecendo meu ovo.|Shh, estoy calentando mi huevo.
+Peep! Where is mama?|Piu! Cadê a mamãe?|¡Pío! ¿Dónde está mamá?
+Stretch that wing.|Esticando a asa.|Estirando el ala.
+Shake it all out.|Sacudindo tudo.|Me sacudo toda.
+Sunbathing. Do not disturb.|Tomando sol. Não perturbe.|Tomando el sol. No molestar.
+King of the hay!|Rei do feno!|¡Rey del heno!
+Come back, butterfly!|Volta, borboleta!|¡Vuelve, mariposa!
+You cannot catch me!|Você não me pega!|¡No me atrapas!
+So warm under here.|Que quentinho aqui embaixo.|Qué calentito aquí debajo.
+Everybody under my wings.|Todos embaixo das minhas asas.|Todos bajo mis alas.
+Mama? MAMA?|Mamãe? MAMÃE?|¿Mamá? ¿MAMÁ?
+Where is the water here?|Onde tem água aqui?|¿Dónde hay agua aquí?
+{0} will show me where the water is.|{0} vai me mostrar onde tem água.|{0} me mostrará dónde hay agua.
+Is that corn for me?|Esse milho é para mim?|¿Ese maíz es para mí?
+Not my feathers!|Minhas penas não!|¡Mis plumas no!
+I will wait until it stops.|Vou esperar parar.|Esperaré a que pare.
+Rain brings the worms up!|A chuva faz as minhocas subirem!|¡La lluvia saca las lombrices!
+HELP!|SOCORRO!|¡AUXILIO!
+How do I get over there?|Como eu chego ali?|¿Cómo llego allá?
+Put me down!|Me põe no chão!|¡Bájame!
+I can see the whole farm!|Dá para ver a fazenda toda!|¡Veo toda la granja!
+Where are we going?|Aonde estamos indo?|¿A dónde vamos?
+Well, that was strange.|Bom, isso foi estranho.|Bueno, eso fue raro.
+Ground! I missed you.|Chão! Que saudade.|¡Suelo! Te extrañé.
+What was that?|O que foi isso?|¿Qué fue eso?
+Just watching.|Só olhando.|Solo miro.
+I laid an egg! Everybody look!|Botei um ovo! Olhem todos!|¡Puse un huevo! ¡Miren todos!
+{0} grew real feathers!|{0} já tem penas de verdade!|¡A {0} le salieron plumas de verdad!
+{0} is sitting on her egg. A chick is coming!|{0} está chocando o ovo. Vem aí um pintinho!|{0} está empollando su huevo. ¡Viene un pollito!
+{0} hatched! Drop corn to help {1} grow.|{0} nasceu! Jogue milho para ajudar a crescer.|¡Nació {0}! Echa maíz para ayudar a que crezca.
+Hatched!|Nasceu!|¡Nació!
+{0} is way too heavy! Herd {1} instead|{0} pesa demais! Use Tocar o rebanho|¡{0} pesa demasiado! Usa Arrear
+{0} is keeping her eggs warm|{0} está aquecendo os ovos|{0} está calentando sus huevos
+{0}, {1} of {2} inside|{0}, {1} de {2} dentro|{0}, {1} de {2} adentro
+This coop is full|Este galinheiro está cheio|Este gallinero está lleno
+Sit on the eggs|Chocar os ovos|Empollar los huevos
+Not in the pond!|No lago não!|¡En el estanque no!
+{0} is safe inside|{0} está em segurança lá dentro|{0} está a salvo adentro
+{0} is in. She may pop out again|{0} entrou. Pode ser que saia de novo|{0} entró. Puede que salga otra vez
+{0} is in. He may pop out again|{0} entrou. Pode ser que saia de novo|{0} entró. Puede que salga otra vez
+{0} will hatch them|{0} vai chocar os ovos|{0} los empollará
+{0} will hatch it|{0} vai chocar o ovo|{0} lo empollará
+{0} hopped off. She needs to trust you more|{0} saiu do ninho. Ela precisa confiar mais em você|{0} se bajó. Necesita confiar más en ti
+The scarecrow sent the hawk away.|O espantalho espantou o gavião.|El espantapájaros ahuyentó al halcón.
+A hawk! Watch the flock run for cover. Tap the hawk to shoo it.|Um gavião! O bando corre para se esconder. Toque no gavião para espantar.|¡Un halcón! Las gallinas corren a esconderse. Toca el halcón para ahuyentarlo.
+You scared the hawk away!|Você espantou o gavião!|¡Ahuyentaste al halcón!
+Starting work|Começando o trabalho|Empezando a trabajar
+Resting by the barn|Descansando perto do celeiro|Descansando junto al granero
+Collecting eggs|Coletando ovos|Recogiendo huevos
+Looking for eggs|Procurando ovos|Buscando huevos
+Feeding the flock|Alimentando o bando|Alimentando a las gallinas
+Watching the flock|Cuidando do bando|Vigilando a las gallinas
+Feeding {0}|Alimentando {0}|Alimentando a {0}
+Watching the animals|Cuidando dos animais|Vigilando a los animales
+Waiting for you to buy a cow|Esperando você comprar uma vaca|Esperando a que compres una vaca
+Milking {0}|Ordenhando {0}|Ordeñando a {0}
++1 bucket of milk|+1 balde de leite|+1 balde de leche
+Waiting for milk|Esperando leite|Esperando leche
+Shearing {0}|Tosando {0}|Esquilando a {0}
+Waiting for the wool to grow|Esperando a lã crescer|Esperando a que crezca la lana
+Waiting for you to buy sheep|Esperando você comprar ovelhas|Esperando a que compres ovejas
+Harvesting {0}|Colhendo {0}|Cosechando {0}
+Watering plants|Regando as plantas|Regando las plantas
+Waiting for plants|Esperando plantas|Esperando plantas
+Waiting for you to build a farm shop|Esperando você construir uma lojinha|Esperando a que construyas una tienda
+Making {0}|Fazendo {0}|Haciendo {0}
+{0} is ready|{0} está pronto|{0} está listo
+{0} is ready.|{0}: pronto.|{0}: listo.
+The shop is full|A lojinha está cheia|La tienda está llena
+Waiting for eggs and milk|Esperando ovos e leite|Esperando huevos y leche
+Saving eggs and milk for the shop|Guardando ovos e leite para a lojinha|Guardando huevos y leche para la tienda
+Selling eggs|Vendendo ovos|Vendiendo huevos
+Waiting for 8 eggs|Esperando 8 ovos|Esperando 8 huevos
++{0} corn|+{0} milho|+{0} maíz
+Harvested 12 corn.|Colheu 12 milhos.|Cosechaste 12 de maíz.
+Harvested wheat. +{0} feed|Colheu trigo. +{0} de ração|Cosechaste trigo. +{0} de alimento
++${0} of honey|+${0} de mel|+${0} de miel
++${0} for {1}|+${0} por {1}|+${0} por {1}
+Sold {0} for ${1}.|Vendeu {0} por ${1}.|Vendiste {0} por ${1}.
+{0} sold {1} for ${2}.|{0} vendeu {1} por ${2}.|{0} vendió {1} por ${2}.
+{0} meat|{0} de carne|{0} de carne
+{0} bacon|{0} de bacon|{0} de tocino
+{0} wool|{0} de lã|{0} de lana
+{0} meat ({1})|{0} de carne ({1})|{0} de carne ({1})
+{0} bacon ({1})|{0} de bacon ({1})|{0} de tocino ({1})
+{0} wool ({1})|{0} de lã ({1})|{0} de lana ({1})
+What a gentle cow!|Que vaca mansinha!|¡Qué vaca tan mansa!
+She let me pet her!|Ela me deixou fazer carinho!|¡Me dejó acariciarla!
+So big and so soft.|Tão grande e tão macia.|Tan grande y tan suave.
+I want to try the milk.|Quero provar o leite.|Quiero probar la leche.
+She looked right at me.|Ela olhou bem para mim.|Me miró directo a los ojos.
+A baby cow! So cute!|Um bezerrinho! Que fofo!|¡Un ternerito! ¡Qué lindo!
+That bull is huge!|Esse touro é enorme!|¡Ese toro es enorme!
+I would not want to race him.|Eu não apostaria corrida com ele.|No me gustaría competir con él.
+Look at that curly tail!|Olha esse rabinho enrolado!|¡Mira esa colita rizada!
+Oink! He talked to me.|Oinc! Ele falou comigo.|¡Oinc! Me habló.
+I love the pigs.|Adoro os porcos.|Me encantan los cerdos.
+So fluffy!|Que fofinha!|¡Qué esponjosa!
+Can I hug a sheep?|Posso abraçar uma ovelha?|¿Puedo abrazar una oveja?
+Like a cloud with legs.|Parece uma nuvem com pernas.|Parece una nube con patas.
+Look at those feathers!|Olha essas penas!|¡Mira esas plumas!
+A chicken walked right up to me.|Uma galinha veio até mim.|Una gallina se me acercó.
+They all have names? I love that.|Todas têm nome? Adorei.|¿Todas tienen nombre? Me encanta.
+Happy chickens, happy farm.|Galinhas felizes, fazenda feliz.|Gallinas felices, granja feliz.
+I could take one home.|Eu levaria uma para casa.|Me llevaría una a casa.
+I have never seen a chicken like that!|Nunca vi uma galinha assim!|¡Nunca vi una gallina así!
+Best farm animal ever.|O melhor animal da fazenda.|El mejor animal de granja.
+I could watch the ducks all day.|Eu olharia os patos o dia todo.|Miraría los patos todo el día.
+It smells wonderful here.|O cheiro aqui é maravilhoso.|Aquí huele de maravilla.
+So pretty. I took a picture.|Que lindo. Tirei uma foto.|Qué bonito. Tomé una foto.
+Who plants all of this?|Quem planta tudo isso?|¿Quién planta todo esto?
+What a lovely garden.|Que jardim lindo.|Qué jardín tan lindo.
+This farm has everything.|Esta fazenda tem de tudo.|Esta granja lo tiene todo.
+I want one of these at home.|Quero um desses em casa.|Quiero uno de estos en casa.
+Everything looks so well built.|Tudo parece tão bem feito.|Todo está muy bien hecho.
+A perfect spot for lunch.|Um lugar perfeito para almoçar.|Un lugar perfecto para almorzar.
+{0} looks hungry.|{0} parece com fome.|{0} parece tener hambre.
+I had a nice time.|Foi muito legal.|La pasé bien.
+Loved it! ${0} tip|Adorei! ${0} de gorjeta|¡Me encantó! ${0} de propina
+A rich farmer came to help you! Tap here|Um fazendeiro rico veio ajudar você! Toque aqui|¡Un granjero rico vino a ayudarte! Toca aquí
+{0} wants to buy {1}|{0} quer comprar {1}|{0} quiere comprar {1}
+{0} wants to buy|{0} quer comprar|{0} quiere comprar
+{0} wants to buy something|{0} quer comprar algo|{0} quiere comprar algo
+{0} could not wait any longer.|{0} não pôde esperar mais.|{0} no pudo esperar más.
+${0}? Too much for me.|${0}? Muito caro para mim.|¿${0}? Es mucho para mí.
++${0} ticket|+${0} do ingresso|+${0} del boleto
+${0} in cash|${0} em dinheiro|${0} en efectivo
+Spend it any way you like.|Gaste como quiser.|Gástalo como quieras.
+A bull calf with giant genes|Um bezerro com genes gigantes|Un ternero con genes gigantes
+His dad won 20 contests. He will grow up enormous.|O pai dele venceu 20 concursos. Ele vai ficar enorme.|Su papá ganó 20 concursos. Será enorme.
+{0} is yours|{0} é seu|{0} es tuyo
+Two pigs, a boy and a girl|Dois porcos, um macho e uma fêmea|Dos cerdos, macho y hembra
+Feed them well and they will have piglets.|Alimente bem e eles terão leitões.|Aliméntalos bien y tendrán lechones.
+Two pigs|Dois porcos|Dos cerdos
+Two fluffy sheep|Duas ovelhas fofinhas|Dos ovejas esponjosas
+Their wool is ready right now.|A lã delas já está pronta.|Su lana ya está lista.
+Two sheep|Duas ovelhas|Dos ovejas
+Free helpers for 5 days|Ajudantes grátis por 5 dias|Ayudantes gratis por 5 días
+He pays everybody who works for you.|Ele paga todos que trabalham para você.|Él paga a todos los que trabajan para ti.
+5 days paid|5 dias pagos|5 días pagados
+A truck full of corn|Um caminhão cheio de milho|Un camión lleno de maíz
+250 corn for hungry animals.|250 milhos para os animais com fome.|250 de maíz para los animales con hambre.
+A new {0}|Presente: {0}|Regalo: {0}
+Worth ${0}. You can move it after.|Vale ${0}. Você pode mudar de lugar depois.|Vale ${0}. Puedes moverlo después.
+{0}: "Good luck with your farm!"|{0}: "Boa sorte com a sua fazenda!"|{0}: "¡Buena suerte con tu granja!"
+Take it|Pegar|Tomar
+"Howdy! I had a good year, so I want to help a young farmer. Pick one present."|"Olá! Tive um bom ano, então quero ajudar um jovem fazendeiro. Escolha um presente."|"¡Hola! Tuve un buen año y quiero ayudar a un joven granjero. Elige un regalo."
+He does not come often.|Ele não vem sempre.|No viene seguido.
+Buyers walk in during the day. A coin bubble shows who wants to buy.|Os compradores vêm durante o dia. O balão de moeda mostra quem quer comprar.|Los compradores vienen de día. El globo de moneda muestra quién quiere comprar.
+"Hello! I would like to buy {0}."|"Olá! Eu gostaria de comprar {0}."|"¡Hola! Me gustaría comprar {0}."
+You have {0} eggs. At the stand they sell for about ${1}.|Você tem {0} ovos. Na banca eles valem cerca de ${1}.|Tienes {0} huevos. En el puesto valen unos ${1}.
+Pays about ${0} for every $10 the animal is worth. You choose who goes.|Paga cerca de ${0} para cada $10 que o animal vale. Você escolhe quem vai.|Paga unos ${0} por cada $10 que vale el animal. Tú eliges quién se va.
+Sell for ${0}|Vender por ${0}|Vender por ${0}
+Pick {0} more|Escolha mais {0}|Elige {0} más
+Pick {0} ({1} picked)|Escolha {0} ({1} escolhidos)|Elige {0} ({1} elegidos)
+Ask for more money|Pedir mais dinheiro|Pedir más dinero
+No thanks|Não, obrigado|No, gracias
+"All right, I can pay a bit more."|"Tá bom, posso pagar um pouco mais."|"Está bien, puedo pagar un poco más."
+"You drive a hard bargain! Deal?"|"Você negocia bem! Fechado?"|"¡Negocias muy bien! ¿Trato hecho?"
+"Sorry, that is my best price."|"Desculpe, esse é o meu melhor preço."|"Lo siento, es mi mejor precio."
+{0} did not like that and left.|{0} não gostou e foi embora.|A {0} no le gustó y se fue.
+Sold {0} to {1} for ${2}!|Vendeu {0} para {1} por ${2}!|¡Vendiste {0} a {1} por ${2}!
+{0} says goodbye.|{0} se despediu.|{0} se despide.
+a chicken|uma galinha|una gallina
+{0} chickens|{0} galinhas|{0} gallinas
+a cow|uma vaca|una vaca
+a bull|um touro|un toro
+a {0}|{0}|{0}
+Get a cow. Visitors love cows.|Compre uma vaca. Os visitantes adoram vacas.|Consigue una vaca. A los visitantes les encantan.
+Some animals look hungry. Feed them before people notice.|Alguns animais parecem com fome. Alimente antes que as pessoas percebam.|Algunos animales parecen tener hambre. Aliméntalos antes de que la gente lo note.
+Plant more flowers to make the farm prettier.|Plante mais flores para deixar a fazenda mais bonita.|Planta más flores para embellecer la granja.
+A picnic table makes visitors happier.|Uma mesa de piquenique deixa os visitantes mais felizes.|Una mesa de picnic alegra a los visitantes.
+More kinds of chickens means more to see.|Mais tipos de galinhas, mais coisas para ver.|Más tipos de gallinas, más cosas que ver.
+Great farm. Try a higher price!|Ótima fazenda. Tente um preço maior!|Gran granja. ¡Prueba un precio más alto!
+{0} people are looking around right now.|{0} pessoas estão visitando agora.|{0} personas están visitando ahora.
+{0} person is looking around right now.|{0} pessoa está visitando agora.|{0} persona está visitando ahora.
+Open. Visitors come in the daytime.|Aberta. Os visitantes vêm de dia.|Abierta. Los visitantes vienen de día.
+Closed. Nobody comes in.|Fechada. Ninguém entra.|Cerrada. Nadie entra.
+Today: {0} tickets, ${1}.|Hoje: {0} ingressos, ${1}.|Hoy: {0} boletos, ${1}.
+Today: {0} ticket, ${1}.|Hoje: {0} ingresso, ${1}.|Hoy: {0} boleto, ${1}.
+Ticket price|Preço do ingresso|Precio del boleto
+People think about ${0} is fair for your farm. Too high and they walk away.|As pessoas acham justo uns ${0} pela sua fazenda. Caro demais e elas vão embora.|La gente cree que unos ${0} es justo por tu granja. Si es muy caro, se van.
+What visitors say|O que os visitantes dizem|Lo que dicen los visitantes
+No reviews yet.|Nenhuma avaliação ainda.|Aún no hay reseñas.
+Tip:|Dica:|Consejo:
+Close the booth|Fechar a bilheteria|Cerrar la taquilla
+Open the booth|Abrir a bilheteria|Abrir la taquilla
+Sell the booth, $75|Vender a bilheteria, $75|Vender la taquilla, $75
+Move|Mover|Mover
+You could not pay {0}, so they went home.|Você não conseguiu pagar {0}, que foi para casa.|No pudiste pagar a {0}, así que se fue a casa.
+Day {0}|Dia {0}|Día {0}
+Day {0}.|Dia {0}.|Día {0}.
+Day {0} on your farm|Dia {0} na sua fazenda|Día {0} en tu granja
+Paid helpers ${0}.|Pagou ${0} aos ajudantes.|Pagaste ${0} a los ayudantes.
+Good morning!|Bom dia!|¡Buenos días!
+The farm fair is tomorrow! Feed and pet your best animals.|A feira da fazenda é amanhã! Alimente e faça carinho nos seus melhores animais.|¡La feria de la granja es mañana! Alimenta y mima a tus mejores animales.
+The bull contest is tomorrow! Feed and pet your bull.|O concurso de touros é amanhã! Alimente e faça carinho no seu touro.|¡El concurso de toros es mañana! Alimenta y mima a tu toro.
+Press Corn, then feed the flock 3 times|Aperte Milho e alimente o bando 3 vezes|Pulsa Maíz y alimenta a las gallinas 3 veces
+Collect 3 eggs|Colete 3 ovos|Recoge 3 huevos
+Sell some eggs|Venda alguns ovos|Vende algunos huevos
+Plant 2 trees or plants|Plante 2 árvores ou plantas|Planta 2 árboles o plantas
+Pet a chicken until it trusts you|Faça carinho numa galinha até ela confiar em você|Mima a una gallina hasta que confíe en ti
+Own 6 chickens|Tenha 6 galinhas|Ten 6 gallinas
+Build a coop with room for everyone|Construa um galinheiro com lugar para todas|Construye un gallinero con lugar para todas
+Get a rooster|Consiga um galo|Consigue un gallo
+Hatch a chick|Choque um pintinho|Haz nacer un pollito
+Hire a helper|Contrate um ajudante|Contrata un ayudante
+Own 4 different breeds|Tenha 4 raças diferentes|Ten 4 razas diferentes
+Raise 20 chickens|Crie 20 galinhas|Cría 20 gallinas
+Earn $3,000 in total|Ganhe $3.000 no total|Gana $3,000 en total
+Sneak eggs past a guarding hen|Pegue ovos escondido de uma galinha brava|Toma huevos sin que te vea la gallina
+Buy a cow|Compre uma vaca|Compra una vaca
+Milk a cow|Ordenhe uma vaca|Ordeña una vaca
+Draw a fence with a gate|Desenhe uma cerca com porteira|Dibuja una cerca con portón
+Buy more land|Compre mais terra|Compra más tierra
+Chase off a fox|Espante uma raposa|Ahuyenta un zorro
+Own 4 cows|Tenha 4 vacas|Ten 4 vacas
+Pick up a chicken and put it in a coop or pen|Pegue uma galinha e coloque no galinheiro ou cercado|Levanta una gallina y ponla en un gallinero o corral
+Build a farm shop|Construa uma lojinha|Construye una tienda
+Cook something for the shop|Cozinhe algo para a lojinha|Cocina algo para la tienda
+Sell 6 treats to customers|Venda 6 delícias aos clientes|Vende 6 delicias a los clientes
+Win a ribbon at the farm fair|Ganhe uma fita na feira|Gana una cinta en la feria
+Get a bull and raise a baby cow|Tenha um touro e crie um bezerro|Consigue un toro y cría un ternero
+Win first place at the fair 3 times|Ganhe o primeiro lugar na feira 3 vezes|Gana el primer lugar en la feria 3 veces
+Feed a cow|Alimente uma vaca|Alimenta una vaca
+Harvest 5 crops|Faça 5 colheitas|Haz 5 cosechas
+Build a ticket booth|Construa uma bilheteria|Construye una taquilla
+Welcome 10 visitors|Receba 10 visitantes|Recibe 10 visitantes
+Sell something to a buyer|Venda algo para um comprador|Vende algo a un comprador
+Hire Dale or Joy for the cows|Contrate Dale ou Joy para as vacas|Contrata a Dale o Joy para las vacas
+Get 4 stars from your visitors|Ganhe 4 estrelas dos visitantes|Consigue 4 estrellas de tus visitantes
+Buy a pig|Compre um porco|Compra un cerdo
+Buy a sheep and shear it|Compre uma ovelha e tose|Compra una oveja y esquílala
+Enter the bull contest|Entre no concurso de touros|Entra al concurso de toros
+Win the bull contest|Vença o concurso de touros|Gana el concurso de toros
+Raise a big bull or cow|Crie um touro ou vaca grande|Cría un toro o vaca grande
+Raise 6 piglets or lambs|Crie 6 leitões ou cordeiros|Cría 6 lechones o corderos
+Goal done: {0}. +${1}|Meta cumprida: {0}. +${1}|Meta cumplida: {0}. +${1}
+{0} / {1} · reward ${2}|{0} / {1} · prêmio ${2}|{0} / {1} · premio ${2}
+reward ${0}|prêmio ${0}|premio ${0}
+Your farm is open in another window. Close this one.|Sua fazenda está aberta em outra janela. Feche esta.|Tu granja está abierta en otra ventana. Cierra esta.
+{0} the rooster walked in! Now eggs you leave in the nest can become chicks.|O galo {0} chegou! Agora os ovos que você deixar no ninho podem virar pintinhos.|¡Llegó el gallo {0}! Ahora los huevos que dejes en el nido pueden ser pollitos.
+Corn|Milho|Maíz
+Plant|Plantar|Plantar
+Build|Construir|Construir
+Animals|Animais|Animales
+Helpers|Equipe|Equipo
+Market|Mercado|Mercado
+Herd the cows|Tocar o rebanho|Arrear las vacas
+Whistle|Assobiar|Silbar
+Change the camera|Mudar a câmera|Cambiar la cámara
+See the whole farm|Ver a fazenda toda|Ver toda la granja
+{0} acres, ${1}|{0} acres, ${1}|{0} acres, ${1}
+You own it all!|É tudo seu!|¡Todo es tuyo!
+Your land: {0} acres|Sua terra: {0} acres|Tu tierra: {0} acres
+Home|Casa|Casa
+Plant something|Plantar algo|Plantar algo
+Build something|Construir algo|Construir algo
+Harvest again and again|Colha várias vezes|Cosecha una y otra vez
+Flowers and bushes|Flores e arbustos|Flores y arbustos
+Trees|Árvores|Árboles
+Decorations|Enfeites|Adornos
+Fences|Cercas|Cercas
+Draw it with your finger. Make pens, keep the fox out.|Desenhe com o dedo. Faça cercados e deixe a raposa fora.|Dibújala con el dedo. Haz corrales y deja fuera al zorro.
+$2 each|$2 cada|$2 cada una
+Draw|Desenhar|Dibujar
+Tap a fence piece to turn it into a gate.|Toque num pedaço de cerca para virar porteira.|Toca un trozo de cerca para volverlo portón.
+Buildings|Construções|Construcciones
+Your flock ({0})|Seu bando ({0})|Tus gallinas ({0})
+Everyone has a coop to sleep in.|Todas têm galinheiro para dormir.|Todas tienen gallinero para dormir.
+Coop room for {0} of {1}. Build another coop.|Há lugar no galinheiro para {0} de {1}. Construa outro.|Hay lugar en el gallinero para {0} de {1}. Construye otro.
+Chicken book, {0} of {1}|Livro de galinhas, {0} de {1}|Libro de gallinas, {0} de {1}
+Chicken book|Livro de galinhas|Libro de gallinas
+Buy hens|Comprar galinhas|Comprar gallinas
+Buy a rooster|Comprar um galo|Comprar un gallo
+With a rooster around, eggs can hatch. Mix the right two breeds and you may get a rare chick.|Com um galo por perto, os ovos podem chocar. Misture as duas raças certas e pode nascer um pintinho raro.|Con un gallo cerca, los huevos pueden nacer. Mezcla las dos razas correctas y puede salir un pollito raro.
+Crows at dawn|Canta ao amanhecer|Canta al amanecer
+Buy a cow ({0})|Comprar uma vaca ({0})|Comprar una vaca ({0})
+Cows eat grass on their own. In winter put hay bales out, drop corn, or tap a cow and press Feed. Dale and Joy in Helpers can feed and milk for you. Get a bull and happy cows will have calves.|As vacas comem capim sozinhas. No inverno, coloque feno, jogue milho ou toque numa vaca e aperte Alimentar. Dale e Joy, em Equipe, podem alimentar e ordenhar para você. Com um touro, vacas felizes têm bezerros.|Las vacas comen pasto solas. En invierno pon heno, echa maíz o toca una vaca y pulsa Alimentar. Dale y Joy, en Equipo, pueden alimentar y ordeñar por ti. Con un toro, las vacas felices tienen terneros.
+Milk worth about ${0} a bucket|Leite de uns ${0} o balde|Leche de unos ${0} el balde
+Bull|Touro|Toro
+With him around, cows have babies.|Com ele, as vacas têm filhotes.|Con él, las vacas tienen crías.
+Farm dog|Cachorro da fazenda|Perro de la granja
+Farm cat|Gato da fazenda|Gato de la granja
+Chases the fox at night and helps you herd cows.|Espanta a raposa à noite e ajuda a tocar as vacas.|Ahuyenta al zorro de noche y ayuda a arrear las vacas.
+${0} a day.|${0} por dia.|${0} al día.
+Let go|Dispensar|Despedir
+Hire|Contratar|Contratar
+{0} is waiting|{0} está esperando|{0} está esperando
+Your farm shop|Sua lojinha|Tu tienda
+No eggs yet. Tap an egg bubble to collect it.|Nenhum ovo ainda. Toque num balão de ovo para coletar.|Aún no hay huevos. Toca un globo de huevo para recogerlo.
+Goals and badges|Metas e medalhas|Metas y medallas
+Settings|Configurações|Ajustes
+Your basket|Sua cesta|Tu canasta
+Sell everything for ${0}|Vender tudo por ${0}|Vender todo por ${0}
+Wants {0}. You have {1}.|Quer {0}. Você tem {1}.|Quiere {0}. Tienes {1}.
+Fill, ${0}|Entregar, ${0}|Entregar, ${0}
+Today's orders|Pedidos de hoje|Pedidos de hoy
+Bag of corn|Saco de milho|Bolsa de maíz
+{0} handfuls|{0} punhados|{0} puñados
+Big sack|Saco grande|Saco grande
+Buy corn|Comprar milho|Comprar maíz
+On the counter: {0}. Customers buy one each.|No balcão: {0}. Cada cliente compra um.|En el mostrador: {0}. Cada cliente compra uno.
+The counter is empty. Cook something and customers will come.|O balcão está vazio. Cozinhe algo e os clientes virão.|El mostrador está vacío. Cocina algo y vendrán los clientes.
+{0} milk|{0} de leite|{0} de leche
+The counter is full.|O balcão está cheio.|El mostrador está lleno.
+Needs {0}. Makes {1}, about ${2} each.|Precisa de {0}. Rende {1}, uns ${2} cada.|Necesita {0}. Rinde {1}, unos ${2} cada uno.
+Sell the shop, $90|Vender a lojinha, $90|Vender la tienda, $90
+You have {0} eggs and {1} milk. Cook well and it sells for more.|Você tem {0} ovos e {1} de leite. Cozinhe bem e vende por mais.|Tienes {0} huevos y {1} de leche. Cocina bien y se vende por más.
+Save eggs and milk for the shop: yes|Guardar ovos e leite para a lojinha: sim|Guardar huevos y leche para la tienda: sí
+Save eggs and milk for the shop: no|Guardar ovos e leite para a lojinha: não|Guardar huevos y leche para la tienda: no
+Move the shop|Mover a lojinha|Mover la tienda
+The rich farmer|O fazendeiro rico|El granjero rico
+Nobody is here|Não tem ninguém aqui|No hay nadie aquí
+{0} of {1} asleep inside. {2} eggs in the nests.|{0} de {1} dormindo dentro. {2} ovos nos ninhos.|{0} de {1} durmiendo adentro. {2} huevos en los nidos.
+Honey {0}% full. More flowers close by make it faster.|Mel {0}% cheio. Mais flores por perto aceleram.|Miel al {0}%. Más flores cerca lo aceleran.
+Full of honey!|Cheia de mel!|¡Llena de miel!
+Growing, {0}% there.|Crescendo, {0}%.|Creciendo, {0}%.
+Ripe and ready.|Maduro e pronto.|Maduro y listo.
+Take honey|Pegar o mel|Tomar la miel
+Harvest|Colher|Cosechar
+{0} acres of wild land. Buy it and the trees get cleared.|{0} acres de mato. Compre e as árvores serão retiradas.|{0} acres de tierra salvaje. Cómprala y se quitan los árboles.
+Buy for ${0}|Comprar por ${0}|Comprar por ${0}
+{0} calf, {1}. Mom is {2}, dad is {3}. {4}|Filhote {0}, {1}. A mãe é {2}, o pai é {3}. {4}|Cría {0}, {1}. La mamá es {2}, el papá es {3}. {4}
+{0} calf, {1}. Mom is {2}. {3}|Filhote {0}, {1}. A mãe é {2}. {3}|Cría {0}, {1}. La mamá es {2}. {3}
+{0} calf, {1}, dad is {2}. {3}|Filhote {0}, {1}, o pai é {2}. {3}|Cría {0}, {1}, el papá es {2}. {3}
+{0} calf, {1}. {2}|Filhote {0}, {1}. {2}|Cría {0}, {1}. {2}
+Small {0} bull|Touro {0} pequeno|Toro {0} pequeño
+Normal {0} bull|Touro {0} normal|Toro {0} normal
+Big {0} bull|Touro {0} grande|Toro {0} grande
+Huge {0} bull|Touro {0} enorme|Toro {0} enorme
+Giant {0} bull|Touro {0} gigante|Toro {0} gigante
+Small {0} cow|Vaca {0} pequena|Vaca {0} pequeña
+Normal {0} cow|Vaca {0} normal|Vaca {0} normal
+Big {0} cow|Vaca {0} grande|Vaca {0} grande
+Huge {0} cow|Vaca {0} enorme|Vaca {0} enorme
+Giant {0} cow|Vaca {0} gigante|Vaca {0} gigante
+day {0} on your farm|dia {0} na sua fazenda|día {0} en tu granja
+Milk|Leite|Leche
+Herd|Tocar|Arrear
+Happy|Feliz|Feliz
+Asleep in the coop.|Dormindo no galinheiro.|Durmiendo en el gallinero.
+Energy|Energia|Energía
+Clean|Limpeza|Limpieza
+Growing, {0}%. The more he eats, the faster|Crescendo, {0}%. Quanto mais ele come, mais rápido|Creciendo, {0}%. Cuanto más come, más rápido
+Growing, {0}%. The more she eats, the faster|Crescendo, {0}%. Quanto mais ela come, mais rápido|Creciendo, {0}%. Cuanto más come, más rápido
+Growing, {0}%.|Crescendo, {0}%.|Creciendo, {0}%.
+The more he eats, the faster.|Quanto mais ele come, mais rápido.|Cuanto más come, más rápido.
+The more she eats, the faster.|Quanto mais ela come, mais rápido.|Cuanto más come, más rápido.
+Big bird, {0}% bigger than normal.|Ave grande, {0}% maior que o normal.|Ave grande, {0}% más grande de lo normal.
+Won a blue ribbon.|Ganhou uma fita azul.|Ganó una cinta azul.
+Won a red ribbon.|Ganhou uma fita vermelha.|Ganó una cinta roja.
+Learned where corn lands.|Aprendeu onde o milho cai.|Aprendió dónde cae el maíz.
+Starting to learn your corn spot.|Começando a aprender onde o milho cai.|Empieza a aprender dónde cae el maíz.
+Has not learned a corn spot yet.|Ainda não aprendeu onde o milho cai.|Aún no aprende dónde cae el maíz.
+{0} eggs laid, next one {1}% ready.|{0} ovos botados, próximo {1}% pronto.|{0} huevos puestos, el próximo al {1}%.
+Does not know where the water is yet.|Ainda não sabe onde tem água.|Aún no sabe dónde hay agua.
+Day {0} on your farm.|Dia {0} na sua fazenda.|Día {0} en tu granja.
+{0} chick|Pintinho {0}|Pollito {0}
+{0} rooster|Galo {0}|Gallo {0}
+{0} hen|Galinha {0}|Gallina {0}
+brave|corajoso|valiente
+shy|tímido|tímido
+greedy|guloso|glotón
+curious|curioso|curioso
+friendly|amigável|amigable
+calm|calmo|tranquilo
+You already have a {0}.|Você já tem: {0}.|Ya tienes: {0}.
+Tap where you want the herd to go.|Toque onde você quer que o rebanho vá.|Toca a donde quieres que vaya el rebaño.
+{0} is full.|{0} está de barriga cheia.|{0} está satisfecho.
+{0} has had enough petting for now.|{0} já recebeu carinho demais por agora.|{0} ya tuvo suficientes mimos por ahora.
+Best farmer ever!|O melhor fazendeiro do mundo!|¡El mejor granjero del mundo!
+{0} the bull is walking in. Keep your cows happy and they will have babies.|O touro {0} está chegando. Deixe as vacas felizes e elas terão filhotes.|El toro {0} está llegando. Mantén felices a tus vacas y tendrán crías.
+Picture: {0}|Imagem: {0}|Imagen: {0}
+Normal view|Vista normal|Vista normal
+Low view|Vista baixa|Vista baja
+View from above|Vista de cima|Vista desde arriba
+{0} is walking in through the gate.|{0} está entrando pela porteira.|{0} está entrando por el portón.
+Scout is on guard. He will chase the fox.|Scout está de guarda. Ele vai espantar a raposa.|Scout está de guardia. Ahuyentará al zorro.
+{0} went to a good home for ${1}.|{0} foi para um bom lar por ${1}.|{0} se fue a un buen hogar por ${1}.
+Draw a fence first, then add a gate.|Desenhe uma cerca primeiro, depois coloque a porteira.|Dibuja una cerca primero, luego añade un portón.
+They need to trust you first|Eles precisam confiar em você primeiro|Primero necesitan confiar en ti
+Feeding is on. Tap or drag on the grass. Press Corn again to stop.|Alimentação ligada. Toque ou arraste no capim. Aperte de novo para parar.|Alimentación activada. Toca o arrastra en el pasto. Pulsa otra vez para parar.
+Your booth is open. Tap it to change the price.|Sua bilheteria está aberta. Toque nela para mudar o preço.|Tu taquilla está abierta. Tócala para cambiar el precio.
+Your farm shop is ready. Tap it to cook.|Sua lojinha está pronta. Toque nela para cozinhar.|Tu tienda está lista. Tócala para cocinar.
+{0} planted. It will grow.|{0}: plantado. Vai crescer.|{0}: plantado. Va a crecer.
+{0} says thank you! +${1}|{0} agradece! +${1}|¡{0} te da las gracias! +${1}
+All orders done today. +$50 bonus|Todos os pedidos de hoje feitos. +$50 de bônus|Todos los pedidos de hoy listos. +$50 extra
+{0} is asleep in the coop.|{0} está dormindo no galinheiro.|{0} está durmiendo en el gallinero.
+That feels nice.|Que gostoso.|Qué rico se siente.
+Keep at least one chicken on the farm.|Mantenha pelo menos uma galinha na fazenda.|Deja al menos una gallina en la granja.
+{0} just came through the gate.|{0} acabou de chegar pela porteira.|{0} acaba de entrar por el portón.
+I would love some cake|Eu adoraria um bolo|Me encantaría un pastel
+I would love ice cream|Eu adoraria um sorvete|Me encantaría un helado
+I would love some cheese|Eu adoraria um queijo|Me encantaría un queso
+I would love pancakes|Eu adoraria panquecas|Me encantarían unos panqueques
+I would love a milkshake|Eu adoraria um milk-shake|Me encantaría una malteada
+I came for some cake|Vim comprar bolo|Vine por pastel
+I came for ice cream|Vim comprar sorvete|Vine por helado
+I came for some cheese|Vim comprar queijo|Vine por queso
+I came for pancakes|Vim comprar panquecas|Vine por panqueques
+I came for a milkshake|Vim comprar milk-shake|Vine por una malteada
+Howdy, farmer!|Olá, fazendeiro!|¡Hola, granjero!
+What a nice farm!|Que fazenda legal!|¡Qué linda granja!
+One ticket, please.|Um ingresso, por favor.|Un boleto, por favor.
+To feed, press Corn first. When it is yellow, tap the grass.|Para alimentar, aperte Milho primeiro. Quando ficar amarelo, toque no capim.|Para alimentar, pulsa Maíz primero. Cuando esté amarillo, toca el pasto.
+{0} is going to hatch the eggs.|{0} vai chocar os ovos.|{0} va a empollar los huevos.
+{0} is going to hatch an egg.|{0} vai chocar um ovo.|{0} va a empollar un huevo.
+Corn is ripe. Tap it to harvest.|O milho está maduro. Toque nele para colher.|El maíz está maduro. Tócalo para cosechar.
+Running slow? Open Market, Settings and pick Auto.|Está lento? Abra Mercado, Configurações e escolha Auto.|¿Va lento? Abre Mercado, Ajustes y elige Auto.
+Drag to look around. Pinch to zoom. Press Corn, then tap the grass to feed.|Arraste para olhar em volta. Use dois dedos para o zoom. Aperte Milho e toque no capim para alimentar.|Arrastra para mirar. Pellizca para el zoom. Pulsa Maíz y toca el pasto para alimentar.
+New: pigs and sheep! Press Animals to buy them.|Novidade: porcos e ovelhas! Aperte Animais para comprar.|Nuevo: ¡cerdos y ovejas! Pulsa Animales para comprarlos.
+Also new: the bull contest. Find it in Market.|Outra novidade: o concurso de touros. Fica no Mercado.|También nuevo: el concurso de toros. Está en el Mercado.
+New: corn only drops when the Corn button is yellow.|Novidade: o milho só cai quando o botão Milho está amarelo.|Nuevo: el maíz solo cae cuando el botón Maíz está amarillo.
+Also new: visitors, buyers, a cow feeder and a milker.|Também novos: visitantes, compradores, tratador e ordenhadora.|También nuevos: visitantes, compradores, cuidador y ordeñadora.
+New: hold your finger on a chicken to pick it up and carry it.|Novidade: segure o dedo numa galinha para pegar e carregar.|Nuevo: mantén el dedo sobre una gallina para levantarla y llevarla.
+Two new hens walked in, because your farm had no chickens left.|Duas galinhas novas chegaram, porque sua fazenda ficou sem galinhas.|Llegaron dos gallinas nuevas, porque tu granja se quedó sin gallinas.
+Holstein|Holandesa|Holstein
+Brown Swiss|Pardo-suíça|Pardo Suizo
+Pink pig|Porco rosa|Cerdo rosa
+Spotted pig|Porco malhado|Cerdo manchado
+Ginger pig|Porco ruivo|Cerdo rojizo
+White sheep|Ovelha branca|Oveja blanca
+Black-face sheep|Ovelha de cara preta|Oveja de cara negra
+Brown sheep|Ovelha marrom|Oveja marrón
+White Leghorn|Leghorn Branca|Leghorn Blanca
+Chocolate Orpington|Orpington Chocolate|Orpington Chocolate
+Blue Splash|Azul Salpicada|Azul Salpicada
+Golden Laced|Dourada Rendada|Dorada Ribeteada
+Olive Egger|Ovo Oliva|Huevo Oliva
+Lavender Pearl|Pérola Lavanda|Perla Lavanda
+Midnight|Meia-noite|Medianoche
+Golden Sunrise|Nascer Dourado|Amanecer Dorado
+eggs|ovos|huevos
