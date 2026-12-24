@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.9.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.10.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,16 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.10.0: steering that holds, harder tracks
+
+Pedro said the movements got worse and asked for harder maps.
+
+- **Steering** (`move()` in sim.js): in bends tighter than about 130 m the old grip limit threw the ship into the wall even with the arrow held. Steering into a bend now always holds the road (`TUNE.hold`) and costs speed when too fast (`TUNE.scrub`). The stick answers faster. AI ships use their own rules and did not change.
+- **Camera:** a little further back, follows sideways faster, sways less, no shaking during boost, shorter and milder slow motion in jumps.
+- **Levels:** a jump from level 1, snakes (left-right-left swings on a straight, `snakes` in circuit.js), narrow stretches, bigger drops and gaps, more and faster obstacles, also on the way down a drop. Faster opponents. Level times on the device start fresh; levels won are kept.
+- **The five tracks:** jumps on all of them, narrow stretches, more obstacles. `rev` went up, so leaderboards start fresh.
+- `node tools/feel-test.mjs [levels]` prints steering in numbers and races a phone player who never brakes. Run it after any change to steering or levels.
 
 ## Version 0.9.0: no Formula 1
 

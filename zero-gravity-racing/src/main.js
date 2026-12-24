@@ -25,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -463,14 +463,14 @@ function handleEvents() {
     if (!mine) { if (e.type === 'finish' && r === p) finishRace(); continue; }
     switch (e.type) {
       case 'pad': audio.sfx('pad'); cam.shake = Math.max(cam.shake, 0.25); break;
-      case 'crash': audio.sfx('crash', 0.5 + e.v * 0.5); cam.shake = 1; hud.flash(); break;
+      case 'crash': audio.sfx('crash', 0.5 + e.v * 0.5); cam.shake = 0.7; hud.flash(); break;
       case 'wall': audio.sfx('wall', e.v / 30); cam.shake = Math.max(cam.shake, clamp(e.v / 40, 0.15, 0.6)); break;
       case 'zap': audio.sfx('zap'); cam.shake = 0.6; hud.flash(); hud.message('ENERGY BARRIER', 'bad', 900); break;
       case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
       case 'reset': audio.sfx('reset'); break;
       case 'dash': audio.sfx('roll'); break;
       case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
-      case 'land': audio.sfx('land'); cam.shake = 0.7; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
+      case 'land': audio.sfx('land'); cam.shake = 0.4; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
       case 'fall': audio.sfx('fall'); hud.flash(); hud.message('TOO SLOW<small>KEEP THE GAS ON FOR THE JUMP</small>', 'bad', 1500); break;
       case 'driftboost': audio.sfx('driftboost'); cam.shake = Math.max(cam.shake, 0.2); hud.message(e.v > 1 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '', 800); break;
       case 'checkpoint': {
@@ -607,12 +607,12 @@ function updateCamera(dt) {
     if (p.air && p.airT < 0.05) cam.side = p.trick || (p.rd > 0 ? -1 : 1);
     // Diving: a wider view that shakes a little more the steeper the road drops.
     cam.dive = damp(cam.dive || 0, p.air ? 0 : clamp((-td.slopeAt(p.rs) - 0.25) / 0.4, 0, 1), 3, dt);
-    cam.d = damp(cam.d, p.rd, 5.5, dt);
-    cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
-    cam.ang = damp(cam.ang, p.rphi * 0.45 + p.rvphi * 0.35, 4.5, dt);
+    cam.d = damp(cam.d, p.rd, 9, dt);
+    cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.035 + p.slip * 0.15, -0.08, 0.08), 5, dt);
+    cam.ang = damp(cam.ang, p.rphi * 0.3 + p.rvphi * 0.3, 5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
-    const dist = 5.7 + 0.7 * sf + 1.5 * cam.bv + (portrait ? 3.6 : 0), height = 3.3 + 0.2 * sf + (portrait ? 1.1 : 0);
-    const swing = cam.ang + cam.fly * 0.62 * (cam.side || 1);
+    const dist = 6.9 + 0.7 * sf + 1.3 * cam.bv + (portrait ? 3.6 : 0), height = 3.6 + 0.2 * sf + (portrait ? 1.1 : 0);
+    const swing = cam.ang + cam.fly * 0.42 * (cam.side || 1);
     const c = Math.cos(swing), s = Math.sin(swing);
     fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
     pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height + p.rh * 0.86 - cam.fly * 1.7 + cam.dive * 2.6).addScaledVector(fwd, -dist - cam.fly * 4.6);
@@ -645,7 +645,6 @@ function updateCamera(dt) {
     cam.shake *= Math.exp(-5 * dt);
   }
   if (cam.mode === 'chase' && cam.dive > 0.05 && !calm) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.07 * cam.dive).addScaledVector(R, (Math.random() - 0.5) * 0.05 * cam.dive);
-  if (cam.mode === 'chase' && cam.bv > 0.05) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.05 * cam.bv);
   if (cam.blend < 1) {
     cam.blend = Math.min(1, cam.blend + dt / 1.3);
     const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
@@ -692,8 +691,8 @@ function update(dt) {
   if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
   // The middle of a jump plays in slow motion. The race clock slows down with it, so nobody gains or loses time.
   // Not in friend races: everyone's clock has to run at the same speed there.
-  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.72;
-  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.42 : 1, mid ? 9 : 6, dt);
+  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.55;
+  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.6 : 1, mid ? 9 : 6, dt);
   if (live) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
   if (G.state === 'race') {
     const at = td.feat.drops.some((d) => { const into = td.delta(p.s, d.s0); return into > 0 && into < 60; });

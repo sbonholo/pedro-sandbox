@@ -95,10 +95,10 @@ index 2da906d..bf908d1 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Finish 1st to open the next level. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..bb8ba79 100644
+index 93e53f6..62215ce 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,7 @@
+@@ -1 +1,8 @@
 -New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
 +The biggest update yet!
 +- Levels: finish 1st to open the next track. They never run out.
@@ -106,7 +106,8 @@ index 93e53f6..bb8ba79 100644
 +- Big drops: dive hundreds of meters into giant curves.
 +- Build your own track: draw it, then race it.
 +- A whole new look: new ships, roads, rocks and skies.
-+Best times on Asteroid Highway start fresh, because the track is longer now.
++- Better steering and harder tracks.
++Best times start fresh, because every track changed.
 diff --git a/zero-gravity-racing/fastlane/metadata/review_information/notes.txt b/zero-gravity-racing/fastlane/metadata/review_information/notes.txt
 index 95d3b01..bc171b1 100644
 --- a/zero-gravity-racing/fastlane/metadata/review_information/notes.txt
@@ -525,7 +526,7 @@ index 3f8225c..a94f45f 100644
  
  const okTime = (t) => typeof t === 'number' && isFinite(t) && t > 5 && t < 36000;
 diff --git a/zero-gravity-racing/www/src/core/save.js b/zero-gravity-racing/www/src/core/save.js
-index 51f8468..c30dcc4 100644
+index 51f8468..c13ffdc 100644
 --- a/zero-gravity-racing/www/src/core/save.js
 +++ b/zero-gravity-racing/www/src/core/save.js
 @@ -9,6 +9,10 @@ export function defaults() {
@@ -533,19 +534,21 @@ index 51f8468..c30dcc4 100644
      records: { boards: {}, lap: {}, splits: {} },
      stats: { races: 0, wins: 0, podiums: 0 },
 +    // The Levels game: open = the level to beat now, tries = losses in a row on it, best = best time per level won.
-+    levels: { open: 1, tries: 0, best: {} },
++    levels: { open: 1, tries: 0, best: {}, rev: 2 },
 +    // Tracks this player built: [{ id, name, loop, opts }] (see track/builder.js). At most 12.
 +    custom: [],
    };
  }
  
-@@ -29,6 +33,11 @@ export function load() {
+@@ -29,6 +33,13 @@ export function load() {
        for (const lv in r.race) if (typeof r.race[lv] === 'number') r.boards[`highway_race_${lv}_3`] = [{ t: r.race[lv], at: '' }];
        delete r.race;
      }
 +    const lv = d.levels;
 +    lv.open = Number.isInteger(lv.open) && lv.open > 0 && lv.open < 10000 ? lv.open : 1; lv.tries = lv.tries > 0 ? lv.tries | 0 : 0;
 +    if (!lv.best || typeof lv.best !== 'object') lv.best = {};
++    // The level tracks changed in version 0.10.0: keep the levels won, start their times fresh.
++    if (!s.levels || s.levels.rev !== 2) { lv.best = {}; lv.rev = 2; }
 +    if (!Array.isArray(d.custom)) d.custom = [];
 +    d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
      if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }
@@ -584,10 +587,21 @@ index 6db7dbf..ac49f77 100644
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/game/sim.js b/zero-gravity-racing/www/src/game/sim.js
-index ef394ac..12abf64 100644
+index ef394ac..7ea6262 100644
 --- a/zero-gravity-racing/www/src/game/sim.js
 +++ b/zero-gravity-racing/www/src/game/sim.js
-@@ -32,6 +32,8 @@ function makeRacer(id, isPlayer) {
+@@ -9,7 +9,9 @@ export const TUNE = {
+   rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
+   shipHalf: 1.7,
+   // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
+-  vLat: 26, vLatDrift: 60,
++  vLat: 30, vLatDrift: 62,
++  // Turning into a bend holds the ship on the road at any speed (hold), but going in too fast costs speed (scrub).
++  hold: 0.94, scrub: 0.5,
+   // Barrel roll: a quick hop sideways.
+   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
+ };
+@@ -32,6 +34,8 @@ function makeRacer(id, isPlayer) {
      s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
      energy: 55, boosting: false, drifting: false, inRecharge: false,
      padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
@@ -596,7 +610,7 @@ index ef394ac..12abf64 100644
      pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
      vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
      lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
-@@ -58,7 +60,7 @@ export class Sim {
+@@ -58,7 +62,7 @@ export class Sim {
      this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
      this.pendReset = false; this.pendDash = 0;
      this.events.length = 0;
@@ -605,7 +619,7 @@ index ef394ac..12abf64 100644
      this.band = D.band;
      const rnd = rng(o.seed || 20261205);
      const count = o.mode === 'trial' || o.mode === 'online' ? 1 : 10; // friend races: other players are not simulated here
-@@ -99,8 +101,13 @@ export class Sim {
+@@ -99,8 +103,13 @@ export class Sim {
      if (input.dash) this.pendDash = input.dash;
      this.acc += dt;
      let nsub = 0;
@@ -620,7 +634,7 @@ index ef394ac..12abf64 100644
      this.standings();
    }
  
-@@ -154,6 +161,9 @@ export class Sim {
+@@ -154,6 +163,9 @@ export class Sim {
      else a -= 4 + 16 * (r.v / T.vmax);
      if (c.brake) a -= T.brake;
      a -= slope * 22;
@@ -630,7 +644,50 @@ index ef394ac..12abf64 100644
      a -= Math.abs(Math.sin(r.phi - r.vphi)) * 30 * (r.v / T.vmax);
      if (r.wallT > 0) a -= 22;
      r.v = Math.max(0, r.v + a * h);
-@@ -215,24 +225,26 @@ export class Sim {
+@@ -163,13 +175,15 @@ export class Sim {
+     const stick = clamp(c.steer, -1, 1);
+     // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
+     const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
+-    r.steer = damp(r.steer, stick, human ? (building ? 7.5 : 14) : 10, h);
++    r.steer = damp(r.steer, stick, human ? (building ? 12 : 20) : 10, h);
+     r.drifting = !!c.drift && r.v > 35;
+     const low = Math.min(1, r.v / 14);
+     const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
+     // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
+     // around gentle bends by itself (a little track magnetism); real turns get no help.
+     const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
++    // How much the player is steering into the bend, 0 to 1.
++    const into = human ? T.hold * clamp(r.steer * Math.sign(bend) * 1.6, 0, 1) : 0;
+     if (human) {
+       // The stick says how far the nose points away from the road, and that sets how fast the ship slides
+       // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
+@@ -177,7 +191,7 @@ export class Sim {
+       const drift = r.drifting;
+       r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
+       const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
+-      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 6 : 8.5), -wmax, wmax) * low;
++      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 7 : 11) + bend * into, -wmax - Math.abs(bend) * into, wmax + Math.abs(bend) * into) * low;
+       r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
+     } else {
+       let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
+@@ -185,8 +199,14 @@ export class Sim {
+       r.phi += (r.steer * wmax * low - bend) * h;
+     }
+     // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
+-    const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
+-    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : human ? 12 : 9), -cap, cap);
++    let cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
++    // The player's arrow always wins against the bend: steering into it adds the grip that is missing.
++    // That extra grip is paid for in speed, so braking or drifting before a sharp bend is still quicker.
++    if (human) {
++      const need = Math.abs(bend) + 0.12 - cap;
++      if (into > 0 && need > 0) { cap += need * into; r.v = Math.max(45, r.v - need * into * r.v * T.scrub * (r.drifting ? 0.45 : 1) * h); }
++    }
++    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4.5 : human ? 16 : 9) + bend * into, -cap, cap);
+     r.vphi += (turn - bend) * h;
+     r.slip = r.phi - r.vphi;
+     const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
+@@ -215,24 +235,26 @@ export class Sim {
      r.d += r.v * Math.sin(r.vphi) * h;
      const adv = sdot * h;
      r.s = td.wrap(r.s + adv); r.dist += adv;
@@ -662,7 +719,7 @@ index ef394ac..12abf64 100644
          r.v *= 0.55; r.energy = Math.max(0, r.energy - 18); r.hitT = 0.4;
          this.emit('zap', r);
        }
-@@ -240,7 +252,9 @@ export class Sim {
+@@ -240,7 +262,9 @@ export class Sim {
  
      // Side walls and the island in the split section
      const lim = hw - T.shipHalf - 0.2;
@@ -673,7 +730,7 @@ index ef394ac..12abf64 100644
      const iw = td.islandAt(r.s);
      if (iw > 0) {
        const il = iw + T.shipHalf;
-@@ -257,6 +271,37 @@ export class Sim {
+@@ -257,6 +281,37 @@ export class Sim {
      }
    }
  
@@ -711,7 +768,7 @@ index ef394ac..12abf64 100644
    wall(r, lim, dir) {
      r.d = lim;
      const into = Math.sin(r.vphi) * dir;
-@@ -305,6 +350,7 @@ export class Sim {
+@@ -305,6 +360,7 @@ export class Sim {
          if (dsr > 5.2 || dsr < -5.2) continue;
          const dd = b.d - a.d;
          if (dd > 3.5 || dd < -3.5) continue;
@@ -719,7 +776,7 @@ index ef394ac..12abf64 100644
          const nx = dsr / 5.2, ny = dd / 3.5;
          if (nx * nx + ny * ny >= 1) continue;
          if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
-@@ -380,6 +426,10 @@ export class Sim {
+@@ -380,6 +436,10 @@ export class Sim {
  
    resetRacer(r) {
      if (r.resetCool > 0) return;
@@ -730,7 +787,7 @@ index ef394ac..12abf64 100644
      const iw = this.td.islandAt(r.s);
      r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
      r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
-@@ -452,6 +502,8 @@ export class Sim {
+@@ -452,6 +512,8 @@ export class Sim {
      }
      c.gas = r.v < vAllow;
      c.brake = r.v > vAllow + 5;
@@ -740,7 +797,7 @@ index ef394ac..12abf64 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..0090bd4 100644
+index 8faba4c..1a1aeee 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,63 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -770,7 +827,7 @@ index 8faba4c..0090bd4 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.9.0';
++const VERSION = '0.10.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -1026,7 +1083,7 @@ index 8faba4c..0090bd4 100644
      newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
      table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
    });
-@@ -388,6 +470,7 @@ function handleEvents() {
+@@ -388,26 +470,30 @@ function handleEvents() {
    for (let i = 0; i < ev.length; i++) {
      const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
      if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
@@ -1034,12 +1091,15 @@ index 8faba4c..0090bd4 100644
      if (!mine) { if (e.type === 'finish' && r === p) finishRace(); continue; }
      switch (e.type) {
        case 'pad': audio.sfx('pad'); cam.shake = Math.max(cam.shake, 0.25); break;
-@@ -397,17 +480,20 @@ function handleEvents() {
+-      case 'crash': audio.sfx('crash', 0.5 + e.v * 0.5); cam.shake = 1; hud.flash(); break;
++      case 'crash': audio.sfx('crash', 0.5 + e.v * 0.5); cam.shake = 0.7; hud.flash(); break;
+       case 'wall': audio.sfx('wall', e.v / 30); cam.shake = Math.max(cam.shake, clamp(e.v / 40, 0.15, 0.6)); break;
+       case 'zap': audio.sfx('zap'); cam.shake = 0.6; hud.flash(); hud.message('ENERGY BARRIER', 'bad', 900); break;
        case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
        case 'reset': audio.sfx('reset'); break;
        case 'dash': audio.sfx('roll'); break;
 +      case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
-+      case 'land': audio.sfx('land'); cam.shake = 0.7; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
++      case 'land': audio.sfx('land'); cam.shake = 0.4; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
 +      case 'fall': audio.sfx('fall'); hud.flash(); hud.message('TOO SLOW<small>KEEP THE GAS ON FOR THE JUMP</small>', 'bad', 1500); break;
        case 'driftboost': audio.sfx('driftboost'); cam.shake = Math.max(cam.shake, 0.2); hud.message(e.v > 1 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '', 800); break;
        case 'checkpoint': {
@@ -1157,21 +1217,22 @@ index 8faba4c..0090bd4 100644
    let fov;
    if (cam.mode === 'chase') {
 -    cam.d = damp(cam.d, p.d, 5.5, dt);
+-    cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
+-    cam.ang = damp(cam.ang, p.phi * 0.45 + p.vphi * 0.35, 4.5, dt);
 +    // Flying: the camera swings out to one side and pulls back to show the trick, and is home again before the landing.
 +    const u = p.air && !(p.fall > 0) ? clamp(p.airT / p.airDur, 0, 1) : 0;
 +    cam.fly = damp(cam.fly || 0, calm ? 0 : u > 0.03 && u < 0.66 ? 1 : 0, u ? 4.2 : 6, dt);
 +    if (p.air && p.airT < 0.05) cam.side = p.trick || (p.rd > 0 ? -1 : 1);
 +    // Diving: a wider view that shakes a little more the steeper the road drops.
 +    cam.dive = damp(cam.dive || 0, p.air ? 0 : clamp((-td.slopeAt(p.rs) - 0.25) / 0.4, 0, 1), 3, dt);
-+    cam.d = damp(cam.d, p.rd, 5.5, dt);
-     cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.05 + p.slip * 0.22, -0.11, 0.11), 5, dt);
--    cam.ang = damp(cam.ang, p.phi * 0.45 + p.vphi * 0.35, 4.5, dt);
-+    cam.ang = damp(cam.ang, p.rphi * 0.45 + p.rvphi * 0.35, 4.5, dt);
++    cam.d = damp(cam.d, p.rd, 9, dt);
++    cam.roll = damp(cam.roll, calm ? 0 : clamp(p.steer * 0.035 + p.slip * 0.15, -0.08, 0.08), 5, dt);
++    cam.ang = damp(cam.ang, p.rphi * 0.3 + p.rvphi * 0.3, 5, dt);
      cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
 -    const dist = 9.6 + 1.4 * sf + 2.8 * cam.bv + (portrait ? 3 : 0), height = 3.3 + 0.4 * sf + (portrait ? 0.8 : 0);
 -    const c = Math.cos(cam.ang), s = Math.sin(cam.ang);
-+    const dist = 5.7 + 0.7 * sf + 1.5 * cam.bv + (portrait ? 3.6 : 0), height = 3.3 + 0.2 * sf + (portrait ? 1.1 : 0);
-+    const swing = cam.ang + cam.fly * 0.62 * (cam.side || 1);
++    const dist = 6.9 + 0.7 * sf + 1.3 * cam.bv + (portrait ? 3.6 : 0), height = 3.6 + 0.2 * sf + (portrait ? 1.1 : 0);
++    const swing = cam.ang + cam.fly * 0.42 * (cam.side || 1);
 +    const c = Math.cos(swing), s = Math.sin(swing);
      fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
 -    pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height).addScaledVector(fwd, -dist);
@@ -1186,15 +1247,16 @@ index 8faba4c..0090bd4 100644
    } else {
      if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
      const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
-@@ -519,6 +655,7 @@ function updateCamera(dt) {
+@@ -519,7 +655,7 @@ function updateCamera(dt) {
      camera.position.x += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.y += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.z += (Math.random() - 0.5) * cam.shake * 0.5;
      cam.shake *= Math.exp(-5 * dt);
    }
+-  if (cam.mode === 'chase' && cam.bv > 0.05) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.05 * cam.bv);
 +  if (cam.mode === 'chase' && cam.dive > 0.05 && !calm) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.07 * cam.dive).addScaledVector(R, (Math.random() - 0.5) * 0.05 * cam.dive);
-   if (cam.mode === 'chase' && cam.bv > 0.05) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.05 * cam.bv);
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
-@@ -533,6 +670,21 @@ function updateCamera(dt) {
+     const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
+@@ -533,6 +669,21 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
@@ -1216,15 +1278,15 @@ index 8faba4c..0090bd4 100644
  let boostWas = false, mapTick = 0;
  function update(dt) {
    G.time += dt;
-@@ -549,7 +701,16 @@ function update(dt) {
+@@ -549,7 +700,16 @@ function update(dt) {
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
    if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
 -  if (live) { sim.step(dt, inp); handleEvents(); }
 +  // The middle of a jump plays in slow motion. The race clock slows down with it, so nobody gains or loses time.
 +  // Not in friend races: everyone's clock has to run at the same speed there.
-+  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.72;
-+  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.42 : 1, mid ? 9 : 6, dt);
++  const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.55;
++  G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.6 : 1, mid ? 9 : 6, dt);
 +  if (live) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
 +  if (G.state === 'race') {
 +    const at = td.feat.drops.some((d) => { const into = td.delta(p.s, d.s0); return into > 0 && into < 60; });
@@ -1234,7 +1296,7 @@ index 8faba4c..0090bd4 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +737,26 @@ function update(dt) {
+@@ -576,19 +736,26 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -1262,7 +1324,7 @@ index 8faba4c..0090bd4 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -603,8 +771,8 @@ function update(dt) {
+@@ -603,8 +770,8 @@ function update(dt) {
      audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
      const op = G.online ? onlinePlace() : null;
      hud.race({
@@ -1273,7 +1335,7 @@ index 8faba4c..0090bd4 100644
        speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
      });
      if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
-@@ -636,12 +804,51 @@ function update(dt) {
+@@ -636,12 +803,51 @@ function update(dt) {
    }
  }
  
@@ -1326,7 +1388,7 @@ index 8faba4c..0090bd4 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +883,8 @@ async function friendsLeave() {
+@@ -676,7 +882,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -1336,7 +1398,7 @@ index 8faba4c..0090bd4 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +903,12 @@ function onFriends() {
+@@ -695,6 +902,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -1349,7 +1411,7 @@ index 8faba4c..0090bd4 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,13 +940,13 @@ function setupOnline(go) {
+@@ -726,13 +939,13 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -1365,7 +1427,7 @@ index 8faba4c..0090bd4 100644
        boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
      i++;
    }
-@@ -752,7 +966,7 @@ function updateRemotes(dt, p) {
+@@ -752,7 +965,7 @@ function updateRemotes(dt, p) {
      if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
      ships[r.id].group.visible = r.present;
      if (!r.present) { trails.hide(r.id); continue; }
@@ -1374,7 +1436,7 @@ index 8faba4c..0090bd4 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,15 +976,18 @@ function updateRemotes(dt, p) {
+@@ -762,15 +975,18 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -1394,7 +1456,7 @@ index 8faba4c..0090bd4 100644
        f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
    }
    // The host left: carry on alone.
-@@ -812,6 +1029,7 @@ function shipPhoto(ctx, w, h) {
+@@ -812,6 +1028,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -1402,7 +1464,7 @@ index 8faba4c..0090bd4 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -853,4 +1071,10 @@ function bindCanvas() {
+@@ -853,4 +1070,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -1975,10 +2037,10 @@ index 0000000..99e1319
 +}
 diff --git a/zero-gravity-racing/www/src/track/circuit.js b/zero-gravity-racing/www/src/track/circuit.js
 new file mode 100644
-index 0000000..eb1108c
+index 0000000..a80ab3a
 --- /dev/null
 +++ b/zero-gravity-racing/www/src/track/circuit.js
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,177 @@
 +// Race circuits made the way real ones are drawn: straights joined by round corners.
 +// circuit() takes corner points [x, z, radius] and returns everything a track definition needs: the control
 +// points in 3D and the special sections (drops, jumps, corkscrews), each put on a straight long enough for it.
@@ -2026,7 +2088,7 @@ index 0000000..eb1108c
 +  return [p.x + p.d[0] * f + nx * c, p.z + p.d[1] * f + nz * c];
 +}
 +
-+// o: { poly, scale, mirror, reverse, tight, seed, drops, drop (metres), jumps, gap (metres), twists, hills }
++// o: { poly, scale, mirror, reverse, tight, seed, drops, drop (metres), jumps, gap (metres), snakes, twists, narrows, hills }
 +export function circuit(o) {
 +  const rnd = rng(o.seed || 1), sc = o.scale || 1;
 +  let poly = o.poly.map(([x, z, r]) => [x * sc * (o.mirror ? -1 : 1), z * sc, Math.max(72, r * sc * (o.tight || 1))]);
@@ -2078,7 +2140,25 @@ index 0000000..eb1108c
 +      free = keep;
 +    }
 +  }
++  // Snakes: a straight that swings left, right, left. bend = the tightest radius in it.
++  const snakes = [], thin = [];
++  for (let i = 0; i < (o.snakes || 0); i++) {
++    const swings = rnd() < 0.5 ? 1 : 1.5, wave = 250, t = take(wave * swings + 40) || take(wave + 20);
++    if (t) { const w = t.b - t.a, c = w > 330 ? 1.5 : 1, lam = w / c; snakes.push({ a: t.a, w, c, amp: (rnd() < 0.5 ? -1 : 1) * (lam / 6.283) ** 2 / (o.bend || 110) }); }
++  }
 +  for (let i = 0; i < (o.twists || 0); i++) { const t = take(270) || take(230); if (t) twists.push({ a: t.a, b: t.b, turns: rnd() < 0.5 ? 1 : -1 }); }
++
++  for (let i = 0; i < (o.narrows || 0); i++) { const t = take(210) || take(150); if (t) thin.push(t); }
++  // The plan of the road, s metres after the start line.
++  const plan = (s) => {
++    const q = pointAt(P, s + start);
++    for (const w of snakes) if (s > w.a && s < w.a + w.w) {
++      const u = (s - w.a) / w.w, e = pointAt(P, s + start + 1), dx = e[0] - q[0], dz = e[1] - q[1], l = Math.hypot(dx, dz) || 1;
++      const off = w.amp * Math.sin(6.2832 * w.c * u) * smoother(Math.min(u, 1 - u) * 5);
++      return [q[0] - (dz / l) * off, q[1] + (dx / l) * off];
++    }
++    return q;
++  };
 +
 +  // Height: gentle hills, and for every drop a slow climb all the way round to its top.
 +  const hill = o.hills == null ? 14 : o.hills, p1 = rnd() * 6.28, p2 = rnd() * 6.28;
@@ -2096,7 +2176,7 @@ index 0000000..eb1108c
 +  const M = Math.round(P.L / 5), cum = [0];
 +  let last = null;
 +  for (let i = 0; i <= M; i++) {
-+    const s = (i / M) * P.L, q = pointAt(P, s + start), y = height(s);
++    const s = (i / M) * P.L, q = plan(s), y = height(s);
 +    if (last) cum.push(cum[i - 1] + Math.hypot(q[0] - last[0], q[1] - last[1], y - last[2]));
 +    last = [q[0], q[1], y];
 +  }
@@ -2104,7 +2184,7 @@ index 0000000..eb1108c
 +
 +  const count = Math.round(P.L / 26), ctrl = [];
 +  const org = pointAt(P, start);
-+  for (let i = 0; i < count; i++) { const s = (i / count) * P.L, q = pointAt(P, s + start); ctrl.push([q[0] - org[0], height(s) - y0, q[1] - org[1]]); }
++  for (let i = 0; i < count; i++) { const s = (i / count) * P.L, q = plan(s); ctrl.push([q[0] - org[0], height(s) - y0, q[1] - org[1]]); }
 +  const addPads = [];
 +  for (const j of jumps) addPads.push({ f: frac(j.s - 92), d: -6 }, { f: frac(j.s - 92), d: 6 });
 +  for (const d of drops) addPads.push({ f: frac(d.a + (d.b - d.a) * 0.2), d: 0 }, { f: frac(d.a + (d.b - d.a) * 0.5), d: 0 });
@@ -2114,9 +2194,10 @@ index 0000000..eb1108c
 +      twists: twists.map((t) => ({ a: frac(t.a), b: frac(t.b), turns: t.turns })),
 +      jumps: jumps.map((j) => ({ f: frac(j.s), len: j.len, up: j.up, g: j.g })),
 +      drops: drops.map((d) => ({ a: frac(d.a), b: frac(d.b) })),
++      narrow: thin.map((t) => ({ a: frac(t.a + 30), b: frac(t.b - 30), hw: o.thin || 10 })),
 +      addPads,
 +    },
-+    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, twists: twists.length },
++    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, twists: twists.length, snakes: snakes.length, narrows: thin.length },
 +  };
 +}
 +
@@ -2138,7 +2219,7 @@ index 0000000..eb1108c
 +  [[-900, 0, 150], [850, -100, 110], [500, 450, 95], [1100, 800, 140], [700, 1250, 150], [-100, 900, 150], [-600, 1200, 130], [-1050, 650, 170]],
 +];
 diff --git a/zero-gravity-racing/www/src/track/data.js b/zero-gravity-racing/www/src/track/data.js
-index 1dee9be..40b06f5 100644
+index 1dee9be..829351c 100644
 --- a/zero-gravity-racing/www/src/track/data.js
 +++ b/zero-gravity-racing/www/src/track/data.js
 @@ -2,10 +2,9 @@
@@ -2212,12 +2293,13 @@ index 1dee9be..40b06f5 100644
      kappaAt: (s) => at(kappa, s),
      hwAt: (s) => at(hw, s),
      islandAt: (s) => at(isl, s),
-@@ -159,13 +178,15 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+@@ -159,16 +178,19 @@ function autoFeatures(def, L, n, ds, k0, hw) {
    for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
    if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
    if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
-+  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + 250) / L]);
-+  for (const d of F.drops || []) busy.push([d.a - 40 / L, d.b + 90 / L]);
++  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + (def.level ? 150 : 250)) / L]);
++  // On levels there can be things to dodge on the way down a drop, once you have seen over the edge.
++  for (const d of F.drops || []) if (def.level > 3) busy.push([d.a - 40 / L, d.a + (d.b - d.a) * 0.45], [d.b - 20 / L, d.b + 60 / L]); else busy.push([d.a - 40 / L, d.b + 90 / L]);
    for (const nr of F.narrow || []) busy.push([nr.a - 0.015, nr.b + 0.015]);
    const used = [];
    const free = (f, gap) => !busy.some(([a, b]) => f > a && f < b) && !used.some((u) => Math.abs(u - f) < gap);
@@ -2228,28 +2310,34 @@ index 1dee9be..40b06f5 100644
 +    for (const relax of def.level ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
        for (let i = 0; i < 300 && out.length < count; i++) {
          const f = 0.05 + rnd() * 0.88;
-         if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
-@@ -179,11 +200,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+-        if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
++        if (free(f, relax > 2 ? gap * 0.7 : gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
+       }
+     }
+     return out.sort((a, b) => a - b);
+@@ -179,11 +201,13 @@ function autoFeatures(def, L, n, ds, k0, hw) {
      const side = i % 2 ? 1 : -1, h = hwAt(f);
      return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
    });
 -  const rocks = pick(def.rocks || 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
++  // Levels have little free road: place the special obstacles first, then fill up with rocks.
++  const spots = def.level ? { m: pick(def.movers, 0.022 * lenK, 1 / 300, 0.012), b: pick(def.barriers, 0.022 * lenK, 1 / 400, 0.012) } : null;
 +  const rocks = pick(def.rocks ?? 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
      const r = 2.6 + rnd() * 0.8, side = i % 2 ? 1 : -1;
      return { f, d: side * (5.5 + rnd() * 3), r };
    });
 -  const movers = pick(def.movers || 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: 0.55 + rnd() * 0.2, ph: i * 2.1, r: 2.3 }));
 -  const barriers = pick(def.barriers || 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
-+  const movers = pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: 0.55 + rnd() * 0.2, ph: i * 2.1, r: 2.3 }));
-+  const barriers = pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
++  const movers = (spots ? spots.m : pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012)).map((f, i) => ({ f, c: 0, amp: 8, w: (0.55 + rnd() * 0.2) * (def.pace || 1), ph: i * 2.1, r: 2.3 }));
++  const barriers = (spots ? spots.b : pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012)).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
    return { pads, recharge, rocks, movers, barriers };
  }
 diff --git a/zero-gravity-racing/www/src/track/levels.js b/zero-gravity-racing/www/src/track/levels.js
 new file mode 100644
-index 0000000..6e785d4
+index 0000000..e28e4c3
 --- /dev/null
 +++ b/zero-gravity-racing/www/src/track/levels.js
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,65 @@
 +// The Levels game: win a level to open the next one. Every level is its own circuit, built from its number,
 +// so level 7 is the same track for everyone. They never run out; each one is harder than the last.
 +import { circuit, SHAPES } from './circuit.js';
@@ -2283,10 +2371,12 @@ index 0000000..6e785d4
 +  const c = circuit({
 +    poly: SHAPES[[0, 2, 6, 4, 3, 5, 1][k % SHAPES.length]], seed,
 +    mirror: (round % 2 === 1) !== (k % SHAPES.length === 6), reverse: Math.floor(round / 2) % 2 === 1, scale: 1.02 + (n % 4) * 0.05,
-+    tight: Math.max(0.78, 1.25 - n * 0.022), hills: 10 + Math.min(14, n),
-+    drops: n >= 8 ? 2 : 1, drop: Math.min(430, 110 + n * 30),
-+    jumps: n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0, gap: Math.min(150, 66 + n * 5),
-+    twists: n >= 10 ? 2 : n >= 4 ? 1 : 0,
++    tight: Math.max(0.72, 1.12 - n * 0.03), hills: 12 + Math.min(16, n),
++    drops: n >= 5 ? 2 : 1, drop: Math.min(460, 150 + n * 34),
++    jumps: n >= 9 ? 3 : n >= 4 ? 2 : 1, gap: Math.min(165, 74 + n * 7),
++    snakes: n >= 8 ? 3 : n >= 3 ? 2 : 1, bend: Math.max(125, 175 - n * 5),
++    twists: n >= 7 ? 2 : n >= 3 ? 1 : 0,
++    narrows: n >= 10 ? 2 : n >= 5 ? 1 : 0, thin: Math.max(8.5, 11 - n * 0.15),
 +  });
 +  const sky = SKIES[k % SKIES.length] === 'sunset' ? { theme: SUNSET } : TRACKS.find((t) => t.id === SKIES[k % SKIES.length]) || TRACKS[0];
 +  const cx = c.ctrl.reduce((a, p) => a + p[0], 0) / c.ctrl.length, cz = c.ctrl.reduce((a, p) => a + p[2], 0) / c.ctrl.length, minY = Math.min(...c.ctrl.map((p) => p[1]));
@@ -2294,18 +2384,18 @@ index 0000000..6e785d4
 +    planets: sky.theme.planets.map((p) => (p.near ? { ...p, at: [cx, minY - 1650, cz] } : p)) };
 +  return {
 +    id: levelId(n), name: levelName(n), level: n, auto: true, seed, blurb: '',
-+    rocks: Math.min(9, Math.floor(n * 0.6)), movers: Math.min(4, Math.floor(n / 4)), barriers: Math.min(4, Math.floor(n / 5)),
-+    ctrl: c.ctrl, feat: { ...c.feat, hw: Math.max(11.5, 16 - n * 0.2) }, theme, info: c.info,
++    rocks: Math.min(14, 3 + Math.floor(n * 0.8)), movers: Math.min(7, 1 + Math.floor(n / 2.5)), barriers: Math.min(6, Math.floor((n + 1) / 3)), pace: Math.min(1.8, 1 + n * 0.04),
++    ctrl: c.ctrl, feat: { ...c.feat, hw: Math.max(11.5, 15.5 - n * 0.28) }, theme, info: c.info,
 +  };
 +}
 +
 +// How good the other ships are. losses = races lost in a row on this level: each one makes them a touch slower,
-+// up to 5%, so nobody stays stuck for ever.
++// up to 8%, so nobody stays stuck for ever.
 +export function levelAI(n, losses = 0) {
-+  const t = clamp((n - 1) / 29, 0, 1), ease = 1 - Math.min(5, Math.max(0, losses - 1)) * 0.01;
++  const t = clamp((n - 1) / 29, 0, 1), u = Math.pow(t, 0.8), ease = 1 - Math.min(8, Math.max(0, losses - 1)) * 0.01;
 +  return {
-+    v: [lerp(0.78, 1.05, t) * ease, lerp(0.89, 1.13, t) * ease], skill: [lerp(0.7, 0.95, t), lerp(0.82, 1, t)],
-+    grid: n < 3 ? 5 : n < 8 ? 7 : 9, band: lerp(1, 0, t), grip: lerp(1, 1.13, t), boostAt: n < 10 ? null : [lerp(45, 20, t), lerp(80, 40, t)],
++    v: [lerp(0.8, 1.08, u) * ease, lerp(0.92, 1.18, u) * ease], skill: [lerp(0.74, 0.96, u), lerp(0.86, 1, u)],
++    grid: n < 3 ? 5 : n < 8 ? 7 : 9, band: lerp(1, 0, t), grip: lerp(1.05, 1.6, u), boostAt: n < 6 ? null : [lerp(45, 20, t), lerp(80, 40, t)],
 +  };
 +}
 +
@@ -2765,7 +2855,7 @@ index 60f25c4..622461a 100644
      const pulse = 0.75 + 0.25 * Math.sin(time * 5);
      rechMat.opacity = 0.5 + 0.25 * pulse;
 diff --git a/zero-gravity-racing/www/src/track/tracks.js b/zero-gravity-racing/www/src/track/tracks.js
-index 478bf15..b38d4d4 100644
+index 478bf15..25ae9d8 100644
 --- a/zero-gravity-racing/www/src/track/tracks.js
 +++ b/zero-gravity-racing/www/src/track/tracks.js
 @@ -7,42 +7,50 @@ const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / coun
@@ -2774,7 +2864,7 @@ index 478bf15..b38d4d4 100644
    {
 -    id: 'highway', name: 'Asteroid Highway', blurb: 'Blue space, giant rocks, a corkscrew and a split road.',
 +    id: 'highway', name: 'Asteroid Highway', blurb: 'Jump the broken road, then dive 470 metres into a giant curve.',
-+    rev: 2, // the shape changed in version 0.7.0, so times start fresh (see trackKey in board.js)
++    rev: 3, // changed in versions 0.7.0 and 0.10.0, so times start fresh (see trackKey in board.js)
      ctrl: [
        [0, 0, 0], [360, 0, 0], [720, 14, -30], [1010, 70, -190], [1120, 120, -470],
 -      [1010, 100, -740], [760, 40, -850], [520, -30, -760], [420, -70, -540], [200, -60, -420],
@@ -2793,7 +2883,7 @@ index 478bf15..b38d4d4 100644
 -      split: { a: 0.262, b: 0.348, hw: 22, island: 2.6 },
 -      bridge: { a: 0.43, b: 0.47 },
 +      twists: [{ a: 0.03, b: 0.0753, turns: 1 }],
-+      narrow: [{ a: 0.475, b: 0.505, hw: 10.5 }],
++      narrow: [{ a: 0.475, b: 0.505, hw: 9.5 }, { a: 0.695, b: 0.73, hw: 10 }],
 +      split: { a: 0.1967, b: 0.261, hw: 22, island: 2.6 },
 +      bridge: { a: 0.3215, b: 0.3515 },
 +      // Broken road: f = where the ramp ends, len = metres of missing road, up = launch speed, g = pull back down.
@@ -2816,14 +2906,14 @@ index 478bf15..b38d4d4 100644
 -        { f: 0.62, d: 6, r: 3.2 }, { f: 0.775, d: 7, r: 3 }, { f: 0.8, d: 9.5, r: 2.6 },
 -        { f: 0.845, d: 6, r: 3.4 }, { f: 0.893, d: -8, r: 3 }, { f: 0.975, d: 8, r: 2.8 },
 +        { f: 0.155, d: 9, r: 3.2 }, { f: 0.1802, d: 7, r: 2.6 }, { f: 0.4649, d: 6, r: 3.2 },
-+        { f: 0.74, d: 7, r: 3 }, { f: 0.765, d: -8, r: 2.8 }, { f: 0.82, d: 8, r: 3 },
++        { f: 0.4, d: -7, r: 3 }, { f: 0.43, d: 5, r: 2.8 }, { f: 0.655, d: -7, r: 3 }, { f: 0.68, d: 6, r: 3 }, { f: 0.74, d: 7, r: 3 }, { f: 0.765, d: -8, r: 2.8 }, { f: 0.82, d: 8, r: 3 },
 +        { f: 0.95, d: -8, r: 3 }, { f: 0.978, d: 8, r: 2.8 },
        ],
        movers: [
 -        { f: 0.218, c: 0, amp: 8.5, w: 0.6, ph: 0.4, r: 2.3 }, { f: 0.636, c: 0, amp: 8, w: 0.7, ph: 2.1, r: 2.2 },
 -        { f: 0.822, c: 0, amp: 9, w: 0.55, ph: 4.0, r: 2.4 },
-+        { f: 0.1637, c: 0, amp: 8.5, w: 0.6, ph: 0.4, r: 2.3 }, { f: 0.508, c: 0, amp: 8, w: 0.7, ph: 2.1, r: 2.2 },
-+        { f: 0.785, c: 0, amp: 9, w: 0.55, ph: 4.0, r: 2.4 },
++        { f: 0.1637, c: 0, amp: 8.5, w: 0.8, ph: 0.4, r: 2.3 }, { f: 0.508, c: 0, amp: 8, w: 0.9, ph: 2.1, r: 2.2 },
++        { f: 0.785, c: 0, amp: 9, w: 0.8, ph: 4.0, r: 2.4 }, { f: 0.448, c: 0, amp: 8.5, w: 0.75, ph: 1.2, r: 2.3 },
        ],
 -      barriers: [{ f: 0.372, side: -1 }, { f: 0.398, side: 1 }, { f: 0.745, side: 1 }, { f: 0.938, side: 1 }],
 +      barriers: [{ f: 0.2788, side: -1 }, { f: 0.2978, side: 1 }, { f: 0.803, side: 1 }, { f: 0.963, side: 1 }],
@@ -2841,7 +2931,26 @@ index 478bf15..b38d4d4 100644
        planets: [
          { r: 4600, at: [15500, 2600, -7200], kind: 'gas', seed: 3, tw: 1024, atmo: [0.25, 0.6, 1.5], ring: true, tilt: 0.3 },
          { r: 950, at: [-3900, 1300, 3300], kind: 'rust', seed: 8, atmo: [0.9, 0.35, 0.15], tilt: 0.1 },
-@@ -66,6 +74,7 @@ export const TRACKS = [
+@@ -51,7 +59,7 @@ export const TRACKS = [
+     },
+   },
+   {
+-    id: 'nebula', name: 'Nebula Rush', blurb: 'A long, fast run through pink and purple clouds.', auto: true, seed: 21, rocks: 8,
++    id: 'nebula', name: 'Nebula Rush', blurb: 'A long, fast run with three jumps through pink and purple clouds.', auto: true, seed: 21, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 2,
+     // A long, wide loop with big climbs: the fastest track.
+     ctrl: [
+       [0, 0, 0], [650, 0, 0], [1250, 30, -90], [1750, 110, -380], [1950, 170, -820], [1820, 150, -1270],
+@@ -59,6 +67,9 @@ export const TRACKS = [
+       [-980, 10, -1720], [-1400, 80, -1360], [-1520, 110, -860], [-1280, 70, -400], [-720, 20, -90],
+     ],
+     feat: {
++      jumps: [{ f: 0.17, len: 110, up: 25, g: 25 }, { f: 0.65, len: 130, up: 26, g: 25 }, { f: 0.87, len: 100, up: 24, g: 25 }],
++      addPads: [{ f: 0.1597, d: -6 }, { f: 0.1597, d: 6 }, { f: 0.6397, d: -6 }, { f: 0.6397, d: 6 }, { f: 0.8597, d: -6 }, { f: 0.8597, d: 6 }],
++      narrow: [{ a: 0.43, b: 0.47, hw: 10 }, { a: 0.765, b: 0.8, hw: 10 }],
+       twists: [{ a: 0.045, b: 0.1, turns: 1 }],
+       bridge: { a: 0.56, b: 0.6 },
+       split: { a: 0.3, b: 0.37, hw: 22, island: 2.6 },
+@@ -66,6 +77,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.012, 0.003, 0.03], base1: [0.06, 0.015, 0.11], nebA: [0.5, 0.06, 0.4], nebB: [0.3, 0.12, 0.75],
          fil: [1.0, 0.45, 0.85], vio: [0.1, 0.35, 0.7], band: [0.3, 0.12, 0.35], sunCol: [1.0, 0.7, 0.9], seed: 37 },
@@ -2849,7 +2958,24 @@ index 478bf15..b38d4d4 100644
        fog: 0x2a0d3d, fogDensity: 0.00016, sun: [0.6, 0.35, -0.72], sunColor: 0xffd6f2, hemi: [0xc070ff, 0x140818],
        rockTint: 0xd8c4e8, stars: 0.9,
        planets: [
-@@ -91,6 +100,7 @@ export const TRACKS = [
+@@ -76,7 +88,7 @@ export const TRACKS = [
+     },
+   },
+   {
+-    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty, next to a giant black hole.', auto: true, seed: 33, rocks: 7, barriers: 3,
++    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty, with two jumps next to a giant black hole.', auto: true, seed: 33, rocks: 10, movers: 4, barriers: 4, pace: 1.4, rev: 2,
+     // Short and technical: lots of turns, two corkscrews.
+     ctrl: [
+       [0, 0, 0], [320, 0, 0], [560, 20, -110], [640, 50, -380], [500, 80, -600], [250, 60, -620],
+@@ -85,12 +97,15 @@ export const TRACKS = [
+       [-440, -10, -300], [-220, 0, -40],
+     ],
+     feat: {
++      jumps: [{ f: 0.4, len: 75, up: 22, g: 25 }, { f: 0.805, len: 85, up: 23, g: 25 }],
++      addPads: [{ f: 0.3829, d: -6 }, { f: 0.3829, d: 6 }, { f: 0.7879, d: -6 }, { f: 0.7879, d: 6 }],
+       twists: [{ a: 0.035, b: 0.085, turns: 1 }, { a: 0.585, b: 0.63, turns: -1 }],
+       narrow: [{ a: 0.84, b: 0.89, hw: 10 }],
+     },
      theme: {
        sky: { base0: [0.004, 0.002, 0.006], base1: [0.02, 0.008, 0.03], nebA: [0.22, 0.05, 0.25], nebB: [0.45, 0.16, 0.05],
          fil: [1.0, 0.5, 0.2], vio: [0.35, 0.08, 0.45], band: [0.12, 0.06, 0.1], sunCol: [1.0, 0.6, 0.35], seed: 71 },
@@ -2857,7 +2983,25 @@ index 478bf15..b38d4d4 100644
        fog: 0x120608, fogDensity: 0.00019, sun: [0.3, 0.5, 0.8], sunColor: 0xffb070, hemi: [0x9a5cff, 0x1a0804],
        rockTint: 0xb8a8a0, stars: 0.7,
        blackHole: { at: [-5200, 1900, -7200], r: 1300 },
-@@ -112,6 +122,7 @@ export const TRACKS = [
+@@ -98,13 +113,16 @@ export const TRACKS = [
+     },
+   },
+   {
+-    id: 'ring', name: 'Planetary Ring', blurb: 'Fly a giant circle high above a ringed planet.', auto: true, seed: 47, rocks: 8,
++    id: 'ring', name: 'Planetary Ring', blurb: 'Three jumps on a giant circle high above a ringed planet.', auto: true, seed: 47, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 2,
+     // A big wavy circle around a planet below; the road climbs and dives as it goes round.
+     ctrl: ring(16, (a) => {
+       const r = 1150 + 250 * Math.sin(3 * a);
+       return [r * Math.sin(a), 140 * Math.sin(2 * a + 0.6) + 40, -1150 + r * Math.cos(a)];
+     }),
+     feat: {
++      jumps: [{ f: 0.3, len: 110, up: 25, g: 25 }, { f: 0.61, len: 120, up: 26, g: 25 }, { f: 0.87, len: 100, up: 24, g: 25 }],
++      addPads: [{ f: 0.2885, d: -6 }, { f: 0.2885, d: 6 }, { f: 0.5985, d: -6 }, { f: 0.5985, d: 6 }, { f: 0.8585, d: -6 }, { f: 0.8585, d: 6 }],
++      narrow: [{ a: 0.52, b: 0.555, hw: 10 }],
+       twists: [{ a: 0.43, b: 0.48, turns: 1 }],
+       split: { a: 0.68, b: 0.75, hw: 22, island: 2.6 },
+       bridge: { a: 0.2, b: 0.24 },
+@@ -112,6 +130,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.003, 0.012, 0.025], base1: [0.01, 0.06, 0.1], nebA: [0.02, 0.22, 0.32], nebB: [0.1, 0.45, 0.55],
          fil: [0.5, 0.9, 1.0], vio: [0.15, 0.25, 0.55], band: [0.12, 0.2, 0.28], sunCol: [1.0, 0.92, 0.75], seed: 113 },
@@ -2865,7 +3009,20 @@ index 478bf15..b38d4d4 100644
        fog: 0x0b2630, fogDensity: 0.00012, sun: [-0.6, 0.5, 0.6], sunColor: 0xfff2d8, hemi: [0x7fd0ff, 0x0b1216],
        rockTint: 0xe8dcc8, stars: 1,
        planets: [
-@@ -131,6 +142,7 @@ export const TRACKS = [
+@@ -121,16 +140,19 @@ export const TRACKS = [
+     },
+   },
+   {
+-    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight under a blazing galaxy. The road crosses itself.', auto: true, seed: 59, rocks: 9, movers: 5,
++    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight with three jumps. The road crosses itself.', auto: true, seed: 59, rocks: 13, movers: 7, barriers: 5, pace: 1.5, rev: 2,
+     // A figure eight: the two lanes cross at the start, one 140 metres above the other.
+     ctrl: ring(18, (a) => [1250 * Math.sin(a), 75 * Math.cos(a) + 55 * Math.sin(3 * a), -760 * Math.sin(2 * a)]),
+     feat: {
++      jumps: [{ f: 0.23, len: 130, up: 26, g: 25 }, { f: 0.54, len: 140, up: 27, g: 25 }, { f: 0.77, len: 120, up: 26, g: 25 }],
++      addPads: [{ f: 0.2191, d: -6 }, { f: 0.2191, d: 6 }, { f: 0.5291, d: -6 }, { f: 0.5291, d: 6 }, { f: 0.7591, d: -6 }, { f: 0.7591, d: 6 }],
+       twists: [{ a: 0.14, b: 0.19, turns: 1 }, { a: 0.64, b: 0.69, turns: -1 }],
+       narrow: [{ a: 0.4, b: 0.45, hw: 10 }],
+     },
      theme: {
        sky: { base0: [0.006, 0.006, 0.02], base1: [0.03, 0.03, 0.09], nebA: [0.05, 0.25, 0.5], nebB: [0.45, 0.15, 0.55],
          fil: [0.4, 0.8, 1.0], vio: [0.6, 0.2, 0.7], band: [0.55, 0.45, 0.75], bandK: 2.2, sunCol: [0.85, 0.9, 1.0], seed: 151 },
@@ -2873,7 +3030,7 @@ index 478bf15..b38d4d4 100644
        fog: 0x101436, fogDensity: 0.00014, sun: [0.2, 0.7, -0.68], sunColor: 0xdfe8ff, hemi: [0x8aa0ff, 0x0c0c1e],
        rockTint: 0xc8d0e8, stars: 1.6, storm: true,
        planets: [
-@@ -140,3 +152,11 @@ export const TRACKS = [
+@@ -140,3 +162,11 @@ export const TRACKS = [
      },
    },
  ];

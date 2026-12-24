@@ -178,8 +178,9 @@ function autoFeatures(def, L, n, ds, k0, hw) {
   for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
   if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
   if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
-  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + 250) / L]);
-  for (const d of F.drops || []) busy.push([d.a - 40 / L, d.b + 90 / L]);
+  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + (def.level ? 150 : 250)) / L]);
+  // On levels there can be things to dodge on the way down a drop, once you have seen over the edge.
+  for (const d of F.drops || []) if (def.level > 3) busy.push([d.a - 40 / L, d.a + (d.b - d.a) * 0.45], [d.b - 20 / L, d.b + 60 / L]); else busy.push([d.a - 40 / L, d.b + 90 / L]);
   for (const nr of F.narrow || []) busy.push([nr.a - 0.015, nr.b + 0.015]);
   const used = [];
   const free = (f, gap) => !busy.some(([a, b]) => f > a && f < b) && !used.some((u) => Math.abs(u - f) < gap);
@@ -189,7 +190,7 @@ function autoFeatures(def, L, n, ds, k0, hw) {
     for (const relax of def.level ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
       for (let i = 0; i < 300 && out.length < count; i++) {
         const f = 0.05 + rnd() * 0.88;
-        if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
+        if (free(f, relax > 2 ? gap * 0.7 : gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
       }
     }
     return out.sort((a, b) => a - b);
@@ -200,11 +201,13 @@ function autoFeatures(def, L, n, ds, k0, hw) {
     const side = i % 2 ? 1 : -1, h = hwAt(f);
     return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
   });
+  // Levels have little free road: place the special obstacles first, then fill up with rocks.
+  const spots = def.level ? { m: pick(def.movers, 0.022 * lenK, 1 / 300, 0.012), b: pick(def.barriers, 0.022 * lenK, 1 / 400, 0.012) } : null;
   const rocks = pick(def.rocks ?? 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
     const r = 2.6 + rnd() * 0.8, side = i % 2 ? 1 : -1;
     return { f, d: side * (5.5 + rnd() * 3), r };
   });
-  const movers = pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: 0.55 + rnd() * 0.2, ph: i * 2.1, r: 2.3 }));
-  const barriers = pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
+  const movers = (spots ? spots.m : pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012)).map((f, i) => ({ f, c: 0, amp: 8, w: (0.55 + rnd() * 0.2) * (def.pace || 1), ph: i * 2.1, r: 2.3 }));
+  const barriers = (spots ? spots.b : pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012)).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
   return { pads, recharge, rocks, movers, barriers };
 }

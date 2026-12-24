@@ -9,7 +9,9 @@ export const TUNE = {
   rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
   shipHalf: 1.7,
   // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
-  vLat: 26, vLatDrift: 60,
+  vLat: 30, vLatDrift: 62,
+  // Turning into a bend holds the ship on the road at any speed (hold), but going in too fast costs speed (scrub).
+  hold: 0.94, scrub: 0.5,
   // Barrel roll: a quick hop sideways.
   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
@@ -173,13 +175,15 @@ export class Sim {
     const stick = clamp(c.steer, -1, 1);
     // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
     const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
-    r.steer = damp(r.steer, stick, human ? (building ? 7.5 : 14) : 10, h);
+    r.steer = damp(r.steer, stick, human ? (building ? 12 : 20) : 10, h);
     r.drifting = !!c.drift && r.v > 35;
     const low = Math.min(1, r.v / 14);
     const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
     // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
     // around gentle bends by itself (a little track magnetism); real turns get no help.
     const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
+    // How much the player is steering into the bend, 0 to 1.
+    const into = human ? T.hold * clamp(r.steer * Math.sign(bend) * 1.6, 0, 1) : 0;
     if (human) {
       // The stick says how far the nose points away from the road, and that sets how fast the ship slides
       // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
@@ -187,7 +191,7 @@ export class Sim {
       const drift = r.drifting;
       r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
       const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
-      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 6 : 8.5), -wmax, wmax) * low;
+      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 7 : 11) + bend * into, -wmax - Math.abs(bend) * into, wmax + Math.abs(bend) * into) * low;
       r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
     } else {
       let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
@@ -195,8 +199,14 @@ export class Sim {
       r.phi += (r.steer * wmax * low - bend) * h;
     }
     // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
-    const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
-    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : human ? 12 : 9), -cap, cap);
+    let cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
+    // The player's arrow always wins against the bend: steering into it adds the grip that is missing.
+    // That extra grip is paid for in speed, so braking or drifting before a sharp bend is still quicker.
+    if (human) {
+      const need = Math.abs(bend) + 0.12 - cap;
+      if (into > 0 && need > 0) { cap += need * into; r.v = Math.max(45, r.v - need * into * r.v * T.scrub * (r.drifting ? 0.45 : 1) * h); }
+    }
+    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4.5 : human ? 16 : 9) + bend * into, -cap, cap);
     r.vphi += (turn - bend) * h;
     r.slip = r.phi - r.vphi;
     const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;

@@ -45,7 +45,7 @@ function pointAt(P, s) {
   return [p.x + p.d[0] * f + nx * c, p.z + p.d[1] * f + nz * c];
 }
 
-// o: { poly, scale, mirror, reverse, tight, seed, drops, drop (metres), jumps, gap (metres), twists, hills }
+// o: { poly, scale, mirror, reverse, tight, seed, drops, drop (metres), jumps, gap (metres), snakes, twists, narrows, hills }
 export function circuit(o) {
   const rnd = rng(o.seed || 1), sc = o.scale || 1;
   let poly = o.poly.map(([x, z, r]) => [x * sc * (o.mirror ? -1 : 1), z * sc, Math.max(72, r * sc * (o.tight || 1))]);
@@ -97,7 +97,25 @@ export function circuit(o) {
       free = keep;
     }
   }
+  // Snakes: a straight that swings left, right, left. bend = the tightest radius in it.
+  const snakes = [], thin = [];
+  for (let i = 0; i < (o.snakes || 0); i++) {
+    const swings = rnd() < 0.5 ? 1 : 1.5, wave = 250, t = take(wave * swings + 40) || take(wave + 20);
+    if (t) { const w = t.b - t.a, c = w > 330 ? 1.5 : 1, lam = w / c; snakes.push({ a: t.a, w, c, amp: (rnd() < 0.5 ? -1 : 1) * (lam / 6.283) ** 2 / (o.bend || 110) }); }
+  }
   for (let i = 0; i < (o.twists || 0); i++) { const t = take(270) || take(230); if (t) twists.push({ a: t.a, b: t.b, turns: rnd() < 0.5 ? 1 : -1 }); }
+
+  for (let i = 0; i < (o.narrows || 0); i++) { const t = take(210) || take(150); if (t) thin.push(t); }
+  // The plan of the road, s metres after the start line.
+  const plan = (s) => {
+    const q = pointAt(P, s + start);
+    for (const w of snakes) if (s > w.a && s < w.a + w.w) {
+      const u = (s - w.a) / w.w, e = pointAt(P, s + start + 1), dx = e[0] - q[0], dz = e[1] - q[1], l = Math.hypot(dx, dz) || 1;
+      const off = w.amp * Math.sin(6.2832 * w.c * u) * smoother(Math.min(u, 1 - u) * 5);
+      return [q[0] - (dz / l) * off, q[1] + (dx / l) * off];
+    }
+    return q;
+  };
 
   // Height: gentle hills, and for every drop a slow climb all the way round to its top.
   const hill = o.hills == null ? 14 : o.hills, p1 = rnd() * 6.28, p2 = rnd() * 6.28;
@@ -115,7 +133,7 @@ export function circuit(o) {
   const M = Math.round(P.L / 5), cum = [0];
   let last = null;
   for (let i = 0; i <= M; i++) {
-    const s = (i / M) * P.L, q = pointAt(P, s + start), y = height(s);
+    const s = (i / M) * P.L, q = plan(s), y = height(s);
     if (last) cum.push(cum[i - 1] + Math.hypot(q[0] - last[0], q[1] - last[1], y - last[2]));
     last = [q[0], q[1], y];
   }
@@ -123,7 +141,7 @@ export function circuit(o) {
 
   const count = Math.round(P.L / 26), ctrl = [];
   const org = pointAt(P, start);
-  for (let i = 0; i < count; i++) { const s = (i / count) * P.L, q = pointAt(P, s + start); ctrl.push([q[0] - org[0], height(s) - y0, q[1] - org[1]]); }
+  for (let i = 0; i < count; i++) { const s = (i / count) * P.L, q = plan(s); ctrl.push([q[0] - org[0], height(s) - y0, q[1] - org[1]]); }
   const addPads = [];
   for (const j of jumps) addPads.push({ f: frac(j.s - 92), d: -6 }, { f: frac(j.s - 92), d: 6 });
   for (const d of drops) addPads.push({ f: frac(d.a + (d.b - d.a) * 0.2), d: 0 }, { f: frac(d.a + (d.b - d.a) * 0.5), d: 0 });
@@ -133,9 +151,10 @@ export function circuit(o) {
       twists: twists.map((t) => ({ a: frac(t.a), b: frac(t.b), turns: t.turns })),
       jumps: jumps.map((j) => ({ f: frac(j.s), len: j.len, up: j.up, g: j.g })),
       drops: drops.map((d) => ({ a: frac(d.a), b: frac(d.b) })),
+      narrow: thin.map((t) => ({ a: frac(t.a + 30), b: frac(t.b - 30), hw: o.thin || 10 })),
       addPads,
     },
-    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, twists: twists.length },
+    info: { drops: drops.map((d) => Math.round(d.H)), jumps: jumps.length, twists: twists.length, snakes: snakes.length, narrows: thin.length },
   };
 }
 
