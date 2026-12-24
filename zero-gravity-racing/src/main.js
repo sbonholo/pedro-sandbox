@@ -25,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -340,7 +340,6 @@ function toMenu() {
   audio.intense = false; audio.setPaused(false); audio.quiet();
   cam.orbit = 2.55;
   setCam('orbit');
-  trackMesh.lights(0);
   if (G.stale || td.id !== save.settings.track) { G.stale = false; switchTrack(save.settings.track, true); } // back from a level
 }
 // Levels: win one to open the next. Building the track takes a moment, so the loading screen paints first.
@@ -365,14 +364,13 @@ function startRace(mode, go) {
   G.online = mode === 'online'; G.onlinePaused = false;
   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  trackMesh.lights(0);
   sim.reset({ mode, difficulty: G.level, ai: lv ? levelAI(lv, lv === save.levels.open ? save.levels.tries : 0) : null, laps: G.laps, autopilot: params.has('autopilot') });
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
   if (G.online) setupOnline(go);
-  else if (lv) hud.message(`LEVEL ${lv}<small>${levelName(lv).toUpperCase()}. FINISH 1ST TO OPEN LEVEL ${lv + 1}</small>`, '', 1500);
-  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', td.def.gp ? 1500 : 2600);
+  else if (lv) hud.message(`LEVEL ${lv}<small>${levelName(lv).toUpperCase()}. FINISH 1ST TO OPEN LEVEL ${lv + 1}</small>`, '', 2600);
+  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
   cam.d = sim.player.d; cam.ang = 0; cam.fly = 0; cam.dive = 0; G.slow = 1; G.dived = false;
@@ -683,12 +681,11 @@ function update(dt) {
   const p = sim.player;
   if (G.state === 'countdown') {
     G.countT -= dt;
-    trackMesh.lights(clamp(Math.floor((3.7 - G.countT - 1.15) / 0.48) + 1, 0, 5));
     const n = Math.ceil(G.countT);
     if (n !== G.countN && n <= 3) {
       G.countN = n;
       if (n > 0) { hud.count(String(n)); audio.sfx('count'); }
-      else { hud.count('GO', true); audio.sfx('go'); sim.running = true; G.state = 'race'; trackMesh.lights(0, true); }
+      else { hud.count('GO', true); audio.sfx('go'); sim.running = true; G.state = 'race'; }
     }
   }
   const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';

@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.8.1, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.9.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -50,7 +50,11 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
-## Version 0.8.0: Grand Prix and Levels
+## Version 0.9.0: no Formula 1
+
+Pedro asked for everything Formula 1 to go and everything else to stay. Removed: the Grand Prix track, grandstands and crowd, pit garages, start lights, grid boxes, red and white kerbs, and advert boards. Kept: Levels with the same tracks, drops, jumps and corkscrews. The sunset sky from Grand Prix is now a sky for levels. Do not bring race-circuit scenery back: the theme is space.
+
+## Version 0.8.0: Levels (Grand Prix and its scenery were removed in 0.9.0)
 
 Pedro asked for a Formula 1 style track, and levels that get harder, more fun and different every time you finish 1st.
 

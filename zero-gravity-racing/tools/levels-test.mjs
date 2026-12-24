@@ -1,22 +1,21 @@
 // Builds the first levels and races each one without graphics.
 //   node tools/levels-test.mjs [how many]
 import { levelDef, levelAI } from '../src/track/levels.js';
-import { TRACKS } from '../src/track/tracks.js';
 import { buildTrackData } from '../src/track/data.js';
 import { Sim } from '../src/game/sim.js';
 
 const count = +process.argv[2] || 40;
 const input = { steer: 0, gas: false, brake: false, boost: false, drift: false, reset: false, dash: 0 };
 let fail = 0;
-for (let n = 0; n <= count; n++) {
-  const def = n ? levelDef(n) : TRACKS.find((t) => t.id === 'grandprix');
+for (let n = 1; n <= count; n++) {
+  const def = levelDef(n);
   const td = buildTrackData(def);
   let minR = 1e9, slope = 0, close = 1e9;
   for (let i = 0; i < td.n; i++) { minR = Math.min(minR, 1 / Math.abs(td.kappa[i])); slope = Math.max(slope, Math.abs(td.slope[i])); }
   // Two parts of the road may pass each other, but never touch.
   for (let i = 0; i < td.n; i += 3) for (let j = i + 60; j < td.n; j += 3) if (td.n - j + i >= 60) close = Math.min(close, td.pos[i].distanceTo(td.pos[j]));
   const sim = new Sim(td);
-  sim.reset({ mode: 'race', ai: levelAI(n || 5), laps: 2, autopilot: true }); sim.running = true;
+  sim.reset({ mode: 'race', ai: levelAI(n), laps: 2, autopilot: true }); sim.running = true;
   const c = {};
   let t = 0;
   while (t < 400 && !sim.racers.every((r) => r.finished)) { sim.step(1 / 60, input); t += 1 / 60; for (const e of sim.events) c[e.type] = (c[e.type] || 0) + 1; sim.events.length = 0; }
@@ -40,7 +39,7 @@ for (let n = 0; n <= count; n++) {
   }
   const bad = !ok || !p.finished || (c.fall || 0) > 6 || falls > 0 || minR < 60 || close < 40;
   if (bad) fail++;
-  console.log(`${String(n || 'GP').padStart(3)} ${def.name.padEnd(18)} ${td.L.toFixed(0)} m  R ${minR.toFixed(0)}  steep ${slope.toFixed(2)}  gap to self ${close.toFixed(0)}  drops ${td.feat.drops.length} jumps ${td.feat.jumps.length} twists ${td.feat.twists.length} rocks ${td.feat.rocks.length}/${td.feat.movers.length}/${td.feat.barriers.length}  first ${order[0].finishTime.toFixed(1)}  last ${order[9].finishTime.toFixed(1)}  autopilot ${you.place}. ${you.finishTime.toFixed(1)}  keyboard ${ht.toFixed(1)}  wall ${c.wall || 0} crash ${c.crash || 0} fall ${c.fall || 0} reset ${c.reset || 0}${bad ? '  <-- BAD' : ''}`);
+  console.log(`${String(n).padStart(3)} ${def.name.padEnd(18)} ${td.L.toFixed(0)} m  R ${minR.toFixed(0)}  steep ${slope.toFixed(2)}  gap to self ${close.toFixed(0)}  drops ${td.feat.drops.length} jumps ${td.feat.jumps.length} twists ${td.feat.twists.length} rocks ${td.feat.rocks.length}/${td.feat.movers.length}/${td.feat.barriers.length}  first ${order[0].finishTime.toFixed(1)}  last ${order[9].finishTime.toFixed(1)}  autopilot ${you.place}. ${you.finishTime.toFixed(1)}  keyboard ${ht.toFixed(1)}  wall ${c.wall || 0} crash ${c.crash || 0} fall ${c.fall || 0} reset ${c.reset || 0}${bad ? '  <-- BAD' : ''}`);
 }
 console.log(fail ? `FAILED (${fail})` : 'OK');
 process.exit(fail ? 1 : 0);

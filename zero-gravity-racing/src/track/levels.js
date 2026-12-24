@@ -7,7 +7,19 @@ import { clamp, lerp } from '../core/util.js';
 const NAMES = ['Rookie Ring', 'First Flight', 'Neon Arrow', 'Corkscrew Chicane', 'The Big Dipper', 'Double Jump', 'Comet Hairpins', 'Twin Falls', 'Razor Esses', 'Meteor Mile',
   'Skyfall', 'Triple Leap', 'Gravity Trap', 'Solar Speedway', 'The Widow', 'Dark Matter', 'Rocket Alley', 'Starbreaker', 'Freefall', 'Devil\'s Towers',
   'Warp Straight', 'Nova Knots', 'Hammerhead', 'Zero Mercy', 'Event Horizon', 'Titan Drop', 'Ghost Circuit', 'Supernova', 'The Gauntlet', 'Final Orbit'];
-const SKIES = ['grandprix', 'highway', 'nebula', 'ring', 'storm', 'blackhole'];
+// A sky only levels have. Sunset: warm light low over the track, deep violet above.
+const SUNSET = {
+  // Sunset: warm light low over the track, deep violet above.
+  sky: { base0: [0.03, 0.03, 0.13], base1: [0.2, 0.08, 0.24], nebA: [0.42, 0.13, 0.2], nebB: [0.75, 0.33, 0.14],
+    fil: [1.0, 0.6, 0.35], vio: [0.1, 0.12, 0.42], band: [0.5, 0.22, 0.14], bandK: 1.3, sunCol: [1.0, 0.72, 0.4], seed: 203, mist: 0.35 },
+  edge: [1, 0.03, 0.03], fog: 0x5a3350, fogDensity: 0.0004, sun: [0.55, 0.52, 0.5], sunColor: 0xffd9ac, sunPower: 3.8, hemi: [0xa88cff, 0x24121c],
+  rockTint: 0xf2dccf, stars: 0.6,
+  planets: [
+    { r: 3200, at: [13000, 1800, 5000], kind: 'gas', seed: 61, tw: 1024, atmo: [1.5, 0.7, 0.35], ring: true, tilt: 0.25, pal: 'gold' },
+    { r: 900, at: [-7000, 2600, -5000], kind: 'ice', seed: 67, atmo: [0.6, 0.9, 1.5], tilt: 0.1 },
+  ],
+};
+const SKIES = ['sunset', 'highway', 'nebula', 'ring', 'storm', 'blackhole'];
 const EDGES = [[1, 0.13, 0.025], [0.02, 0.45, 1], [0.95, 0.1, 0.5], [0.05, 0.75, 0.3], [1, 0.42, 0.02], [0.45, 0.12, 1]];
 
 export const levelId = (n) => 'L' + n;
@@ -24,12 +36,12 @@ export function levelDef(n) {
     jumps: n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0, gap: Math.min(150, 66 + n * 5),
     twists: n >= 10 ? 2 : n >= 4 ? 1 : 0,
   });
-  const sky = TRACKS.find((t) => t.id === SKIES[k % SKIES.length]) || TRACKS[0];
+  const sky = SKIES[k % SKIES.length] === 'sunset' ? { theme: SUNSET } : TRACKS.find((t) => t.id === SKIES[k % SKIES.length]) || TRACKS[0];
   const cx = c.ctrl.reduce((a, p) => a + p[0], 0) / c.ctrl.length, cz = c.ctrl.reduce((a, p) => a + p[2], 0) / c.ctrl.length, minY = Math.min(...c.ctrl.map((p) => p[1]));
   const theme = { ...sky.theme, sunPower: Math.min(sky.theme.sunPower || 2.6, 3), edge: EDGES[(k + Math.floor(k / 6)) % EDGES.length], sky: { ...sky.theme.sky, seed: (sky.theme.sky.seed || 0) + n * 3.7 },
     planets: sky.theme.planets.map((p) => (p.near ? { ...p, at: [cx, minY - 1650, cz] } : p)) };
   return {
-    id: levelId(n), name: levelName(n), level: n, auto: true, gp: true, seed, blurb: '',
+    id: levelId(n), name: levelName(n), level: n, auto: true, seed, blurb: '',
     rocks: Math.min(9, Math.floor(n * 0.6)), movers: Math.min(4, Math.floor(n / 4)), barriers: Math.min(4, Math.floor(n / 5)),
     ctrl: c.ctrl, feat: { ...c.feat, hw: Math.max(11.5, 16 - n * 0.2) }, theme, info: c.info,
   };

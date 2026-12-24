@@ -1,12 +1,12 @@
 diff --git a/zero-gravity-racing/README.md b/zero-gravity-racing/README.md
-index 2e5903d..89e629f 100644
+index 2e5903d..3bbcfb2 100644
 --- a/zero-gravity-racing/README.md
 +++ b/zero-gravity-racing/README.md
 @@ -1,9 +1,9 @@
  # Zero Gravity Racing
  
 -Pedro's anti-gravity space racer: 5 tracks, 9 AI ships.
-+Pedro's anti-gravity space racer: endless levels, 6 tracks, 9 AI ships, build your own track.
++Pedro's anti-gravity space racer: endless levels, 5 tracks, 9 AI ships, build your own track.
  Three.js (vendored, r170) ES modules in `www/`, packaged for iOS and Android with Capacitor.
 -Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
 -"Pedro · Zero Gravity Racing"; re-sync `www/` from it before each release.
@@ -39,10 +39,10 @@ index 3b914a5..99619dc 100644
          aaptOptions {
               // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/description.txt b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-index 7cd1e0d..b6d4546 100644
+index 7cd1e0d..51cb306 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/description.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-@@ -1,22 +1,31 @@
+@@ -1,22 +1,30 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -53,11 +53,10 @@ index 7cd1e0d..b6d4546 100644
 -- Asteroid Highway: giant rocks, a corkscrew and a split road
 +LEVELS THAT NEVER RUN OUT
 +- Finish 1st to open the next level
-+- Every level is a new circuit with its own drops, jumps and corkscrews
++- Every level is a new track with its own drops, jumps and corkscrews
 +- Rivals get faster and the road gets narrower as you climb
 +
-+SIX TRACKS TO RACE ANY TIME
-+- Grand Prix: start lights, grandstands, hairpins and one huge drop
++FIVE TRACKS TO RACE ANY TIME
 +- Asteroid Highway: two jumps and a 470 meter dive
  - Nebula Rush: a long, fast run through pink and purple clouds
  - Black Hole Circuit: dark, tight and twisty, beside a black hole
@@ -80,7 +79,7 @@ index 7cd1e0d..b6d4546 100644
  - Time Trial: chase your best lap, with split times at every checkpoint
  - Leaderboard of your best times on every track, saved on your device
  
-@@ -31,6 +40,6 @@ SIMPLE CONTROLS
+@@ -31,6 +39,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -96,14 +95,13 @@ index 2da906d..bf908d1 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Finish 1st to open the next level. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..e598f5d 100644
+index 93e53f6..bb8ba79 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,8 @@
+@@ -1 +1,7 @@
 -New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
 +The biggest update yet!
 +- Levels: finish 1st to open the next track. They never run out.
-+- Grand Prix: a new circuit with start lights, grandstands and hairpins.
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
 +- Big drops: dive hundreds of meters into giant curves.
 +- Build your own track: draw it, then race it.
@@ -125,10 +123,10 @@ index 95d3b01..bc171b1 100644
  External services: None. The game runs fully offline. No servers, authentication, analytics, ads, payment processors, AI services or third-party SDKs. No in-app purchases. No data collected.
  
 diff --git a/zero-gravity-racing/fastlane/play/en-US/full_description.txt b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-index 7cd1e0d..b6d4546 100644
+index 7cd1e0d..51cb306 100644
 --- a/zero-gravity-racing/fastlane/play/en-US/full_description.txt
 +++ b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-@@ -1,22 +1,31 @@
+@@ -1,22 +1,30 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -139,11 +137,10 @@ index 7cd1e0d..b6d4546 100644
 -- Asteroid Highway: giant rocks, a corkscrew and a split road
 +LEVELS THAT NEVER RUN OUT
 +- Finish 1st to open the next level
-+- Every level is a new circuit with its own drops, jumps and corkscrews
++- Every level is a new track with its own drops, jumps and corkscrews
 +- Rivals get faster and the road gets narrower as you climb
 +
-+SIX TRACKS TO RACE ANY TIME
-+- Grand Prix: start lights, grandstands, hairpins and one huge drop
++FIVE TRACKS TO RACE ANY TIME
 +- Asteroid Highway: two jumps and a 470 meter dive
  - Nebula Rush: a long, fast run through pink and purple clouds
  - Black Hole Circuit: dark, tight and twisty, beside a black hole
@@ -166,7 +163,7 @@ index 7cd1e0d..b6d4546 100644
  - Time Trial: chase your best lap, with split times at every checkpoint
  - Leaderboard of your best times on every track, saved on your device
  
-@@ -31,6 +40,6 @@ SIMPLE CONTROLS
+@@ -31,6 +39,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -743,7 +740,7 @@ index ef394ac..12abf64 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..1e8c643 100644
+index 8faba4c..0090bd4 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,63 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -773,7 +770,7 @@ index 8faba4c..1e8c643 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.8.1';
++const VERSION = '0.9.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -952,11 +949,10 @@ index 8faba4c..1e8c643 100644
    camera.aspect = w / h; camera.updateProjectionMatrix();
    if (hud) hud.fit();
  }
-@@ -301,24 +351,42 @@ function toMenu() {
+@@ -301,24 +351,40 @@ function toMenu() {
    audio.intense = false; audio.setPaused(false); audio.quiet();
    cam.orbit = 2.55;
    setCam('orbit');
-+  trackMesh.lights(0);
 +  if (G.stale || td.id !== save.settings.track) { G.stale = false; switchTrack(save.settings.track, true); } // back from a level
 +}
 +// Levels: win one to open the next. Building the track takes a moment, so the loading screen paints first.
@@ -984,15 +980,13 @@ index 8faba4c..1e8c643 100644
    G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 -  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
-+  trackMesh.lights(0);
 +  sim.reset({ mode, difficulty: G.level, ai: lv ? levelAI(lv, lv === save.levels.open ? save.levels.tries : 0) : null, laps: G.laps, autopilot: params.has('autopilot') });
    freshShips();
    hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
    hud.showHud(mode); hud.sync(save);
    if (G.online) setupOnline(go);
--  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
-+  else if (lv) hud.message(`LEVEL ${lv}<small>${levelName(lv).toUpperCase()}. FINISH 1ST TO OPEN LEVEL ${lv + 1}</small>`, '', 1500);
-+  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', td.def.gp ? 1500 : 2600);
++  else if (lv) hud.message(`LEVEL ${lv}<small>${levelName(lv).toUpperCase()}. FINISH 1ST TO OPEN LEVEL ${lv + 1}</small>`, '', 2600);
+   else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
    input.enabled = true; input.clear();
    audio.intense = true; audio.setPaused(false);
 -  cam.d = sim.player.d; cam.ang = 0;
@@ -1000,7 +994,7 @@ index 8faba4c..1e8c643 100644
    setCam('chase');
    perf.t = 0; perf.frames = 0;
    tutorial.start(mode);
-@@ -365,6 +433,22 @@ function finishRace() {
+@@ -365,6 +431,22 @@ function finishRace() {
      return;
    }
    const st = save.stats;
@@ -1023,7 +1017,7 @@ index 8faba4c..1e8c643 100644
    G.key = boardKey(td.id, G.mode === 'trial' ? 'trial' : 'race', G.level, G.laps);
    G.newRace = addTime(save, G.key, p.finishTime);
    if (G.mode !== 'trial') { st.races++; if (p.place === 1) st.wins++; if (p.place <= 3) st.podiums++; }
-@@ -376,7 +460,7 @@ function showResults() {
+@@ -376,7 +458,7 @@ function showResults() {
    if (G.online) { hud.results(onlineResults()); return; }
    const p = sim.player, order = sim.standings();
    hud.results({
@@ -1032,7 +1026,7 @@ index 8faba4c..1e8c643 100644
      newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
      table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
    });
-@@ -388,6 +472,7 @@ function handleEvents() {
+@@ -388,6 +470,7 @@ function handleEvents() {
    for (let i = 0; i < ev.length; i++) {
      const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
      if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
@@ -1040,7 +1034,7 @@ index 8faba4c..1e8c643 100644
      if (!mine) { if (e.type === 'finish' && r === p) finishRace(); continue; }
      switch (e.type) {
        case 'pad': audio.sfx('pad'); cam.shake = Math.max(cam.shake, 0.25); break;
-@@ -397,17 +482,20 @@ function handleEvents() {
+@@ -397,17 +480,20 @@ function handleEvents() {
        case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
        case 'reset': audio.sfx('reset'); break;
        case 'dash': audio.sfx('roll'); break;
@@ -1064,7 +1058,7 @@ index 8faba4c..1e8c643 100644
          if (!p.finished) {
            const lapNo = p.lapDone + 1;
            hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
-@@ -423,7 +511,14 @@ function handleEvents() {
+@@ -423,7 +509,14 @@ function handleEvents() {
  function steerFx(p) {
    const ship = ships[0];
    tmp.copy(shipFwd).multiplyScalar(p.v * 0.86);
@@ -1080,7 +1074,7 @@ index 8faba4c..1e8c643 100644
      const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
      for (const side of [-1, 1]) {
        pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
-@@ -440,6 +535,18 @@ function steerFx(p) {
+@@ -440,6 +533,18 @@ function steerFx(p) {
      particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
    }
  }
@@ -1099,7 +1093,7 @@ index 8faba4c..1e8c643 100644
  const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
  function sparkAt(r, type) {
    td.frame(r.s, P, T, R, N);
-@@ -450,13 +557,23 @@ function sparkAt(r, type) {
+@@ -450,13 +555,23 @@ function sparkAt(r, type) {
  }
  
  // ---------- per-frame update ----------
@@ -1126,7 +1120,7 @@ index 8faba4c..1e8c643 100644
    const c = Math.cos(yawShown), s = Math.sin(yawShown);
    fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
    right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
-@@ -470,32 +587,53 @@ function placeShip(i, r, dt, gasOn) {
+@@ -470,32 +585,53 @@ function placeShip(i, r, dt, gasOn) {
    // Barrel roll: one full spin and a small hop while the ship slides sideways.
    let spin = 0, hop = 0;
    if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
@@ -1192,7 +1186,7 @@ index 8faba4c..1e8c643 100644
    } else {
      if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
      const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
-@@ -519,6 +657,7 @@ function updateCamera(dt) {
+@@ -519,6 +655,7 @@ function updateCamera(dt) {
      camera.position.x += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.y += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.z += (Math.random() - 0.5) * cam.shake * 0.5;
      cam.shake *= Math.exp(-5 * dt);
    }
@@ -1200,7 +1194,7 @@ index 8faba4c..1e8c643 100644
    if (cam.mode === 'chase' && cam.bv > 0.05) camera.position.addScaledVector(N, (Math.random() - 0.5) * 0.05 * cam.bv);
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
-@@ -533,6 +672,21 @@ function updateCamera(dt) {
+@@ -533,6 +670,21 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
@@ -1222,18 +1216,7 @@ index 8faba4c..1e8c643 100644
  let boostWas = false, mapTick = 0;
  function update(dt) {
    G.time += dt;
-@@ -540,16 +694,26 @@ function update(dt) {
-   const p = sim.player;
-   if (G.state === 'countdown') {
-     G.countT -= dt;
-+    trackMesh.lights(clamp(Math.floor((3.7 - G.countT - 1.15) / 0.48) + 1, 0, 5));
-     const n = Math.ceil(G.countT);
-     if (n !== G.countN && n <= 3) {
-       G.countN = n;
-       if (n > 0) { hud.count(String(n)); audio.sfx('count'); }
--      else { hud.count('GO', true); audio.sfx('go'); sim.running = true; G.state = 'race'; }
-+      else { hud.count('GO', true); audio.sfx('go'); sim.running = true; G.state = 'race'; trackMesh.lights(0, true); }
-     }
+@@ -549,7 +701,16 @@ function update(dt) {
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
    if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
@@ -1251,7 +1234,7 @@ index 8faba4c..1e8c643 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +740,26 @@ function update(dt) {
+@@ -576,19 +737,26 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -1279,7 +1262,7 @@ index 8faba4c..1e8c643 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -603,8 +774,8 @@ function update(dt) {
+@@ -603,8 +771,8 @@ function update(dt) {
      audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
      const op = G.online ? onlinePlace() : null;
      hud.race({
@@ -1290,7 +1273,7 @@ index 8faba4c..1e8c643 100644
        speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
      });
      if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
-@@ -636,12 +807,51 @@ function update(dt) {
+@@ -636,12 +804,51 @@ function update(dt) {
    }
  }
  
@@ -1343,7 +1326,7 @@ index 8faba4c..1e8c643 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +886,8 @@ async function friendsLeave() {
+@@ -676,7 +883,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -1353,7 +1336,7 @@ index 8faba4c..1e8c643 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +906,12 @@ function onFriends() {
+@@ -695,6 +903,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -1366,7 +1349,7 @@ index 8faba4c..1e8c643 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,13 +943,13 @@ function setupOnline(go) {
+@@ -726,13 +940,13 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -1382,7 +1365,7 @@ index 8faba4c..1e8c643 100644
        boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
      i++;
    }
-@@ -752,7 +969,7 @@ function updateRemotes(dt, p) {
+@@ -752,7 +966,7 @@ function updateRemotes(dt, p) {
      if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
      ships[r.id].group.visible = r.present;
      if (!r.present) { trails.hide(r.id); continue; }
@@ -1391,7 +1374,7 @@ index 8faba4c..1e8c643 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,15 +979,18 @@ function updateRemotes(dt, p) {
+@@ -762,15 +976,18 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -1411,7 +1394,7 @@ index 8faba4c..1e8c643 100644
        f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
    }
    // The host left: carry on alone.
-@@ -812,6 +1032,7 @@ function shipPhoto(ctx, w, h) {
+@@ -812,6 +1029,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -1419,7 +1402,7 @@ index 8faba4c..1e8c643 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -853,4 +1074,10 @@ function bindCanvas() {
+@@ -853,4 +1071,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -2155,7 +2138,7 @@ index 0000000..eb1108c
 +  [[-900, 0, 150], [850, -100, 110], [500, 450, 95], [1100, 800, 140], [700, 1250, 150], [-100, 900, 150], [-600, 1200, 130], [-1050, 650, 170]],
 +];
 diff --git a/zero-gravity-racing/www/src/track/data.js b/zero-gravity-racing/www/src/track/data.js
-index 1dee9be..1144e06 100644
+index 1dee9be..40b06f5 100644
 --- a/zero-gravity-racing/www/src/track/data.js
 +++ b/zero-gravity-racing/www/src/track/data.js
 @@ -2,10 +2,9 @@
@@ -2184,7 +2167,7 @@ index 1dee9be..1144e06 100644
    const curve = new CatmullRomCurve3(def.ctrl.map((p) => new Vector3(p[0], p[1], p[2])), true, 'centripetal');
    curve.arcLengthDivisions = 8000;
    const L = curve.getLength();
-@@ -88,11 +88,42 @@ export function buildTrackData(id) {
+@@ -88,6 +88,20 @@ export function buildTrackData(id) {
      isl[i] = iw < 0.05 ? 0 : iw;
    }
  
@@ -2205,29 +2188,7 @@ index 1dee9be..1144e06 100644
    // Racing line for the AI: drift toward the inside of the turn that is coming.
    let line = new Float32Array(n);
    for (let i = 0; i < n; i++) line[i] = clamp(k0[(i + 14) % n] * 2600, -1, 1) * (hw[i] - 5);
-   line = blur(line, 24, 2);
- 
-+  // Race circuits get grandstands: along the start straight (pit garages on the other side), at the sharpest
-+  // corners, and where ships land after a jump. i = middle of a 45 metre block, side = -1 left, 1 right.
-+  const stands = [];
-+  if (def.gp) {
-+    for (const m0 of [-130, -82, -34, 14, 62, 110]) stands.push({ i: (Math.round(m0 / ds) + n) % n, side: -1 }, { i: (Math.round(m0 / ds) + n) % n, side: 1, pit: true });
-+    const block = Math.round(48 / ds), clear = (i) => stands.every((q) => { const g = Math.abs(q.i - i); return Math.min(g, n - g) > block * 2.5; });
-+    for (const j of jumps) { const i = (j.i1 + Math.round(120 / ds)) % n; if (clear(i)) stands.push({ i, side: 1 }, { i: (i + block) % n, side: 1 }); }
-+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.abs(k0[b]) - Math.abs(k0[a]));
-+    let corners = 0;
-+    for (const i of order) {
-+      if (corners >= 4 || Math.abs(k0[i]) < 1 / 300) break;
-+      if (Math.abs(slope[i]) > 0.2 || !clear(i)) continue;
-+      const side = k0[i] > 0 ? -1 : 1; // the outside of the corner
-+      stands.push({ i, side }, { i: (i + block) % n, side }); corners++;
-+    }
-+  }
-+
-   const wrap = (s) => ((s % L) + L) % L;
-   const delta = (a, b) => { let x = (a - b) % L; if (x > L / 2) x -= L; else if (x < -L / 2) x += L; return x; };
-   const at = (arr, s) => {
-@@ -114,8 +145,10 @@ export function buildTrackData(id) {
+@@ -114,8 +128,10 @@ export function buildTrackData(id) {
      twists: (FEAT.twists || []).map((t) => ({ s0: m(t.a), s1: m(t.b) })),
      split: FEAT.split ? { s0: m(sp.a), s1: m(sp.b) } : null,
      bridge: FEAT.bridge ? { s0: m(FEAT.bridge.a), s1: m(FEAT.bridge.b) } : null,
@@ -2239,19 +2200,19 @@ index 1dee9be..1144e06 100644
      recharge: F.recharge.map((p) => ({ s0: m(p.a), s1: m(p.b), d0: p.d0, d1: p.d1 })),
      rocks: F.rocks.map((p) => ({ s: m(p.f), d: p.d, r: p.r })),
      movers: F.movers.map((p) => ({ s: m(p.f), c: p.c, amp: p.amp, w: p.w, ph: p.ph, r: p.r })),
-@@ -133,7 +166,10 @@ export function buildTrackData(id) {
+@@ -133,7 +149,10 @@ export function buildTrackData(id) {
  
    return {
      id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
 -    wrap, delta, at, frame,
-+    wrap, delta, at, frame, lift, gap, stands,
++    wrap, delta, at, frame, lift, gap,
 +    // The gap at s (or null), and the ramp height at s.
 +    gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
 +    liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
      kappaAt: (s) => at(kappa, s),
      hwAt: (s) => at(hw, s),
      islandAt: (s) => at(isl, s),
-@@ -159,13 +195,15 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+@@ -159,13 +178,15 @@ function autoFeatures(def, L, n, ds, k0, hw) {
    for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
    if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
    if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
@@ -2264,11 +2225,11 @@ index 1dee9be..1144e06 100644
    const pick = (count, gap, kmax, span) => {
      const out = [];
 -    for (const relax of [1, 1.5, 2.2]) {
-+    for (const relax of def.gp ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
++    for (const relax of def.level ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
        for (let i = 0; i < 300 && out.length < count; i++) {
          const f = 0.05 + rnd() * 0.88;
          if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
-@@ -179,11 +217,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+@@ -179,11 +200,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
      const side = i % 2 ? 1 : -1, h = hwAt(f);
      return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
    });
@@ -2285,10 +2246,10 @@ index 1dee9be..1144e06 100644
  }
 diff --git a/zero-gravity-racing/www/src/track/levels.js b/zero-gravity-racing/www/src/track/levels.js
 new file mode 100644
-index 0000000..db86af9
+index 0000000..6e785d4
 --- /dev/null
 +++ b/zero-gravity-racing/www/src/track/levels.js
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,63 @@
 +// The Levels game: win a level to open the next one. Every level is its own circuit, built from its number,
 +// so level 7 is the same track for everyone. They never run out; each one is harder than the last.
 +import { circuit, SHAPES } from './circuit.js';
@@ -2298,7 +2259,19 @@ index 0000000..db86af9
 +const NAMES = ['Rookie Ring', 'First Flight', 'Neon Arrow', 'Corkscrew Chicane', 'The Big Dipper', 'Double Jump', 'Comet Hairpins', 'Twin Falls', 'Razor Esses', 'Meteor Mile',
 +  'Skyfall', 'Triple Leap', 'Gravity Trap', 'Solar Speedway', 'The Widow', 'Dark Matter', 'Rocket Alley', 'Starbreaker', 'Freefall', 'Devil\'s Towers',
 +  'Warp Straight', 'Nova Knots', 'Hammerhead', 'Zero Mercy', 'Event Horizon', 'Titan Drop', 'Ghost Circuit', 'Supernova', 'The Gauntlet', 'Final Orbit'];
-+const SKIES = ['grandprix', 'highway', 'nebula', 'ring', 'storm', 'blackhole'];
++// A sky only levels have. Sunset: warm light low over the track, deep violet above.
++const SUNSET = {
++  // Sunset: warm light low over the track, deep violet above.
++  sky: { base0: [0.03, 0.03, 0.13], base1: [0.2, 0.08, 0.24], nebA: [0.42, 0.13, 0.2], nebB: [0.75, 0.33, 0.14],
++    fil: [1.0, 0.6, 0.35], vio: [0.1, 0.12, 0.42], band: [0.5, 0.22, 0.14], bandK: 1.3, sunCol: [1.0, 0.72, 0.4], seed: 203, mist: 0.35 },
++  edge: [1, 0.03, 0.03], fog: 0x5a3350, fogDensity: 0.0004, sun: [0.55, 0.52, 0.5], sunColor: 0xffd9ac, sunPower: 3.8, hemi: [0xa88cff, 0x24121c],
++  rockTint: 0xf2dccf, stars: 0.6,
++  planets: [
++    { r: 3200, at: [13000, 1800, 5000], kind: 'gas', seed: 61, tw: 1024, atmo: [1.5, 0.7, 0.35], ring: true, tilt: 0.25, pal: 'gold' },
++    { r: 900, at: [-7000, 2600, -5000], kind: 'ice', seed: 67, atmo: [0.6, 0.9, 1.5], tilt: 0.1 },
++  ],
++};
++const SKIES = ['sunset', 'highway', 'nebula', 'ring', 'storm', 'blackhole'];
 +const EDGES = [[1, 0.13, 0.025], [0.02, 0.45, 1], [0.95, 0.1, 0.5], [0.05, 0.75, 0.3], [1, 0.42, 0.02], [0.45, 0.12, 1]];
 +
 +export const levelId = (n) => 'L' + n;
@@ -2315,12 +2288,12 @@ index 0000000..db86af9
 +    jumps: n >= 12 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0, gap: Math.min(150, 66 + n * 5),
 +    twists: n >= 10 ? 2 : n >= 4 ? 1 : 0,
 +  });
-+  const sky = TRACKS.find((t) => t.id === SKIES[k % SKIES.length]) || TRACKS[0];
++  const sky = SKIES[k % SKIES.length] === 'sunset' ? { theme: SUNSET } : TRACKS.find((t) => t.id === SKIES[k % SKIES.length]) || TRACKS[0];
 +  const cx = c.ctrl.reduce((a, p) => a + p[0], 0) / c.ctrl.length, cz = c.ctrl.reduce((a, p) => a + p[2], 0) / c.ctrl.length, minY = Math.min(...c.ctrl.map((p) => p[1]));
 +  const theme = { ...sky.theme, sunPower: Math.min(sky.theme.sunPower || 2.6, 3), edge: EDGES[(k + Math.floor(k / 6)) % EDGES.length], sky: { ...sky.theme.sky, seed: (sky.theme.sky.seed || 0) + n * 3.7 },
 +    planets: sky.theme.planets.map((p) => (p.near ? { ...p, at: [cx, minY - 1650, cz] } : p)) };
 +  return {
-+    id: levelId(n), name: levelName(n), level: n, auto: true, gp: true, seed, blurb: '',
++    id: levelId(n), name: levelName(n), level: n, auto: true, seed, blurb: '',
 +    rocks: Math.min(9, Math.floor(n * 0.6)), movers: Math.min(4, Math.floor(n / 4)), barriers: Math.min(4, Math.floor(n / 5)),
 +    ctrl: c.ctrl, feat: { ...c.feat, hw: Math.max(11.5, 16 - n * 0.2) }, theme, info: c.info,
 +  };
@@ -2341,7 +2314,7 @@ index 0000000..db86af9
 +  return findTrack(id) || registerTrack(levelDef(n));
 +}
 diff --git a/zero-gravity-racing/www/src/track/mesh.js b/zero-gravity-racing/www/src/track/mesh.js
-index 60f25c4..cb24599 100644
+index 60f25c4..622461a 100644
 --- a/zero-gravity-racing/www/src/track/mesh.js
 +++ b/zero-gravity-racing/www/src/track/mesh.js
 @@ -5,9 +5,9 @@ import { mergeGeometries as mergeAll } from '../../vendor/addons/utils/BufferGeo
@@ -2657,7 +2630,7 @@ index 60f25c4..cb24599 100644
      box(metal, _m, 1.3, 15, 1.3, -w, 5.8, 0); box(metal, _m, 1.3, 15, 1.3, w, 5.8, 0); box(metal, _m, w * 2 + 1.3, 1.2, 1.5, 0, 13.4, 0);
      box(glow, _m, 0.3, 11, 0.3, -w + 0.8, 6.5, 0, RED); box(glow, _m, 0.3, 11, 0.3, w - 0.8, 6.5, 0, BLUE); }
    const bannerTex = canvasTex(1024, 128, (g, w, h) => {
-@@ -240,6 +319,157 @@ export function buildTrackMesh(td, opts) {
+@@ -240,6 +319,69 @@ export function buildTrackMesh(td, opts) {
    add(strip(td, -1, 1, (i, o) => { o[0] = -hw[i] + 1.2; o[1] = 0.035; o[2] = hw[i] - 1.2; o[3] = 0.035; }, 0, 1.5),
      new THREE.MeshBasicMaterial({ map: checker, color: new THREE.Color().setRGB(1.1, 1.1, 1.1), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
  
@@ -2722,100 +2695,12 @@ index 60f25c4..cb24599 100644
 +    }
 +  }
 +  if (junk.length) add(mergeGeometries(junk), sunlitNone(deckTex));
-+  for (const d of td.feat.drops) signPanel(idxOf(d.s0) - (td.def.gp ? 6 : 40), 'HOLD ON');
-+
-+  // ---------- race circuit dressing: start lights, grid boxes, kerbs, grandstands, pits, boards ----------
-+  const lamps = [];
-+  let crowdTex = null;
-+  if (td.def.gp) {
-+    frameM(td, 0, _m);
-+    box(metal, _m, 15, 2.5, 0.8, 0, 7.6, 0.4);
-+    for (let k = 0; k < 5; k++) {
-+      const m = new THREE.MeshBasicMaterial({ color: 0x1a0406 }), g = new THREE.CircleGeometry(0.95, 24);
-+      g.translate((k - 2) * 2.8, 7.6, 0.85); g.applyMatrix4(_m); add(g, m); lamps.push(m);
-+    }
-+    const white = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.95, 0.97, 1.0), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
-+    const paintList = [];
-+    for (let k = 0; k < 10; k++) {
-+      const q = td.grid(k), at = td.index(q.dist);
-+      frameM(td, at, _m);
-+      const bar = (w, l, x, z) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); g.translate(q.d + x, 0.05, z); g.applyMatrix4(_m); paintList.push(g); };
-+      bar(5.4, 0.35, 0, -4.4); bar(0.3, 2.4, -2.55, -3.2); bar(0.3, 2.4, 2.55, -3.2);
-+    }
-+    add(mergeGeometries(paintList), white, 1);
-+    // Red and white kerbs on the inside of every real corner.
-+    const kerbTex = canvasTex(32, 64, (g, w, h) => { g.fillStyle = '#d81420'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#f3f4f6'; g.fillRect(0, h / 2, w, h / 2); });
-+    kerbTex.anisotropy = aniso;
-+    const kerbs = [], K0 = 1 / 420;
-+    for (let i = 0; i < n; i++) if (Math.abs(td.kappa[i]) > K0 && !(Math.abs(td.kappa[(i + n - 1) % n]) > K0)) {
-+      let j = i; const sg = Math.sign(td.kappa[i]);
-+      while (j < i + n && Math.abs(td.kappa[j % n]) > K0 && Math.sign(td.kappa[j % n]) === sg) j++;
-+      if (j - i > 8) kerbs.push(strip(td, i, j, (q, o) => { const w = 2.5 * Math.min(1, (Math.abs(td.kappa[q]) / K0 - 1) * 1.6 + 0.05), e = hw[q] - 0.4; if (sg > 0) { o[0] = e - w; o[2] = e; } else { o[0] = -e; o[2] = -e + w; } o[1] = o[3] = 0.045; }, 5));
-+    }
-+    if (kerbs.length) add(mergeGeometries(kerbs), new THREE.MeshLambertMaterial({ map: kerbTex, emissive: 0xffffff, emissiveMap: kerbTex, emissiveIntensity: 0.18, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 1);
-+    // Grandstands full of people, and pit garages opposite the start.
-+    crowdTex = canvasTex(1024, 512, (g, w, h) => {
-+      const cr = rng(71), cols = ['#e8384a', '#ffd23c', '#3aa0ff', '#f4f6fa', '#ff8a2a', '#43c978', '#b05cff', '#1c2740', '#f2b8c6'], rows = 11;
-+      g.fillStyle = '#10141f'; g.fillRect(0, 0, w, h);
-+      for (let y = 0; y < rows; y++) {
-+        const y0 = (y * h) / rows, rh = h / rows;
-+        g.fillStyle = y % 2 ? '#2b3448' : '#343f56'; g.fillRect(0, y0 + rh * 0.72, w, rh * 0.28);
-+        for (let x = 6; x < w; x += 17) if (cr() < 0.9) {
-+          const up = cr() * rh * 0.16;
-+          g.fillStyle = cols[Math.floor(cr() * cols.length)]; g.fillRect(x - 6, y0 + rh * 0.38 - up, 12, rh * 0.42);
-+          g.fillStyle = ['#f0c8a0', '#c68e62', '#7d5136', '#e6b48a'][Math.floor(cr() * 4)]; g.beginPath(); g.arc(x, y0 + rh * 0.27 - up, 5, 0, 7); g.fill();
-+        }
-+      }
-+    });
-+    crowdTex.anisotropy = aniso;
-+    const pitTex = canvasTex(1024, 256, (g, w, h) => {
-+      g.fillStyle = '#d7dce6'; g.fillRect(0, 0, w, h); g.fillStyle = '#18202f'; g.fillRect(0, 0, w, h * 0.3);
-+      g.font = '800 46px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-+      const cols = ['#e8384a', '#3aa0ff', '#ffb627', '#43c978', '#b05cff', '#ff7a2a'];
-+      for (let k = 0; k < 6; k++) { const x = (k * w) / 6; g.fillStyle = cols[k]; g.fillRect(x + 8, h * 0.3, w / 6 - 16, 12); g.fillStyle = '#0b0f18'; g.fillRect(x + 16, h * 0.4, w / 6 - 32, h * 0.6); g.fillStyle = 'rgba(255,240,205,.92)'; g.fillRect(x + 28, h * 0.45, w / 6 - 56, 12); g.fillStyle = '#eef3ff'; g.fillText(String(k + 1), x + w / 12, h * 0.16); }
-+    });
-+    const seats = [], pits = [];
-+    for (const q of td.stands) {
-+      frameM(td, q.i, _m);
-+      const sg = q.side, x0 = hw[q.i] + 8, L = 45;
-+      if (q.pit) {
-+        const g = new THREE.PlaneGeometry(L, 9); g.rotateY(-Math.PI / 2); g.translate(x0, 4.4, 0); g.applyMatrix4(_m); pits.push(g);
-+        box(metal, _m, 14, 9.4, L, x0 + 7.2, 4.4, 0); box(metal, _m, 17, 0.5, L + 1, x0 + 5.4, 9.4, 0); box(glow, _m, 0.2, 0.25, L, x0 - 3, 9.2, 0, WHITE);
-+        continue;
-+      }
-+      // The seats are one sloping picture; blocks underneath hold it up and a roof hangs over it.
-+      const g = new THREE.PlaneGeometry(L, 21); g.rotateX(-Math.PI / 2 + 0.6); g.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); g.translate(sg * (x0 + 8.8), 8.6, 0); g.applyMatrix4(_m); seats.push(g);
-+      box(metal, _m, 0.6, 3.4, L, sg * (x0 - 0.2), 1.1, 0); box(metal, _m, 0.8, 18, L, sg * (x0 + 18.4), 8, 0); box(metal, _m, 19, 0.7, L, sg * (x0 + 9), -0.7, 0);
-+      box(metal, _m, 17, 0.45, L + 1, sg * (x0 + 11.5), 20.5, 0); box(glow, _m, 0.25, 0.3, L + 1, sg * (x0 + 3), 20.4, 0, HOT);
-+      for (const z of [-L / 2 + 1, L / 2 - 1]) box(metal, _m, 0.5, 21, 0.5, sg * (x0 + 17.5), 10, z);
-+    }
-+    if (seats.length) add(mergeGeometries(seats), new THREE.MeshLambertMaterial({ map: crowdTex, emissive: 0xffffff, emissiveMap: crowdTex, emissiveIntensity: 0.32, side: THREE.DoubleSide }));
-+    if (pits.length) add(mergeGeometries(pits), new THREE.MeshLambertMaterial({ map: pitTex, emissive: 0xffffff, emissiveMap: pitTex, emissiveIntensity: 0.4, side: THREE.DoubleSide }));
-+    // Boards along the barriers, with made-up space brands.
-+    const ads = ['ORBIT FUEL', 'NOVA TYRES', 'COMET ENERGY', 'ZERO G RACING', 'STARLANE', 'PULSAR AUDIO'], adCol = ['#0d1b3e', '#b3121f', '#0a5a3c', '#11131a', '#5a1a8a', '#b85a08'];
-+    const adTex = canvasTex(1024, 768, (g, w, h) => {
-+      g.font = '800 92px Oxanium, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-+      ads.forEach((t, k) => { const y = k * 128; g.fillStyle = adCol[k]; g.fillRect(0, y, w, 128); g.fillStyle = '#fff'; g.fillRect(0, y + 6, w, 5); g.fillRect(0, y + 117, w, 5); g.fillText(t, w / 2, y + 68, w - 60); });
-+    });
-+    adTex.anisotropy = aniso;
-+    const boards = [];
-+    for (let i = 20, k = 0; i < n - 6; i += 27, k++) {
-+      if (nearGap(i, 16, 4)) continue;
-+      const sg = k % 2 ? 1 : -1, row = k % 6;
-+      frameM(td, i, _m);
-+      const g = new THREE.PlaneGeometry(15, 1.9), uv = g.attributes.uv;
-+      for (let q = 0; q < uv.count; q++) uv.setY(q, 1 - (row + 1 - uv.getY(q)) / 6);
-+      g.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); g.translate(sg * (hw[i] + 2.5), 2.5, 0); g.applyMatrix4(_m); boards.push(g);
-+    }
-+    add(mergeGeometries(boards), new THREE.MeshLambertMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: 0.3, side: THREE.DoubleSide }));
-+  }
-+  // lit = how many red lights are on (0 to 5); go = all green.
-+  function lights(lit, go) { lamps.forEach((m, k) => { if (go) m.color.setRGB(0.2, 3.2, 0.7); else if (k < lit) m.color.setRGB(4.2, 0.12, 0.1); else m.color.setRGB(0.1, 0.015, 0.02); }); }
++  for (const d of td.feat.drops) signPanel(idxOf(d.s0) - (td.def.level ? 6 : 40), 'HOLD ON');
 +
    // Checkpoint gates with a see-through light curtain.
    const scanTex = canvasTex(8, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#777' : '#fff'; g.fillRect(0, y, w, 3); } });
    scanTex.repeat.set(1, 3);
-@@ -247,6 +477,7 @@ export function buildTrackMesh(td, opts) {
+@@ -247,6 +389,7 @@ export function buildTrackMesh(td, opts) {
    const holo = [];
    for (const s of td.feat.checkpoints) {
      const i = idxOf(s);
@@ -2823,7 +2708,7 @@ index 60f25c4..cb24599 100644
      arch(i, 10.5, false);
      frameM(td, i, _m);
      const g = new THREE.PlaneGeometry(hw[i] * 2, 9.4); g.translate(0, 5, 0); g.applyMatrix4(_m); holo.push(g);
-@@ -269,8 +500,8 @@ export function buildTrackMesh(td, opts) {
+@@ -269,8 +412,8 @@ export function buildTrackMesh(td, opts) {
          frameM(td, j, _m);
          const g = new THREE.PlaneGeometry(5.6, 2.8);
          if (!right) g.scale(-1, 1, 1);
@@ -2834,7 +2719,7 @@ index 60f25c4..cb24599 100644
        }
      }
      sharp = now;
-@@ -303,13 +534,17 @@ export function buildTrackMesh(td, opts) {
+@@ -303,13 +446,17 @@ export function buildTrackMesh(td, opts) {
    }
  
    // ---------- boost pads and recharge strips ----------
@@ -2857,7 +2742,7 @@ index 60f25c4..cb24599 100644
    add(mergeGeometries(pads), padMat, 2);
    const rechTex = canvasTex(64, 64, (g, w, h) => {
      g.fillStyle = '#060606'; g.fillRect(0, 0, w, h);
-@@ -318,7 +553,7 @@ export function buildTrackMesh(td, opts) {
+@@ -318,7 +465,7 @@ export function buildTrackMesh(td, opts) {
      g.fillStyle = '#000'; g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h);
    });
    rechTex.repeat.set(2, 1);
@@ -2866,7 +2751,7 @@ index 60f25c4..cb24599 100644
    const rech = td.feat.recharge.map((z) => strip(td, Math.floor(z.s0 / td.ds), Math.ceil(z.s1 / td.ds), (i, o) => { o[0] = z.d0; o[1] = 0.05; o[2] = z.d1; o[3] = 0.05; }, 0, Math.round((z.s1 - z.s0) / 4.5)));
    add(mergeGeometries(rech), rechMat, 2);
  
-@@ -380,8 +615,11 @@ export function buildTrackMesh(td, opts) {
+@@ -380,8 +527,10 @@ export function buildTrackMesh(td, opts) {
    add(mergeGeometries(rails), glowMat);
  
    // ---------- per-frame animation ----------
@@ -2875,29 +2760,15 @@ index 60f25c4..cb24599 100644
 +  function tick(time, simTime, sf = 0) {
 +    speed.value = Math.max(0, Math.min(0.88, (sf - 0.15) * 1.25)); deckMat.bumpScale = 1.2 - speed.value;
 +    chevTex.offset.y = -((time * 1.4) % 1);
-+    if (crowdTex) crowdTex.offset.y = 0.006 * Math.abs(Math.sin(time * 5.2));
 +    rampTex.offset.y = -((time * 1.6) % 1);
      barTex.offset.y = (time * 0.7) % 1;
      const pulse = 0.75 + 0.25 * Math.sin(time * 5);
      rechMat.opacity = 0.5 + 0.25 * pulse;
-@@ -396,5 +634,5 @@ export function buildTrackMesh(td, opts) {
-     }
-   }
-   tick(0, 0);
--  return { group, tick };
-+  return { group, tick, lights };
- }
 diff --git a/zero-gravity-racing/www/src/track/tracks.js b/zero-gravity-racing/www/src/track/tracks.js
-index 478bf15..c72520c 100644
+index 478bf15..b38d4d4 100644
 --- a/zero-gravity-racing/www/src/track/tracks.js
 +++ b/zero-gravity-racing/www/src/track/tracks.js
-@@ -3,46 +3,56 @@
- // Positions on the track are fractions of a lap (0..1). Tracks with `auto: true` get their pads,
- // recharge strips, rocks, debris and energy curtains placed by autoFeatures() in data.js.
- 
-+import { circuit, SHAPES } from './circuit.js';
-+
- const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / count) * Math.PI * 2, i));
+@@ -7,42 +7,50 @@ const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / coun
  
  export const TRACKS = [
    {
@@ -2970,7 +2841,7 @@ index 478bf15..c72520c 100644
        planets: [
          { r: 4600, at: [15500, 2600, -7200], kind: 'gas', seed: 3, tw: 1024, atmo: [0.25, 0.6, 1.5], ring: true, tilt: 0.3 },
          { r: 950, at: [-3900, 1300, 3300], kind: 'rust', seed: 8, atmo: [0.9, 0.35, 0.15], tilt: 0.1 },
-@@ -66,6 +76,7 @@ export const TRACKS = [
+@@ -66,6 +74,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.012, 0.003, 0.03], base1: [0.06, 0.015, 0.11], nebA: [0.5, 0.06, 0.4], nebB: [0.3, 0.12, 0.75],
          fil: [1.0, 0.45, 0.85], vio: [0.1, 0.35, 0.7], band: [0.3, 0.12, 0.35], sunCol: [1.0, 0.7, 0.9], seed: 37 },
@@ -2978,7 +2849,7 @@ index 478bf15..c72520c 100644
        fog: 0x2a0d3d, fogDensity: 0.00016, sun: [0.6, 0.35, -0.72], sunColor: 0xffd6f2, hemi: [0xc070ff, 0x140818],
        rockTint: 0xd8c4e8, stars: 0.9,
        planets: [
-@@ -91,6 +102,7 @@ export const TRACKS = [
+@@ -91,6 +100,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.004, 0.002, 0.006], base1: [0.02, 0.008, 0.03], nebA: [0.22, 0.05, 0.25], nebB: [0.45, 0.16, 0.05],
          fil: [1.0, 0.5, 0.2], vio: [0.35, 0.08, 0.45], band: [0.12, 0.06, 0.1], sunCol: [1.0, 0.6, 0.35], seed: 71 },
@@ -2986,7 +2857,7 @@ index 478bf15..c72520c 100644
        fog: 0x120608, fogDensity: 0.00019, sun: [0.3, 0.5, 0.8], sunColor: 0xffb070, hemi: [0x9a5cff, 0x1a0804],
        rockTint: 0xb8a8a0, stars: 0.7,
        blackHole: { at: [-5200, 1900, -7200], r: 1300 },
-@@ -112,6 +124,7 @@ export const TRACKS = [
+@@ -112,6 +122,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.003, 0.012, 0.025], base1: [0.01, 0.06, 0.1], nebA: [0.02, 0.22, 0.32], nebB: [0.1, 0.45, 0.55],
          fil: [0.5, 0.9, 1.0], vio: [0.15, 0.25, 0.55], band: [0.12, 0.2, 0.28], sunCol: [1.0, 0.92, 0.75], seed: 113 },
@@ -2994,7 +2865,7 @@ index 478bf15..c72520c 100644
        fog: 0x0b2630, fogDensity: 0.00012, sun: [-0.6, 0.5, 0.6], sunColor: 0xfff2d8, hemi: [0x7fd0ff, 0x0b1216],
        rockTint: 0xe8dcc8, stars: 1,
        planets: [
-@@ -131,6 +144,7 @@ export const TRACKS = [
+@@ -131,6 +142,7 @@ export const TRACKS = [
      theme: {
        sky: { base0: [0.006, 0.006, 0.02], base1: [0.03, 0.03, 0.09], nebA: [0.05, 0.25, 0.5], nebB: [0.45, 0.15, 0.55],
          fil: [0.4, 0.8, 1.0], vio: [0.6, 0.2, 0.7], band: [0.55, 0.45, 0.75], bandK: 2.2, sunCol: [0.85, 0.9, 1.0], seed: 151 },
@@ -3002,29 +2873,9 @@ index 478bf15..c72520c 100644
        fog: 0x101436, fogDensity: 0.00014, sun: [0.2, 0.7, -0.68], sunColor: 0xdfe8ff, hemi: [0x8aa0ff, 0x0c0c1e],
        rockTint: 0xc8d0e8, stars: 1.6, storm: true,
        planets: [
-@@ -139,4 +153,31 @@ export const TRACKS = [
-       ],
+@@ -140,3 +152,11 @@ export const TRACKS = [
      },
    },
-+  (() => {
-+    // A Formula 1 style circuit: long straights, hairpins, esses, a jump, and a drop into a giant corner. No rocks.
-+    const c = circuit({ poly: SHAPES[1], seed: 5, scale: 1.0, tight: 1.05, hills: 16, drops: 1, drop: 330, jumps: 1, gap: 95, twists: 0 });
-+    return {
-+      id: 'grandprix', name: 'Grand Prix', blurb: 'Lights out! Grandstands, long straights, hairpins and one huge drop.', auto: true, gp: true, seed: 5, rocks: 0, movers: 0, barriers: 0,
-+      ctrl: c.ctrl, feat: { ...c.feat, hw: 16 },
-+      theme: {
-+        // Sunset: warm light low over the track, deep violet above.
-+        sky: { base0: [0.03, 0.03, 0.13], base1: [0.2, 0.08, 0.24], nebA: [0.42, 0.13, 0.2], nebB: [0.75, 0.33, 0.14],
-+          fil: [1.0, 0.6, 0.35], vio: [0.1, 0.12, 0.42], band: [0.5, 0.22, 0.14], bandK: 1.3, sunCol: [1.0, 0.72, 0.4], seed: 203, mist: 0.35 },
-+        edge: [1, 0.03, 0.03], fog: 0x5a3350, fogDensity: 0.0004, sun: [0.55, 0.52, 0.5], sunColor: 0xffd9ac, sunPower: 3.8, hemi: [0xa88cff, 0x24121c],
-+        rockTint: 0xf2dccf, stars: 0.6,
-+        planets: [
-+          { r: 3200, at: [13000, 1800, 5000], kind: 'gas', seed: 61, tw: 1024, atmo: [1.5, 0.7, 0.35], ring: true, tilt: 0.25, pal: 'gold' },
-+          { r: 900, at: [-7000, 2600, -5000], kind: 'ice', seed: 67, atmo: [0.6, 0.9, 1.5], tilt: 0.1 },
-+        ],
-+      },
-+    };
-+  })(),
  ];
 +
 +// Tracks players made in the builder (see builder.js). They are added here while the game runs,
@@ -3514,7 +3365,7 @@ index 69dc943..c1e6faa 100644
 +  return m;
  }
 diff --git a/zero-gravity-racing/www/src/world/space.js b/zero-gravity-racing/www/src/world/space.js
-index 2886311..81cac25 100644
+index 2886311..f8e2f81 100644
 --- a/zero-gravity-racing/www/src/world/space.js
 +++ b/zero-gravity-racing/www/src/world/space.js
 @@ -9,7 +9,7 @@ export const SUN_DIR = new THREE.Vector3(-0.5, 0.42, -0.76).normalize();
@@ -3549,7 +3400,7 @@ index 2886311..81cac25 100644
        ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
          ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
      },
-@@ -236,19 +243,20 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -236,14 +243,15 @@ export function buildSpace(renderer, td, q, theme) {
  
    // ----- asteroids -----
    const rnd = rng(4242);
@@ -3567,12 +3418,6 @@ index 2886311..81cac25 100644
    const giants = [], tmpV = new THREE.Vector3();
    const c = new THREE.Vector3();
    const place = (i, lat, vert, r) => {
-     c.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
--    if (near(c, 0) < r * 1.3 + 20) return false;
-+    if (near(c, 0) < r * 1.3 + (td.stands.length ? 52 : 20)) return false;
-     for (const p of theme.planets) if (p.near && c.distanceTo(tmpV.set(...p.at)) < p.r * 1.25 + r) return false;
-     for (const g of giants) if (g.position.distanceTo(c) < (g.userData.r + r) * 0.95) return false;
-     const mesh = new THREE.Mesh(giantGeos[giants.length % 3], mat);
 @@ -256,13 +264,13 @@ export function buildSpace(renderer, td, q, theme) {
      mesh.scale.set(r, r * (0.72 + rnd() * 0.28), r * (0.78 + rnd() * 0.22));
      mesh.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
@@ -3606,25 +3451,15 @@ index 2886311..81cac25 100644
        }
        im.count = k; im.instanceMatrix.needsUpdate = true;
        im.computeBoundingSphere();
-@@ -293,14 +301,16 @@ export function buildSpace(renderer, td, q, theme) {
-   scatter(q.medium, q.mediumDetail, 200, (out) => {
-     const i = Math.floor(rnd() * td.n), r = 6 + Math.pow(rnd(), 2) * 34;
-     out.copy(td.pos[i]).add(new THREE.Vector3(rnd() * 2 - 1, (rnd() * 2 - 1) * 0.55, rnd() * 2 - 1).multiplyScalar(90 + rnd() * 620));
--    return near(out, 0) < r * 1.3 + 28 ? 0 : r;
-+    return near(out, 0) < r * 1.3 + (td.stands.length ? 50 : 28) ? 0 : r;
-   });
-   // Small debris right beside and above the road, for a strong sense of speed.
+@@ -299,6 +307,7 @@ export function buildSpace(renderer, td, q, theme) {
    scatter(q.small, 2, 300, (out) => {
      const i = Math.floor(rnd() * td.n), r = 0.5 + Math.pow(rnd(), 2) * 3.4, hw = td.hw[i];
      const above = rnd() < 0.3;
 +    if (above && td.feat.jumps.some((j) => i > j.i0 - 15 && i < j.i1 + 110)) return 0; // keep the flight path clear
      const lat = above ? (rnd() * 2 - 1) * hw : (rnd() < 0.5 ? -1 : 1) * (hw + 7 + rnd() * 85);
      const vert = above ? 13 + rnd() * 50 : -12 + rnd() * 48;
-+    if (td.stands.some((q) => Math.abs(q.i - i) < 14)) return 0;
      out.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
-     return near(out, 0) < (above ? 11 : hw + 5) ? 0 : r;
-   });
-@@ -324,5 +334,5 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -324,5 +333,5 @@ export function buildSpace(renderer, td, q, theme) {
      }
    }
    let flash = 0;

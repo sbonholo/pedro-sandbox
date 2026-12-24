@@ -3,8 +3,6 @@
 // Positions on the track are fractions of a lap (0..1). Tracks with `auto: true` get their pads,
 // recharge strips, rocks, debris and energy curtains placed by autoFeatures() in data.js.
 
-import { circuit, SHAPES } from './circuit.js';
-
 const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / count) * Math.PI * 2, i));
 
 export const TRACKS = [
@@ -153,25 +151,6 @@ export const TRACKS = [
       ],
     },
   },
-  (() => {
-    // A Formula 1 style circuit: long straights, hairpins, esses, a jump, and a drop into a giant corner. No rocks.
-    const c = circuit({ poly: SHAPES[1], seed: 5, scale: 1.0, tight: 1.05, hills: 16, drops: 1, drop: 330, jumps: 1, gap: 95, twists: 0 });
-    return {
-      id: 'grandprix', name: 'Grand Prix', blurb: 'Lights out! Grandstands, long straights, hairpins and one huge drop.', auto: true, gp: true, seed: 5, rocks: 0, movers: 0, barriers: 0,
-      ctrl: c.ctrl, feat: { ...c.feat, hw: 16 },
-      theme: {
-        // Sunset: warm light low over the track, deep violet above.
-        sky: { base0: [0.03, 0.03, 0.13], base1: [0.2, 0.08, 0.24], nebA: [0.42, 0.13, 0.2], nebB: [0.75, 0.33, 0.14],
-          fil: [1.0, 0.6, 0.35], vio: [0.1, 0.12, 0.42], band: [0.5, 0.22, 0.14], bandK: 1.3, sunCol: [1.0, 0.72, 0.4], seed: 203, mist: 0.35 },
-        edge: [1, 0.03, 0.03], fog: 0x5a3350, fogDensity: 0.0004, sun: [0.55, 0.52, 0.5], sunColor: 0xffd9ac, sunPower: 3.8, hemi: [0xa88cff, 0x24121c],
-        rockTint: 0xf2dccf, stars: 0.6,
-        planets: [
-          { r: 3200, at: [13000, 1800, 5000], kind: 'gas', seed: 61, tw: 1024, atmo: [1.5, 0.7, 0.35], ring: true, tilt: 0.25, pal: 'gold' },
-          { r: 900, at: [-7000, 2600, -5000], kind: 'ice', seed: 67, atmo: [0.6, 0.9, 1.5], tilt: 0.1 },
-        ],
-      },
-    };
-  })(),
 ];
 
 // Tracks players made in the builder (see builder.js). They are added here while the game runs,

@@ -107,23 +107,6 @@ export function buildTrackData(id) {
   for (let i = 0; i < n; i++) line[i] = clamp(k0[(i + 14) % n] * 2600, -1, 1) * (hw[i] - 5);
   line = blur(line, 24, 2);
 
-  // Race circuits get grandstands: along the start straight (pit garages on the other side), at the sharpest
-  // corners, and where ships land after a jump. i = middle of a 45 metre block, side = -1 left, 1 right.
-  const stands = [];
-  if (def.gp) {
-    for (const m0 of [-130, -82, -34, 14, 62, 110]) stands.push({ i: (Math.round(m0 / ds) + n) % n, side: -1 }, { i: (Math.round(m0 / ds) + n) % n, side: 1, pit: true });
-    const block = Math.round(48 / ds), clear = (i) => stands.every((q) => { const g = Math.abs(q.i - i); return Math.min(g, n - g) > block * 2.5; });
-    for (const j of jumps) { const i = (j.i1 + Math.round(120 / ds)) % n; if (clear(i)) stands.push({ i, side: 1 }, { i: (i + block) % n, side: 1 }); }
-    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.abs(k0[b]) - Math.abs(k0[a]));
-    let corners = 0;
-    for (const i of order) {
-      if (corners >= 4 || Math.abs(k0[i]) < 1 / 300) break;
-      if (Math.abs(slope[i]) > 0.2 || !clear(i)) continue;
-      const side = k0[i] > 0 ? -1 : 1; // the outside of the corner
-      stands.push({ i, side }, { i: (i + block) % n, side }); corners++;
-    }
-  }
-
   const wrap = (s) => ((s % L) + L) % L;
   const delta = (a, b) => { let x = (a - b) % L; if (x > L / 2) x -= L; else if (x < -L / 2) x += L; return x; };
   const at = (arr, s) => {
@@ -166,7 +149,7 @@ export function buildTrackData(id) {
 
   return {
     id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
-    wrap, delta, at, frame, lift, gap, stands,
+    wrap, delta, at, frame, lift, gap,
     // The gap at s (or null), and the ramp height at s.
     gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
     liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
@@ -203,7 +186,7 @@ function autoFeatures(def, L, n, ds, k0, hw) {
   // On a twisty track there are few gentle stretches, so each round of tries accepts a little more curve.
   const pick = (count, gap, kmax, span) => {
     const out = [];
-    for (const relax of def.gp ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
+    for (const relax of def.level ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
       for (let i = 0; i < 300 && out.length < count; i++) {
         const f = 0.05 + rnd() * 0.88;
         if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
