@@ -27,6 +27,7 @@ export class Builder {
       this.design.loop = presetLoop(b.dataset.s, b.dataset.s === 'random' ? (this.seed = (this.seed * 7 + 3) % 997) : 1);
       this.rebuild();
     });
+    for (const t of $('bTabs').children) t.addEventListener('click', () => { h.click(); this.tab(t.dataset.t); });
     $('bName').addEventListener('input', () => { this.design.name = $('bName').value; });
     $('bName').addEventListener('change', () => { this.design.name = cleanName($('bName').value); $('bName').value = this.design.name; });
     // Option pickers
@@ -44,7 +45,7 @@ export class Builder {
     act('bSave', () => { if (!this.ok()) return; this.editing = h.save(this.current(), this.editing); this.say('Saved. Pick it on the menu any time.'); this.drawButtons(); });
     act('bDelete', () => {
       if (!this.editing) return;
-      if (!this.confirmDel) { this.confirmDel = true; $('bDelete').textContent = 'Tap again to delete'; return; }
+      if (!this.confirmDel) { this.confirmDel = true; $('bDelete').textContent = 'Tap again'; return; }
       h.remove(this.editing); this.editing = null; this.confirmDel = false; this.say('Deleted.'); this.drawButtons();
     });
     addEventListener('resize', () => { if (!$('pBuild').hidden) this.draw(); });
@@ -61,7 +62,15 @@ export class Builder {
     if (saved) { this.design = JSON.parse(JSON.stringify(saved)); this.editing = saved; }
     else if (this.editing) this.editing = null;
     $('bName').value = this.design.name;
+    this.tab('draw');
     this.rebuild();
+  }
+
+  // Drawing and options are two pages, so both fit a phone without scrolling.
+  tab(t) {
+    $('pBuild').dataset.tab = t;
+    for (const b of $('bTabs').children) b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false');
+    this.h.refit(); this.draw();
   }
 
   rebuild() {
@@ -78,10 +87,11 @@ export class Builder {
     this.confirmDel = false;
     this.drawButtons();
     this.draw();
+    this.h.refit();
   }
   drawButtons() {
     $('bDelete').hidden = !this.editing;
-    $('bDelete').textContent = 'Delete track';
+    $('bDelete').textContent = 'Delete';
   }
   say(text, bad) { const el = $('bInfo'); el.textContent = text; el.classList.toggle('bad', !!bad); }
 

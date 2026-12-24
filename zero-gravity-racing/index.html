@@ -76,17 +76,13 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .track-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
 .track-row .btn { padding: 0 16px; }
 .card.build { width: min(100%, 900px); }
-.build-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 720px) { .build-grid { grid-template-columns: minmax(0, 1fr); } }
-.pad-wrap { position: relative; width: 100%; max-width: min(100%, 62vh); aspect-ratio: 1; justify-self: center; }
+.b-pad { grid-area: pad; container-type: size; display: grid; place-items: center; min-height: 0; }
+.pad-wrap { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
 #bPad { width: 100%; height: 100%; display: block; touch-action: none; border: 1px solid var(--line); cursor: crosshair; }
 .pad-hint { position: absolute; inset: auto 0 12px; text-align: center; font: 600 13px var(--body); color: var(--amber); pointer-events: none; margin: 0; }
-.build-side { display: grid; gap: 10px; min-width: 0; }
 .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.opt-grid .stepper .sv b { font-size: 12.5px; letter-spacing: .06em; }
 .name-in { width: 100%; min-height: 46px; min-width: 0; padding: 0 12px; font: 700 16px var(--display); letter-spacing: .08em; color: var(--text); background: rgba(4, 8, 18, .9); border: 1px solid var(--line); border-radius: 0; }
 .name-in:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
-#bShapes { grid-auto-columns: 1fr; }
 #bInfo.bad { color: var(--red); }
 .race-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; }
 .btn.friends { min-height: 58px; color: #fff; }
@@ -97,20 +93,22 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .code-in:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .code-in::placeholder { color: rgba(147, 168, 198, .45); }
 .code-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--amber); background: rgba(255, 182, 39, .08); }
-.code-box small { display: block; font-size: 10px; letter-spacing: .28em; color: var(--amber); }
+.code-box small { display: block; font-size: 11px; letter-spacing: .16em; color: var(--amber); }
 .code-box b { font-size: 34px; letter-spacing: .32em; line-height: 1.1; user-select: text; -webkit-user-select: text; }
-.players .tr span:last-child { font-size: 12px; letter-spacing: .08em; }
+.players .tr span:last-child { font-size: 12px; letter-spacing: .02em; }
 .players .tr.host span:nth-child(2)::after { content: " (host)"; color: var(--amber); font-size: 11px; }
 .or { text-align: center; font-size: 11px; letter-spacing: .3em; color: var(--muted); }
 .btn.go::before { background: rgba(20, 74, 130, .85); border-color: var(--blue); }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
 .row3 .btn { padding: 0 8px; letter-spacing: .1em; }
-.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: stretch; min-height: 48px; background: var(--panel); border: 1px solid var(--line); }
-.stepper .sb { font-size: 22px; color: var(--blue); min-height: 44px; }
+/* The arrows are 44px wide to tap, but the words may use the empty part of them. */
+.stepper { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; align-items: stretch; min-height: 48px; background: var(--panel); border: 1px solid var(--line); }
+.stepper .sb { position: absolute; top: 0; bottom: 0; left: 0; width: 44px; padding-right: 22px; font-size: 22px; color: var(--blue); min-height: 44px; }
+.stepper .sb:last-child { left: auto; right: 0; padding: 0 0 0 22px; }
 .stepper .sb:hover { background: rgba(62, 195, 255, .15); }
-.stepper .sv { display: grid; align-content: center; justify-items: center; text-align: center; min-width: 0; padding: 2px 0; }
-.stepper .sv small { font-size: 9.5px; letter-spacing: .26em; color: var(--muted); }
-.stepper .sv b { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.stepper .sv { grid-column: 2; display: grid; align-content: center; justify-items: center; text-align: center; min-width: 0; padding: 2px 0; }
+.stepper .sv small { font-size: 11px; line-height: 1.15; letter-spacing: .12em; color: var(--muted); }
+.stepper .sv b { font-size: 14px; letter-spacing: .1em; line-height: 1.15; text-transform: uppercase; white-space: nowrap; }
 .stepper .sv b.hot { color: var(--red); }
 .stepper .sv b.warm { color: var(--amber); }
 .card .stepper { min-height: 44px; }
@@ -141,11 +139,11 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 #posN { font-size: clamp(34px, 6vw, 56px); text-shadow: 0 0 18px rgba(62, 195, 255, .6); }
 #posSuf { font-size: 16px; color: var(--blue); margin-left: 1px; }
 #posOf { font-size: 14px; color: var(--muted); margin-left: 6px; }
-.lbl { font-size: 10px; letter-spacing: .28em; color: var(--muted); }
+.lbl { font-size: 11px; letter-spacing: .2em; color: var(--muted); }
 .hud-tc { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); text-align: center; padding: 6px 22px 7px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
 #lapTxt { font-size: 12px; letter-spacing: .26em; color: var(--blue); }
 #timeTxt { font-size: clamp(20px, 3.4vw, 30px); font-weight: 700; line-height: 1.05; }
-#bestTxt { font-size: 10.5px; letter-spacing: .14em; color: var(--muted); }
+#bestTxt { font-size: 11px; letter-spacing: .1em; color: var(--muted); }
 .hud-tr { position: absolute; right: var(--gr); top: 10px; display: flex; gap: 8px; align-items: flex-start; }
 #map { width: 104px; height: 104px; display: block; }
 #btnPause { width: 46px; height: 46px; display: grid; place-items: center; }
@@ -153,7 +151,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .hud-bc { position: absolute; right: var(--gr); bottom: 16px; display: grid; justify-items: end; gap: 4px; width: min(40vw, 260px); padding-right: 4px; }
 /* Touch screens have buttons in both lower corners, so the speed sits under the place number. */
 #hud.touch .hud-bc { background: var(--panel); border-left: 3px solid var(--blue); right: auto; left: var(--gl); bottom: auto; top: 92px; width: 136px; justify-items: start; gap: 3px; padding: 3px 12px 5px 10px; }
-#hud.touch #spdN { font-size: 30px; } #hud.touch .unit { font-size: 10px; } #hud.touch .boost { height: 12px; } #hud.touch .boost-lbl { font-size: 9px; letter-spacing: .2em; }
+#hud.touch #spdN { font-size: 30px; } #hud.touch .unit { font-size: 11px; } #hud.touch .boost { height: 12px; } #hud.touch .boost-lbl { font-size: 11px; line-height: 1.1; letter-spacing: .1em; }
 .spd { line-height: 1; white-space: nowrap; }
 #spdN { font-size: clamp(34px, 6.4vw, 58px); font-weight: 800; text-shadow: 0 0 20px rgba(62, 195, 255, .65); }
 .unit { font-size: 12px; letter-spacing: .2em; color: var(--muted); margin-left: 6px; }
@@ -161,12 +159,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 #boostFill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(.5); background: linear-gradient(90deg, var(--blue-deep), var(--blue) 70%, #d6f6ff); transition: filter .2s; }
 .boost.on #boostFill { filter: brightness(1.5) saturate(1.3); }
 .boost.charge { border-color: var(--good); box-shadow: 0 0 14px rgba(88, 230, 160, .7); }
-.boost-lbl { font-size: 10px; letter-spacing: .3em; color: #dbe9fb; text-shadow: 0 1px 4px #001, 0 0 8px #001; }
+.boost-lbl { font-size: 11px; letter-spacing: .2em; color: #dbe9fb; text-shadow: 0 1px 4px #001, 0 0 8px #001; }
 .spd .unit { color: #dbe9fb; } .spd { text-shadow: 0 1px 5px rgba(0, 6, 20, .9), 0 0 14px rgba(0, 10, 30, .7); } #spdN { text-shadow: inherit; }
-#msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .14em; white-space: nowrap; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
+#msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .1em; width: max-content; max-width: 94vw; text-wrap: balance; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
 #msg.show { opacity: 1; }
 .tut #msg { top: 44%; } /* first race: the tutorial bubble is above */
-#msg small { display: block; font-size: .5em; letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; white-space: normal; width: max-content; max-width: 90vw; margin-inline: auto; }
+#msg small { display: block; font-size: max(12px, .5em); letter-spacing: .2em; color: var(--blue); font-weight: 700; margin-top: 4px; white-space: normal; width: max-content; max-width: 90vw; margin-inline: auto; }
 #msg.warn { color: var(--amber); text-shadow: 0 0 22px rgba(255, 182, 39, .7), 0 2px 8px #000; }
 #msg.bad { color: var(--red); text-shadow: 0 0 22px rgba(255, 66, 87, .7), 0 2px 8px #000; }
 #count { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: clamp(72px, 22vh, 200px); font-weight: 800; line-height: 1; text-shadow: 0 0 60px rgba(62, 195, 255, .9); }
@@ -187,9 +185,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .tb.on { background: rgba(62, 195, 255, .5); border-color: #fff; }
 .tb.big { width: 92px; height: 92px; border-color: var(--blue); color: var(--blue); font-size: 13px; }
 .tb.big.on { color: #fff; }
-.tb.sm { width: 64px; height: 64px; font-size: 10.5px; }
+.tb.sm { width: 64px; height: 64px; font-size: 11.5px; letter-spacing: .04em; }
 .tb svg { width: 34px; height: 34px; fill: currentColor; }
-@media (max-height: 460px) { .card { padding: 12px 16px; gap: 10px; } .card h2 { font-size: 17px; } }
 @media (max-height: 420px) { .tb { width: 66px; height: 66px; } .tb.big { width: 80px; height: 80px; } .tb.sm { width: 56px; height: 56px; } #map { width: 84px; height: 84px; } }
 @media (max-width: 520px) { .hud-tr { flex-direction: column-reverse; align-items: flex-end; } #bestTxt { display: none; } .hud-tc { padding: 5px 14px 6px; } #map { width: 80px; height: 80px; } .tb { width: 68px; height: 68px; } .tb.big { width: 82px; height: 82px; } .tb.sm { width: 58px; height: 58px; } }
 
@@ -218,21 +215,22 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .card h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .28em; color: var(--blue); font-weight: 700; }
 .card p, .card li { font: 500 14px/1.5 var(--body); color: #cfdcf0; margin: 0; }
 .card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 14px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.actions .btn { flex: 1 1 140px; }
+.actions .btn { flex: 1 1 90px; padding: 0 12px; }
+.actions .btn.primary { flex-basis: 100%; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .swatch { width: 46px; height: 46px; border: 2px solid rgba(255, 255, 255, .25); position: relative; }
 .swatch[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--blue); }
-.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; font: 500 14px var(--body); color: #cfdcf0; }
+.keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; font: 500 15px/1.3 var(--body); color: #cfdcf0; }
 .keys kbd { font: 700 12px var(--display); letter-spacing: .08em; border: 1px solid var(--line); padding: 3px 8px; background: rgba(20, 36, 66, .7); white-space: nowrap; }
 .big-place { font-size: clamp(40px, 9vw, 64px); font-weight: 800; line-height: 1; text-shadow: 0 0 30px rgba(62, 195, 255, .55); }
 .big-place small { font-size: .32em; letter-spacing: .24em; color: var(--muted); display: block; margin-top: 6px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.stat { border: 1px solid var(--line); padding: 8px 10px; }
-.stat b { display: block; font-size: 20px; }
-.stat span { font-size: 10px; letter-spacing: .22em; color: var(--muted); }
-.stat em { font-style: normal; color: var(--good); font-size: 10px; letter-spacing: .18em; margin-left: 6px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.stat { border: 1px solid var(--line); padding: 6px 8px; min-width: 0; }
+.stat b { display: block; font-size: 18px; white-space: nowrap; }
+.stat span { display: block; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.stat em { font-style: normal; display: block; color: var(--good); font-size: 11px; letter-spacing: .04em; }
 .table { display: grid; gap: 2px; font-size: 13.5px; }
 .table .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 5px 8px; background: rgba(20, 36, 66, .45); }
 .table .tr span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -241,8 +239,79 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .table .tr span:last-child { color: var(--muted); }
 .table .tr.you span:last-child { color: var(--text); }
 
+/* ---------- every panel fits the screen: nothing to scroll, nothing cut off ----------
+   Upright: one column. Sideways: two columns (.split), choices on the left and the list on the right.
+   tools/screens-test.cjs opens them all at many phone sizes and checks. */
+.card.split, #fLobby, #fStart { display: grid; gap: 10px; }
+#fStart { gap: 12px; }
+.note:empty { display: none; }
+.sp-l { display: contents; }
+.sp-r { order: 1; align-content: start; } .sp-l .end { order: 2; }
+.table.many { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 3px 6px; }
+.table.many .tr { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px; padding-inline: 6px; }
+body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
+#pHelp .keys { min-height: 210px; align-content: start; }
+.b-foot { grid-area: foot; display: flex; flex-wrap: wrap; gap: 8px; }
+.b-foot .btn { flex: 1 1 26%; padding: 0 8px; letter-spacing: .08em; } .b-foot #bRace, .b-foot #bTest { flex-basis: 45%; min-height: 48px; font-size: 16px; }
+.card.build { width: min(100%, 560px); height: min(100%, 780px); align-content: stretch; grid-template: "h" auto "tabs" auto "pad" minmax(0, 1fr) "shp" auto "info" auto "foot" auto / minmax(0, 1fr); }
+.card.build h2 { grid-area: h; } #bTabs { grid-area: tabs; } #bShapes { grid-area: shp; } #bInfo { grid-area: info; } #bOpts { grid-area: pad; align-content: start; }
+#bOpts .name-in, #b_sky { grid-column: 1 / -1; }
+#pBuild[data-tab="draw"] #bOpts, #pBuild[data-tab="opts"] .b-pad, #pBuild[data-tab="opts"] #bShapes { display: none; }
+@media (orientation: landscape) {
+  .card.split { width: min(100%, 880px); } #pFriends.in { width: min(100%, 880px); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .sp-l { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; } .sp-l .end { order: 0; }
+  .card.build { width: min(100%, 880px); height: min(100%, 620px); grid-template: "pad tabs" auto "pad shp" auto "pad info" minmax(0, 1fr) "foot foot" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .card.build h2 { display: none; }
+  .card.build[data-tab="opts"] { grid-template: "tabs" auto "pad" auto "info" minmax(0, 1fr) "foot" auto / minmax(0, 1fr); }
+  #bShapes { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  #bOpts { grid-template-columns: 1fr 1fr 1fr; } #bOpts .name-in, #b_sky { grid-column: auto; }
+  .b-foot { flex-wrap: nowrap; } .b-foot .btn, .b-foot #bRace, .b-foot #bTest { flex: 1 1 auto; }
+  #pFriends .actions, #pHelp .actions { flex-wrap: nowrap; } #pFriends .actions .btn, #pHelp .actions .btn { flex-basis: 90px; }
+}
+@media (max-width: 480px), (max-height: 480px) {
+  #sheet { padding-block: 8px; }
+  .card { padding: 10px 14px; gap: 9px; } .card h2 { font-size: 17px; line-height: 1.2; letter-spacing: .12em; } .card.ship { padding: 0; }
+  .card .btn { min-height: 44px; } .card .btn.primary { min-height: 48px; font-size: 17px; letter-spacing: .14em; }
+  .table { font-size: 13px; line-height: 1.25; } .table .tr { padding-block: 3px; }
+  .big-place { font-size: 40px; } .big-place small { font-size: 13px; letter-spacing: .1em; margin-top: 3px; }
+  .code-box b { font-size: 28px; letter-spacing: .18em; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .card { max-width: 100%; width: min(100%, 640px); } .sp-l { gap: 8px; }
+  #pHelp { width: min(100%, 760px); } #pHelp .keys { min-height: 0; font-size: 14px; gap: 6px 12px; }
+  body:not(.touch) #pHelp .keys { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+  #fStart { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } #fStart .note { grid-column: 1 / -1; }
+  #fLobby { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); }
+}
+@media (max-height: 350px) { .ship-ctl h3 { display: none; } #pSettings h2, #pHelp h2 { display: none; } }
+
+/* Four numbers after a race: two by two, each on one line. */
+.stat i { font-style: normal; }
+@media (max-width: 480px), (max-height: 480px) {
+  .stats.n4 { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stats.n4 .stat { display: flex; align-items: baseline; gap: 5px; padding: 4px 7px; } .stats.n4 .stat b { font-size: 15px; } .stats.n4 i { display: none; }
+}
+#hud.touch #posN { font-size: clamp(34px, 6vw, 46px); }
+@media (max-width: 400px) { #tGas { width: 54px; height: 54px; } }
+@media (max-width: 340px) { .tb.big { width: 74px; height: 74px; } .tb.sm { width: 54px; height: 54px; } #touch .pad, #touch .pad.r { gap: 4px; } }
+@media (max-width: 600px) { .stepper .sv small { letter-spacing: .04em; } }
+/* First race: the tutorial bubble needs the middle, so the speed box makes itself smaller. */
+.tut #hud.touch .hud-bc { top: 84px; } .tut #hud.touch .boost-lbl { display: none; }
+@media (orientation: landscape) and (max-width: 700px) { .tut #hud.touch .hud-bc { width: 86px; } .tut #hud.touch .unit { display: none; } }
+#menu:has(~ #sheet:not([hidden])) { visibility: hidden; } /* no title showing through behind a panel */
+.records span { white-space: nowrap; }
+.stat span, .stat em { letter-spacing: 0; white-space: nowrap; }
+#fLobby .row2 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } #fCopy { padding: 0 14px; letter-spacing: .06em; }
+#msg { top: max(24%, 86px); }
+@media (orientation: portrait) { #msg { top: max(24%, 184px); } }
+@media (max-width: 480px) { .hud-tc { left: auto; right: calc(var(--gr) + 54px); transform: none; } }
+@media (max-height: 600px) { .table .tr { padding-block: 2px; } #bTable, #rTable { gap: 1px; } }
+@media (orientation: portrait) and (max-height: 620px) { .ship-ctl h3 { display: none; } }
+@media (orientation: landscape) and (max-height: 480px) { .code-box { padding: 6px 10px; } .code-box b { font-size: 24px; letter-spacing: .06em; } #fLobby .row2 { grid-template-columns: minmax(0, 1fr); } #pFriends.in h2 { display: none; } }
+
 /* ---------- toast and loading ---------- */
-#toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); max-width: min(88vw, 460px); padding: 10px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-left: 3px solid var(--amber); font: 500 14px var(--body); text-align: center; z-index: 5; }
+#toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); width: max-content; max-width: min(88vw, 460px); padding: 10px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-left: 3px solid var(--amber); font: 500 14px var(--body); text-align: center; z-index: 5; }
 #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--ink); z-index: 6; text-align: center; padding: 0 var(--gr) 0 var(--gl); }
 #loading b { font-size: 22px; letter-spacing: .3em; }
 #loading span { color: var(--muted); font: 500 13px var(--body); }
@@ -341,101 +410,100 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
       <div><h3>SOUND EFFECTS</h3><div class="seg" id="soundSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
       <div><h3>MUSIC</h3><div class="seg" id="musicSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
     </div>
-    <p>Auto gas makes the ship accelerate by itself, so you only steer, brake and boost.</p>
+    <p class="note">Auto gas: the ship speeds up by itself. You steer, brake and boost.</p>
     <div class="actions"><button class="btn" data-close>Done</button></div>
   </div>
   <div class="card" id="pHelp" hidden>
     <h2>HOW TO PLAY</h2>
-    <p><b>Race:</b> pick a track, how good the other ships are and how many laps, then finish 1st.</p>
-    <p>Finish all your laps before the other 9 ships. Stay off the walls: scraping them slows you down. On the menu, pick the track, how good the other ships are (Easy to Impossible) and how many laps.</p>
-    <div><h3>KEYBOARD</h3>
-      <div class="keys">
-        <kbd>W</kbd><span>Gas (arrow keys also work)</span>
-        <kbd>A</kbd><span>Steer left</span><kbd>D</kbd><span>Steer right</span>
-        <kbd>S</kbd><span>Brake</span>
-        <kbd>SPACE</kbd><span>Turbo boost</span>
-        <kbd>SHIFT</kbd><span>Drift: hold it through a tight turn, then let go for a burst of speed</span>
-        <kbd>Q</kbd><span>Barrel roll left: a quick hop sideways</span><kbd>E</kbd><span>Barrel roll right</span>
-        <kbd>R</kbd><span>Put the ship back in the middle of the road</span>
-        <kbd>ESC</kbd><span>Pause</span>
-      </div>
+    <div class="seg" id="hTabs"><button data-t="ctl">Controls</button><button data-t="road">The road</button><button data-t="race">Races</button></div>
+    <div class="keys" data-p="ctl">
+      <kbd class="for-touch">ARROWS</kbd><span class="for-touch">Steer. Tap for a little, hold for a lot</span>
+      <kbd class="for-touch">BOOST</kbd><span class="for-touch">Turbo speed. Uses the boost bar</span>
+      <kbd class="for-touch">DRIFT</kbd><span class="for-touch">Hold in a sharp turn. Blue sparks: let go for free speed</span>
+      <kbd class="for-touch">BRAKE</kbd><span class="for-touch">Slow down before a sharp turn</span>
+      <kbd class="for-touch">ROLL</kbd><span class="for-touch">Hop sideways past a rock</span>
+      <kbd class="for-keys">W</kbd><span class="for-keys">Gas</span>
+      <kbd class="for-keys">A, D</kbd><span class="for-keys">Steer (arrow keys work too)</span>
+      <kbd class="for-keys">S</kbd><span class="for-keys">Brake</span>
+      <kbd class="for-keys">SPACE</kbd><span class="for-keys">Turbo boost</span>
+      <kbd class="for-keys">SHIFT</kbd><span class="for-keys">Drift. Blue sparks: let go for free speed</span>
+      <kbd class="for-keys">Q, E</kbd><span class="for-keys">Hop sideways</span>
+      <kbd class="for-keys">R</kbd><span class="for-keys">Back to the middle of the road</span>
+      <kbd class="for-keys">ESC</kbd><span class="for-keys">Pause</span>
     </div>
-    <div><h3>PHONE AND TABLET</h3><p>Arrows on the left steer: tap for a small move, hold for a big one. The ROLL buttons above them hop the ship sideways. BOOST, DRIFT and BRAKE are on the right. The ship accelerates by itself; you can turn that off in Settings.</p></div>
-    <div><h3>ON THE TRACK</h3>
-      <ul>
-        <li>Bright blue arrows on the road are boost pads. Drive over them.</li>
-        <li>Green strips refill your boost bar. Drifting refills it a little too.</li>
-        <li>In a drift, sparks fly under the ship. When they turn blue, let go of DRIFT for a free boost.</li>
-        <li>Rocks with a red blinking light, glowing orange debris and pink energy curtains slow you down.</li>
-        <li>Asteroid Highway has two gaps in the road. Keep the gas on and fly over: go straight for a backflip, or steer as you leave the ramp for a corkscrew. A clean landing gives you boost.</li>
-        <li>Where the road splits, the left lane has boost pads and the right lane refills boost.</li>
-        <li>Build your own track: press Build next to the track name and draw a loop. Bridges are added where your road crosses itself, and turns that are too sharp are rounded off.</li>
-        <li>Race friends: press Race friends, make a race and send the code. Up to 10 players. In friend races the ships pass through each other.</li>
-      </ul>
+    <div class="keys" data-p="road" hidden>
+      <kbd style="color:#6fd6ff">BLUE ARROWS</kbd><span>Drive over them for speed</span>
+      <kbd style="color:#58e6a0">GREEN STRIPS</kbd><span>Fill your boost bar</span>
+      <kbd style="color:#d9a6ff">NEON TUNNELS</kbd><span>Fill it a little too</span>
+      <kbd style="color:#ffb627">GAPS</kbd><span>Keep the gas on and fly over. Steer for a corkscrew</span>
+      <kbd style="color:#ff7d8b">RED LIGHTS</kbd><span>Rocks, junk and pink walls slow you down</span>
     </div>
-    <div class="actions"><button class="btn" id="hTut" hidden>Show me</button><button class="btn" data-close>Got it</button></div>
+    <div class="keys" data-p="race" hidden>
+      <kbd>RACE</kbd><span>Finish 1st against 9 ships</span>
+      <kbd>TRIAL</kbd><span>No other ships. Beat your best time</span>
+      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players</span>
+      <kbd>BUILD</kbd><span>Draw a loop and race on it</span>
+      <kbd>BOARD</kbd><span>The best times on every track</span>
+    </div>
+    <div class="actions"><button class="btn" id="hTut" hidden>Show me</button><button class="btn primary" data-close>Got it</button></div>
   </div>
   <div class="card" id="pPause" hidden>
     <h2>PAUSED</h2>
-    <p class="note" id="pOnline" hidden>Your friends are still racing, so the race keeps going while this is open.</p>
+    <p class="note" id="pOnline" hidden>Your friends are still racing. The race does not stop.</p>
     <div class="actions"><button class="btn primary" id="pResume">Resume</button></div>
     <div class="actions"><button class="btn" id="pRestart">Restart</button><button class="btn" id="pSettingsBtn">Settings</button><button class="btn" id="pQuit">Quit to menu</button></div>
   </div>
   <div class="card" id="pFriends" hidden>
     <h2>RACE FRIENDS</h2>
     <div id="fStart">
-      <div style="display:grid;gap:12px">
-        <p class="note">Make a race and send the code to up to 9 friends. Or type the code a friend sent you.</p>
-        <button class="btn primary" id="fCreate">Make a race</button>
-        <div class="or">OR</div>
-        <div class="join-row"><input class="code-in" id="fCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Race code"><button class="btn" id="fJoin">Join</button></div>
-      </div>
+      <p class="note">Make a race and send the code to up to 9 friends. Or type the code a friend sent you.</p>
+      <button class="btn primary" id="fCreate">Make a race</button>
+      <div class="or">OR</div>
+      <div class="join-row"><input class="code-in" id="fCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Race code"><button class="btn" id="fJoin">Join</button></div>
     </div>
-    <div id="fLobby" hidden>
-      <div style="display:grid;gap:12px">
+    <div class="split" id="fLobby" hidden>
+      <div class="sp-l">
         <div class="code-box"><div><small>RACE CODE</small><b id="fCodeShow"></b></div><button class="btn" id="fCopy">Copy</button></div>
         <div id="fHostSet"><div class="row2"><div class="stepper" id="fTrack" data-label="TRACK"></div><div class="stepper" id="fLaps" data-label="LENGTH"></div></div></div>
         <p class="note" id="fWhat"></p>
-        <div class="table players" id="fPlayers"></div>
-        <div class="actions"><button class="btn primary" id="fGo">Start race</button><button class="btn" id="fLeave">Leave</button></div>
       </div>
+      <div class="table players sp-r" id="fPlayers"></div>
     </div>
     <p class="note" id="fNote" role="status"></p>
-    <div class="actions"><button class="btn" data-close>Back</button></div>
+    <div class="actions"><button class="btn primary" id="fGo" hidden>Start race</button><button class="btn" id="fLeave" hidden>Leave</button><button class="btn" data-close>Back</button></div>
   </div>
-  <div class="card build" id="pBuild" hidden>
+  <div class="card build" id="pBuild" data-tab="draw" hidden>
     <h2>BUILD A TRACK</h2>
-    <div class="build-grid">
-      <div class="pad-wrap"><canvas id="bPad" aria-label="Drawing pad: draw your track as a loop"></canvas><p class="pad-hint" id="bHint">Draw a loop with your finger or mouse</p></div>
-      <div class="build-side">
-        <div><h3>START FROM A SHAPE</h3><div class="seg" id="bShapes"><button data-s="oval">Oval</button><button data-s="bean">Bean</button><button data-s="eight">Figure 8</button><button data-s="random">Random</button></div></div>
-        <div><h3>NAME</h3><input class="name-in" id="bName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Track name"></div>
-        <div class="opt-grid">
-          <div class="stepper" id="b_size" data-label="LENGTH"></div><div class="stepper" id="b_hills" data-label="HILLS"></div>
-          <div class="stepper" id="b_cork" data-label="CORKSCREW"></div><div class="stepper" id="b_obstacles" data-label="OBSTACLES"></div>
-          <div class="stepper" id="b_sky" data-label="SPACE" style="grid-column: 1 / -1"></div>
-        </div>
-        <p class="note" id="bInfo" role="status"></p>
-        <div class="actions"><button class="btn primary" id="bRace">Race it</button><button class="btn" id="bTest">Test drive</button></div>
-        <div class="actions"><button class="btn" id="bSave">Save</button><button class="btn" id="bDelete" hidden>Delete track</button></div>
-      </div>
+    <div class="seg" id="bTabs"><button data-t="draw">1. Draw</button><button data-t="opts">2. Options</button></div>
+    <div class="b-pad"><div class="pad-wrap"><canvas id="bPad" aria-label="Drawing pad: draw your track as a loop"></canvas><p class="pad-hint" id="bHint">Draw a loop here</p></div></div>
+    <div class="seg" id="bShapes"><button data-s="oval">Oval</button><button data-s="bean">Bean</button><button data-s="eight">Eight</button><button data-s="random">Random</button></div>
+    <div class="opt-grid" id="bOpts">
+      <input class="name-in" id="bName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Track name">
+      <div class="stepper" id="b_size" data-label="LENGTH"></div><div class="stepper" id="b_hills" data-label="HILLS"></div>
+      <div class="stepper" id="b_cork" data-label="CORKSCREW"></div><div class="stepper" id="b_obstacles" data-label="OBSTACLES"></div>
+      <div class="stepper" id="b_sky" data-label="SPACE"></div>
     </div>
-    <div class="actions"><button class="btn" data-close>Back</button></div>
+    <p class="note" id="bInfo" role="status"></p>
+    <div class="b-foot"><button class="btn primary" id="bRace">Race it</button><button class="btn" id="bTest">Test drive</button><button class="btn" id="bSave">Save</button><button class="btn" id="bDelete" hidden>Delete</button><button class="btn" data-close>Back</button></div>
   </div>
-  <div class="card" id="pBoard" hidden>
-    <h2>LEADERBOARD</h2>
-    <div class="seg board-tabs" id="bKind"><button data-k="race">Race</button><button data-k="trial">Time trial</button><button data-k="lap">Best lap</button></div>
-    <div class="stepper" id="bTrack" data-label="TRACK"></div>
-    <div class="row2" id="bRow"><div class="stepper" id="bLevel" data-label="OPPONENTS"></div><div class="stepper" id="bLaps" data-label="LENGTH"></div></div>
-    <div class="table num" id="bTable"></div>
-    <p class="note" id="bNote"></p>
-    <div class="actions"><button class="btn" data-close>Done</button></div>
+  <div class="card split" id="pBoard" hidden>
+    <div class="sp-l">
+      <h2>LEADERBOARD</h2>
+      <div class="seg board-tabs" id="bKind"><button data-k="race">Race</button><button data-k="trial">Time trial</button><button data-k="lap">Best lap</button></div>
+      <div class="stepper" id="bTrack" data-label="TRACK"></div>
+      <div class="row2" id="bRow"><div class="stepper" id="bLevel" data-label="OPPONENTS"></div><div class="stepper" id="bLaps" data-label="LENGTH"></div></div>
+      <p class="note end" id="bNote"></p>
+      <div class="actions end"><button class="btn" data-close>Done</button></div>
+    </div>
+    <div class="table num sp-r" id="bTable"></div>
   </div>
-  <div class="card" id="pResults" hidden>
+  <div class="card split" id="pResults" hidden>
+    <div class="sp-l">
     <div class="big-place num" id="rPlace"></div>
-    <div class="actions"><button class="btn primary" id="rAgain">Race again</button><button class="btn" id="rBoard">Leaderboard</button><button class="btn" id="rMenu">Menu</button></div>
     <div class="stats" id="rStats"></div>
-    <div class="table num" id="rTable"></div>
+    <div class="actions"><button class="btn primary" id="rAgain">Race again</button><button class="btn" id="rBoard">Leaderboard</button><button class="btn" id="rMenu">Menu</button></div>
+    </div>
+    <div class="table num sp-r" id="rTable"></div>
   </div>
 </div>
 

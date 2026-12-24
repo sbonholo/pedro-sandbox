@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.13.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.14.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,15 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.14.0: every screen fits a phone
+
+No panel scrolls and no word is cut off, from 320x568 up, upright and sideways.
+
+- Upright panels are one column; sideways, `.split` panels are two. How to play and Build have pages (`#hTabs`, `#bTabs`).
+- `hud.refit()` makes long words tighter, then smaller (11 px at least), then two lines. Call it after changing text in a button or picker.
+- Smallest text is 11 px, tap targets are 44 px.
+- `tools/screens-test.cjs` opens every screen at 17 sizes and reports anything that scrolls, is cut off, overlaps or is too small. Run it after any change to a screen.
 
 ## Version 0.13.0: live ship preview
 

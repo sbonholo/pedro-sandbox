@@ -99,7 +99,9 @@ export class Hud {
 
     for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
     input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
-    $('touch').hidden = !this.touch; $('hud').classList.toggle('touch', !!this.touch);
+    $('touch').hidden = !this.touch; $('hud').classList.toggle('touch', !!this.touch); document.body.classList.toggle('touch', !!this.touch);
+    for (const b of $('hTabs').children) b.addEventListener('click', () => { h.click(); this.helpTab(b.dataset.t); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.refit());
 
     this.map = $('map'); this.mctx = this.map.getContext('2d');
     this.setTrack(td);
@@ -134,16 +136,34 @@ export class Hud {
     const s = save.settings, r = save.records, t = findTrack(s.track) || TRACKS[0];
     const race = r.boards[boardKey(s.track, 'race', s.difficulty, s.laps)], lap = r.lap[trackKey(s.track)];
     const parts = [];
-    if (lap) parts.push(`Best lap <b>${fmtTime(lap)}</b>`);
-    if (race) parts.push(`Best race <b>${fmtTime(race[0].t)}</b>`);
-    if (save.stats.wins) parts.push(`Wins <b>${save.stats.wins}</b>`);
-    $('records').innerHTML = parts.length ? parts.join(' &nbsp;·&nbsp; ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
+    if (lap) parts.push(`<span>Lap <b>${fmtTime(lap)}</b></span>`);
+    if (race) parts.push(`<span>Race <b>${fmtTime(race[0].t)}</b></span>`);
+    if (save.stats.wins) parts.push(`<span>Wins <b>${save.stats.wins}</b></span>`);
+    $('records').innerHTML = parts.length ? 'Best: ' + parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
     $('trackKicker').textContent = t.name.toUpperCase();
     $('trackBlurb').textContent = t.blurb;
     this.fit();
   }
   hideMenu() { $('menu').hidden = true; }
-  fit() { $('rotateTip').hidden = !(this.touch && innerHeight > innerWidth); }
+  fit() { $('rotateTip').hidden = !(this.touch && innerHeight > innerWidth); this.refit(); }
+  // Words that are too long for their button or box get tighter, then smaller, and only then a second line. Never cut off.
+  refit() {
+    const range = document.createRange();
+    const wide = (el) => { range.selectNodeContents(el); return range.getBoundingClientRect().width; };
+    for (const el of document.querySelectorAll('.stepper .sv b, .btn, .seg button, .stat b, .players .tr span:nth-child(2)')) {
+      if (!el.offsetParent) continue;
+      const st = el.style; st.fontSize = st.letterSpacing = st.whiteSpace = '';
+      const box = el.matches('.sv b') ? el.parentElement : el, room = box.clientWidth - (el.tagName === 'BUTTON' ? 10 : el.matches('.stat b') ? 0 : 2);
+      if (wide(el) <= room) continue;
+      st.letterSpacing = '.02em';
+      for (let px = parseFloat(getComputedStyle(el).fontSize); wide(el) > room && px > 11; ) st.fontSize = (px -= 0.5) + 'px';
+      if (wide(el) > room) st.whiteSpace = 'normal';
+    }
+  }
+  helpTab(t) {
+    for (const b of $('hTabs').children) b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false');
+    for (const p of $('pHelp').querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== t;
+  }
 
   sync(save) {
     const s = save.settings, press = (host, test) => { for (const b of $(host).children) b.setAttribute('aria-pressed', test(b) ? 'true' : 'false'); };
@@ -158,6 +178,7 @@ export class Hud {
     $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
     $('shipSub').textContent = `${PAINTS[save.look.paint % PAINTS.length].name}, ${ENGINES[save.look.engine % ENGINES.length].name.toLowerCase()} engines`;
     $('tGas').hidden = !!s.autoGas;
+    this.refit();
   }
 
   // ----- sheet -----
@@ -168,7 +189,9 @@ export class Hud {
     for (const k in PANELS) $(PANELS[k]).hidden = k !== name;
     if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
     $(PANELS[name]).scrollTop = 0;
+    if (name === 'help') this.helpTab('ctl');
     this.h.sheetChanged(name);
+    this.refit();
   }
   close() {
     const was = this.sheet;
@@ -192,6 +215,7 @@ export class Hud {
     for (const st of this.steppers) st.refresh();
     $('bLevel').hidden = b.kind !== 'race'; $('bLaps').hidden = b.kind === 'lap'; $('bRow').hidden = b.kind === 'lap';
     $('bRow').style.gridTemplateColumns = b.kind === 'race' ? '' : '1fr';
+    this.refit();
     const table = $('bTable'), note = $('bNote'), draw = ++this.boardDraw || (this.boardDraw = 1);
     const row = (place, name, t, you) => {
       const el = document.createElement('div');
@@ -208,14 +232,14 @@ export class Hud {
       if (draw !== this.boardDraw) return; // a newer draw started while names were loading
       table.replaceChildren(...top.map((r, i) => row(i + 1, r.me ? 'You' : (names[r.id] && names[r.id].name) || 'Racer', r.t, r.me)));
       if (!top.length) table.replaceChildren(Object.assign(document.createElement('p'), { className: 'note', textContent: B.state === 'live' ? 'No times yet. Be the first!' : 'Loading times...' }));
-      note.textContent = B.state === 'slow' ? 'The leaderboard is slow to answer, so it may be out of date.'
-        : !B.canWrite ? 'You can see everyone\'s times, but yours are only saved on this device. Ask the owner to make you a Contributor.'
-        : 'Everyone who plays this game is on this board. It keeps each player\'s best time.';
+      note.textContent = B.state === 'slow' ? 'The board is slow right now and may be out of date.'
+        : !B.canWrite ? 'Your times stay on this device. To join the board, ask the owner for Contributor access.'
+        : 'Everyone\'s best times.';
     } else {
       table.replaceChildren(...local.map((r, i) => row(i + 1, r.at ? 'You, ' + r.at : 'You', r.t, true)));
       if (!local.length) table.replaceChildren(Object.assign(document.createElement('p'), { className: 'note', textContent: 'No times yet. Finish a race to get on the board.' }));
-      note.textContent = B.state === 'error' ? 'The shared leaderboard could not be reached, so these are this device\'s best times.'
-        : 'These are your best times on this device. Open the game from its Claude link to race other players.';
+      note.textContent = B.state === 'error' ? 'The shared board did not answer. These are your times on this device.'
+        : 'These times are on this device only.';
     }
   }
 
@@ -286,10 +310,16 @@ export class Hud {
       ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
       : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
     $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
+    this.refit();
   }
 
   // ----- race friends -----
-  friendNote(text) { $('fNote').textContent = text || ''; }
+  // In the lobby a note takes the place of the line about the players for a moment, so the panel keeps its size.
+  friendNote(text) {
+    $('fNote').textContent = text || ''; $('fWhat').hidden = !!text;
+    clearTimeout(this.noteT);
+    if (text && $('pFriends').classList.contains('in')) this.noteT = setTimeout(() => this.friendNote(''), 5000);
+  }
   selectCode() {
     const r = document.createRange(); r.selectNodeContents($('fCodeShow'));
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
@@ -297,30 +327,35 @@ export class Hud {
   }
   // o: { available, inRoom, code, host, players: [{name, you, host, status}], config, canStart, waiting }
   drawFriends(o) {
-    $('fStart').hidden = o.inRoom; $('fLobby').hidden = !o.inRoom;
+    $('fStart').hidden = o.inRoom; $('fLobby').hidden = !o.inRoom; $('pFriends').classList.toggle('in', !!o.inRoom);
+    $('fGo').hidden = !o.inRoom || !o.host; $('fLeave').hidden = !o.inRoom;
     $('fCreate').disabled = !o.available; $('fJoin').disabled = !o.available;
     if (!o.inRoom) return;
     $('fCodeShow').textContent = o.code;
     $('fHostSet').hidden = !o.host;
     const t = (o.config && (findTrack(o.config.track) || (o.config.name ? { name: o.config.name } : null))) || null, laps = o.config ? o.config.laps : 3;
     $('fWhat').textContent = o.host
-      ? `${o.players.length} of 10 players. Pick the track and length, then start when everyone is here.`
+      ? `${o.players.length} of 10 players. Start when everyone is here.`
       : o.waiting ? 'A race is on. You will join the next one.'
       : `${o.players.length} of 10 players. ${t ? t.name + ', ' + lapsLabel(laps).toLowerCase() + '. ' : ''}Waiting for the host to start.`;
+    $('fPlayers').classList.toggle('many', o.players.length > 5);
     $('fPlayers').replaceChildren(...o.players.map((p, i) => {
       const el = document.createElement('div'); el.className = 'tr' + (p.you ? ' you' : '') + (p.host ? ' host' : '');
-      for (const c of [String(i + 1), p.name, p.status]) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); }
+      for (const c of [String(i + 1), p.name, p.status === 'READY' ? '\u2713' : p.status === 'FINISHED' ? 'DONE' : p.status]) { const sp = document.createElement('span'); sp.textContent = c; el.appendChild(sp); }
       return el;
     }));
-    $('fGo').hidden = !o.host; $('fGo').disabled = !o.canStart;
+    $('fGo').disabled = !o.canStart;
     for (const st of this.steppers) st.refresh();
+    this.refit();
   }
 
   drawStats() {
     const o = this.lastResults, rank = o.rank();
-    const stat = (label, val, rec) => `<div class="stat"><b>${val}</b><span>${label}</span>${rec ? '<em>NEW RECORD</em>' : ''}</div>`;
-    $('rStats').innerHTML = stat('RACE TIME', fmtTime(o.time), o.newRace) + stat('BEST LAP', fmtTime(o.bestLap), o.newLap) + stat('TOP SPEED', Math.round(o.topSpeed) + ' km/h', false)
-      + (rank ? stat('LEADERBOARD', '#' + rank.place + ' of ' + rank.of, false) : '');
+    const stat = (label, val, rec) => `<div class="stat"><b>${val}</b><span>${label}</span>${rec ? '<em>NEW</em>' : ''}</div>`;
+    $('rStats').classList.toggle('n4', !!rank);
+    $('rStats').innerHTML = stat('TIME', fmtTime(o.time), o.newRace) + stat('<i>BEST </i>LAP', fmtTime(o.bestLap), o.newLap) + stat('<i>TOP </i>KM/H', Math.round(o.topSpeed), false)
+      + (rank ? stat('OF ' + rank.of, '#' + rank.place, false) : '');
+    this.refit();
   }
 
   toast(text, ms) {

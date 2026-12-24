@@ -33,16 +33,15 @@ edit('index.html', [
   ['.race-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; }', `.race-row { display: grid; grid-template-columns: 1fr; gap: 9px; }
 /* App build: racing friends needs the Claude page, so it is hidden in the store apps. */
 #mFriends { display: none !important; }
-@media (pointer: coarse) { .kbd-help { display: none; } }
 .btn.share { gap: 10px; min-height: 44px; padding: 0 18px; pointer-events: auto; }
 .btn.share .sharekit-ic { color: var(--blue); font-size: 16px; }
 .brand .btn.share { margin-top: 14px; }
 .r-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .r-head .big-place { flex: 1; min-width: 0; }
-.r-head .btn.share { flex: none; }`],
+.r-head .btn.share { flex: 0 1 auto; min-width: 0; max-width: 52%; padding: 0 12px; gap: 7px; font-size: 13px; letter-spacing: .04em; }
+.r-head .big-place small { letter-spacing: .02em; }`],
   ['    <p class="blurb note" id="trackBlurb"></p>\n', '    <p class="blurb note" id="trackBlurb"></p>\n    <button class="btn share" id="mShare" hidden>Share this game</button>\n'],
-  ['    <div><h3>KEYBOARD</h3>', '    <div class="kbd-help"><h3>KEYBOARD</h3>'],
-  ['        <li>Race friends: press Race friends, make a race and send the code. Up to 10 players. In friend races the ships pass through each other.</li>\n', ''],
+  ['      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players</span>\n', ''],
   ['    <div class="big-place num" id="rPlace"></div>\n', '    <div class="r-head"><div class="big-place num" id="rPlace"></div><button class="btn share" id="rShare" hidden></button></div>\n'],
   ['<script type="module" src="src/main.js"></script>', '<script src="share-kit.js"></script>\n<script type="module" src="src/main.js"></script>'],
   ['Reload the page to try again.', 'Restart the app to try again.'],
@@ -56,7 +55,7 @@ edit('src/ui/hud.js', [
       click('rShare', () => h.shareResult(this.lastResults));
     }
     click('mBoard',`],
-  ["'These are your best times on this device. Open the game from its Claude link to race other players.'", "'These are your best times on this device.'"],
+  ["'These times are on this device only.'", "'Your best times on this device.'"],
   ["    this.lastResults = o;\n", `    this.lastResults = o;
     const kind = shareKind(o);
     $('rShare').hidden = !kind || !window.ShareKit;
