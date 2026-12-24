@@ -1,6 +1,7 @@
 // Everything drawn with HTML on top of the 3D view: race HUD, menu, and the sheet with every panel.
 import { fmtTime, ordinal } from '../core/util.js';
 import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
+import { shipBars } from '../game/sim.js';
 import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 import { boardKey, trackKey } from '../core/board.js';
@@ -29,6 +30,7 @@ export class Hud {
     click('mHelp', () => this.open('help'));
     click('btnPause', () => h.pause());
     click('pResume', () => h.resume());
+    click('pSkip', () => h.skipWait());
     click('pRestart', () => h.restart());
     click('pQuit', () => h.quit());
     click('pSettingsBtn', () => { this.returnTo = 'pause'; this.open('settings'); });
@@ -86,6 +88,9 @@ export class Hud {
       b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
       $('designSeg').appendChild(b);
     });
+    for (const b of $('sTabs').children) b.addEventListener('click', () => { h.click(); this.shipTab(b.dataset.t); });
+    // The bars stay in place and slide to the new length, so two designs are easy to compare.
+    $('shipBars').replaceChildren(...shipBars(0).map(([name]) => { const el = document.createElement('div'); el.className = 'bar-row'; el.innerHTML = `<span>${name}</span><i></i><b></b>`; return el; }));
     const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
     click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
     const swatches = (host, list, key, css) => list.forEach((p, i) => {
@@ -160,6 +165,11 @@ export class Hud {
       if (wide(el) > room) st.whiteSpace = 'normal';
     }
   }
+  shipTab(t) {
+    for (const b of $('sTabs').children) b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false');
+    for (const p of $('pShip').querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== t;
+    this.refit();
+  }
   helpTab(t) {
     for (const b of $('hTabs').children) b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false');
     for (const p of $('pHelp').querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== t;
@@ -176,7 +186,13 @@ export class Hud {
     press('paintSw', (b) => +b.dataset.i === save.look.paint);
     press('engineSw', (b) => +b.dataset.i === save.look.engine);
     $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
-    $('shipSub').textContent = `${PAINTS[save.look.paint % PAINTS.length].name}, ${ENGINES[save.look.engine % ENGINES.length].name.toLowerCase()} engines`;
+    const D = DESIGNS[save.look.design % DESIGNS.length];
+    $('shipSub').textContent = D.role; $('shipPro').textContent = D.pro; $('shipCon').textContent = D.con;
+    shipBars(save.look.design).forEach(([name, v], i) => {
+      const el = $('shipBars').children[i];
+      el.className = 'bar-row' + (v >= 7.5 ? ' hi' : v <= 4 ? ' lo' : ''); el.style.setProperty('--v', v);
+      el.lastChild.textContent = Math.round(v); el.setAttribute('aria-label', `${name} ${Math.round(v)} of 10`);
+    });
     $('tGas').hidden = !!s.autoGas;
     this.refit();
   }
@@ -190,6 +206,7 @@ export class Hud {
     if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
     $(PANELS[name]).scrollTop = 0;
     if (name === 'help') this.helpTab('ctl');
+    if (name === 'ship') this.shipTab('ship');
     this.h.sheetChanged(name);
     this.refit();
   }
@@ -247,6 +264,7 @@ export class Hud {
   showHud(mode) {
     $('hud').hidden = false; $('menu').hidden = true;
     $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
+    $('pResume').disabled = false; $('pResume').textContent = 'Resume'; $('pSkip').hidden = true;
     $('posOf').parentElement.parentElement.hidden = mode === 'trial';
     $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
   }
@@ -310,6 +328,17 @@ export class Hud {
       ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
       : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
     $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
+    this.refit();
+  }
+
+  // The pause in a friends race. o: { by, ready, missing: [names], keen: [names who want to go on], skip }
+  drawPause(o) {
+    const list = (a) => (a.length > 2 ? a.slice(0, 2).join(', ') + ' and ' + (a.length - 2) + ' more' : a.join(' and '));
+    $('pOnline').textContent = o.ready ? `Waiting for ${list(o.missing)} to press Resume.`
+      : o.keen.length ? `${list(o.keen)} ${o.keen.length > 1 ? 'are' : 'is'} ready. Press Resume to go on.`
+      : `${o.by || 'You'} paused the race for everyone. All players have to press Resume.`;
+    $('pResume').disabled = o.ready; $('pResume').textContent = o.ready ? 'Waiting...' : 'Resume';
+    $('pSkip').hidden = !o.skip;
     this.refit();
   }
 

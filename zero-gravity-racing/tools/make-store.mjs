@@ -41,7 +41,7 @@ edit('index.html', [
 .r-head .btn.share { flex: 0 1 auto; min-width: 0; max-width: 52%; padding: 0 12px; gap: 7px; font-size: 13px; letter-spacing: .04em; }
 .r-head .big-place small { letter-spacing: .02em; }`],
   ['    <p class="blurb note" id="trackBlurb"></p>\n', '    <p class="blurb note" id="trackBlurb"></p>\n    <button class="btn share" id="mShare" hidden>Share this game</button>\n'],
-  ['      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players</span>\n', ''],
+  ['      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players. Pause stops everyone</span>\n', ''],
   ['    <div class="big-place num" id="rPlace"></div>\n', '    <div class="r-head"><div class="big-place num" id="rPlace"></div><button class="btn share" id="rShare" hidden></button></div>\n'],
   ['<script type="module" src="src/main.js"></script>', '<script src="share-kit.js"></script>\n<script type="module" src="src/main.js"></script>'],
   ['Reload the page to try again.', 'Restart the app to try again.'],

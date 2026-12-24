@@ -25,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.14.0';
+const VERSION = '0.15.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -147,14 +147,14 @@ async function boot() {
 
   hud = new Hud({
     click: () => { audio.unlock(); audio.sfx('click'); },
-    startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
+    startRace, pause, resume, skipWait: () => { G.force = true; friends.send({ pf: G.pn }); }, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
     friendsCreate, friendsJoin, friendsLeave, friendsStart, buildOpen,
     setSetting, setLook, sheetChanged,
   }, input, td, board, save);
   builder = new Builder({ click: () => { audio.unlock(); audio.sfx('click'); }, save: saveDesign, race: raceDesign, remove: removeDesign, refit: () => hud.refit() });
   tutorial = initTutorial({ G, save, input, hud, startRace, click: () => audio.sfx('click'), sim: () => sim, td: () => td, camera: () => camera });
   input.onMenuKey = (k) => {
-    if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
+    if (k === 'pause') { if (G.state === 'paused' || (G.onlinePaused && !(G.resumeT > 0))) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
     if (k === 'confirm' && G.state === 'menu' && !hud.sheet) { audio.unlock(); startRace('race'); }
   };
   applySettings();
@@ -204,7 +204,7 @@ function setSetting(key, val) {
   if (key === 'track') switchTrack(val);
   if ((key === 'track' || key === 'laps') && friends.host) { friends.send({ cfg: cfg() }); drawFriends(); }
   if (G.state === 'menu') {
-    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps }); freshShips(); }
+    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps, ship: save.look.design }); freshShips(); }
     hud.showMenu(save);
   }
 }
@@ -228,7 +228,7 @@ function loadTrack(id, force) {
   if (space) { scene.remove(space.group); disposeTree(space.group); space.dispose(); }
   td = buildTrackData(id);
   sim = new Sim(td);
-  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ship: save.look.design });
   const th = td.def.theme;
   space = buildSpace(renderer, td, Q, th);
   scene.add(space.group);
@@ -329,12 +329,12 @@ function freshShips() {
   if (!sim) return;
   for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
 }
-const aiLook = (i) => ({ design: i % 3, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
+const aiLook = (i) => ({ design: i % 4, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
 function toMenu() {
   if (G.online) { G.online = false; friends.send({ ph: 'lobby', fin: null }); for (let i = 1; i < ships.length; i++) ships[i].setLook(aiLook(i)); }
   G.onlinePaused = false;
   G.state = 'menu';
-  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ship: save.look.design });
   freshShips();
   hud.sheet = null; document.getElementById('sheet').hidden = true;
   hud.showMenu(save); hud.sync(save);
@@ -349,10 +349,10 @@ function startRace(mode, go) {
   const trackId = go ? go.track : save.settings.track;
   if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
   G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
-  G.online = mode === 'online'; G.onlinePaused = false;
+  G.online = mode === 'online'; G.onlinePaused = false; G.pn = 0; G.resumeT = 0; G.ready = false;
   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
+  sim.reset({ mode, difficulty: G.level, laps: G.laps, ship: save.look.design, autopilot: params.has('autopilot') });
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
@@ -367,17 +367,14 @@ function startRace(mode, go) {
 }
 function pause() {
   if (G.state !== 'race' && G.state !== 'countdown') return;
-  if (G.online) { // a friends race cannot stop for one player: show the menu, keep racing
-    if (G.onlinePaused) return;
-    G.onlinePaused = true; input.clear(); hud.open('pause'); return;
-  }
+  if (G.online) { if (!G.onlinePaused || G.resumeT > 0) freezeOnline(G.pn + 1, ''); return; } // stops the race for everyone
   G.prev = G.state; G.state = 'paused';
   input.enabled = false; input.clear();
   audio.setPaused(true);
   hud.open('pause');
 }
 function resume() {
-  if (G.onlinePaused) { G.onlinePaused = false; hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true; return; }
+  if (G.onlinePaused) { if (!(G.resumeT > 0) && !G.ready) { G.ready = true; G.waitT = 0; friends.send({ pr: G.pn }); G.pauseKey = ''; } return; } // wait for the others: see pauseTogether()
   if (G.state !== 'paused') return;
   G.state = G.prev;
   hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true;
@@ -545,6 +542,7 @@ function placeShip(i, r, dt, gasOn) {
   // Barrel roll: one full spin and a small hop while the ship slides sideways.
   let spin = 0, hop = 0;
   if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
+  ship.turnHead(r.steer);
   // In the air: nose up on the way up, then a full backflip or a double corkscrew, then nose down for the landing.
   let pitch = 0;
   if (r.air) {
@@ -650,7 +648,13 @@ function update(dt) {
   G.time += dt;
   const inp = input.read();
   const p = sim.player;
-  if (G.state === 'countdown') {
+  if (G.onlinePaused && G.resumeT > 0) { // everyone agreed: 3, 2, 1, go
+    const was = Math.ceil(G.resumeT); G.resumeT -= dt;
+    const n = Math.ceil(G.resumeT);
+    if (G.resumeT <= 0) { G.resumeT = 0; G.onlinePaused = false; hud.count('GO', true); audio.sfx('go'); }
+    else if (n !== was) { hud.count(String(n)); audio.sfx('count'); }
+  }
+  if (G.state === 'countdown' && !G.onlinePaused) {
     G.countT -= dt;
     const n = Math.ceil(G.countT);
     if (n !== G.countN && n <= 3) {
@@ -665,7 +669,7 @@ function update(dt) {
   // Not in friend races: everyone's clock has to run at the same speed there.
   const mid = p.air && !p.finished && !(p.fall > 0) && p.airT > 0.12 && p.airT < p.airDur * 0.55;
   G.slow = damp(G.slow || 1, mid && !G.online && !calm ? 0.6 : 1, mid ? 9 : 6, dt);
-  if (live) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
+  if (live && !G.onlinePaused) { sim.step(dt * (G.slow > 0.985 ? 1 : G.slow), inp); handleEvents(); }
   if (G.state === 'race') {
     const at = td.feat.drops.some((d) => { const into = td.delta(p.s, d.s0); return into > 0 && into < 60; });
     if (at && !G.dived) audio.sfx('drop');
@@ -705,7 +709,7 @@ function update(dt) {
     placeShip(r.id, r, dt, gasOn);
   }
   trails.commit();
-  if (G.state === 'race' && dt > 0) steerFx(p);
+  if (G.state === 'race' && dt > 0 && !G.onlinePaused) steerFx(p);
   updateCamera(dt);
   // A rival right in front of the lens would hide the whole race: leave it out until it moves on.
   if (live && cam.mode === 'chase') for (let i = 1; i < ships.length; i++) {
@@ -731,7 +735,7 @@ function update(dt) {
   }
 
   if (live) {
-    audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
+    if (G.onlinePaused) audio.quiet(); else audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
     const op = G.online ? onlinePlace() : null;
     hud.race({
       place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
@@ -914,8 +918,32 @@ function setupOnline(go) {
     i++;
   }
   for (let j = 1; j < ships.length; j++) { ships[j].group.visible = false; trails.hide(j); }
-  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr() });
+  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr(), pn: 0, pr: 0, pf: 0 });
   hud.message(`FRIENDS RACE<small>${go.order.length} PLAYERS, ${go.laps} ${go.laps === 1 ? 'LAP' : 'LAPS'}</small>`, '', 2600);
+}
+// Pausing a friends race. Nobody is in charge: every player publishes the number of the newest pause they know (pn) and
+// the pause they agreed to end (pr). A higher pn from anyone stops the race here too. The race goes on, after 3, 2, 1,
+// when every player who is still racing has agreed. Players who finished or left are not waited for.
+function freezeOnline(n, by) {
+  G.pn = n; G.onlinePaused = true; G.resumeT = 0; G.ready = false; G.force = false; G.waitT = 0; G.pausedBy = by; G.pauseKey = '';
+  input.clear(); hud.count(null); audio.quiet();
+  friends.send({ pn: n, pr: 0, pf: 0, sp: 0 });
+  hud.returnTo = null; hud.open('pause');
+}
+function pauseTogether(dt) {
+  const racing = [...remotes.values()].filter((r) => r.present && r.racing), who = (r) => names[r.peer] || 'Player';
+  for (const r of racing) if (r.pn > G.pn) freezeOnline(r.pn, who(r));
+  if (!G.onlinePaused || G.resumeT > 0) return;
+  const ok = (r) => r.pn === G.pn && r.pr === G.pn, missing = racing.filter((r) => !ok(r));
+  if (G.ready && (!missing.length || G.force || racing.some((r) => r.pn === G.pn && r.pf === G.pn))) {
+    hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true; input.clear();
+    if (G.state === 'countdown') { G.onlinePaused = false; G.countT = 3; G.countN = 4; } // paused before the start: just count again
+    else { G.resumeT = 3; hud.count('3'); audio.sfx('count'); }
+    return;
+  }
+  if (G.ready) G.waitT += dt;
+  const o = { by: G.pausedBy, ready: G.ready, missing: missing.map(who), keen: racing.filter(ok).map(who), skip: G.ready && G.waitT > 20 }, key = JSON.stringify(o);
+  if (key !== G.pauseKey && hud.sheet === 'pause') { G.pauseKey = key; hud.drawPause(o); }
 }
 let sendTick = 0;
 function updateRemotes(dt, p) {
@@ -926,6 +954,7 @@ function updateRemotes(dt, p) {
     const st = q ? friends.state(q) : null;
     const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
     r.present = !!q;
+    r.racing = !!inRace && st.ph === 'race' && !st.fin; r.pn = inRace ? st.pn : 0; r.pr = inRace ? st.pr : 0; r.pf = inRace ? st.pf : 0;
     if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
     ships[r.id].group.visible = r.present;
     if (!r.present) { trails.hide(r.id); continue; }
@@ -945,11 +974,12 @@ function updateRemotes(dt, p) {
     r.fin = st.fin; r.lapDone = st.lap;
   }
   for (const r of remotes.values()) if (r.present) { viewOf(r, false); placeShip(r.id, r, dt, true); }
+  if (G.state === 'race' || G.state === 'countdown') pauseTogether(dt);
   // Send this player's state about 30 times a second.
   if (sendTick++ % 2 === 0) {
     const f = (p.boosting ? 1 : 0) | (p.drifting ? 2 : 0) | (p.padT > 0 ? 4 : 0) | (p.hitT > 0.3 ? 8 : 0);
     friends.send({ ph: p.finished ? 'done' : 'race', r: G.go.n, x: Math.round(p.dist * 10) / 10, d: Math.round(p.d * 100) / 100,
-      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: Math.round(p.v * 10) / 10,
+      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: G.onlinePaused ? 0 : Math.round(p.v * 10) / 10,
       y: Math.round(p.h * 100) / 100, au: p.air ? Math.max(0.01, Math.round(clamp(p.airT / p.airDur, 0, 1) * 1000) / 1000) : 0, tk: p.trick,
       f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
   }

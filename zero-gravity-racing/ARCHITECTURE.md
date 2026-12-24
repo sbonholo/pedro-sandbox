@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.14.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.15.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,19 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.15.0: ships that differ, pilots, pausing together
+
+**Pausing a friends race** (`freezeOnline()`, `pauseTogether()` in main.js): a pause by anyone stops everyone. Each player publishes `pn` (newest pause known) and `pr` (pause agreed to end); the race goes on after 3, 2, 1 when every player still racing has `pr === pn`. Finished or gone players are not waited for. After 20 seconds of waiting a player can go on without the others (`pf`).
+
+**Pilots:** `pilotGeometry()` in ship.js, placed by `pilot` in `DESIGNS`; heads turn with the steering. **UFO:** the fourth ship, with an alien. A fifth is planned: Pedro's family will send ideas.
+
+Each design has its own shape and its own strengths. Numbers: `SHIPS` in game/sim.js (same order as `DESIGNS` in ships/ship.js); the bars on the Ship screen come from `shipBars()`, worked out from them.
+
+- Falcon: the middle of the road, unchanged, so old times still count. Manta: slow but turns, accelerates and survives best. Dart: fastest with the biggest turbo, but hard to turn and fragile. UFO: quickest pickup, turbo lasts longest, weakest armor.
+- Only the player's ship uses these numbers. Opponents get theirs from the difficulty, whatever they look like. In friend races everyone's own ship counts.
+- `tools/ships-test.mjs` races them all on every track, as a careful driver and as a beginner. No ship may win everywhere. Run it after changing `SHIPS`, steering or tracks.
+- A design lists its nozzles in `engines`; flames and glow follow it (four at most).
 
 ## Version 0.14.0: every screen fits a phone
 

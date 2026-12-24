@@ -50,7 +50,7 @@ const big = Array.from({ length: 10 }, (_, i) => i);
     };
     const click = (id) => p.evaluate((id) => document.querySelector(id).click(), id);
     await p.evaluate(() => __zg.render()); await check('menu');
-    await click('#mShip'); await check('ship'); await click('#pShip [data-close]');
+    await click('#mShip'); for (let k = 0; k < 4; k++) { await click('#shipNext'); await check('ship' + (k + 1)); } await click('#sTabs [data-t=color]'); await check('ship5'); await click('#pShip [data-close]');
     await click('#mSettings'); await check('settings'); await click('#pSettings [data-close]');
     await click('#mHelp'); const tabs = await p.evaluate(() => document.querySelectorAll('#hTabs button').length);
     for (let i = 0; i < Math.max(1, tabs); i++) { if (tabs) await click(`#hTabs button:nth-child(${i + 1})`); await check('help' + (i + 1)); }
@@ -65,6 +65,8 @@ const big = Array.from({ length: 10 }, (_, i) => i);
     await p.evaluate(() => { __zg.startRace('race'); __zg.step(6); __zg.hud.message('HOLD ON', '', 60000); __zg.render(); }); await check('race');
     for (const m of ['3RD PLACE<small>BEST LAP 1:05.43, NEW RECORD</small>', 'LOOP THE LOOP', 'BACK ON THE ROAD', 'TIME TRIAL<small>10 LAPS, NO OTHER SHIPS</small>']) { await p.evaluate((m) => __zg.hud.message(m, '', 60000), m); await p.waitForTimeout(260); await check('race-msg'); }
     await p.evaluate(() => { __zg.hud.message('', '', 1); __zg.pause(); }); await check('pause');
+    await p.evaluate(() => { document.getElementById('pOnline').hidden = false; __zg.hud.drawPause({ by: 'Friend Number 1', ready: true, missing: ['Friend Number 1', 'Friend Number 2', 'x'], keen: [], skip: true }); }); await check('pause2');
+    await p.evaluate(() => { __zg.hud.drawPause({ by: 'Friend Number 1', ready: false, missing: [], keen: [], skip: false }); }); await check('pause3');
     await p.evaluate((big) => { __zg.hud.results({ mode: 'race', laps: 10, levelLabel: 'Impossible', rank: () => ({ place: 128, of: 1024 }), place: 10, total: 10, time: 612.34, bestLap: 65.43, newLap: true, newRace: true, topSpeed: 710, table: big.map((i) => ({ place: i + 1, name: i === 9 ? 'You' : 'Friend Number ' + i, you: i === 9, time: 600 + i * 11.3, est: i > 5 })) }); }, big); await check('results');
     await p.evaluate((big) => { __zg.hud.results({ mode: 'trial', laps: 10, levelLabel: 'Normal', rank: () => null, place: 1, total: 1, time: 612.34, bestLap: 65.43, topSpeed: 710, lapTimes: big.map((i) => 61 + i) }); }, big); await check('results2');
     await c.close();

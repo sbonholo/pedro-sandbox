@@ -52,6 +52,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-12deg);
   background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--blue); transition: background .15s, border-color .15s;
 }
+.btn:disabled { opacity: .55; cursor: default; }
 .btn:hover::before { background: rgba(20, 44, 84, .82); border-color: var(--blue); }
 .btn:active::before { background: rgba(40, 90, 150, .85); }
 .btn.primary { min-height: 58px; font-size: 19px; letter-spacing: .22em; color: #03101f; }
@@ -204,6 +205,16 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .ship-arrow.l { left: 8px; } .ship-arrow.r { right: 8px; }
 .ship-tip { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 500 13px var(--body); color: var(--muted); pointer-events: none; }
 .ship-ctl { align-self: center; max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 14px; display: grid; gap: 12px; }
+.ship-page { display: grid; gap: 8px; align-content: start; min-height: 206px; }
+.bars { display: grid; gap: 5px; }
+.bar-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 22px; gap: 8px; align-items: center; font: 600 13px/1.15 var(--body); }
+.bar-row i { position: relative; display: block; height: 11px; background: rgba(120, 190, 255, .14); }
+.bar-row i::before { content: ""; position: absolute; inset: 0; width: calc(var(--v) * 10%); background: var(--blue); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.bar-row i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ink) calc(10% - 2px) 10%); }
+.bar-row.hi i::before { background: var(--good); } .bar-row.lo i::before { background: var(--red); }
+.bar-row b { text-align: right; font-family: var(--display); }
+.card .why { font: 600 13px/1.25 var(--body); padding-left: 18px; position: relative; } .why::before { position: absolute; left: 2px; font-weight: 800; }
+.card .why.good { color: var(--good); } .why.good::before { content: "+"; } .card .why.bad { color: #ff8a98; } .why.bad::before { content: "\2212"; }
 .ship-ctl .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .ship-ctl #engineSw { grid-template-columns: repeat(5, 1fr); }
 .ship-ctl .swatch { width: 100%; height: 44px; }
@@ -284,7 +295,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
   #fStart { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } #fStart .note { grid-column: 1 / -1; }
   #fLobby { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); }
 }
-@media (max-height: 350px) { .ship-ctl h3 { display: none; } #pSettings h2, #pHelp h2 { display: none; } }
+@media (max-height: 350px) { .ship-ctl { gap: 6px; padding-block: 7px; } .ship-page { min-height: 172px; gap: 5px; } .bars { gap: 2px; } .ship-page h3 { display: none; } .card .why { line-height: 1.1; } #pSettings h2, #pHelp h2 { display: none; } }
 
 /* Four numbers after a race: two by two, each on one line. */
 .stat i { font-style: normal; }
@@ -299,6 +310,8 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
 /* First race: the tutorial bubble needs the middle, so the speed box makes itself smaller. */
 .tut #hud.touch .hud-bc { top: 84px; } .tut #hud.touch .boost-lbl { display: none; }
 @media (orientation: landscape) and (max-width: 700px) { .tut #hud.touch .hud-bc { width: 86px; } .tut #hud.touch .unit { display: none; } }
+/* Short upright phones: the design buttons are enough, so the ship gets the room of the arrows. */
+@media (orientation: portrait) and (max-height: 640px) { .ship-arrow, .ship-tip { display: none; } .ship-page { min-height: 196px; } }
 #menu:has(~ #sheet:not([hidden])) { visibility: hidden; } /* no title showing through behind a panel */
 .records span { white-space: nowrap; }
 .stat span, .stat em { letter-spacing: 0; white-space: nowrap; }
@@ -307,7 +320,6 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
 @media (orientation: portrait) { #msg { top: max(24%, 184px); } }
 @media (max-width: 480px) { .hud-tc { left: auto; right: calc(var(--gr) + 54px); transform: none; } }
 @media (max-height: 600px) { .table .tr { padding-block: 2px; } #bTable, #rTable { gap: 1px; } }
-@media (orientation: portrait) and (max-height: 620px) { .ship-ctl h3 { display: none; } }
 @media (orientation: landscape) and (max-height: 480px) { .code-box { padding: 6px 10px; } .code-box b { font-size: 24px; letter-spacing: .06em; } #fLobby .row2 { grid-template-columns: minmax(0, 1fr); } #pFriends.in h2 { display: none; } }
 
 /* ---------- toast and loading ---------- */
@@ -396,9 +408,16 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
       <span class="ship-tip">Drag to spin</span>
     </div>
     <div class="ship-ctl">
-    <div><h3>DESIGN</h3><div class="seg" id="designSeg"></div></div>
-    <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
-    <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
+    <div class="seg" id="sTabs"><button data-t="ship">1. Ship</button><button data-t="color">2. Colors</button></div>
+    <div class="ship-page" data-p="ship">
+      <div class="seg" id="designSeg"></div>
+      <div class="bars" id="shipBars"></div>
+      <p class="why good" id="shipPro"></p><p class="why bad" id="shipCon"></p>
+    </div>
+    <div class="ship-page" data-p="color" hidden>
+      <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
+      <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
+    </div>
     <button class="btn primary" data-close>Done</button>
     </div>
   </div>
@@ -441,7 +460,7 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
     <div class="keys" data-p="race" hidden>
       <kbd>RACE</kbd><span>Finish 1st against 9 ships</span>
       <kbd>TRIAL</kbd><span>No other ships. Beat your best time</span>
-      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players</span>
+      <kbd>FRIENDS</kbd><span>Send a code. Up to 10 players. Pause stops everyone</span>
       <kbd>BUILD</kbd><span>Draw a loop and race on it</span>
       <kbd>BOARD</kbd><span>The best times on every track</span>
     </div>
@@ -449,8 +468,8 @@ body.touch .for-keys, body:not(.touch) .for-touch { display: none; }
   </div>
   <div class="card" id="pPause" hidden>
     <h2>PAUSED</h2>
-    <p class="note" id="pOnline" hidden>Your friends are still racing. The race does not stop.</p>
-    <div class="actions"><button class="btn primary" id="pResume">Resume</button></div>
+    <p class="note" id="pOnline" role="status" hidden></p>
+    <div class="actions"><button class="btn primary" id="pResume">Resume</button><button class="btn" id="pSkip" hidden>Go without them</button></div>
     <div class="actions"><button class="btn" id="pRestart">Restart</button><button class="btn" id="pSettingsBtn">Settings</button><button class="btn" id="pQuit">Quit to menu</button></div>
   </div>
   <div class="card" id="pFriends" hidden>

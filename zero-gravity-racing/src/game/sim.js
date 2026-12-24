@@ -15,6 +15,22 @@ export const TUNE = {
   // Barrel roll: a quick hop sideways.
   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
+// What each ship is good and bad at, in the order of DESIGNS in ship.js. 1 = the Falcon, which is the middle of the road.
+// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it
+// loses in sharp bends. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
+// Only the player's ship uses these; opponents get theirs from the difficulty. After a change run tools/ships-test.mjs:
+// no ship may be the best on every track.
+export const SHIPS = [
+  { speed: 1, accel: 1, turn: 1, grip: 1, boost: 1, drain: 1, hit: 1 },
+  { speed: 0.965, accel: 1.15, turn: 1.25, grip: 1.45, boost: 0.88, drain: 0.8, hit: 0.5 },
+  { speed: 1.035, accel: 0.78, turn: 0.74, grip: 0.54, boost: 1.12, drain: 1.25, hit: 1.5 },
+  { speed: 0.99, accel: 1.4, turn: 1.3, grip: 1.05, boost: 1.02, drain: 0.65, hit: 1.6 },
+];
+// The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
+export const shipBars = (i) => {
+  const k = SHIPS[i % SHIPS.length], bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
+  return [['Speed', bar(6 + (k.speed - 1) * 95)], ['Pickup', bar(6 + (k.accel - 1) * 16)], ['Turning', bar(6 + ((k.turn + k.grip) / 2 - 1) * 10)], ['Turbo', bar(6 + (k.boost - 1) * 25 + (1 / k.drain - 1) * 6)], ['Armor', bar(6 + (1 - k.hit) * 7)]];
+};
 const H = 1 / 120; // physics step
 
 export const DIFFICULTY = {
@@ -39,7 +55,7 @@ function makeRacer(id, isPlayer) {
     pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
-    auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
+    kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
     finished: false, finishTime: 0, place: 1,
     ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
   };
@@ -82,6 +98,8 @@ export class Sim {
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
+    p.kit = SHIPS[(o.ship || 0) % SHIPS.length];
+    p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
     const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();
     order.splice(Math.min(slot, order.length), 0, p);
@@ -142,7 +160,7 @@ export class Sim {
   }
 
   move(r, c, h) {
-    const td = this.td, T = TUNE, F = td.feat;
+    const td = this.td, T = TUNE, F = td.feat, K = r.kit;
     const k = td.kappaAt(r.s), hw = td.hwAt(r.s), slope = td.slopeAt(r.s);
     const prevS = r.s;
     r.padT = Math.max(0, r.padT - h); r.hitT = Math.max(0, r.hitT - h);
@@ -151,13 +169,13 @@ export class Sim {
     // Boost energy
     const want = c.boost && r.energy > 0.5 && r.v > 12;
     r.boosting = want && (r.boosting || r.energy >= 6);
-    if (r.boosting) { r.energy = Math.max(0, r.energy - T.boostDrain * h); if (r.energy <= 0) r.boosting = false; }
+    if (r.boosting) { r.energy = Math.max(0, r.energy - T.boostDrain * K.drain * h); if (r.energy <= 0) r.boosting = false; }
     else r.energy = Math.min(100, r.energy + T.boostRegen * h);
 
     // Speed
     const pad = r.padT > 0;
-    const vmax = r.vmax * (r.boosting ? T.boostV : 1) + (pad ? 26 : 0);
-    const A = T.accel * (r.boosting ? T.boostA : 1) + (pad ? 45 : 0);
+    const vmax = r.vmax * (r.boosting ? 1 + (T.boostV - 1) * K.boost : 1) + (pad ? 26 : 0);
+    const A = T.accel * K.accel * (r.boosting ? T.boostA : 1) + (pad ? 45 : 0);
     let a = 0;
     if (c.gas || r.boosting || pad) a += A * (1 - r.v / vmax);
     else a -= 4 + 16 * (r.v / T.vmax);
@@ -167,7 +185,7 @@ export class Sim {
     // The last stretch before a jump helps slow ships along, so only braking or crashing on the ramp makes you fall short.
     if (c.gas && r.v < 100 && !r.air) for (const j of F.jumps) { const to = j.s0 - r.s; if (to > 0 && to < 90) a += 70; }
     a -= Math.abs(Math.sin(r.phi - r.vphi)) * 30 * (r.v / T.vmax);
-    if (r.wallT > 0) a -= 22;
+    if (r.wallT > 0) a -= 22 * K.hit;
     r.v = Math.max(0, r.v + a * h);
 
     // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
@@ -175,7 +193,7 @@ export class Sim {
     const stick = clamp(c.steer, -1, 1);
     // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
     const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
-    r.steer = damp(r.steer, stick, human ? (building ? 12 : 20) : 10, h);
+    r.steer = damp(r.steer, stick, human ? (building ? 12 * K.turn : 20) : 10, h);
     r.drifting = !!c.drift && r.v > 35;
     const low = Math.min(1, r.v / 14);
     const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
@@ -189,9 +207,9 @@ export class Sim {
       // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
       // only push the ship wide slowly. Sharp turns still need the stick, the brake or a drift.
       const drift = r.drifting;
-      r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
+      r.pm = damp(r.pm, Math.asin(Math.min(0.6, ((drift ? T.vLatDrift : T.vLat) * K.turn) / Math.max(r.v, 20))), 7, h);
       const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
-      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 7 : 11) + bend * into, -wmax - Math.abs(bend) * into, wmax + Math.abs(bend) * into) * low;
+      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 7 : 11) * K.turn + bend * into, -wmax - Math.abs(bend) * into, wmax + Math.abs(bend) * into) * low;
       r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
     } else {
       let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
@@ -260,7 +278,7 @@ export class Sim {
     if (low3) for (const mv of F.movers) this.hitRock(r, mv.s, td.moverD(mv, this.time), mv.r, null, h);
     for (const b of F.barriers) {
       if (low3 && r.hitT <= 0 && td.delta(b.s, prevS) > 0 && td.delta(b.s, r.s) <= 0 && r.d > b.d0 - 0.9 && r.d < b.d1 + 0.9) {
-        r.v *= 0.55; r.energy = Math.max(0, r.energy - 18); r.hitT = 0.4;
+        r.v *= 1 - 0.45 * K.hit; r.energy = Math.max(0, r.energy - 18 * K.hit); r.hitT = 0.4;
         this.emit('zap', r);
       }
     }
@@ -322,7 +340,7 @@ export class Sim {
     const into = Math.sin(r.vphi) * dir;
     if (into > 0) {
       const imp = into * r.v;
-      if (imp > 6) r.v *= 1 - Math.min(0.4, into * 0.7);
+      if (imp > 6) r.v *= 1 - Math.min(0.4, into * 0.7) * r.kit.hit;
       r.vphi = -r.vphi * 0.2;
       r.phi = r.phi * 0.55 - dir * 0.02;
       if (imp > 5) this.emit('wall', r, imp);
@@ -341,9 +359,9 @@ export class Sim {
     if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
     if (r.hitT <= 0) {
       const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
-      r.v *= 1 - (0.25 + 0.4 * head);
+      r.v *= 1 - Math.min(0.85, (0.25 + 0.4 * head) * r.kit.hit);
       r.vphi += side * 0.12; r.phi += side * 0.06;
-      r.hitT = 0.6; r.energy = Math.max(0, r.energy - 8);
+      r.hitT = 0.6; r.energy = Math.max(0, r.energy - 8 * r.kit.hit);
       this.emit('crash', r, head);
     }
     // Slide sideways around it; hold position until clear.

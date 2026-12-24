@@ -79,8 +79,12 @@ export class Garage {
     this.ship.group.matrix.makeTranslation(0, hover, 0); this.ship.group.matrixWorldNeedsUpdate = true;
     this.ship.body.scale.setScalar(0.8 + 0.2 * e);
     this.ship.setFx(0.35, clamp(this.pulse, 0, 1) * 0.8, this.t, hover);
+    this.ship.turnHead(Math.sin(this.t * 0.9) * 0.9); // looking around
     this.table.rotation.y = this.yaw;
-    const box = this.stage.getBoundingClientRect(), bw = Math.max(40, box.width), bh = Math.max(40, box.height), c = this.camera;
+    // The ship goes in the part of the field that is free: under its name and above the arrows.
+    const all = this.stage.getBoundingClientRect(), arrow = this.stage.querySelector('.ship-arrow'), over = Math.min(54, all.height * 0.3), under = arrow && arrow.offsetParent ? Math.min(46, all.height * 0.14) : 0;
+    const box = { left: all.left, top: all.top + over, width: all.width, height: all.height - over - under };
+    const bw = Math.max(40, box.width), bh = Math.max(40, box.height), c = this.camera;
     const half = (c.fov * Math.PI) / 360, side = Math.atan(Math.tan(half) * (bw / bh));
     const dist = Math.max(2.7 / Math.sin(half), 4.0 / Math.sin(side));
     c.position.set(0, 1.0 + Math.sin(this.tilt) * dist, Math.cos(this.tilt) * dist);
