@@ -15,19 +15,36 @@ export const TUNE = {
   // Barrel roll: a quick hop sideways.
   dashDist: 7, dashTime: 0.36, dashCool: 1.0,
 };
+// What each ship is good and bad at, in the order of DESIGNS in ship.js. 1 = the Falcon, the middle of the road.
+// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
+// sharp bends. curve: top speed in curves. boost: extra speed from turbo. drain: how fast turbo empties the bar.
+// hit: speed lost in crashes. home: the track it is made for, where its top speed is HOME times higher.
+// Only the player's ship uses these; opponents get theirs from the difficulty. After a change run tools/ships-test.mjs:
+// every ship has to be the fastest on its own track.
+export const HOME = 1.035;
+export const SHIPS = [
+  { home: 'highway', speed: 1, accel: 1, turn: 1, grip: 1, curve: 1, boost: 1, drain: 1, hit: 1 },
+  { home: 'blackhole', speed: 0.965, accel: 1.1, turn: 1.25, grip: 1.5, curve: 1.05, boost: 0.9, drain: 0.95, hit: 0.8 },
+  { home: 'nebula', speed: 1.045, accel: 0.75, turn: 0.8, grip: 0.74, curve: 0.98, boost: 1.12, drain: 1.15, hit: 1.3 },
+  { home: 'ring', speed: 0.985, accel: 1.6, turn: 1.2, grip: 1, curve: 1, boost: 1, drain: 0.7, hit: 1.4 },
+  { home: 'storm', speed: 0.995, accel: 0.65, turn: 0.85, grip: 1, curve: 0.98, boost: 1.05, drain: 1.1, hit: 0.55 },
+];
 // Upgrades bought with coins: 5 parts, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
+// They fit every ship. Each level has to be big enough to feel: one Speed level is 15 km/h.
 export const PARTS = ['Speed', 'Pickup', 'Curves', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
 export const upCost = (level) => (level + 1) * 100;
-// Everybody flies the same ship, so all numbers start at 1. Only the player's upgrades change them, and
-// each level has to be big enough to feel: one Speed level is 15 km/h.
-// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
-// sharp bends. curve: extra top speed in curves. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
-export function kitOf(up) {
-  const u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
-  return { speed: 1 + 0.03 * u[0], accel: 1 + 0.18 * u[1], turn: 1 + 0.08 * u[2], grip: 1 + 0.2 * u[2], curve: 1 + 0.05 * u[2], boost: 1 + 0.05 * u[3], drain: 1 - 0.13 * u[3], hit: 1 - 0.2 * u[4] };
+export function kitOf(i, up) {
+  const k = SHIPS[(i || 0) % SHIPS.length], u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
+  return { speed: k.speed * (1 + 0.03 * u[0]), accel: k.accel * (1 + 0.18 * u[1]), turn: k.turn * (1 + 0.08 * u[2]), grip: k.grip * (1 + 0.2 * u[2]), curve: k.curve * (1 + 0.05 * u[2]),
+    boost: k.boost * (1 + 0.05 * u[3]), drain: k.drain * (1 - 0.13 * u[3]), hit: k.hit * (1 - 0.2 * u[4]) };
 }
 // Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
 export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
+// The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
+export const shipBars = (i, up) => {
+  const k = kitOf(i, up), bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
+  return [['Speed', bar(5 + (k.speed - 1) * 40)], ['Pickup', bar(5 + (k.accel - 1) * 5)], ['Curves', bar(5 + (k.grip - 1) * 4 + (k.curve - 1) * 20)], ['Turbo', bar(5 + (k.boost - 1) * 12 + (1 / k.drain - 1) * 5)], ['Armor', bar(5 + (1 - k.hit) * 5)]];
+};
 const H = 1 / 120; // physics step
 
 export const DIFFICULTY = {
@@ -53,7 +70,7 @@ function makeRacer(id, isPlayer) {
     vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
     lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
     ammo: THROW.start, ammoT: 0, spinT: 0,
-    kit: kitOf(), auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
+    kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
     finished: false, finishTime: 0, place: 1,
     ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
   };
@@ -98,7 +115,8 @@ export class Sim {
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
-    p.kit = kitOf(o.up);
+    p.kit = kitOf(o.ship, o.up);
+    if (SHIPS[(o.ship || 0) % SHIPS.length].home === this.td.id) p.kit.speed *= HOME;
     p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
     const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();

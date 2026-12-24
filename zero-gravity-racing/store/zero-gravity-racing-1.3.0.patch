@@ -39,10 +39,10 @@ index 3b914a5..99619dc 100644
          aaptOptions {
               // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/description.txt b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-index 7cd1e0d..88fbedd 100644
+index 7cd1e0d..91b22b4 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/description.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/description.txt
-@@ -1,27 +1,30 @@
+@@ -1,27 +1,31 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -80,11 +80,12 @@ index 7cd1e0d..88fbedd 100644
  
  BUILD YOUR SHIP
 -- 3 ship designs: Falcon, Manta and Dart
++- 5 ships, each one the fastest on its own track: Falcon, Manta, Dart, UFO and Rhino
 +- Win coins, upgrade your ship and throw asteroids at rivals
  - 8 paint colors and 5 engine glow colors
  
  SIMPLE CONTROLS
-@@ -31,6 +34,6 @@ SIMPLE CONTROLS
+@@ -31,6 +35,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -100,10 +101,10 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..4ec8892 100644
+index 93e53f6..aa70ae7 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,13 @@
+@@ -1 +1,14 @@
 -New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
 +The biggest update yet!
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
@@ -111,6 +112,7 @@ index 93e53f6..4ec8892 100644
 +- Build your own track: draw it, then race it.
 +- A whole new look: new ships, roads, rocks and skies.
 +- Loop-the-loops and neon tunnels.
++- Five ships, each one the fastest on its own track. One is a UFO.
 +- Win races to get coins and upgrade your ship.
 +- Throw asteroids at the ships ahead.
 +- Much steadier steering and smoother racing.
@@ -131,10 +133,10 @@ index 95d3b01..d914c69 100644
  Setup and access: No account, sign-in or setup. Launch the app and tap Race. Steer with the on-screen left and right buttons; gas, brake, turbo, drift and barrel-roll buttons are on screen. Track, opponents and laps are chosen on the main menu. Time Trial, Leaderboard (this device only), Ship (designs and colors), Settings and How to Play are on the main menu. Progress saves on the device. The game is landscape only.
  
 diff --git a/zero-gravity-racing/fastlane/play/en-US/full_description.txt b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-index 7cd1e0d..88fbedd 100644
+index 7cd1e0d..91b22b4 100644
 --- a/zero-gravity-racing/fastlane/play/en-US/full_description.txt
 +++ b/zero-gravity-racing/fastlane/play/en-US/full_description.txt
-@@ -1,27 +1,30 @@
+@@ -1,27 +1,31 @@
 -Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 +Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
  
@@ -172,11 +174,12 @@ index 7cd1e0d..88fbedd 100644
  
  BUILD YOUR SHIP
 -- 3 ship designs: Falcon, Manta and Dart
++- 5 ships, each one the fastest on its own track: Falcon, Manta, Dart, UFO and Rhino
 +- Win coins, upgrade your ship and throw asteroids at rivals
  - 8 paint colors and 5 engine glow colors
  
  SIMPLE CONTROLS
-@@ -31,6 +34,6 @@ SIMPLE CONTROLS
+@@ -31,6 +35,6 @@ SIMPLE CONTROLS
  
  MADE FOR EVERYONE
  - Free. No ads, no purchases, no accounts
@@ -238,7 +241,7 @@ index 0da7ccf..76c841e 100644
    "private": true,
    "scripts": {
 diff --git a/zero-gravity-racing/www/index.html b/zero-gravity-racing/www/index.html
-index fc73895..8d8f919 100644
+index fc73895..1786e17 100644
 --- a/zero-gravity-racing/www/index.html
 +++ b/zero-gravity-racing/www/index.html
 @@ -1,6 +1,9 @@
@@ -388,7 +391,7 @@ index fc73895..8d8f919 100644
  #msg.warn { color: var(--amber); text-shadow: 0 0 22px rgba(255, 182, 39, .7), 0 2px 8px #000; }
  #msg.bad { color: var(--red); text-shadow: 0 0 22px rgba(255, 66, 87, .7), 0 2px 8px #000; }
  #count { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: clamp(72px, 22vh, 200px); font-weight: 800; line-height: 1; text-shadow: 0 0 60px rgba(62, 195, 255, .9); }
-@@ -167,40 +193,64 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -167,40 +193,75 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .tb.on { background: rgba(62, 195, 255, .5); border-color: #fff; }
  .tb.big { width: 92px; height: 92px; border-color: var(--blue); color: var(--blue); font-size: 13px; }
  .tb.big.on { color: #fff; }
@@ -414,9 +417,20 @@ index fc73895..8d8f919 100644
 +.ship-name { position: absolute; left: 14px; top: 10px; pointer-events: none; }
 +.ship-name b { display: block; font-size: clamp(24px, 5vw, 40px); line-height: 1.05; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
 +.ship-name span { font: 600 13px var(--body); color: #cfdcf0; }
++.ship-arrow { position: absolute; bottom: 10px; width: 56px; height: 48px; font-size: 34px; line-height: 1; color: var(--blue); background: var(--panel); border: 1px solid var(--line); }
++.ship-arrow.l { left: 8px; } .ship-arrow.r { right: 8px; }
 +.ship-tip { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 500 13px var(--body); color: var(--muted); pointer-events: none; }
 +.ship-ctl { align-self: center; max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 14px; display: grid; gap: 12px; }
 +.ship-page { display: grid; gap: 8px; align-content: start; min-height: 206px; }
++.bars { display: grid; gap: 5px; }
++.bar-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 22px; gap: 8px; align-items: center; font: 600 13px/1.15 var(--body); }
++.bar-row i { position: relative; display: block; height: 11px; background: rgba(120, 190, 255, .14); }
++.bar-row i::before { content: ""; position: absolute; inset: 0; width: calc(var(--v) * 10%); background: var(--blue); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
++.bar-row i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ink) calc(10% - 2px) 10%); }
++.bar-row.hi i::before { background: var(--good); } .bar-row.lo i::before { background: var(--red); }
++.bar-row b { text-align: right; font-family: var(--display); }
++.card .why { font: 600 13px/1.25 var(--body); padding-left: 18px; position: relative; } .why::before { position: absolute; left: 2px; font-weight: 800; }
++.card .why.good { color: var(--good); } .why.good::before { content: "+"; } .card .why.bad { color: #ff8a98; } .why.bad::before { content: "\2212"; }
 +.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 +.part, .wallet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 54px; padding: 5px 10px; text-align: left; border: 1px solid var(--line); background: rgba(20, 36, 66, .55); }
 +.part b { font-size: 14px; } .part span { grid-column: 1 / -1; font: 600 12.5px/1.2 var(--body); color: var(--muted); }
@@ -471,7 +485,7 @@ index fc73895..8d8f919 100644
  .table { display: grid; gap: 2px; font-size: 13.5px; }
  .table .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 5px 8px; background: rgba(20, 36, 66, .45); }
  .table .tr span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@@ -209,8 +259,82 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -209,8 +270,82 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .table .tr span:last-child { color: var(--muted); }
  .table .tr.you span:last-child { color: var(--text); }
  
@@ -520,7 +534,7 @@ index fc73895..8d8f919 100644
 +  #fStart { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } #fStart .note { grid-column: 1 / -1; }
 +  #fLobby { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); }
 +}
-+@media (max-height: 350px) { .ship-ctl { gap: 6px; padding-block: 7px; } .ship-page { min-height: 172px; gap: 5px; } .ship-page h3 { display: none; } #pSettings h2, #pHelp h2 { display: none; } }
++@media (max-height: 350px) { .ship-ctl { gap: 6px; padding-block: 7px; } .ship-page { min-height: 172px; gap: 5px; } .bars { gap: 2px; } .ship-page h3 { display: none; } .card .why { line-height: 1.1; } #pSettings h2, #pHelp h2 { display: none; } }
 +
 +/* Four numbers after a race: two by two, each on one line. */
 +.stat i { font-style: normal; }
@@ -536,7 +550,7 @@ index fc73895..8d8f919 100644
 +.tut #hud.touch .hud-bc { top: 84px; } .tut #hud.touch .boost-lbl { display: none; }
 +@media (orientation: landscape) and (max-width: 700px) { .tut #hud.touch .hud-bc { width: 86px; } .tut #hud.touch .unit { display: none; } }
 +/* Short upright phones: the design buttons are enough, so the ship gets the room of the arrows. */
-+@media (orientation: portrait) and (max-height: 640px) { .ship-tip { display: none; } .ship-page { min-height: 196px; } }
++@media (orientation: portrait) and (max-height: 640px) { .ship-arrow, .ship-tip { display: none; } .ship-page { min-height: 196px; } }
 +#menu:has(~ #sheet:not([hidden])) { visibility: hidden; } /* no title showing through behind a panel */
 +.records span { white-space: nowrap; }
 +.stat span, .stat em { letter-spacing: 0; white-space: nowrap; }
@@ -555,7 +569,7 @@ index fc73895..8d8f919 100644
  #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--ink); z-index: 6; text-align: center; padding: 0 var(--gr) 0 var(--gl); }
  #loading b { font-size: 22px; letter-spacing: .3em; }
  #loading span { color: var(--muted); font: 500 13px var(--body); }
-@@ -219,6 +343,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -219,6 +354,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
  @media (prefers-reduced-motion: reduce) { .bar i, #wrong, #count.pop { animation: none; } }
  </style>
@@ -564,7 +578,7 @@ index fc73895..8d8f919 100644
  <canvas id="view" tabindex="-1" aria-label="Zero Gravity Racing game view"></canvas>
  
  <div id="hud" hidden>
-@@ -239,6 +365,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -239,6 +376,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
      <div class="spd num"><span id="spdN">0</span><span class="unit">KM/H</span></div>
      <div class="boost" id="boostBar"><div id="boostFill"></div></div>
      <div class="boost-lbl" id="boostLbl">BOOST</div>
@@ -572,7 +586,7 @@ index fc73895..8d8f919 100644
    </div>
    <div id="msg" role="status"></div>
    <div id="count" hidden></div>
-@@ -256,6 +383,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -256,6 +394,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
        </div>
      </div>
      <div class="pad r">
@@ -580,7 +594,7 @@ index fc73895..8d8f919 100644
        <button class="tb sm" id="tDrift">DRIFT</button>
        <button class="tb sm" id="tBrake">BRAKE</button>
        <button class="tb" id="tGas">GAS</button>
-@@ -273,12 +401,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -273,12 +412,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
    </div>
    <div class="menu-col">
      <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
@@ -595,7 +609,7 @@ index fc73895..8d8f919 100644
      <div class="row3"><button class="btn" id="mShip">Ship</button><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">Help</button></div>
      <div class="records" id="records"></div>
      <div id="rotateTip" hidden>Turn your phone sideways for a wider view.</div>
-@@ -286,13 +414,20 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -286,13 +425,27 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  </div>
  
  <div id="sheet" hidden>
@@ -608,11 +622,18 @@ index fc73895..8d8f919 100644
 -    <div class="actions"><button class="btn" data-close>Done</button></div>
 +  <div class="card ship" id="pShip" hidden>
 +    <div class="ship-stage" id="shipStage">
-+      <div class="ship-name"><b>Your ship</b></div>
++      <div class="ship-name"><b id="shipName"></b><span id="shipSub"></span></div>
++      <button class="ship-arrow l" id="shipPrev" aria-label="Previous design">&#8249;</button>
++      <button class="ship-arrow r" id="shipNext" aria-label="Next design">&#8250;</button>
 +      <span class="ship-tip">Drag to spin</span>
 +    </div>
 +    <div class="ship-ctl">
-+    <div class="seg" id="sTabs"><button data-t="color">Colors</button><button data-t="up">Upgrade</button></div>
++    <div class="seg" id="sTabs"><button data-t="ship">Ship</button><button data-t="color">Colors</button><button data-t="up">Upgrade</button></div>
++    <div class="ship-page" data-p="ship">
++      <div class="seg" id="designSeg"></div>
++      <div class="bars" id="shipBars"></div>
++      <p class="why good" id="shipPro"></p><p class="why bad" id="shipCon"></p>
++    </div>
 +    <div class="ship-page" data-p="color" hidden>
 +      <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
 +      <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
@@ -623,7 +644,7 @@ index fc73895..8d8f919 100644
    </div>
    <div class="card" id="pSettings" hidden>
      <h2>SETTINGS</h2>
-@@ -302,79 +437,102 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -302,79 +455,102 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
        <div><h3>SOUND EFFECTS</h3><div class="seg" id="soundSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
        <div><h3>MUSIC</h3><div class="seg" id="musicSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
      </div>
@@ -773,7 +794,7 @@ index fc73895..8d8f919 100644
    </div>
  </div>
  
-@@ -382,7 +540,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -382,7 +558,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  <div id="loading"><b>ZERO GRAVITY</b><div class="bar"><i></i></div><span id="loadTxt">Building the track</span></div>
  
  <script src="share-kit.js"></script>
@@ -781,7 +802,7 @@ index fc73895..8d8f919 100644
  <script type="module" src="src/main.js"></script>
  <script>
  // If the game script cannot start at all, say so instead of showing a blank screen.
-@@ -391,5 +548,5 @@ window.addEventListener('error', function (e) {
+@@ -391,5 +566,5 @@ window.addEventListener('error', function (e) {
    if (t && !window.__zgBooted) t.textContent = 'The game could not start. Restart the app to try again.';
  });
  </script>
@@ -892,7 +913,7 @@ index a0aa429..40997c3 100644
    }
  }
 diff --git a/zero-gravity-racing/www/src/core/save.js b/zero-gravity-racing/www/src/core/save.js
-index 51f8468..c9bc59b 100644
+index 51f8468..41ec506 100644
 --- a/zero-gravity-racing/www/src/core/save.js
 +++ b/zero-gravity-racing/www/src/core/save.js
 @@ -3,12 +3,19 @@ const KEY = 'pedro.zero-gravity-racing.v1';
@@ -900,9 +921,8 @@ index 51f8468..c9bc59b 100644
  export function defaults() {
    return {
 -    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3 },
--    look: { design: 0, paint: 0, engine: 0 },
 +    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
-+    look: { paint: 0, engine: 0 },
+     look: { design: 0, paint: 0, engine: 0 },
      // boards: this device's 5 best times per board (keys from boardKey() in board.js).
      // lap: best lap per track. splits: checkpoint times of that best lap, per track.
      records: { boards: {}, lap: {}, splits: {} },
@@ -933,7 +953,7 @@ index 51f8468..c9bc59b 100644
 +      ga.parts = five(ga.up[0]);
 +      for (const u of ga.up.slice(1, 4)) for (const n of five(u)) ga.coins += 50 * n * (n + 1);
 +    }
-+    delete ga.up; delete d.look.design; ga.parts = five(ga.parts);
++    delete ga.up; d.look.design = d.look.design > 0 && d.look.design < 5 ? d.look.design | 0 : 0; ga.parts = five(ga.parts);
 +    // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
 +    if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
 +    if (!Array.isArray(d.custom)) d.custom = [];
@@ -974,10 +994,10 @@ index 6db7dbf..ac49f77 100644
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/game/sim.js b/zero-gravity-racing/www/src/game/sim.js
-index ef394ac..b19e12f 100644
+index ef394ac..208922b 100644
 --- a/zero-gravity-racing/www/src/game/sim.js
 +++ b/zero-gravity-racing/www/src/game/sim.js
-@@ -9,10 +9,25 @@ export const TUNE = {
+@@ -9,10 +9,42 @@ export const TUNE = {
    rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
    shipHalf: 1.7,
    // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
@@ -988,23 +1008,40 @@ index ef394ac..b19e12f 100644
    // Barrel roll: a quick hop sideways.
    dashDist: 7, dashTime: 0.36, dashCool: 1.0,
  };
++// What each ship is good and bad at, in the order of DESIGNS in ship.js. 1 = the Falcon, the middle of the road.
++// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
++// sharp bends. curve: top speed in curves. boost: extra speed from turbo. drain: how fast turbo empties the bar.
++// hit: speed lost in crashes. home: the track it is made for, where its top speed is HOME times higher.
++// Only the player's ship uses these; opponents get theirs from the difficulty. After a change run tools/ships-test.mjs:
++// every ship has to be the fastest on its own track.
++export const HOME = 1.035;
++export const SHIPS = [
++  { home: 'highway', speed: 1, accel: 1, turn: 1, grip: 1, curve: 1, boost: 1, drain: 1, hit: 1 },
++  { home: 'blackhole', speed: 0.965, accel: 1.1, turn: 1.25, grip: 1.5, curve: 1.05, boost: 0.9, drain: 0.95, hit: 0.8 },
++  { home: 'nebula', speed: 1.045, accel: 0.75, turn: 0.8, grip: 0.74, curve: 0.98, boost: 1.12, drain: 1.15, hit: 1.3 },
++  { home: 'ring', speed: 0.985, accel: 1.6, turn: 1.2, grip: 1, curve: 1, boost: 1, drain: 0.7, hit: 1.4 },
++  { home: 'storm', speed: 0.995, accel: 0.65, turn: 0.85, grip: 1, curve: 0.98, boost: 1.05, drain: 1.1, hit: 0.55 },
++];
 +// Upgrades bought with coins: 5 parts, levels 0 to MAX_UP. Level n costs n x 100 coins; a win pays WIN_COINS.
++// They fit every ship. Each level has to be big enough to feel: one Speed level is 15 km/h.
 +export const PARTS = ['Speed', 'Pickup', 'Curves', 'Turbo', 'Armor'], MAX_UP = 3, WIN_COINS = 100;
 +export const upCost = (level) => (level + 1) * 100;
-+// Everybody flies the same ship, so all numbers start at 1. Only the player's upgrades change them, and
-+// each level has to be big enough to feel: one Speed level is 15 km/h.
-+// speed: top speed. accel: how fast it gets there. turn: how quickly it answers the stick. grip: how little speed it loses in
-+// sharp bends. curve: extra top speed in curves. boost: extra speed from turbo. drain: how fast turbo empties the bar. hit: speed lost in crashes.
-+export function kitOf(up) {
-+  const u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
-+  return { speed: 1 + 0.03 * u[0], accel: 1 + 0.18 * u[1], turn: 1 + 0.08 * u[2], grip: 1 + 0.2 * u[2], curve: 1 + 0.05 * u[2], boost: 1 + 0.05 * u[3], drain: 1 - 0.13 * u[3], hit: 1 - 0.2 * u[4] };
++export function kitOf(i, up) {
++  const k = SHIPS[(i || 0) % SHIPS.length], u = PARTS.map((_, n) => clamp((up && up[n]) | 0, 0, MAX_UP));
++  return { speed: k.speed * (1 + 0.03 * u[0]), accel: k.accel * (1 + 0.18 * u[1]), turn: k.turn * (1 + 0.08 * u[2]), grip: k.grip * (1 + 0.2 * u[2]), curve: k.curve * (1 + 0.05 * u[2]),
++    boost: k.boost * (1 + 0.05 * u[3]), drain: k.drain * (1 - 0.13 * u[3]), hit: k.hit * (1 - 0.2 * u[4]) };
 +}
 +// Throwing asteroids: how many a ship carries, seconds until the next one, extra speed over the ship, flight time, sideways aim.
 +export const THROW = { start: 2, max: 3, refill: 10, speed: 95, life: 2.6, aim: 9, reach: 230 };
++// The bars on the Ship screen, 0 to 10, worked out from the numbers above so they always tell the truth.
++export const shipBars = (i, up) => {
++  const k = kitOf(i, up), bar = (x) => Math.round(clamp(x, 1, 10) * 10) / 10;
++  return [['Speed', bar(5 + (k.speed - 1) * 40)], ['Pickup', bar(5 + (k.accel - 1) * 5)], ['Curves', bar(5 + (k.grip - 1) * 4 + (k.curve - 1) * 20)], ['Turbo', bar(5 + (k.boost - 1) * 12 + (1 / k.drain - 1) * 5)], ['Armor', bar(5 + (1 - k.hit) * 5)]];
++};
  const H = 1 / 120; // physics step
  
  export const DIFFICULTY = {
-@@ -32,10 +47,13 @@ function makeRacer(id, isPlayer) {
+@@ -32,10 +64,13 @@ function makeRacer(id, isPlayer) {
      s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
      energy: 55, boosting: false, drifting: false, inRecharge: false,
      padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
@@ -1016,11 +1053,11 @@ index ef394ac..b19e12f 100644
      lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
 -    auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
 +    ammo: THROW.start, ammoT: 0, spinT: 0,
-+    kit: kitOf(), auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
++    kit: SHIPS[0], auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
      finished: false, finishTime: 0, place: 1,
      ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
    };
-@@ -47,6 +65,8 @@ export class Sim {
+@@ -47,6 +82,8 @@ export class Sim {
      this.racers = [];
      this.events = [];
      this.blocks = [];
@@ -1029,7 +1066,7 @@ index ef394ac..b19e12f 100644
      this.tick = 0;
      this.player = null;
      this.reset({ mode: 'race', difficulty: 'normal', laps: 3 });
-@@ -56,8 +76,8 @@ export class Sim {
+@@ -56,8 +93,8 @@ export class Sim {
      const td = this.td;
      this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
      this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
@@ -1040,16 +1077,17 @@ index ef394ac..b19e12f 100644
      const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
      this.band = D.band;
      const rnd = rng(o.seed || 20261205);
-@@ -78,6 +98,8 @@ export class Sim {
+@@ -78,6 +115,9 @@ export class Sim {
      ais.sort((a, b) => b.vmax0 - a.vmax0);
      const p = makeRacer(0, true);
      p.auto = !!o.autopilot;
-+    p.kit = kitOf(o.up);
++    p.kit = kitOf(o.ship, o.up);
++    if (SHIPS[(o.ship || 0) % SHIPS.length].home === this.td.id) p.kit.speed *= HOME;
 +    p.vmax = p.vmax0 = TUNE.vmax * p.kit.speed; p.latA = TUNE.latA * p.kit.grip;
      const slot = count === 1 ? 0 : D.grid;
      const order = ais.slice();
      order.splice(Math.min(slot, order.length), 0, p);
-@@ -97,10 +119,16 @@ export class Sim {
+@@ -97,10 +137,16 @@ export class Sim {
      // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
      if (input.reset) this.pendReset = true;
      if (input.dash) this.pendDash = input.dash;
@@ -1067,7 +1105,7 @@ index ef394ac..b19e12f 100644
      this.standings();
    }
  
-@@ -118,7 +146,8 @@ export class Sim {
+@@ -118,7 +164,8 @@ export class Sim {
            r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
            this.emit('dash', r, r.dashDir);
          }
@@ -1077,7 +1115,7 @@ index ef394ac..b19e12f 100644
        } else {
          // Opponents speed up a little when far behind the player and ease off when far ahead.
          const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
-@@ -129,11 +158,62 @@ export class Sim {
+@@ -129,11 +176,62 @@ export class Sim {
        this.move(r, c, h);
      }
      this.collide();
@@ -1142,7 +1180,7 @@ index ef394ac..b19e12f 100644
      const k = td.kappaAt(r.s), hw = td.hwAt(r.s), slope = td.slopeAt(r.s);
      const prevS = r.s;
      r.padT = Math.max(0, r.padT - h); r.hitT = Math.max(0, r.hitT - h);
-@@ -142,20 +222,23 @@ export class Sim {
+@@ -142,20 +240,23 @@ export class Sim {
      // Boost energy
      const want = c.boost && r.energy > 0.5 && r.v > 12;
      r.boosting = want && (r.boosting || r.energy >= 6);
@@ -1171,7 +1209,7 @@ index ef394ac..b19e12f 100644
      r.v = Math.max(0, r.v + a * h);
  
      // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
-@@ -163,22 +246,22 @@ export class Sim {
+@@ -163,22 +264,22 @@ export class Sim {
      const stick = clamp(c.steer, -1, 1);
      // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
      const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
@@ -1206,7 +1244,7 @@ index ef394ac..b19e12f 100644
      } else {
        let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
        if (r.drifting) wmax *= 1.5;
-@@ -186,9 +269,22 @@ export class Sim {
+@@ -186,9 +287,22 @@ export class Sim {
      }
      // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
      const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
@@ -1232,7 +1270,7 @@ index ef394ac..b19e12f 100644
      const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
      if (sliding) r.energy = Math.min(100, r.energy + T.driftCharge * h);
      if (human) {
-@@ -213,34 +309,52 @@ export class Sim {
+@@ -213,34 +327,52 @@ export class Sim {
        r.dashT = Math.max(0, r.dashT - h);
      }
      r.d += r.v * Math.sin(r.vphi) * h;
@@ -1292,7 +1330,7 @@ index ef394ac..b19e12f 100644
      const iw = td.islandAt(r.s);
      if (iw > 0) {
        const il = iw + T.shipHalf;
-@@ -257,12 +371,43 @@ export class Sim {
+@@ -257,12 +389,43 @@ export class Sim {
      }
    }
  
@@ -1337,7 +1375,7 @@ index ef394ac..b19e12f 100644
        r.vphi = -r.vphi * 0.2;
        r.phi = r.phi * 0.55 - dir * 0.02;
        if (imp > 5) this.emit('wall', r, imp);
-@@ -281,9 +426,9 @@ export class Sim {
+@@ -281,9 +444,9 @@ export class Sim {
      if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
      if (r.hitT <= 0) {
        const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
@@ -1349,7 +1387,7 @@ index ef394ac..b19e12f 100644
        this.emit('crash', r, head);
      }
      // Slide sideways around it; hold position until clear.
-@@ -305,6 +450,7 @@ export class Sim {
+@@ -305,6 +468,7 @@ export class Sim {
          if (dsr > 5.2 || dsr < -5.2) continue;
          const dd = b.d - a.d;
          if (dd > 3.5 || dd < -3.5) continue;
@@ -1357,7 +1395,7 @@ index ef394ac..b19e12f 100644
          const nx = dsr / 5.2, ny = dd / 3.5;
          if (nx * nx + ny * ny >= 1) continue;
          if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
-@@ -380,6 +526,10 @@ export class Sim {
+@@ -380,6 +544,10 @@ export class Sim {
  
    resetRacer(r) {
      if (r.resetCool > 0) return;
@@ -1368,7 +1406,7 @@ index ef394ac..b19e12f 100644
      const iw = this.td.islandAt(r.s);
      r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
      r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
-@@ -452,6 +602,8 @@ export class Sim {
+@@ -452,6 +620,8 @@ export class Sim {
      }
      c.gas = r.v < vAllow;
      c.brake = r.v > vAllow + 5;
@@ -1378,7 +1416,7 @@ index ef394ac..b19e12f 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..ba321e7 100644
+index 8faba4c..a11784f 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,66 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -1391,10 +1429,11 @@ index 8faba4c..ba321e7 100644
  import { buildTrackMesh } from './track/mesh.js';
 +import { rockGeometry } from './world/rocks.js';
  import { buildSpace, SUN_DIR } from './world/space.js';
-+import { Garage } from './ships/garage.js';
- import { Ship, ENGINES, PAINTS } from './ships/ship.js';
+-import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 -import { Trails, Particles, Streaks } from './fx/fx.js';
 -import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
++import { Garage } from './ships/garage.js';
++import { Ship, DESIGNS, ENGINES, PAINTS } from './ships/ship.js';
 +import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
 +import { Sim, TUNE, DIFFICULTY, DIFF_ORDER, PARTS, MAX_UP, WIN_COINS, upCost, kitOf } from './game/sim.js';
  import { GameAudio } from './core/audio.js';
@@ -1410,7 +1449,7 @@ index 8faba4c..ba321e7 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.19.0';
++const VERSION = '0.20.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -1558,7 +1597,7 @@ index 8faba4c..ba321e7 100644
    hud.sync(save);
  }
 -function setSetting(key, val) {
-+// Buys the next level of a part.
++// Buys the next level of a part. Upgrades fit every ship.
 +function buyPart(i) {
 +  const ga = save.garage, level = ga.parts[i];
 +  if (level >= MAX_UP) { hud.toast(PARTS[i] + ' is already at the top.'); return; }
@@ -1567,10 +1606,10 @@ index 8faba4c..ba321e7 100644
 +  ga.coins -= cost;
 +  ga.parts[i] = level + 1;
 +  store(save); hud.sync(save); audio.sfx('coin');
-+  const km = Math.round(TUNE.vmax * kitOf(ga.parts).speed * 3.6);
++  const km = Math.round(TUNE.vmax * kitOf(save.look.design, ga.parts).speed * 3.6);
 +  hud.toast([`Top speed is now ${km} km/h.`, 'You reach top speed sooner.', 'You are faster in curves and steer quicker.', 'Turbo is faster and lasts longer.', 'Crashes slow you down less.'][i]);
 +}
-+const mine = () => ({ up: save.garage.parts }); // this player's upgrades
++const mine = () => ({ ship: save.look.design, up: save.garage.parts }); // the ship this player races with, and its upgrades
 +function setSetting(key, val, auto) {
    save.settings[key] = val;
    if (key === 'quality' && val !== quality) {
@@ -1704,7 +1743,7 @@ index 8faba4c..ba321e7 100644
    for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
  }
 -const aiLook = (i) => ({ design: i % 3, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
-+const aiLook = (i) => ({ paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
++const aiLook = (i) => ({ design: i % DESIGNS.length, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
  function toMenu() {
    if (G.online) { G.online = false; friends.send({ ph: 'lobby', fin: null }); for (let i = 1; i < ships.length; i++) ships[i].setLook(aiLook(i)); }
    G.onlinePaused = false;
@@ -2240,9 +2279,8 @@ index 8faba4c..ba321e7 100644
 -  return 'Racing friends works when the game is opened from its Claude link. Your friends need to be able to open it too: ask the owner to share it with them.';
 +  return 'Race friends works when everyone opens the game from its Claude link. Ask the owner to share it.';
  }
--function lookArr() { return [save.look.design, save.look.paint, save.look.engine]; }
+ function lookArr() { return [save.look.design, save.look.paint, save.look.engine]; }
 -function base() { return { look: lookArr(), cfg: { track: save.settings.track, laps: save.settings.laps } }; }
-+function lookArr() { return [0, save.look.paint, save.look.engine]; }
 +function cfg() { return { track: save.settings.track, laps: save.settings.laps, name: (findTrack(save.settings.track) || TRACKS[0]).name }; }
 +function base() { return { look: lookArr(), cfg: cfg() }; }
  const FAIL = {
@@ -2327,9 +2365,8 @@ index 8faba4c..ba321e7 100644
      const st = q ? friends.state(q) : null;
      const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
      r.present = !!q;
--    if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
 +    r.racing = !!inRace && st.ph === 'race' && !st.fin; r.pn = inRace ? st.pn : 0; r.pr = inRace ? st.pr : 0; r.pf = inRace ? st.pf : 0;
-+    if (q && st && (!r.look || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
+     if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
      ships[r.id].group.visible = r.present;
      if (!r.present) { trails.hide(r.id); continue; }
 -    if (!inRace) { r.dist = r.grid.dist; r.s = td.wrap(r.dist); r.d = r.grid.d; r.v = 0; continue; }
@@ -2430,10 +2467,10 @@ index 8faba4c..ba321e7 100644
 +
  boot().catch((e) => { console.error(e); fail('The game could not start. Restart the app to try again.'); });
 diff --git a/zero-gravity-racing/www/src/net/friends.js b/zero-gravity-racing/www/src/net/friends.js
-index fa8748b..c6ce84e 100644
+index fa8748b..3cf909e 100644
 --- a/zero-gravity-racing/www/src/net/friends.js
 +++ b/zero-gravity-racing/www/src/net/friends.js
-@@ -6,11 +6,14 @@
+@@ -6,11 +6,15 @@
  //   all players:  { look: [design, paint, engine], ph: 'lobby' | 'race' | 'done', r: race number,
  //                   x: distance raced (m), d: across the road (m), a: nose angle, sl: slide, st: steer,
  //                   sp: speed (m/s), f: flags (1 boost, 2 drift, 4 pad, 8 hit), dd: barrel roll -1/0/1,
@@ -2446,11 +2483,12 @@ index fa8748b..c6ce84e 100644
  // A new `go.n` from the host starts a race for every player listed in `order` (the grid, front to back).
  // Nothing here is trusted: every field is checked before the game uses it.
  
++import { DESIGNS } from '../ships/ship.js';
 +
  export const MAX_PLAYERS = 10;
  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1, which are easy to mix up
  export const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/[IO01]/g, '').slice(0, 5);
-@@ -86,7 +89,18 @@ export class Friends {
+@@ -86,7 +90,18 @@ export class Friends {
      const out = {};
      let any = false;
      for (const k in patch) if (JSON.stringify(this.mine[k]) !== JSON.stringify(patch[k])) { out[k] = patch[k]; this.mine[k] = patch[k]; any = true; }
@@ -2470,7 +2508,7 @@ index fa8748b..c6ce84e 100644
    }
  
    // ----- who is here -----
-@@ -100,22 +114,23 @@ export class Friends {
+@@ -100,22 +115,23 @@ export class Friends {
    }
    config() {
      const h = this.hostPeer(), c = h && h.presence && h.presence.cfg;
@@ -2498,12 +2536,12 @@ index fa8748b..c6ce84e 100644
      this.send({ go });
      return go;
    }
-@@ -125,10 +140,15 @@ export class Friends {
+@@ -125,10 +141,15 @@ export class Friends {
      const s = p.presence || {};
      const look = Array.isArray(s.look) ? s.look : [];
      return {
 -      look: { design: num(look[0], 0, 2) | 0, paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
-+      look: { paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
++      look: { design: num(look[0], 0, DESIGNS.length - 1) | 0, paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
        ph: s.ph === 'race' || s.ph === 'done' ? s.ph : 'lobby', r: num(s.r, 0, 1e9),
        x: num(s.x, -500, 2e6), d: num(s.d, -30, 30), a: num(s.a, -1.6, 1.6), sl: num(s.sl, -1, 1), st: num(s.st, -1, 1),
        sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
@@ -2517,10 +2555,10 @@ index fa8748b..c6ce84e 100644
    }
 diff --git a/zero-gravity-racing/www/src/ships/garage.js b/zero-gravity-racing/www/src/ships/garage.js
 new file mode 100644
-index 0000000..c843285
+index 0000000..c1fd217
 --- /dev/null
 +++ b/zero-gravity-racing/www/src/ships/garage.js
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,94 @@
 +// The Ship screen: a turntable that shows the ship being set up, live, in its own clean room.
 +// The room is drawn over the whole screen, but the camera is aimed so the ship sits in the middle of the
 +// preview field (#shipStage), whatever the size or shape of the screen.
@@ -2587,6 +2625,7 @@ index 0000000..c843285
 +    this.ship.setLook(look);
 +    this.back.material.uniforms.uC.value.copy(this.ship.engine); this.floor.material.uniforms.uC.value.copy(this.ship.engine);
 +    if (!what) return;
++    if (what === 'design') this.pop = 0;
 +    if (what === 'engine') this.pulse = 1.6;
 +    const want = what === 'engine' ? 0.55 : 2.6; // 0 = seen from behind, pi = from the front
 +    this.goal = want + Math.round((this.yaw - want) / (Math.PI * 2)) * Math.PI * 2;
@@ -2603,9 +2642,9 @@ index 0000000..c843285
 +    this.ship.setFx(0.35, clamp(this.pulse, 0, 1) * 0.8, this.t, hover);
 +    this.ship.turnHead(Math.sin(this.t * 0.9) * 0.9); // looking around
 +    this.table.rotation.y = this.yaw;
-+    // The ship goes in the part of the field that is free: under its name.
-+    const all = this.stage.getBoundingClientRect(), over = Math.min(54, all.height * 0.3);
-+    const box = { left: all.left, top: all.top + over, width: all.width, height: all.height - over };
++    // The ship goes in the part of the field that is free: under its name and above the arrows.
++    const all = this.stage.getBoundingClientRect(), arrow = this.stage.querySelector('.ship-arrow'), over = Math.min(54, all.height * 0.3), under = arrow && arrow.offsetParent ? Math.min(46, all.height * 0.14) : 0;
++    const box = { left: all.left, top: all.top + over, width: all.width, height: all.height - over - under };
 +    const bw = Math.max(40, box.width), bh = Math.max(40, box.height), c = this.camera;
 +    const half = (c.fov * Math.PI) / 360, side = Math.atan(Math.tan(half) * (bw / bh));
 +    const dist = Math.max(2.7 / Math.sin(half), 4.0 / Math.sin(side));
@@ -2615,25 +2654,33 @@ index 0000000..c843285
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ships/ship.js b/zero-gravity-racing/www/src/ships/ship.js
-index f769361..8449d84 100644
+index f769361..8377474 100644
 --- a/zero-gravity-racing/www/src/ships/ship.js
 +++ b/zero-gravity-racing/www/src/ships/ship.js
-@@ -2,22 +2,23 @@
+@@ -2,10 +2,19 @@
  import * as THREE from '../three.js';
  import { mergeGeometries } from '../../vendor/addons/utils/BufferGeometryUtils.js';
  
--export const DESIGNS = [
++// engines: [across, up, back, radius] of every nozzle. nx: where the trails start. decal: [up, back, tilt, size] of the number.
++// What each one is good at is in SHIPS in game/sim.js, in the same order.
+ export const DESIGNS = [
 -  { name: 'Falcon', bodyW: 1.0, span: 2.15, sweep: 0.25, nx: 1.42, finH: 0.9, cant: 0.32, len: 1.0 },
 -  { name: 'Manta', bodyW: 1.28, span: 2.6, sweep: 0.0, nx: 1.12, finH: 0.52, cant: 0.62, len: 0.9 },
 -  { name: 'Dart', bodyW: 0.84, span: 1.8, sweep: 0.62, nx: 1.22, finH: 1.22, cant: 0.12, len: 1.14 },
--];
-+// The one ship everybody flies. engines: [across, up, back, radius] of every nozzle. nx: where the trails start.
-+// decal: [up, back, tilt, size] of the number. pilot: where the head goes [x, y, z].
-+const SHIP = { bodyW: 1.0, span: 2.15, sweep: 0.25, nx: 1.42, finH: 0.9, cant: 0.32, len: 1.0,
-+  engines: [[1.42, 0.06, 2.2, 0.5], [-1.42, 0.06, 2.2, 0.5]], decal: [0.5, 0.78, 0.17, 1], pilot: [0, 0.58, -0.5] };
++  { name: 'Falcon', pro: 'Good at everything', con: 'No big strength', bodyW: 1.0, span: 2.15, sweep: 0.25, nx: 1.42, finH: 0.9, cant: 0.32, len: 1.0,
++    engines: [[1.42, 0.06, 2.2, 0.5], [-1.42, 0.06, 2.2, 0.5]], decal: [0.5, 0.78, 0.17, 1], pilot: ['falcon', 0, 0.58, -0.5, 1] },
++  { name: 'Manta', pro: 'The best in curves', con: 'Lowest top speed', nx: 1.36, span: 2.7,
++    engines: [[0.52, 0.06, 2.3, 0.36], [-0.52, 0.06, 2.3, 0.36], [1.36, 0.04, 2.05, 0.28], [-1.36, 0.04, 2.05, 0.28]], decal: [0.46, 0.55, 0.05, 1.15], pilot: ['manta', 0, 0.56, -0.68, 1.1] },
++  { name: 'Dart', pro: 'Top speed and big turbo', con: 'Hard to turn, crashes hurt', nx: 1.12, span: 2.2,
++    engines: [[0, 0.16, 2.5, 0.74], [1.12, -0.12, 1.95, 0.24], [-1.12, -0.12, 1.95, 0.24]], decal: null, pilot: ['dart', 0, 0.56, -0.72, 0.9] },
++  { name: 'UFO', pro: 'Quickest start, turbo lasts longest', con: 'Crashes hurt the most', nx: 0.8, span: 2.3,
++    engines: [[0, 0.02, 2.18, 0.27], [0.82, 0.02, 2.02, 0.27], [-0.82, 0.02, 2.02, 0.27]], decal: null, pilot: ['alien', 0, 0.86, -0.05, 1.25] },
++  { name: 'Rhino', pro: 'Crashes slow it down the least', con: 'Slowest to get going', nx: 1.34, span: 2.35,
++    engines: [[1.34, 0.12, 2.3, 0.6], [-1.34, 0.12, 2.3, 0.6]], decal: [0.78, 0.95, 0.04, 1.3], pilot: ['rhino', 0, 0.74, -0.35, 1.1] },
+ ];
  export const PAINTS = [
    { name: 'Ice white', hex: 0xdfe8f2 }, { name: 'Racing red', hex: 0xc8202c }, { name: 'Deep blue', hex: 0x1c46c8 },
-   { name: 'Sunburst', hex: 0xf0a514 }, { name: 'Emerald', hex: 0x14a05e }, { name: 'Violet', hex: 0x7a35d6 },
+@@ -13,11 +22,13 @@ export const PAINTS = [
    { name: 'Graphite', hex: 0x3a4250 }, { name: 'Sky', hex: 0x38b6e6 },
  ];
  export const ENGINES = [
@@ -2648,7 +2695,7 @@ index f769361..8449d84 100644
  const merge = (list) => mergeGeometries(list.map(ni));
  
  function lathe(points, seg, smoothed) {
-@@ -29,64 +30,119 @@ function lathe(points, seg, smoothed) {
+@@ -29,61 +40,262 @@ function lathe(points, seg, smoothed) {
  }
  function extrude(pts, depth, bevel) {
    const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1])));
@@ -2677,17 +2724,160 @@ index f769361..8449d84 100644
 +}
 +const NOZ_Z = 2.2, NOZ_R = 0.5;
 +
-+// The pilot: a head and shoulders under the glass, in one mesh with painted corners. The middle of the head is at 0,0,0
++// A blade seen from above: sections [x, front z, back z, y, thickness] joined from the root to the tip. g = side (1 or -1).
++function blade(sections, g) {
++  const rows = sections.map(([x, a, b, y, t]) => [[a, 0], [a + (b - a) * 0.22, t / 2], [a + (b - a) * 0.72, t / 2], [b, 0], [a + (b - a) * 0.72, -t / 2], [a + (b - a) * 0.22, -t / 2]].map(([z, h]) => [x * g, y + h, z]));
++  const pos = [], uv = [], tri = (...q) => { if (g < 0) q.reverse(); for (const v of q) { pos.push(...v); uv.push(v[0] * 0.3 + 0.02, v[2] * 0.3 + 0.02); } };
++  for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < 6; k++) { const m = (k + 1) % 6, a = rows[i][k], b = rows[i + 1][k], c = rows[i + 1][m], d = rows[i][m]; tri(a, c, b); tri(a, d, c); }
++  const tip = rows[rows.length - 1]; for (let k = 1; k < 5; k++) tri(tip[0], tip[k + 1], tip[k]);
++  const geo = new THREE.BufferGeometry();
++  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); geo.computeVertexNormals();
++  return geo;
++}
++// A thin strip of light between two points.
++function strip(a, b, w = 0.05) {
++  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.BoxGeometry(w, w, d.length());
++  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize())); g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2); return g;
++}
++// One engine: bell, dark collar, glowing ring and the fire inside.
++function nozzle(P, [x, y, z, r]) {
++  const bell = lathe([[r * 0.88, -z + 0.25], [r * 0.94, -z + 0.2], [r * 1.1, -z - 0.04], [r * 0.96, -z - 0.04], [r * 0.8, -z + 0.25]], 28); bell.translate(x, y, 0); P.trim.push(bell);
++  const collar = new THREE.CylinderGeometry(r * 0.96, r * 1.04, 0.4, 24, 1, true); collar.rotateX(Math.PI / 2); collar.translate(x, y, z - 0.38); P.trim.push(collar);
++  const ring = new THREE.TorusGeometry(r * 1.04, 0.02 + r * 0.03, 8, 32); ring.translate(x, y, z + 0.03); P.glow.push(ring);
++  const fire = new THREE.CircleGeometry(r * 0.92, 24); fire.translate(x, y, z - 0.16); P.core.push(fire);
++}
++const box = (w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; };
++const dome = (w, h, l, y, z) => { const g = new THREE.SphereGeometry(1, 20, 12); g.scale(w, h, l); g.translate(0, y, z); return g; };
++const parts = () => ({ paint: [], trim: [], plate: [], glass: [], glow: [], core: [] });
++const finish = (P) => { const o = {}; for (const k in P) o[k] = merge(P[k]); return o; };
++
++// Manta: a wide flying wing like the fish. Low, round and armoured, with curved horns, turned-up tips, four small engines and a tail.
++function mantaGeometry(D) {
++  const P = parts();
++  P.paint.push(loft([[-2.15, 0.3, 0.07, 0], [-1.75, 0.62, 0.15, 0.02], [-0.8, 0.86, 0.29, 0.07], [0.5, 0.92, 0.34, 0.1], [1.5, 0.84, 0.28, 0.08], [1.95, 0.76, 0.22, 0.07]], 0.5));
++  P.plate.push(loft([[-0.1, 0.34, 0.05, 0.42], [0.7, 0.42, 0.07, 0.45], [1.7, 0.36, 0.05, 0.36]]));
++  P.trim.push(loft([[-2.3, 0.2, 0.05, -0.02], [-2.05, 0.46, 0.09, 0]], 0.5)); // the mouth
++  P.glass.push(dome(0.5, 0.5, 0.74, 0.32, -0.72));
++  P.trim.push(loft([[1.7, 0.09, 0.09, 0.3], [2.4, 0.05, 0.05, 0.3], [3.5, 0.015, 0.015, 0.36]])); // the tail
++  P.glow.push(box(0.05, 0.05, 0.3, 0, 0.36, 3.5));
++  for (const g of [1, -1]) {
++    P.paint.push(blade([[0.55, -1.85, 1.95, 0.05, 0.42], [1.05, -1.5, 1.95, 0.06, 0.36], [1.65, -0.85, 1.8, 0.04, 0.26], [2.2, 0.05, 1.7, 0.0, 0.16], [2.55, 0.8, 1.8, 0.1, 0.1], [2.7, 1.35, 2.1, 0.42, 0.05]], g));
++    P.paint.push(blade([[0.42, -2.5, -1.5, 0.0, 0.2], [0.62, -2.95, -1.7, -0.03, 0.16], [0.78, -3.15, -2.2, -0.12, 0.1], [0.8, -3.2, -2.75, -0.2, 0.04]], g)); // horns, curling in and down
++    P.plate.push(blade([[0.98, -0.95, 1.2, 0.26, 0.08], [1.5, -0.4, 1.25, 0.21, 0.07], [1.95, 0.25, 1.25, 0.13, 0.05]], g)); // armour on the wings
++    for (let i = 0; i < 4; i++) P.trim.push(box(0.4, 0.04, 0.06, 1.35 * g, 0.29 - i * 0.004, 0.1 + i * 0.22, 0, -0.1 * g)); // gills
++    P.trim.push(loft([[1.2, 0.3, 0.26, 0.06], [2.0, 0.37, 0.35, 0.06]], 0.4).translate(0.52 * g, 0, 0), loft([[1.0, 0.22, 0.18, 0.04], [1.75, 0.29, 0.27, 0.04]], 0.4).translate(1.36 * g, 0, 0));
++    const e = [[0.95, -1.62, 0.09], [1.65, -0.87, 0.06], [2.2, 0.03, 0.02], [2.55, 0.78, 0.12], [2.7, 1.33, 0.43]];
++    for (let i = 0; i < e.length - 1; i++) P.glow.push(strip([e[i][0] * g, e[i][2], e[i][1]], [e[i + 1][0] * g, e[i + 1][2], e[i + 1][1]], 0.045)); // light along the front edge
++    const fin = extrude([[0.7, 0], [1.75, 0], [2.05, 0.42], [1.6, 0.42]], 0.05, 0.012); fin.rotateY(-Math.PI / 2); fin.translate(0.025, 0, 0);
++    fin.applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.75 * g).setPosition(0.98 * g, 0.2, 0)); P.paint.push(fin);
++    const disc = new THREE.CircleGeometry(0.3, 14); disc.rotateX(Math.PI / 2); disc.translate(1.2 * g, -0.2, 0.3); P.glow.push(disc);
++  }
++  for (const e of D.engines) nozzle(P, e);
++  return finish(P);
++}
++
++// Dart: a spear built round one huge engine. Split needle nose, wings swept forward like claws, a shark fin and spikes.
++function dartGeometry(D) {
++  const P = parts();
++  P.paint.push(loft([[-4.1, 0.03, 0.03, 0.0], [-3.1, 0.15, 0.09, 0.02], [-1.9, 0.3, 0.19, 0.06], [-0.6, 0.44, 0.32, 0.12], [0.5, 0.6, 0.52, 0.16], [1.3, 0.76, 0.72, 0.16], [1.95, 0.72, 0.68, 0.16]], 0.5));
++  P.trim.push(loft([[1.75, 0.8, 0.78, 0.16], [2.1, 0.84, 0.82, 0.16], [2.35, 0.78, 0.76, 0.16]], 0.55));
++  P.glass.push(dome(0.3, 0.46, 0.9, 0.36, -0.82));
++  P.plate.push(loft([[-0.2, 0.1, 0.05, 0.46], [0.5, 0.16, 0.06, 0.68], [1.2, 0.14, 0.05, 0.86]]));
++  const shark = extrude([[0.55, -0.1], [2.1, 0], [2.75, 1.05], [2.2, 1.0]], 0.07, 0.015); shark.rotateY(-Math.PI / 2); shark.translate(0.035, 0.78, 0); P.paint.push(shark);
++  P.glow.push(strip([0, 0.85, 0.75], [0, 1.76, 2.2], 0.04));
++  for (const g of [1, -1]) {
++    // Prongs beside the needle, like an open beak.
++    P.paint.push(loft([[-3.45, 0.02, 0.04, -0.08], [-2.4, 0.09, 0.1, -0.05], [-1.0, 0.17, 0.17, 0.0], [0.7, 0.22, 0.2, 0.04]], 0.5).translate(0.62 * g, 0, 0));
++    P.glow.push(strip([0.62 * g, 0.03, -3.0], [0.72 * g, 0.16, -0.9], 0.04));
++    // Big dark air intakes behind the cockpit.
++    P.trim.push(loft([[-0.35, 0.2, 0.22, 0.2], [0.5, 0.26, 0.28, 0.22], [1.2, 0.12, 0.2, 0.22]], 0.35).translate(0.66 * g, 0, 0));
++    P.glow.push(box(0.26, 0.05, 0.03, 0.66 * g, 0.2, -0.37));
++    // Claws: long, thin, swept forward and down.
++    P.paint.push(blade([[0.55, 0.0, 1.75, 0.02, 0.22], [1.2, -0.55, 0.95, -0.1, 0.15], [1.8, -1.35, -0.1, -0.22, 0.09], [2.2, -2.25, -1.5, -0.32, 0.03]], g));
++    P.glow.push(strip([0.7 * g, 0.03, -0.12], [1.2 * g, -0.1, -0.56], 0.04), strip([1.2 * g, -0.1, -0.56], [1.8 * g, -0.22, -1.36], 0.04), strip([1.8 * g, -0.22, -1.36], [2.2 * g, -0.32, -2.26], 0.04));
++    // Tail blades in a sharp V, and a spike under each.
++    P.paint.push(blade([[0.0, 0.7, 1.95, 0, 0.12], [0.75, 1.35, 2.3, 0, 0.08], [1.35, 2.2, 2.75, 0, 0.03]], g).applyMatrix4(new THREE.Matrix4().makeRotationZ(0.62 * g).setPosition(0.55 * g, 0.42, 0)));
++    P.trim.push(loft([[-0.9, 0.02, 0.02, -0.12], [0.2, 0.12, 0.11, -0.12], [1.3, 0.24, 0.22, -0.12], [1.75, 0.25, 0.23, -0.12]], 0.45).translate(1.12 * g, 0, 0));
++    for (let i = 0; i < 3; i++) P.trim.push(box(0.05, 0.5, 0.07, 0.76 * g, 0.16, 0.95 + i * 0.2, 0, 0.1 * g));
++  }
++  for (const e of D.engines) nozzle(P, e);
++  return finish(P);
++}
++
++// UFO: a flying saucer with a big glass dome, a ring of lights that spins and a glowing belly.
++function ufoGeometry(D) {
++  const P = parts(), spinner = [];
++  const turn = (pts, seg = 48) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg);
++  P.paint.push(turn([[0.5, -0.34], [1.25, -0.3], [1.85, -0.14], [2.2, 0.0]]), turn([[2.24, 0.12], [1.9, 0.24], [1.35, 0.38], [0.95, 0.46], [0.86, 0.5]]));
++  P.trim.push(turn([[2.2, 0.0], [2.3, 0.02], [2.32, 0.1], [2.24, 0.12]]), turn([[0.86, 0.5], [0.82, 0.52], [0, 0.5]]), turn([[0, -0.36], [0.5, -0.34]]));
++  for (let i = 0; i < 8; i++) { // light panels on top, like slices
++    const a = (i / 8) * Math.PI * 2 + 0.2, g = new THREE.LatheGeometry([new THREE.Vector2(1.85, 0.275), new THREE.Vector2(1.38, 0.395), new THREE.Vector2(1.12, 0.45)], 5, a, 0.42); P.plate.push(g);
++  }
++  P.glow.push(new THREE.TorusGeometry(0.88, 0.035, 8, 48).rotateX(Math.PI / 2).translate(0, 0.5, 0), new THREE.TorusGeometry(1.5, 0.05, 8, 48).rotateX(Math.PI / 2).translate(0, -0.25, 0), new THREE.CircleGeometry(0.48, 24).rotateX(Math.PI / 2).translate(0, -0.37, 0));
++  P.glass.push(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.84, 0.92, 0.84).translate(0, 0.5, 0));
++  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; spinner.push(new THREE.SphereGeometry(i % 2 ? 0.075 : 0.115, 10, 8).translate(Math.cos(a) * 2.08, 0.19, Math.sin(a) * 2.08)); }
++  for (const [x, y, z, r] of D.engines) P.trim.push(loft([[z - 0.9, r * 0.7, r * 0.6, y], [z - 0.25, r * 1.1, r * 1.05, y]], 0.4).translate(x, 0, 0));
++  for (const e of D.engines) nozzle(P, e);
++  const G = finish(P); G.spin = merge(spinner); return G;
++}
++
++// Rhino: a flying battering ram. A thick plough and a horn in front, slabs of armour all over, two huge square engines.
++function rhinoGeometry(D) {
++  const P = parts();
++  P.paint.push(loft([[-1.95, 0.72, 0.26, -0.02], [-1.3, 0.86, 0.42, 0.06], [-0.3, 0.9, 0.52, 0.12], [0.9, 0.86, 0.54, 0.14], [1.7, 0.7, 0.42, 0.12]], 0.3));
++  // The plough: a blunt wedge with teeth, and the horn on top of it.
++  P.trim.push(loft([[-2.75, 0.62, 0.1, -0.2], [-2.45, 0.92, 0.26, -0.12], [-1.9, 0.98, 0.36, -0.04]], 0.25));
++  P.plate.push(loft([[-3.55, 0.02, 0.02, 0.72], [-3.05, 0.09, 0.1, 0.46], [-2.5, 0.17, 0.18, 0.26], [-1.9, 0.24, 0.2, 0.2]], 0.4), loft([[-2.0, 0.03, 0.03, 0.72], [-1.75, 0.08, 0.1, 0.56], [-1.4, 0.12, 0.12, 0.48]], 0.4));
++  P.glass.push(dome(0.42, 0.46, 0.66, 0.5, -0.38));
++  P.trim.push(box(0.98, 0.1, 0.16, 0, 0.6, 0.3), box(0.5, 0.16, 0.7, 0, 0.66, 1.5));
++  P.plate.push(loft([[0.4, 0.5, 0.06, 0.69], [0.9, 0.56, 0.07, 0.7], [1.5, 0.46, 0.05, 0.64]], 0.3));
++  for (let i = 0; i < 3; i++) P.trim.push(box(1.2, 0.05, 0.08, 0, -0.42, -0.6 + i * 0.7));
++  P.glow.push(box(0.5, 0.06, 0.03, 0, 0.2, 1.72));
++  for (const g of [1, -1]) {
++    for (let i = 0; i < 2; i++) P.plate.push(loft([[-2.95, 0.02, 0.03, -0.2], [-2.6, 0.1, 0.1, -0.18]], 0.3).translate((0.24 + i * 0.4) * g, 0, 0)); // teeth
++    P.glow.push(box(0.26, 0.09, 0.04, 0.55 * g, 0.16, -1.98, 0, -0.35 * g)); // angry eyes
++    // Shoulder slabs, one over the other like armour.
++    P.plate.push(blade([[0.7, -1.5, -0.2, 0.5, 0.12], [1.25, -1.35, -0.1, 0.36, 0.12], [1.6, -1.1, -0.1, 0.05, 0.1]], g), blade([[0.74, -0.35, 0.8, 0.56, 0.12], [1.35, -0.3, 0.75, 0.46, 0.12], [1.78, -0.2, 0.7, 0.16, 0.1]], g));
++    // Engines: square armoured boxes with round nozzles.
++    P.paint.push(loft([[-0.9, 0.3, 0.3, 0.06], [-0.4, 0.58, 0.56, 0.1], [1.3, 0.66, 0.64, 0.12], [1.8, 0.62, 0.6, 0.12]], 0.2).translate(1.34 * g, 0, 0));
++    P.trim.push(loft([[-1.0, 0.22, 0.22, 0.06], [-0.7, 0.36, 0.36, 0.08]], 0.2).translate(1.34 * g, 0, 0));
++    for (let i = 0; i < 3; i++) P.trim.push(box(1.42, 0.08, 0.12, 1.34 * g, 0.74, 0.2 + i * 0.5), box(0.08, 1.2, 0.12, 2.02 * g, 0.12, 0.2 + i * 0.5)); // bands
++    P.glow.push(box(0.04, 0.06, 1.3, 2.03 * g, 0.4, 0.75), box(0.05, 0.05, 1.1, 0.98 * g, 0.72, 0.6));
++    P.paint.push(blade([[1.95, 0.5, 1.9, -0.25, 0.2], [2.35, 0.95, 2.0, -0.42, 0.12]], g)); // stubby fins
++    const fin = extrude([[0.9, 0], [1.85, 0], [2.0, 0.5], [1.35, 0.5]], 0.09, 0.02); fin.rotateY(-Math.PI / 2); fin.translate(0.045 + 1.5 * g, 0.72, 0); P.paint.push(fin);
++    const disc = new THREE.CircleGeometry(0.34, 14); disc.rotateX(Math.PI / 2); disc.translate(1.34 * g, -0.56, 0.5); P.glow.push(disc);
++  }
++  for (const e of D.engines) nozzle(P, e);
++  return finish(P);
++}
++
++// The pilots: a head and shoulders under the glass, in one mesh with painted corners. The middle of the head is at 0,0,0
 +// and the face looks to -Z, so the head can turn with the steering.
-+function pilotGeometry() {
-+  const list = [], c = new THREE.Color(), WHITE = 0xf4f6fa, ORANGE = 0xff7a1a, SUIT = 0x24407a;
++function pilotGeometry(kind) {
++  const list = [], c = new THREE.Color();
 +  const add = (g, hex) => { g = ni(g); c.setHex(hex); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g); };
 +  const ball = (r, x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 18, 12).scale(sx, sy, sz).translate(x, y, z);
-+  add(ball(0.17, 0, 0, 0, 1, 1.02, 1.1), WHITE);
-+  add(new THREE.SphereGeometry(0.176, 18, 10, Math.PI * 1.17, Math.PI * 0.66, Math.PI * 0.32, Math.PI * 0.3).scale(1, 1.02, 1.1), 0x0b2238); // visor
-+  add(new THREE.TorusGeometry(0.178, 0.022, 6, 24, Math.PI).rotateY(Math.PI / 2).scale(1, 1.02, 1.1), ORANGE); // stripe over the top
-+  for (const g of [1, -1]) { add(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14).rotateZ(Math.PI / 2).translate(0.17 * g, -0.01, 0.02), ORANGE); add(ball(0.11, 0.17 * g, -0.25, 0.03, 1, 0.75, 1), SUIT); }
-+  add(new THREE.CylinderGeometry(0.1, 0.2, 0.22, 14).translate(0, -0.25, 0.02), SUIT);
++  if (kind === 'alien') {
++    const skin = 0x59d13a, dark = 0x3a9a28;
++    add(ball(0.24, 0, 0.03, 0, 1.12, 1.0, 1.0), skin); add(ball(0.15, 0, -0.13, -0.05, 1, 0.8, 0.9), skin); // wide head, small chin
++    for (const g of [1, -1]) {
++      add(ball(0.095, 0.115 * g, 0.03, -0.185, 0.85, 1.25, 0.5).rotateZ(-0.22 * g), 0x07090d); // big black eyes
++      add(ball(0.024, 0.09 * g, 0.075, -0.235), 0xffffff);
++      add(new THREE.CylinderGeometry(0.012, 0.016, 0.2, 6).rotateZ(-0.35 * g).translate(0.13 * g, 0.33, 0), dark); add(ball(0.045, 0.165 * g, 0.44, 0), 0xffe14a);
++      add(new THREE.CylinderGeometry(0.03, 0.03, 0.26, 8).rotateX(-1.0).translate(0.17 * g, -0.33, -0.14), skin); add(ball(0.045, 0.17 * g, -0.27, -0.26), skin); // little arms on the controls
++    }
++    add(new THREE.TorusGeometry(0.05, 0.012, 6, 12, Math.PI).rotateZ(Math.PI).translate(0, -0.13, -0.19), 0x14401a); // smile
++    add(new THREE.CylinderGeometry(0.1, 0.17, 0.24, 14).translate(0, -0.33, 0.02), 0xb9c4d6); add(ball(0.04, 0, -0.3, -0.13), 0xff4a6a); // silver suit with a badge
++  } else {
++    const K = { falcon: [0xf4f6fa, 0xff7a1a, 0x24407a], manta: [0xffc21a, 0x14181f, 0x14606a], dart: [0x15181f, 0xff2a3a, 0x3a1016], rhino: [0x7d8794, 0xf0a514, 0x3b2a1c] }[kind];
++    add(ball(0.17, 0, 0, 0, 1, 1.02, 1.1), K[0]);
++    add(new THREE.SphereGeometry(0.176, 18, 10, Math.PI * 1.17, Math.PI * 0.66, Math.PI * 0.32, Math.PI * 0.3).scale(1, 1.02, 1.1), 0x0b2238); // visor
++    add(new THREE.TorusGeometry(0.178, 0.022, 6, 24, Math.PI).rotateY(Math.PI / 2).scale(1, 1.02, 1.1), K[1]); // stripe over the top
++    for (const g of [1, -1]) { add(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14).rotateZ(Math.PI / 2).translate(0.17 * g, -0.01, 0.02), K[1]); add(ball(0.11, 0.17 * g, -0.25, 0.03, 1, 0.75, 1), K[2]); }
++    if (kind === 'rhino') add(new THREE.ConeGeometry(0.05, 0.2, 8).rotateX(-0.7).translate(0, 0.15, -0.19), 0xe8e2d0); // a horn on the helmet
++    if (kind === 'dart') for (let i = 0; i < 4; i++) add(new THREE.ConeGeometry(0.03, 0.12, 6).rotateX(0.35 + i * 0.4).translate(0, 0.2 - i * i * 0.012, -0.05 + i * 0.075), K[1]); // spikes
++    add(new THREE.CylinderGeometry(0.1, 0.2, 0.22, 14).translate(0, -0.25, 0.02), K[2]);
++  }
 +  return mergeGeometries(list);
  }
  
@@ -2697,6 +2887,10 @@ index f769361..8449d84 100644
 -  const body = lathe([[0, -2.1], [0.3, -2.08], [0.52, -1.9], [0.66, -1.2], [0.74, -0.3], [0.7, 0.5], [0.56, 1.3], [0.36, 2.1], [0.16, 2.65], [0, 2.9]], 22, true);
 -  body.scale(1.2 * D.bodyW, 0.46, D.len);
 -  paint.push(body);
++  if (D.name === 'UFO') return ufoGeometry(D);
++  if (D.name === 'Manta') return mantaGeometry(D);
++  if (D.name === 'Dart') return dartGeometry(D);
++  if (D.name === 'Rhino') return rhinoGeometry(D);
 +  const paint = [], trim = [], plate = [], glass = [], glow = [], core = [];
 +  const B = D.bodyW, L = D.len;
 +  const block = (list, w, h, d, x, y, z, rx, rz) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); list.push(g); };
@@ -2769,7 +2963,7 @@ index f769361..8449d84 100644
 +    block(glow, 0.05, 0.05, 1.35, x - 0.27 * g, 0.55, 0.85);
 +    block(glow, 0.03, 0.08, 1.1, x + 0.6 * g, 0.12, 0.7);
 +    for (let i = 0; i < 4; i++) block(trim, 0.04, 0.24, 0.08, x + 0.585 * g, -0.12, 0.2 + i * 0.2);
-+    // Wing blade, front winglet and tail fin.
++    // Wing blade, front winglet and tail fin give each design its own outline.
 +    const pts = [[0.35, -0.35], [D.span - D.nx + 0.2, 0.75 + D.sweep], [D.span - D.nx + 0.2, 1.35 + D.sweep * 0.7], [0.35, 1.35]].map((q) => [q[0] * g, q[1]]);
 +    const w = extrude(g > 0 ? pts : pts.reverse(), 0.07, 0.03); w.rotateX(Math.PI / 2); w.translate(x, 0.02, 0); paint.push(w);
 +    block(glow, 0.05, 0.05, 0.55, x + (D.span - D.nx + 0.22) * g, -0.01, 1.08 + D.sweep * 0.85);
@@ -2787,9 +2981,8 @@ index f769361..8449d84 100644
 -  const tail = new THREE.BoxGeometry(0.9, 0.16, 0.24); tail.translate(0, 0.1, 2.02 * D.len); trim.push(tail);
 -  return { paint: merge(paint), trim: merge(trim), glass: merge(glass), glow: merge(glow) };
 +  return { paint: merge(paint), trim: merge(trim), plate: merge(plate), glass: merge(glass), glow: merge(glow), core: merge(core) };
- }
- 
--const geoCache = new Map();
++}
++
 +// Racing number decals, one picture per number.
 +const numCache = new Map();
 +function numberTex(n) {
@@ -2811,14 +3004,10 @@ index f769361..8449d84 100644
 +  for (let i = 0; i < 8; i++) { g.fillRect(i * 32, 0, 1.6, 256); if (i % 2 === 0) g.fillRect(0, i * 32, 256, 1.6); }
 +  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.3})`; g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 4 + rnd() * 18); }
 +  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-+}
-+
-+let shapes = null; // every ship shares these
-+const allShapes = () => { if (!shapes) { shapes = shipGeometry(SHIP); shapes.far = farGeometry(shapes); shapes.pilot = pilotGeometry(); } return shapes; };
- let shared = null;
- function sharedAssets() {
-   if (shared) return shared;
-@@ -97,48 +153,75 @@ function sharedAssets() {
+ }
+ 
+ const geoCache = new Map();
+@@ -97,48 +309,75 @@ function sharedAssets() {
      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
    };
@@ -2901,35 +3090,24 @@ index f769361..8449d84 100644
 +    this.meshes.glass.renderOrder = 4;
 +    this.farMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.4 });
 +    this.farMesh = new THREE.Mesh(undefined, this.farMat); this.farMesh.visible = false; this.body.add(this.farMesh); this.far = false;
-+    this.pilot = new THREE.Mesh(undefined, S.pilotMat); this.body.add(this.pilot); this.head = 0;
++    this.pilot = new THREE.Mesh(undefined, S.pilotMat); this.spin = new THREE.Mesh(undefined, this.glowMat); this.body.add(this.pilot, this.spin); this.head = 0;
 +    this.decal = new THREE.Mesh(S.plane, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 +    this.body.add(this.decal);
-+    this.flames = SHIP.engines.map(() => new THREE.Mesh(S.flame, this.flameMat));
-+    this.sprites = SHIP.engines.map(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })));
++    this.flames = [0, 1, 2, 3].map(() => new THREE.Mesh(S.flame, this.flameMat)); // as many as the design with the most engines
++    this.sprites = [0, 1, 2, 3].map(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })));
      for (const f of this.flames) { f.renderOrder = 5; this.body.add(f); }
      for (const s of this.sprites) { s.renderOrder = 6; this.body.add(s); }
      // Soft shadow and engine light on the road under the ship (not tilted with the body).
-@@ -148,34 +231,48 @@ export class Ship {
-     this.pool.renderOrder = 2;
-     this.group.add(this.shadow, this.pool);
-     this.engine = new THREE.Color();
-+    const G = allShapes(), [y, z, tilt, size] = SHIP.decal;
-+    for (const k in this.meshes) this.meshes[k].geometry = G[k];
-+    this.farMesh.geometry = G.far; this.pilot.geometry = G.pilot; this.pilot.position.set(...SHIP.pilot);
-+    this.nx = SHIP.nx; this.span = SHIP.span; this.engines = SHIP.engines;
-+    SHIP.engines.forEach((e, i) => { this.flames[i].position.set(e[0], e[1], e[2] - 0.06); this.sprites[i].position.set(e[0], e[1], e[2] + 0.5); });
-+    this.decal.position.set(0, y, z); this.decal.rotation.x = tilt; this.decal.scale.set(0.74 * size, 1, 0.66 * size);
-+    this.shadow.scale.set(SHIP.span * 2.4, 1, 6.4);
-     this.setLook(look);
-   }
- 
-   setLook(look) {
-     this.look = { ...look };
--    const D = DESIGNS[look.design % DESIGNS.length];
--    if (!geoCache.has(D.name)) geoCache.set(D.name, shipGeometry(D));
--    const G = geoCache.get(D.name);
--    for (const k in this.meshes) this.meshes[k].geometry = G[k];
-+    this.farMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex);
+@@ -157,25 +396,51 @@ export class Ship {
+     if (!geoCache.has(D.name)) geoCache.set(D.name, shipGeometry(D));
+     const G = geoCache.get(D.name);
+     for (const k in this.meshes) this.meshes[k].geometry = G[k];
++    if (!geoCache.has('far-' + D.name)) geoCache.set('far-' + D.name, farGeometry(G));
++    this.farMesh.geometry = geoCache.get('far-' + D.name); this.farMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex); this.hasSpin = !!G.spin; this.hasDecal = !!D.decal;
++    if (G.spin) this.spin.geometry = G.spin;
++    const [kind, px, py, pz, size] = D.pilot;
++    if (!geoCache.has('pilot-' + kind)) geoCache.set('pilot-' + kind, pilotGeometry(kind));
++    this.pilot.geometry = geoCache.get('pilot-' + kind); this.pilot.position.set(px, py, pz); this.pilot.scale.setScalar(size);
      this.paintMat.color.setHex(PAINTS[look.paint % PAINTS.length].hex);
      const e = ENGINES[look.engine % ENGINES.length].rgb;
      this.engine.setRGB(e[0], e[1], e[2]);
@@ -2937,16 +3115,24 @@ index f769361..8449d84 100644
 +    this.glowMat.color.setRGB(e[0] * 1.6 + 0.12, e[1] * 1.6 + 0.12, e[2] * 1.6 + 0.12);
 +    this.coreMat.color.setRGB(e[0] * 0.4, e[1] * 0.62, e[2] * 1.0);
      this.flameMat.uniforms.uColor.value.copy(this.engine);
--    this.nx = D.nx; this.span = D.span;
++    this.decal.material.map = numberTex(1 + ((look.design * 41 + look.paint * 17 + 6) % 98)); this.decal.material.needsUpdate = true;
+     this.nx = D.nx; this.span = D.span;
 -    this.flames.forEach((f, i) => f.position.set(D.nx * (i ? -1 : 1), 0.04, 2.15));
 -    this.sprites.forEach((s, i) => s.position.set(D.nx * (i ? -1 : 1), 0.04, 2.3));
-+    this.decal.material.map = numberTex(1 + ((look.paint * 17 + 6) % 98)); this.decal.material.needsUpdate = true;
++    this.engines = D.engines;
++    for (let i = 0; i < 4; i++) {
++      const e = D.engines[i], f = this.flames[i], s = this.sprites[i];
++      f.visible = s.visible = !!e;
++      if (e) { f.position.set(e[0], e[1], e[2] - 0.06); s.position.set(e[0], e[1], e[2] + 0.5); }
++    }
++    if (D.decal) { const [y, z, tilt, size] = D.decal; this.decal.position.set(0, y, z); this.decal.rotation.x = tilt; this.decal.scale.set(0.74 * size, 1, 0.66 * size); }
++    this.shadow.scale.set(D.span * 2.4, 1, 6.4);
 +    this.setFar(this.far);
    }
 +  setFar(far) {
 +    this.far = far; this.farMesh.visible = far;
 +    for (const k in this.meshes) if (k !== 'glow') this.meshes[k].visible = !far;
-+    this.pilot.visible = !far; this.decal.visible = !far;
++    this.pilot.visible = !far; this.spin.visible = this.hasSpin && !far; this.decal.visible = this.hasDecal && !far;
 +  }
 +
 +  // The pilot looks where the ship is going. a: -1 (left) to 1 (right).
@@ -2964,6 +3150,7 @@ index f769361..8449d84 100644
 -    for (const f of this.flames) f.scale.set(wide, wide, len);
 -    const e = this.engine, k = 0.22 * p;
 -    for (const s of this.sprites) { s.material.color.setRGB(e.r * k, e.g * k, e.b * k); s.scale.setScalar(1.0 + 0.8 * power + 1.3 * boost); }
++    if (this.spin.visible) this.spin.rotation.y = time * (1.6 + 3 * power + 6 * boost);
 +    const len = 0.9 + 2.3 * power + 4.2 * boost, wide = 1 + 0.16 * boost;
 +    this.engines.forEach((e, i) => { const q = e[3] / NOZ_R; this.flames[i].scale.set(wide * q, wide * q, len * (0.45 + 0.55 * q)); });
 +    const e = this.engine, k = 0.26 * p;
@@ -4287,16 +4474,15 @@ index 0000000..203724f
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ui/hud.js b/zero-gravity-racing/www/src/ui/hud.js
-index f507888..bba9092 100644
+index f507888..293674e 100644
 --- a/zero-gravity-racing/www/src/ui/hud.js
 +++ b/zero-gravity-racing/www/src/ui/hud.js
 @@ -1,17 +1,18 @@
  // Everything drawn with HTML on top of the 3D view: race HUD, menu, and the sheet with every panel.
  import { fmtTime, ordinal } from '../core/util.js';
--import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
+ import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
 -import { TRACKS } from '../track/tracks.js';
-+import { PAINTS, ENGINES } from '../ships/ship.js';
-+import { PARTS, MAX_UP, upCost } from '../game/sim.js';
++import { shipBars, SHIPS, PARTS, MAX_UP, upCost } from '../game/sim.js';
 +import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
  import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 -import { boardKey } from '../core/board.js';
@@ -4352,24 +4538,25 @@ index f507888..bba9092 100644
        stepper('bLevel', DIFF_ORDER, () => this.bsel.level, (v) => { this.bsel.level = v; this.drawBoard(); }, (v) => DIFFICULTY[v].label),
        stepper('fTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
        stepper('fLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
-@@ -84,10 +89,12 @@ export class Hud {
-     for (const [seg, key] of [['soundSeg', 'sound'], ['musicSeg', 'music'], ['gasSeg', 'autoGas']]) {
-       for (const b of $(seg).children) b.addEventListener('click', () => { h.setSetting(key, b.dataset.v === '1'); h.click(); });
-     }
--    DESIGNS.forEach((d, i) => {
--      const b = document.createElement('button'); b.textContent = d.name; b.dataset.i = i;
--      b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
--      $('designSeg').appendChild(b);
+@@ -89,6 +94,17 @@ export class Hud {
+       b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
+       $('designSeg').appendChild(b);
+     });
 +    for (const b of $('sTabs').children) b.addEventListener('click', () => { h.click(); this.shipTab(b.dataset.t); });
++    // The bars stay in place and slide to the new length, so two designs are easy to compare.
++    $('shipBars').replaceChildren(...shipBars(0).map(([name]) => { const el = document.createElement('div'); el.className = 'bar-row'; el.innerHTML = `<span>${name}</span><i></i><b></b>`; return el; }));
 +    PARTS.forEach((name, i) => {
 +      const b = document.createElement('button'); b.className = 'part';
 +      b.innerHTML = `<b>${name}</b><i>${'<u></u>'.repeat(MAX_UP)}</i><span></span>`;
 +      b.addEventListener('click', () => h.buyPart(i));
 +      $('partGrid').appendChild(b);
-     });
++    });
++    const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
++    click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
      const swatches = (host, list, key, css) => list.forEach((p, i) => {
        const b = document.createElement('button'); b.className = 'swatch'; b.dataset.i = i;
-@@ -99,8 +106,10 @@ export class Hud {
+       b.style.background = css(p); b.setAttribute('aria-label', p.name); b.title = p.name;
+@@ -99,8 +115,10 @@ export class Hud {
      swatches('engineSw', ENGINES, 'engine', (p) => `radial-gradient(circle, #fff 0%, rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')}) 45%, #05070c 100%)`);
  
      for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
@@ -4382,7 +4569,7 @@ index f507888..bba9092 100644
  
      this.map = $('map'); this.mctx = this.map.getContext('2d');
      this.setTrack(td);
-@@ -132,19 +141,43 @@ export class Hud {
+@@ -132,19 +150,44 @@ export class Hud {
    // ----- menu -----
    showMenu(save) {
      $('menu').hidden = false; $('hud').hidden = true;
@@ -4401,7 +4588,9 @@ index f507888..bba9092 100644
 +    if (save.stats.wins) parts.push(`<span>Wins <b>${save.stats.wins}</b></span>`);
 +    $('records').innerHTML = parts.length ? parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
      $('trackKicker').textContent = t.name.toUpperCase();
-     $('trackBlurb').textContent = t.blurb;
+-    $('trackBlurb').textContent = t.blurb;
++    const fit = SHIPS.findIndex((q) => q.home === t.id);
++    $('trackBlurb').textContent = t.blurb + (fit >= 0 ? ` Best ship: ${DESIGNS[fit].name}.` : '');
      this.fit();
    }
    hideMenu() { $('menu').hidden = true; }
@@ -4433,13 +4622,13 @@ index f507888..bba9092 100644
  
    sync(save) {
      const s = save.settings, press = (host, test) => { for (const b of $(host).children) b.setAttribute('aria-pressed', test(b) ? 'true' : 'false'); };
-@@ -153,10 +186,19 @@ export class Hud {
-     press('soundSeg', (b) => (b.dataset.v === '1') === s.sound);
-     press('musicSeg', (b) => (b.dataset.v === '1') === s.music);
-     press('gasSeg', (b) => (b.dataset.v === '1') === !!s.autoGas);
--    press('designSeg', (b) => +b.dataset.i === save.look.design);
+@@ -156,7 +199,25 @@ export class Hud {
+     press('designSeg', (b) => +b.dataset.i === save.look.design);
      press('paintSw', (b) => +b.dataset.i === save.look.paint);
      press('engineSw', (b) => +b.dataset.i === save.look.engine);
++    $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
++    const D = DESIGNS[save.look.design % DESIGNS.length];
++    $('shipSub').textContent = 'Best on ' + findTrack(SHIPS[save.look.design % SHIPS.length].home).name; $('shipPro').textContent = D.pro; $('shipCon').textContent = D.con;
 +    const up = save.garage.parts, coins = save.garage.coins;
 +    $('coinN').textContent = coins;
 +    PARTS.forEach((name, i) => {
@@ -4449,23 +4638,28 @@ index f507888..bba9092 100644
 +      el.classList.toggle('can', !top && coins >= cost); el.classList.toggle('top', top);
 +      el.setAttribute('aria-label', `${name}, level ${lv} of ${MAX_UP}` + (top ? '' : `, ${cost} coins`));
 +    });
++    shipBars(save.look.design, up).forEach(([name, v], i) => {
++      const el = $('shipBars').children[i];
++      el.className = 'bar-row' + (v >= 7 ? ' hi' : v <= 3.1 ? ' lo' : ''); el.style.setProperty('--v', v);
++      el.lastChild.textContent = Math.round(v); el.setAttribute('aria-label', `${name} ${Math.round(v)} of 10`);
++    });
      $('tGas').hidden = !!s.autoGas;
 +    this.refit();
    }
  
    // ----- sheet -----
-@@ -167,7 +209,10 @@ export class Hud {
+@@ -167,7 +228,10 @@ export class Hud {
      for (const k in PANELS) $(PANELS[k]).hidden = k !== name;
      if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
      $(PANELS[name]).scrollTop = 0;
 +    if (name === 'help') this.helpTab('ctl');
-+    if (name === 'ship') this.shipTab('color');
++    if (name === 'ship') this.shipTab('ship');
      this.h.sheetChanged(name);
 +    this.refit();
    }
    close() {
      const was = this.sheet;
-@@ -191,6 +236,7 @@ export class Hud {
+@@ -191,6 +255,7 @@ export class Hud {
      for (const st of this.steppers) st.refresh();
      $('bLevel').hidden = b.kind !== 'race'; $('bLaps').hidden = b.kind === 'lap'; $('bRow').hidden = b.kind === 'lap';
      $('bRow').style.gridTemplateColumns = b.kind === 'race' ? '' : '1fr';
@@ -4473,7 +4667,7 @@ index f507888..bba9092 100644
      const table = $('bTable'), note = $('bNote'), draw = ++this.boardDraw || (this.boardDraw = 1);
      const row = (place, name, t, you) => {
        const el = document.createElement('div');
-@@ -199,7 +245,7 @@ export class Hud {
+@@ -199,7 +264,7 @@ export class Hud {
        return el;
      };
      const local = b.kind === 'lap'
@@ -4482,7 +4676,7 @@ index f507888..bba9092 100644
        : this.save.records.boards[key] || [];
      if (B.shared) {
        const top = B.top(key, 10);
-@@ -207,14 +253,14 @@ export class Hud {
+@@ -207,14 +272,14 @@ export class Hud {
        if (draw !== this.boardDraw) return; // a newer draw started while names were loading
        table.replaceChildren(...top.map((r, i) => row(i + 1, r.me ? 'You' : (names[r.id] && names[r.id].name) || 'Racer', r.t, r.me)));
        if (!top.length) table.replaceChildren(Object.assign(document.createElement('p'), { className: 'note', textContent: B.state === 'live' ? 'No times yet. Be the first!' : 'Loading times...' }));
@@ -4502,7 +4696,7 @@ index f507888..bba9092 100644
      }
    }
  
-@@ -222,7 +268,9 @@ export class Hud {
+@@ -222,7 +287,9 @@ export class Hud {
    showHud(mode) {
      $('hud').hidden = false; $('menu').hidden = true;
      $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
@@ -4512,7 +4706,7 @@ index f507888..bba9092 100644
      $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
    }
    race(o) {
-@@ -236,6 +284,10 @@ export class Hud {
+@@ -236,6 +303,10 @@ export class Hud {
      const cls = (o.boosting ? 'on ' : '') + (o.recharge ? 'charge' : '');
      if (this.cache.bc !== cls) { this.cache.bc = cls; $('boostBar').className = 'boost ' + cls; }
      this.set('boostLbl', o.recharge ? 'RECHARGING' : o.boosting ? 'TURBO' : o.energy < 6 ? 'BOOST EMPTY' : 'BOOST');
@@ -4523,7 +4717,7 @@ index f507888..bba9092 100644
      if (this.cache.wrong !== o.wrong) { this.cache.wrong = o.wrong; $('wrong').hidden = !o.wrong; }
    }
    drawMap(racers) {
-@@ -271,7 +323,7 @@ export class Hud {
+@@ -271,7 +342,7 @@ export class Hud {
      const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
      $('rPlace').innerHTML = o.mode === 'trial'
        ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
@@ -4532,7 +4726,7 @@ index f507888..bba9092 100644
      this.lastResults = o;
      const kind = shareKind(o);
      $('rShare').hidden = !kind || !window.ShareKit;
-@@ -288,10 +340,27 @@ export class Hud {
+@@ -288,10 +359,27 @@ export class Hud {
        ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
        : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
      $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
@@ -4561,7 +4755,7 @@ index f507888..bba9092 100644
    selectCode() {
      const r = document.createRange(); r.selectNodeContents($('fCodeShow'));
      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-@@ -299,30 +368,35 @@ export class Hud {
+@@ -299,30 +387,35 @@ export class Hud {
    }
    // o: { available, inRoom, code, host, players: [{name, you, host, status}], config, canStart, waiting }
    drawFriends(o) {

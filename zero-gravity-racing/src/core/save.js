@@ -4,7 +4,7 @@ const KEY = 'pedro.zero-gravity-racing.v1';
 export function defaults() {
   return {
     settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
-    look: { paint: 0, engine: 0 },
+    look: { design: 0, paint: 0, engine: 0 },
     // boards: this device's 5 best times per board (keys from boardKey() in board.js).
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
@@ -48,7 +48,7 @@ export function load() {
       ga.parts = five(ga.up[0]);
       for (const u of ga.up.slice(1, 4)) for (const n of five(u)) ga.coins += 50 * n * (n + 1);
     }
-    delete ga.up; delete d.look.design; ga.parts = five(ga.parts);
+    delete ga.up; d.look.design = d.look.design > 0 && d.look.design < 5 ? d.look.design | 0 : 0; ga.parts = five(ga.parts);
     // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
     if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
     if (!Array.isArray(d.custom)) d.custom = [];

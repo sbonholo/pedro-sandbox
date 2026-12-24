@@ -1,7 +1,7 @@
 // Everything drawn with HTML on top of the 3D view: race HUD, menu, and the sheet with every panel.
 import { fmtTime, ordinal } from '../core/util.js';
-import { PAINTS, ENGINES } from '../ships/ship.js';
-import { PARTS, MAX_UP, upCost } from '../game/sim.js';
+import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
+import { shipBars, SHIPS, PARTS, MAX_UP, upCost } from '../game/sim.js';
 import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 import { boardKey, trackKey } from '../core/board.js';
@@ -83,13 +83,22 @@ export class Hud {
     for (const [seg, key] of [['soundSeg', 'sound'], ['musicSeg', 'music'], ['gasSeg', 'autoGas']]) {
       for (const b of $(seg).children) b.addEventListener('click', () => { h.setSetting(key, b.dataset.v === '1'); h.click(); });
     }
+    DESIGNS.forEach((d, i) => {
+      const b = document.createElement('button'); b.textContent = d.name; b.dataset.i = i;
+      b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
+      $('designSeg').appendChild(b);
+    });
     for (const b of $('sTabs').children) b.addEventListener('click', () => { h.click(); this.shipTab(b.dataset.t); });
+    // The bars stay in place and slide to the new length, so two designs are easy to compare.
+    $('shipBars').replaceChildren(...shipBars(0).map(([name]) => { const el = document.createElement('div'); el.className = 'bar-row'; el.innerHTML = `<span>${name}</span><i></i><b></b>`; return el; }));
     PARTS.forEach((name, i) => {
       const b = document.createElement('button'); b.className = 'part';
       b.innerHTML = `<b>${name}</b><i>${'<u></u>'.repeat(MAX_UP)}</i><span></span>`;
       b.addEventListener('click', () => h.buyPart(i));
       $('partGrid').appendChild(b);
     });
+    const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
+    click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
     const swatches = (host, list, key, css) => list.forEach((p, i) => {
       const b = document.createElement('button'); b.className = 'swatch'; b.dataset.i = i;
       b.style.background = css(p); b.setAttribute('aria-label', p.name); b.title = p.name;
@@ -144,7 +153,8 @@ export class Hud {
     if (save.stats.wins) parts.push(`<span>Wins <b>${save.stats.wins}</b></span>`);
     $('records').innerHTML = parts.length ? parts.join(' · ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
     $('trackKicker').textContent = t.name.toUpperCase();
-    $('trackBlurb').textContent = t.blurb;
+    const fit = SHIPS.findIndex((q) => q.home === t.id);
+    $('trackBlurb').textContent = t.blurb + (fit >= 0 ? ` Best ship: ${DESIGNS[fit].name}.` : '');
     this.fit();
   }
   hideMenu() { $('menu').hidden = true; }
@@ -180,8 +190,12 @@ export class Hud {
     press('soundSeg', (b) => (b.dataset.v === '1') === s.sound);
     press('musicSeg', (b) => (b.dataset.v === '1') === s.music);
     press('gasSeg', (b) => (b.dataset.v === '1') === !!s.autoGas);
+    press('designSeg', (b) => +b.dataset.i === save.look.design);
     press('paintSw', (b) => +b.dataset.i === save.look.paint);
     press('engineSw', (b) => +b.dataset.i === save.look.engine);
+    $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
+    const D = DESIGNS[save.look.design % DESIGNS.length];
+    $('shipSub').textContent = 'Best on ' + findTrack(SHIPS[save.look.design % SHIPS.length].home).name; $('shipPro').textContent = D.pro; $('shipCon').textContent = D.con;
     const up = save.garage.parts, coins = save.garage.coins;
     $('coinN').textContent = coins;
     PARTS.forEach((name, i) => {
@@ -190,6 +204,11 @@ export class Hud {
       el.lastChild.textContent = top ? 'Full' : cost + ' coins';
       el.classList.toggle('can', !top && coins >= cost); el.classList.toggle('top', top);
       el.setAttribute('aria-label', `${name}, level ${lv} of ${MAX_UP}` + (top ? '' : `, ${cost} coins`));
+    });
+    shipBars(save.look.design, up).forEach(([name, v], i) => {
+      const el = $('shipBars').children[i];
+      el.className = 'bar-row' + (v >= 7 ? ' hi' : v <= 3.1 ? ' lo' : ''); el.style.setProperty('--v', v);
+      el.lastChild.textContent = Math.round(v); el.setAttribute('aria-label', `${name} ${Math.round(v)} of 10`);
     });
     $('tGas').hidden = !!s.autoGas;
     this.refit();
@@ -204,7 +223,7 @@ export class Hud {
     if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
     $(PANELS[name]).scrollTop = 0;
     if (name === 'help') this.helpTab('ctl');
-    if (name === 'ship') this.shipTab('color');
+    if (name === 'ship') this.shipTab('ship');
     this.h.sheetChanged(name);
     this.refit();
   }

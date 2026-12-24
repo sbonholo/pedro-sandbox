@@ -13,7 +13,7 @@ import { buildTrackMesh } from './track/mesh.js';
 import { rockGeometry } from './world/rocks.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Garage } from './ships/garage.js';
-import { Ship, ENGINES, PAINTS } from './ships/ship.js';
+import { Ship, DESIGNS, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
 import { Sim, TUNE, DIFFICULTY, DIFF_ORDER, PARTS, MAX_UP, WIN_COINS, upCost, kitOf } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
@@ -26,7 +26,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.19.0';
+const VERSION = '0.20.0';
 const QUALITY = {
   // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
   // metres away a rival is drawn as one simple piece.
@@ -201,7 +201,7 @@ function applySettings() {
   input.autoGas = !!s.autoGas;
   hud.sync(save);
 }
-// Buys the next level of a part.
+// Buys the next level of a part. Upgrades fit every ship.
 function buyPart(i) {
   const ga = save.garage, level = ga.parts[i];
   if (level >= MAX_UP) { hud.toast(PARTS[i] + ' is already at the top.'); return; }
@@ -210,10 +210,10 @@ function buyPart(i) {
   ga.coins -= cost;
   ga.parts[i] = level + 1;
   store(save); hud.sync(save); audio.sfx('coin');
-  const km = Math.round(TUNE.vmax * kitOf(ga.parts).speed * 3.6);
+  const km = Math.round(TUNE.vmax * kitOf(save.look.design, ga.parts).speed * 3.6);
   hud.toast([`Top speed is now ${km} km/h.`, 'You reach top speed sooner.', 'You are faster in curves and steer quicker.', 'Turbo is faster and lasts longer.', 'Crashes slow you down less.'][i]);
 }
-const mine = () => ({ up: save.garage.parts }); // this player's upgrades
+const mine = () => ({ ship: save.look.design, up: save.garage.parts }); // the ship this player races with, and its upgrades
 function setSetting(key, val, auto) {
   save.settings[key] = val;
   if (key === 'quality' && val !== quality) {
@@ -368,7 +368,7 @@ function freshShips() {
   if (!sim) return;
   for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
 }
-const aiLook = (i) => ({ paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
+const aiLook = (i) => ({ design: i % DESIGNS.length, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
 function toMenu() {
   if (G.online) { G.online = false; friends.send({ ph: 'lobby', fin: null }); for (let i = 1; i < ships.length; i++) ships[i].setLook(aiLook(i)); }
   G.onlinePaused = false;
@@ -903,7 +903,7 @@ function removeDesign(entry) {
 function notHere() {
   return 'Race friends works when everyone opens the game from its Claude link. Ask the owner to share it.';
 }
-function lookArr() { return [0, save.look.paint, save.look.engine]; }
+function lookArr() { return [save.look.design, save.look.paint, save.look.engine]; }
 function cfg() { return { track: save.settings.track, laps: save.settings.laps, name: (findTrack(save.settings.track) || TRACKS[0]).name }; }
 function base() { return { look: lookArr(), cfg: cfg() }; }
 const FAIL = {
@@ -1046,7 +1046,7 @@ function updateRemotes(dt, p) {
     const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
     r.present = !!q;
     r.racing = !!inRace && st.ph === 'race' && !st.fin; r.pn = inRace ? st.pn : 0; r.pr = inRace ? st.pr : 0; r.pf = inRace ? st.pf : 0;
-    if (q && st && (!r.look || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
+    if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
     ships[r.id].group.visible = r.present;
     if (!r.present) { trails.hide(r.id); continue; }
     if (!inRace) { r.dist = r.grid.dist; r.s = td.wrap(r.dist); r.d = r.grid.d; r.v = 0; r.h = 0; r.air = false; continue; }

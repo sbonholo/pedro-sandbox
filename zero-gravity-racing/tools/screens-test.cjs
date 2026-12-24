@@ -50,7 +50,7 @@ const big = Array.from({ length: 10 }, (_, i) => i);
     };
     const click = (id) => p.evaluate((id) => document.querySelector(id).click(), id);
     await p.evaluate(() => __zg.render()); await check('menu');
-    await click('#mShip'); await check('ship1'); await click('#sTabs [data-t=up]'); await check('ship2'); await click('#pShip [data-close]');
+    await click('#mShip'); for (let k = 0; k < 5; k++) { await click('#shipNext'); await check('ship' + (k + 1)); } await click('#sTabs [data-t=color]'); await check('ship6'); await click('#sTabs [data-t=up]'); await check('ship7'); await click('#pShip [data-close]');
     await click('#mSettings'); await check('settings'); await click('#pSettings [data-close]');
     await click('#mHelp'); const tabs = await p.evaluate(() => document.querySelectorAll('#hTabs button').length);
     for (let i = 0; i < Math.max(1, tabs); i++) { if (tabs) await click(`#hTabs button:nth-child(${i + 1})`); await check('help' + (i + 1)); }

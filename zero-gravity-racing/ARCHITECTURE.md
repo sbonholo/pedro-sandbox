@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.19.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.20.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -39,7 +39,7 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 ## What is in Stage 1
 
 - **Tracks:** five (see version 0.3.0 above). Asteroid Highway, 7.2 km since 0.7.0, Banked sweeps, climbs and drops, a full corkscrew, a tight S section, a see-through grating bridge, a narrow section, and a split road (boost pads on the left, boost refill on the right).
-- **Ship:** one ship for everybody, eight paints, five engine colours. Flames and trails grow with throttle and boost.
+- **Ships:** five designs (Falcon, Manta, Dart, UFO, Rhino), eight paints, five engine colours. Flames and trails grow with throttle and boost.
 - **Driving:** momentum, braking, drift, wall scrapes, slopes, and a barrel roll that hops the ship 7 metres sideways.
 - **Boost:** an energy bar. It drains while boosting, refills slowly, quickly on blue strips, and a little while drifting. Orange pads give a free kick.
 - **Race:** 10 ships, countdown, 3 laps, 3 checkpoints with split times, positions, minimap, finish fireworks, results table.
@@ -49,6 +49,10 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.20.0: five ships, one for each track
+
+The family asked for the ships back (they were out in 0.17.0 to 0.19.0). `SHIPS` in sim.js has the strengths and `home`, the track each ship is made for: Falcon on Asteroid Highway, Manta on Black Hole Circuit, Dart on Nebula Rush, UFO on Planetary Ring, Rhino (new, armoured) on Galaxy Storm. On its home track a ship has `HOME` times (3.5%) more top speed. To give a ship another track or character, change its line in `SHIPS` and run `node tools/ships-test.mjs`: every ship must be the fastest on its own track, and the averages over all tracks should stay within about 1%. Upgrades (`save.garage.parts`) are shared by all ships. Computer ships only look different.
 
 ## Version 0.19.0: upgrades you can feel
 
@@ -62,7 +66,7 @@ Pedro lost control in "little curves". Two causes, both fixed:
 
 Also: the ship straightens faster when the arrow is let go, it is led to one side before a split in the road, and the camera follows the road averaged over 120 m. `tools/feel-test.mjs` fails if a road has a hard corner or if a ship nobody steers touches a wall.
 
-## Version 0.17.0: one ship
+## Version 0.17.0: one ship (undone in 0.20.0)
 
 Pedro asked for one ship with one speed. Manta, Dart, UFO, their pilots and the strengths of each ship were taken out (the code is in commit b4f5665). Only paint, engine glow and upgrades differ. Upgrades bought for the other ships were paid back in coins when an old save is loaded.
 
