@@ -35,3 +35,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Sunfield Valley (3D open-world farming simulator: crops, nine animals, buildings, tractor, horses) | `sunfield-valley/` | https://claude.ai/artifact/D7zxJqim61D8TeR8AX96TH |
 | Harvest Valley 3D (farming simulator: nine crops, factories, five vehicles, a town, deliveries, missions) | `harvest-valley-3d/` | https://claude.ai/artifact/HWnhpGRobZAHvwLrDpdkt4 |
 | Echo Escape (ten-room puzzle: your past tries come back as echoes and help you) | `echo-escape/` | https://claude.ai/artifact/Dfo4pVVuAYtj79WFrEQb5Y |
+| Storm Brat (3D baby-tornado action game: five lands, five bosses, upgrades, eight storms, split screen, high scores) | `storm-brat/` | https://claude.ai/artifact/Ji1LES7u62dtABE6pHwi4n |
