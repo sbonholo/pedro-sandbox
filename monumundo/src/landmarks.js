@@ -35,7 +35,7 @@ const FIRST=[
 /* the new ones: outline traced from the model itself (plans.js), three hex digits per level */
 for(const l of MORE)l.plan=PLANS[l.id]?PLANS[l.id].match(/.{3}/g).map(h=>[...parseInt(h,16).toString(2).padStart(12,'0')].map(c=>c==='1'?'#':'.').join('')):row(full,Math.round(l.top*l.s));
 /* from few pieces to many; fixed, so that a changed model never moves anyone's progress */
-const ORDER='giza masp lapa cristo gate pamp torii mac amanha needle louvre teoti brand lotus mon catbras marac mill stone branca hercil panth cntow capit bellas heaven moai abu itza santo amaz angk djen hung pedro farol wall kinka brook pearl golden colo lib tokyo arun gatin obel shard towerb transa taipei taj hawa gugg msm flor basil hagia paul syd sacre marina cleri potala bran hallg atom galata arc arab pena tikal milan estai owtc part segov belem sagra neusch eif front notre petra bras lacerda eye hime willis gherk copan se ben pisa koln petro flat burj chry esb'.split(' ');
+const ORDER='giza torii louvre masp stone cristo gate brand pamp lotus teoti mill moai mac needle panth amanha obel branca itza heaven mon cntow capit angk marac santo bellas golden kinka catbras wall abu djen pedro amaz towerb hung basil hercil gatin pearl brook colo paul arun farol hawa arc tokyo syd flor transa shard lapa taj msm gugg taipei hagia bran marina cleri sacre lib estai galata potala atom petra hallg arab pena sagra owtc lacerda milan gherk tikal belem eif bras neusch segov eye front se part willis hime notre ben copan koln flat pisa chry petro esb burj'.split(' ');
 export const LM=(all=>ORDER.map(i=>all.find(l=>l.id===i)))([...FIRST,...MORE]);
 /* ---- surfaces ---- */
 let ready=false;
