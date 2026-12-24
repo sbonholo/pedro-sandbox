@@ -1,0 +1,100 @@
+giza|Cheops-Pyramide|Gizeh, Ägypten|Pyramide de Khéops|Gizeh, Égypte|ギザの大ピラミッド|エジプト・ギザ
+masp|MASP|São Paulo, Brasilien|MASP|São Paulo, Brésil|サンパウロ美術館|ブラジル・サンパウロ
+lapa|Arcos da Lapa|Rio de Janeiro, Brasilien|Arches de Lapa|Rio de Janeiro, Brésil|ラパのアーチ|ブラジル・リオデジャネイロ
+cristo|Christusstatue|Rio de Janeiro, Brasilien|Christ Rédempteur|Rio de Janeiro, Brésil|コルコバードのキリスト像|ブラジル・リオデジャネイロ
+gate|Gateway Arch|St. Louis, USA|Gateway Arch|Saint-Louis, États-Unis|ゲートウェイ・アーチ|アメリカ・セントルイス
+pamp|Kirche von Pampulha|Belo Horizonte, Brasilien|Église de Pampulha|Belo Horizonte, Brésil|パンプーリャの教会|ブラジル・ベロオリゾンテ
+torii|Torii von Itsukushima|Miyajima, Japan|Torii d'Itsukushima|Miyajima, Japon|厳島神社の大鳥居|日本・宮島
+mac|MAC Niterói|Niterói, Brasilien|MAC de Niterói|Niterói, Brésil|ニテロイ現代美術館|ブラジル・ニテロイ
+amanha|Museum von Morgen|Rio de Janeiro, Brasilien|Musée de Demain|Rio de Janeiro, Brésil|明日の博物館|ブラジル・リオデジャネイロ
+needle|Space Needle|Seattle, USA|Space Needle|Seattle, États-Unis|スペースニードル|アメリカ・シアトル
+louvre|Louvre-Pyramide|Paris, Frankreich|Pyramide du Louvre|Paris, France|ルーヴルのピラミッド|フランス・パリ
+teoti|Sonnenpyramide|Teotihuacán, Mexiko|Pyramide du Soleil|Teotihuacan, Mexique|太陽のピラミッド|メキシコ・テオティワカン
+brand|Brandenburger Tor|Berlin, Deutschland|Porte de Brandebourg|Berlin, Allemagne|ブランデンブルク門|ドイツ・ベルリン
+lotus|Lotustempel|Neu-Delhi, Indien|Temple du Lotus|New Delhi, Inde|ロータス寺院|インド・ニューデリー
+mon|Oscar-Niemeyer-Museum|Curitiba, Brasilien|Musée Oscar Niemeyer|Curitiba, Brésil|ニーマイヤー美術館|ブラジル・クリチバ
+catbras|Kathedrale von Brasília|Brasília, Brasilien|Cathédrale de Brasilia|Brasilia, Brésil|ブラジリア大聖堂|ブラジル・ブラジリア
+marac|Maracanã|Rio de Janeiro, Brasilien|Maracanã|Rio de Janeiro, Brésil|マラカナン競技場|ブラジル・リオデジャネイロ
+mill|Mühlen von Kinderdijk|Kinderdijk, Niederlande|Moulins de Kinderdijk|Kinderdijk, Pays-Bas|キンデルダイクの風車|オランダ・キンデルダイク
+stone|Stonehenge|Wiltshire, England|Stonehenge|Wiltshire, Angleterre|ストーンヘンジ|イギリス・ウィルトシャー
+branca|Weißes Haus|Washington, USA|Maison-Blanche|Washington, États-Unis|ホワイトハウス|アメリカ・ワシントン
+hercil|Hercílio-Luz-Brücke|Florianópolis, Brasilien|Pont Hercílio Luz|Florianópolis, Brésil|エルシリオ・ルス橋|ブラジル・フロリアノポリス
+panth|Pantheon|Rom, Italien|Panthéon|Rome, Italie|パンテオン|イタリア・ローマ
+cntow|CN Tower|Toronto, Kanada|Tour CN|Toronto, Canada|CNタワー|カナダ・トロント
+capit|Kapitol|Washington, USA|Capitole|Washington, États-Unis|アメリカ議会議事堂|アメリカ・ワシントン
+bellas|Palast der Schönen Künste|Mexiko-Stadt, Mexiko|Palais des Beaux-Arts|Mexico, Mexique|ベジャス・アルテス宮殿|メキシコ・メキシコシティ
+heaven|Himmelstempel|Peking, China|Temple du Ciel|Pékin, Chine|天壇|中国・北京
+moai|Moai der Osterinsel|Osterinsel, Chile|Moaï de l'île de Pâques|Île de Pâques, Chili|イースター島のモアイ|チリ・イースター島
+abu|Abu Simbel|Abu Simbel, Ägypten|Abou Simbel|Abou Simbel, Égypte|アブ・シンベル神殿|エジプト・アブシンベル
+itza|Chichén Itzá|Yucatán, Mexiko|Chichén Itzá|Yucatán, Mexique|チチェン・イッツァ|メキシコ・ユカタン
+santo|Kirche auf Santorin|Santorin, Griechenland|Église de Santorin|Santorin, Grèce|サントリーニ島の教会|ギリシャ・サントリーニ島
+amaz|Teatro Amazonas|Manaus, Brasilien|Théâtre Amazonas|Manaus, Brésil|アマゾナス劇場|ブラジル・マナウス
+angk|Angkor Wat|Siem Reap, Kambodscha|Angkor Vat|Siem Reap, Cambodge|アンコール・ワット|カンボジア・シェムリアップ
+djen|Moschee von Djenné|Djenné, Mali|Mosquée de Djenné|Djenné, Mali|ジェンネの大モスク|マリ・ジェンネ
+hung|Parlament von Budapest|Budapest, Ungarn|Parlement de Budapest|Budapest, Hongrie|ハンガリー国会議事堂|ハンガリー・ブダペスト
+pedro|Petersdom|Vatikanstadt|Basilique Saint-Pierre|Cité du Vatican|サン・ピエトロ大聖堂|バチカン市国
+farol|Leuchtturm von Barra|Salvador, Brasilien|Phare de Barra|Salvador, Brésil|バーハの灯台|ブラジル・サルバドール
+wall|Chinesische Mauer|Peking, China|Grande Muraille|Pékin, Chine|万里の長城|中国・北京
+kinka|Goldener Pavillon|Kyoto, Japan|Pavillon d'or|Kyoto, Japon|金閣寺|日本・京都
+brook|Brooklyn Bridge|New York, USA|Pont de Brooklyn|New York, États-Unis|ブルックリン橋|アメリカ・ニューヨーク
+pearl|Oriental Pearl Tower|Shanghai, China|Tour de la Perle|Shanghai, Chine|東方明珠塔|中国・上海
+golden|Golden Gate Bridge|San Francisco, USA|Golden Gate|San Francisco, États-Unis|ゴールデンゲートブリッジ|アメリカ・サンフランシスコ
+colo|Kolosseum|Rom, Italien|Colisée|Rome, Italie|コロッセオ|イタリア・ローマ
+lib|Freiheitsstatue|New York, USA|Statue de la Liberté|New York, États-Unis|自由の女神|アメリカ・ニューヨーク
+tokyo|Tokyo Tower|Tokio, Japan|Tour de Tokyo|Tokyo, Japon|東京タワー|日本・東京
+arun|Wat Arun|Bangkok, Thailand|Wat Arun|Bangkok, Thaïlande|ワット・アルン|タイ・バンコク
+gatin|Gateway of India|Mumbai, Indien|Porte de l'Inde|Mumbai, Inde|インド門|インド・ムンバイ
+obel|Obelisk von Buenos Aires|Buenos Aires, Argentinien|Obélisque de Buenos Aires|Buenos Aires, Argentine|ブエノスアイレスのオベリスク|アルゼンチン・ブエノスアイレス
+shard|The Shard|London, England|The Shard|Londres, Angleterre|ザ・シャード|イギリス・ロンドン
+towerb|Tower Bridge|London, England|Tower Bridge|Londres, Angleterre|タワーブリッジ|イギリス・ロンドン
+transa|Transamerica Pyramid|San Francisco, USA|Pyramide Transamerica|San Francisco, États-Unis|トランスアメリカ・ピラミッド|アメリカ・サンフランシスコ
+taipei|Taipei 101|Taipeh, Taiwan|Taipei 101|Taipei, Taïwan|台北101|台湾・台北
+taj|Taj Mahal|Agra, Indien|Taj Mahal|Agra, Inde|タージ・マハル|インド・アグラ
+hawa|Hawa Mahal|Jaipur, Indien|Hawa Mahal|Jaipur, Inde|ハワー・マハル|インド・ジャイプル
+gugg|Guggenheim-Museum|New York, USA|Musée Guggenheim|New York, États-Unis|グッゲンハイム美術館|アメリカ・ニューヨーク
+msm|Mont-Saint-Michel|Normandie, Frankreich|Mont-Saint-Michel|Normandie, France|モン・サン＝ミシェル|フランス・ノルマンディー
+flor|Dom von Florenz|Florenz, Italien|Cathédrale de Florence|Florence, Italie|フィレンツェ大聖堂|イタリア・フィレンツェ
+basil|Basilius-Kathedrale|Moskau, Russland|Saint-Basile|Moscou, Russie|聖ワシリイ大聖堂|ロシア・モスクワ
+hagia|Hagia Sophia|Istanbul, Türkei|Sainte-Sophie|Istanbul, Turquie|アヤソフィア|トルコ・イスタンブール
+paul|St Paul's Cathedral|London, England|Cathédrale Saint-Paul|Londres, Angleterre|セント・ポール大聖堂|イギリス・ロンドン
+syd|Opernhaus Sydney|Sydney, Australien|Opéra de Sydney|Sydney, Australie|シドニー・オペラハウス|オーストラリア・シドニー
+sacre|Sacré-Cœur|Paris, Frankreich|Sacré-Cœur|Paris, France|サクレ・クール寺院|フランス・パリ
+marina|Marina Bay Sands|Singapur|Marina Bay Sands|Singapour|マリーナベイ・サンズ|シンガポール
+cleri|Torre dos Clérigos|Porto, Portugal|Tour des Clercs|Porto, Portugal|クレリゴスの塔|ポルトガル・ポルト
+potala|Potala-Palast|Lhasa, Tibet|Palais du Potala|Lhassa, Tibet|ポタラ宮|チベット・ラサ
+bran|Schloss Bran|Bran, Rumänien|Château de Bran|Bran, Roumanie|ブラン城|ルーマニア・ブラン
+hallg|Hallgrímskirkja|Reykjavík, Island|Hallgrímskirkja|Reykjavik, Islande|ハトルグリムス教会|アイスランド・レイキャビク
+atom|Atomium|Brüssel, Belgien|Atomium|Bruxelles, Belgique|アトミウム|ベルギー・ブリュッセル
+galata|Galataturm|Istanbul, Türkei|Tour de Galata|Istanbul, Turquie|ガラタ塔|トルコ・イスタンブール
+arc|Triumphbogen|Paris, Frankreich|Arc de Triomphe|Paris, France|エトワール凱旋門|フランス・パリ
+arab|Burj Al Arab|Dubai, VAE|Burj Al Arab|Dubaï, Émirats arabes unis|ブルジュ・アル・アラブ|アラブ首長国連邦・ドバイ
+pena|Pena-Palast|Sintra, Portugal|Palais de Pena|Sintra, Portugal|ペーナ宮殿|ポルトガル・シントラ
+tikal|Tempel von Tikal|Tikal, Guatemala|Temple de Tikal|Tikal, Guatemala|ティカルの神殿|グアテマラ・ティカル
+milan|Mailänder Dom|Mailand, Italien|Cathédrale de Milan|Milan, Italie|ミラノ大聖堂|イタリア・ミラノ
+estai|Octávio-Frias-Brücke|São Paulo, Brasilien|Pont Octávio Frias|São Paulo, Brésil|オタビオ・フリアス橋|ブラジル・サンパウロ
+owtc|One World Trade Center|New York, USA|One World Trade Center|New York, États-Unis|ワン・ワールドトレードセンター|アメリカ・ニューヨーク
+part|Parthenon|Athen, Griechenland|Parthénon|Athènes, Grèce|パルテノン神殿|ギリシャ・アテネ
+segov|Aquädukt von Segovia|Segovia, Spanien|Aqueduc de Ségovie|Ségovie, Espagne|セゴビアの水道橋|スペイン・セゴビア
+belem|Turm von Belém|Lissabon, Portugal|Tour de Belém|Lisbonne, Portugal|ベレンの塔|ポルトガル・リスボン
+sagra|Sagrada Família|Barcelona, Spanien|Sagrada Família|Barcelone, Espagne|サグラダ・ファミリア|スペイン・バルセロナ
+neusch|Schloss Neuschwanstein|Schwangau, Deutschland|Neuschwanstein|Schwangau, Allemagne|ノイシュヴァンシュタイン城|ドイツ・シュヴァンガウ
+eif|Eiffelturm|Paris, Frankreich|Tour Eiffel|Paris, France|エッフェル塔|フランス・パリ
+front|Château Frontenac|Québec, Kanada|Château Frontenac|Québec, Canada|シャトー・フロンテナック|カナダ・ケベック
+notre|Notre-Dame|Paris, Frankreich|Notre-Dame|Paris, France|ノートルダム大聖堂|フランス・パリ
+petra|Petra|Petra, Jordanien|Pétra|Pétra, Jordanie|ペトラ|ヨルダン・ペトラ
+bras|Nationalkongress|Brasília, Brasilien|Congrès national|Brasilia, Brésil|ブラジル国会議事堂|ブラジル・ブラジリア
+lacerda|Elevador Lacerda|Salvador, Brasilien|Ascenseur Lacerda|Salvador, Brésil|ラセルダ・エレベーター|ブラジル・サルバドール
+eye|London Eye|London, England|London Eye|Londres, Angleterre|ロンドン・アイ|イギリス・ロンドン
+hime|Burg Himeji|Himeji, Japan|Château de Himeji|Himeji, Japon|姫路城|日本・姫路
+willis|Willis Tower|Chicago, USA|Willis Tower|Chicago, États-Unis|ウィリス・タワー|アメリカ・シカゴ
+gherk|The Gherkin|London, England|The Gherkin|Londres, Angleterre|ガーキン|イギリス・ロンドン
+copan|Edifício Copan|São Paulo, Brasilien|Immeuble Copan|São Paulo, Brésil|コパン・ビル|ブラジル・サンパウロ
+se|Kathedrale von São Paulo|São Paulo, Brasilien|Cathédrale de São Paulo|São Paulo, Brésil|サンパウロ大聖堂|ブラジル・サンパウロ
+ben|Big Ben|London, England|Big Ben|Londres, Angleterre|ビッグ・ベン|イギリス・ロンドン
+pisa|Schiefer Turm von Pisa|Pisa, Italien|Tour de Pise|Pise, Italie|ピサの斜塔|イタリア・ピサ
+koln|Kölner Dom|Köln, Deutschland|Cathédrale de Cologne|Cologne, Allemagne|ケルン大聖堂|ドイツ・ケルン
+petro|Petronas Towers|Kuala Lumpur, Malaysia|Tours Petronas|Kuala Lumpur, Malaisie|ペトロナスツインタワー|マレーシア・クアラルンプール
+flat|Flatiron Building|New York, USA|Flatiron Building|New York, États-Unis|フラットアイアンビル|アメリカ・ニューヨーク
+burj|Burj Khalifa|Dubai, VAE|Burj Khalifa|Dubaï, Émirats arabes unis|ブルジュ・ハリファ|アラブ首長国連邦・ドバイ
+chry|Chrysler Building|New York, USA|Chrysler Building|New York, États-Unis|クライスラー・ビル|アメリカ・ニューヨーク
+esb|Empire State Building|New York, USA|Empire State Building|New York, États-Unis|エンパイア・ステート・ビル|アメリカ・ニューヨーク
