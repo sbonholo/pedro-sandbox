@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.17.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.18.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -50,6 +50,14 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
+## Version 0.18.0: the ship follows the road
+
+Pedro lost control in "little curves". Two causes, both fixed:
+- **Hard corners after loops.** `addLoops()` in data.js joined the end of a loop to the road at an angle of 3 to 11 degrees. The join is now rounded off.
+- **Quick left-right wiggles** (bends of about 50 m) threw the ship sideways faster than a person can react. The player's ship now follows the road by itself in `move()`; the arrows only choose where on the road it is. A long bend (`bendAt()`, averaged over 120 m) taken too fast still costs speed (`TUNE.scrub`) and pushes the ship out a little (`TUNE.push`). Computer ships drive as before. This replaces the older steering notes below.
+
+Also: the ship straightens faster when the arrow is let go, it is led to one side before a split in the road, and the camera follows the road averaged over 120 m. `tools/feel-test.mjs` fails if a road has a hard corner or if a ship nobody steers touches a wall.
+
 ## Version 0.17.0: one ship
 
 Pedro asked for one ship with one speed. Manta, Dart, UFO, their pilots and the strengths of each ship were taken out (the code is in commit b4f5665). Only paint, engine glow and upgrades differ. Upgrades bought for the other ships were paid back in coins when an old save is loaded.
@@ -72,7 +80,6 @@ Each design has its own shape and its own strengths. Numbers: `SHIPS` in game/si
 
 - Falcon: the middle of the road, unchanged, so old times still count. Manta: slow but turns, accelerates and survives best. Dart: fastest with the biggest turbo, but hard to turn and fragile. UFO: quickest pickup, turbo lasts longest, weakest armor.
 - Only the player's ship uses these numbers. Opponents get theirs from the difficulty, whatever they look like. In friend races everyone's own ship counts.
-- `tools/ships-test.mjs` races them all on every track, as a careful driver and as a beginner. No ship may win everywhere. Run it after changing `SHIPS`, steering or tracks.
 - A design lists its nozzles in `engines`; flames and glow follow it (four at most).
 
 ## Version 0.14.0: every screen fits a phone

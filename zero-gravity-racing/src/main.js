@@ -26,7 +26,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const QUALITY = {
   // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
   // metres away a rival is drawn as one simple piece.
@@ -661,7 +661,14 @@ function updateCamera(dt) {
     cam.ang = damp(cam.ang, p.rphi * 0.3 + p.rvphi * 0.3, 5, dt);
     cam.bv = damp(cam.bv, p.boosting || p.padT > 0 ? 1 : 0, 4, dt);
     const dist = 6.9 + 0.7 * sf + 1.3 * cam.bv + (portrait ? 3.6 : 0), height = 3.6 + 0.2 * sf + (portrait ? 1.1 : 0);
-    const swing = cam.ang + cam.fly * 0.42 * (cam.side || 1);
+    // The view follows the road averaged over 120 metres around the ship, so it glides through quick wiggles instead of
+    // whipping left and right. Not in loops, twists and jumps, where the road turns over (glide fades out there).
+    const s0 = p.rs, over = loop || p.air || td.feat.twists.some((w) => s0 > w.s0 - 60 && s0 < w.s1 + 60) || td.feat.loops.some((l) => s0 > l.s0 - 70 && s0 < l.s1 + 60);
+    cam.glide = damp(cam.glide ?? 0, over ? 0 : 1, 3, dt);
+    let lead = 0;
+    if (cam.glide > 0.01) { for (let k = -2; k <= 4; k++) { td.frame(s0 + k * 17, null, tmp); lead += tmp.dot(R) / 7; } }
+    cam.lead = Math.asin(clamp(lead, -0.5, 0.5)) * cam.glide;
+    const swing = cam.lead + cam.ang + cam.fly * 0.42 * (cam.side || 1);
     const c = Math.cos(swing), s = Math.sin(swing);
     fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
     pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height + p.rh * 0.86 - cam.fly * 1.7 + cam.dive * 2.6).addScaledVector(fwd, -dist - cam.fly * 4.6);

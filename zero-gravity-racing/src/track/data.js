@@ -155,6 +155,9 @@ export function buildTrackData(id) {
     rk.roomR = h - (rk.d + rk.r) > 5.2;
   }
 
+  const bends = new Float32Array(n), reach = Math.max(1, Math.round(60 / ds));
+  for (let i = 0; i < n; i++) { let q = 0; for (let j = -reach; j <= reach; j++) q += kappa[(i + j + n) % n]; bends[i] = q / (reach * 2 + 1); }
+
   return {
     id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
     wrap, delta, at, frame, lift, gap,
@@ -163,6 +166,7 @@ export function buildTrackData(id) {
     gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
     liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
     kappaAt: (s) => at(kappa, s),
+    bendAt: (s) => at(bends, s), // the same, averaged over 120 m of road
     hwAt: (s) => at(hw, s),
     islandAt: (s) => at(isl, s),
     lineAt: (s) => at(line, s),
@@ -222,6 +226,17 @@ function addLoops(curve, L0, FEAT) {
     const s = (j / n) * L;
     while (d + seg < s) { d += seg; k++; seg = P[(k + 1) % P.length].distanceTo(P[k % P.length]); }
     pos.push(P[k % P.length].clone().lerp(P[(k + 1) % P.length], (s - d) / seg)); out.push(side[k % P.length] || null);
+  }
+  // A loop does not leave in quite the direction the road goes on, which made a hard corner right after it.
+  // Round it off over about 90 metres on each side (tools/feel-test.mjs checks that no corner is left).
+  const turnOut = 30;
+  for (const l of marks) {
+    const c = Math.round((l.s1 / L) * n), at = (j) => pos[((j % n) + n) % n];
+    for (let pass = 0; pass < 60; pass++) {
+      const next = [];
+      for (let j = -turnOut + 1; j < turnOut; j++) { const w = 0.5 + 0.5 * Math.cos((j / turnOut) * Math.PI); next.push(at(c + j).clone().lerp(at(c + j - 1).clone().add(at(c + j + 1)).multiplyScalar(0.5), 0.5 * w)); }
+      next.forEach((p, q) => at(c - turnOut + 1 + q).copy(p));
+    }
   }
   const F = (f) => { const u = clamp(f, 0, 1) * n0, a = Math.min(n0 - 1, Math.floor(u)); return (cum[a] + (cum[a + 1] - cum[a]) * (u - a)) / L; };
   const feat = {};

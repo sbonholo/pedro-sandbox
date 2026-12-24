@@ -12,13 +12,24 @@ const key = () => ({ steer: 0, gas: true, brake: false, boost: false, drift: fal
 
 // A made-up endless road with one bend size, everything else empty.
 const road = (k, hw = 15) => ({ L: 1e6, name: 'x', lift: [], feat: { jumps: [], pads: [], recharge: [], rocks: [], movers: [], barriers: [], checkpoints: [], drops: [] },
-  wrap: (s) => s, delta: (a, b) => a - b, kappaAt: () => k, hwAt: () => hw, slopeAt: () => 0, islandAt: () => 0, liftAt: () => 0, lineAt: () => 0, gapAt: () => null, moverD: () => 0, grid: () => ({ dist: 0, d: 0 }) });
+  wrap: (s) => s, delta: (a, b) => a - b, kappaAt: () => k, bendAt: () => k, hwAt: () => hw, slopeAt: () => 0, islandAt: () => 0, liftAt: () => 0, lineAt: () => 0, gapAt: () => null, moverD: () => 0, grid: () => ({ dist: 0, d: 0 }) });
 const run = (td, v, secs, press) => {
   const sim = new Sim(td); sim.reset({ mode: 'trial', difficulty: 'normal', laps: 9 }); sim.running = true;
   const p = sim.player, i = key(), out = []; p.v = v;
   for (let t = 0; t < secs; t += 1 / 60) { press(i, t, p); sim.step(1 / 60, i); out.push([t, p.d, p.v]); }
   return out;
 };
+// The road itself: no hard corners (more than 1.2 degrees of sudden bend in 3 metres), and hands off no wall is hit hard.
+let bad = 0;
+for (const T of TRACKS) {
+  const td = buildTrackData(T); let worst = 0, where = 0;
+  for (let i = 0; i < td.n; i++) { const t = (j) => td.T[(i + j + td.n) % td.n], q = t(1).clone().sub(t(0)).sub(t(0).clone().sub(t(-1))).length() * 57.3; if (q > worst) { worst = q; where = i * td.ds; } }
+  const sim = new Sim(td); sim.reset({ mode: 'trial', difficulty: 'normal', laps: 1 }); sim.running = true;
+  let hits = 0; for (let t = 0; t < 200 && !sim.player.finished; t += 1 / 60) { sim.step(1 / 60, key()); hits += sim.events.filter((e) => e.type === 'wall').length; sim.events.length = 0; }
+  if (worst > 1.2 || hits) bad++;
+  console.log(`${T.name}: sharpest corner ${worst.toFixed(2)} degrees at ${where | 0} m, walls hit without touching the arrows ${hits}`);
+}
+console.log(bad ? 'FAILED: the road throws the ship around' : 'OK: smooth road');
 const hold = run(road(0, 500), 135, 2, (i) => { i.steer = 1; }), tap = run(road(0, 500), 135, 1.5, (i, t) => { i.steer = t < 0.12 ? 1 : 0; });
 const when = (o, d) => (o.find((q) => q[1] >= d) || [NaN])[0].toFixed(2);
 const stop = run(road(0, 500), 135, 2, (i, t) => { i.steer = t < 0.6 ? 1 : 0; }), at = (o, t) => o[Math.min(o.length - 1, Math.round(t * 60))][1];

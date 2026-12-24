@@ -100,7 +100,7 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..0df04ec 100644
+index 93e53f6..4ec8892 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 @@ -1 +1,13 @@
@@ -113,7 +113,7 @@ index 93e53f6..0df04ec 100644
 +- Loop-the-loops and neon tunnels.
 +- Win races to get coins and upgrade your ship.
 +- Throw asteroids at the ships ahead.
-+- Smoother racing.
++- Much steadier steering and smoother racing.
 +- See your ship live while you design and paint it.
 +- Every screen now fits your phone, with no scrolling.
 +- Better steering and harder tracks.
@@ -972,7 +972,7 @@ index 6db7dbf..ac49f77 100644
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/game/sim.js b/zero-gravity-racing/www/src/game/sim.js
-index ef394ac..10927fb 100644
+index ef394ac..0acd405 100644
 --- a/zero-gravity-racing/www/src/game/sim.js
 +++ b/zero-gravity-racing/www/src/game/sim.js
 @@ -9,10 +9,24 @@ export const TUNE = {
@@ -980,9 +980,9 @@ index ef394ac..10927fb 100644
    shipHalf: 1.7,
    // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
 -  vLat: 26, vLatDrift: 60,
-+  vLat: 30, vLatDrift: 62,
-+  // Turning into a bend holds the ship on the road at any speed (hold), but going in too fast costs speed (scrub).
-+  hold: 0.94, scrub: 0.5,
++  vLat: 30, vLatDrift: 46,
++  // The ship follows the road by itself. Going into a long bend too fast costs speed (scrub) and pushes it out (push, m/s).
++  scrub: 0.62, push: 7,
    // Barrel roll: a quick hop sideways.
    dashDist: 7, dashTime: 0.36, dashCool: 1.0,
  };
@@ -1005,9 +1005,10 @@ index ef394ac..10927fb 100644
      s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
      energy: 55, boosting: false, drifting: false, inRecharge: false,
      padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
+-    pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
 +    // Height above the road's own line, climbing speed, and everything about being in the air.
 +    h: 0, vh: 0, air: false, airT: 0, airDur: 1, trick: 0, fall: 0, jump: null, landT: 0,
-     pm: 0.19, driftT: 0, dashT: 0, dashDir: 1, dashCool: 0,
++    pm: 0.19, driftT: 0, tail: 0, split: 0, dashT: 0, dashDir: 1, dashCool: 0,
      vmax: TUNE.vmax, vmax0: TUNE.vmax, latA: TUNE.latA, skill: 0.9,
      lane: 0, lineGain: 0.8, side: 1, inSplit: false, boostOn: false, boostAt: 60,
 -    auto: !isPlayer, lapDone: -1, lapStart: 0, lapTimes: [], bestLap: Infinity, cpNext: 0, splits: [],
@@ -1167,52 +1168,80 @@ index ef394ac..10927fb 100644
      r.v = Math.max(0, r.v + a * h);
  
      // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
-@@ -163,21 +245,23 @@ export class Sim {
+@@ -163,22 +245,22 @@ export class Sim {
      const stick = clamp(c.steer, -1, 1);
      // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
      const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
 -    r.steer = damp(r.steer, stick, human ? (building ? 7.5 : 14) : 10, h);
-+    r.steer = damp(r.steer, stick, human ? (building ? 12 * K.turn : 20) : 10, h);
++    r.steer = damp(r.steer, stick, human ? (building ? 14 * K.turn : 30) : 10, h);
      r.drifting = !!c.drift && r.v > 35;
      const low = Math.min(1, r.v / 14);
      const sdot = (r.v * Math.cos(r.vphi)) / clamp(1 - k * r.d, 0.6, 1.6);
-     // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
-     // around gentle bends by itself (a little track magnetism); real turns get no help.
-     const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
-+    // How much the player is steering into the bend, 0 to 1.
-+    const into = human ? T.hold * clamp(r.steer * Math.sign(bend) * 1.6, 0, 1) : 0;
+-    // How hard the bend swings the road away from under the ship. For the player the track pulls the ship
+-    // around gentle bends by itself (a little track magnetism); real turns get no help.
+-    const bend = k * sdot * (human ? 1 - 0.6 * (1 - smooth(1 / 400, 1 / 190, Math.abs(k))) : 1);
++    const bend = k * sdot; // how hard the bend swings the road away from under the ship
++    // The player's ship follows the road by itself (see below). What a bend still does is push it outward a little when it
++    // goes in too fast. The bend is averaged over a stretch of road (bendAt), so quick left-right wiggles cancel out.
++    const long = human ? td.bendAt(r.s) * r.v : 0;
++    const into = human ? clamp(r.steer * Math.sign(long) * 1.6, 0, 1) : 0; // how much the player steers into it, 0 to 1
      if (human) {
-       // The stick says how far the nose points away from the road, and that sets how fast the ship slides
-       // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
-       // only push the ship wide slowly. Sharp turns still need the stick, the brake or a drift.
-       const drift = r.drifting;
+-      // The stick says how far the nose points away from the road, and that sets how fast the ship slides
+-      // sideways. With the stick centred the nose swings back in line with the road by itself, so gentle bends
+-      // only push the ship wide slowly. Sharp turns still need the stick, the brake or a drift.
+-      const drift = r.drifting;
 -      r.pm = damp(r.pm, Math.asin(Math.min(0.6, (drift ? T.vLatDrift : T.vLat) / Math.max(r.v, 20))), 7, h);
-+      r.pm = damp(r.pm, Math.asin(Math.min(0.6, ((drift ? T.vLatDrift : T.vLat) * K.turn) / Math.max(r.v, 20))), 7, h);
-       const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
+-      const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30));
 -      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 6 : 8.5), -wmax, wmax) * low;
-+      const yaw = clamp((r.steer * r.pm - r.phi) * (drift ? 7 : 11) * K.turn + bend * into, -wmax - Math.abs(bend) * into, wmax + Math.abs(bend) * into) * low;
-       r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
+-      r.phi = clamp(r.phi + (yaw - bend) * h, -r.pm, r.pm);
++      // The stick says how far the nose points away from the road, and that sets how fast the ship moves sideways.
++      // Let go and the ship is straight again almost at once.
++      const drift = r.drifting, want = r.steer * r.pm, back = Math.abs(want) < Math.abs(r.phi);
++      r.pm = damp(r.pm, Math.asin(Math.min(0.6, ((drift ? T.vLatDrift : T.vLat) * K.turn) / Math.max(r.v, 20))), 7, h);
++      const wmax = Math.min(1.7, (drift ? 230 : 155) / Math.max(r.v, 30)) * (back ? 2 : 1);
++      r.phi = clamp(r.phi + clamp((want - r.phi) * (drift ? 7 : back ? 20 : 12) * K.turn, -wmax, wmax) * low * h, -r.pm, r.pm);
      } else {
        let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
-@@ -185,8 +269,14 @@ export class Sim {
-       r.phi += (r.steer * wmax * low - bend) * h;
+       if (r.drifting) wmax *= 1.5;
+@@ -186,9 +268,22 @@ export class Sim {
      }
      // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
--    const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
+     const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
 -    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4 : human ? 12 : 9), -cap, cap);
-+    let cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
-+    // The player's arrow always wins against the bend: steering into it adds the grip that is missing.
-+    // That extra grip is paid for in speed, so braking or drifting before a sharp bend is still quicker.
+-    r.vphi += (turn - bend) * h;
+-    r.slip = r.phi - r.vphi;
 +    if (human) {
-+      const need = Math.abs(bend) + 0.12 - cap;
-+      if (into > 0 && need > 0) { cap += need * into; r.v = Math.max(45, r.v - need * into * r.v * T.scrub * (r.drifting ? 0.45 : 1) * h); }
++      // Too fast for the bend: it costs speed and pushes the ship outward, never faster than T.push. Drifting halves both.
++      const need = Math.abs(long) + 0.12 - cap;
++      if (need > 0 && !r.air) {
++        r.v = Math.max(45, r.v - need * T.scrub * r.v * (r.drifting ? 0.45 : 1) * h);
++        r.d -= Math.sign(long) * Math.min(T.push, need * T.push * 2) * (r.drifting ? 0.5 : 1) * h;
++      }
++      r.vphi += clamp((r.phi - r.vphi) * (r.drifting ? 6 : Math.abs(r.phi) < Math.abs(r.vphi) ? 30 : 18), -4, 4) * h;
++      // In a drift the tail hangs out: the longer bend and the stick decide how far.
++      r.tail = damp(r.tail, r.drifting ? clamp((long / 4.5) * into, -0.4, 0.4) : 0, 6, h);
++      r.slip = r.phi - r.vphi + r.tail;
++    } else {
++      const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4.5 : 9), -cap, cap);
++      r.vphi += (turn - bend) * h;
++      r.slip = r.phi - r.vphi;
 +    }
-+    const turn = clamp((r.phi - r.vphi) * (r.drifting ? 4.5 : human ? 16 : 9) + bend * into, -cap, cap);
-     r.vphi += (turn - bend) * h;
-     r.slip = r.phi - r.vphi;
      const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
-@@ -215,32 +305,41 @@ export class Sim {
+     if (sliding) r.energy = Math.min(100, r.energy + T.driftCharge * h);
+     if (human) {
+@@ -213,34 +308,52 @@ export class Sim {
+       r.dashT = Math.max(0, r.dashT - h);
+     }
      r.d += r.v * Math.sin(r.vphi) * h;
++    if (human && !r.air) {
++      // The road splits ahead: a ship in the middle is led to the side it is on (or steers to), instead of hitting the divider.
++      const room = Math.max(td.islandAt(r.s + r.v * 0.25), td.islandAt(r.s + r.v * 0.45), td.islandAt(r.s + r.v * 0.65));
++      if (room > 0 && Math.abs(r.d) < room + T.shipHalf + 1) {
++        if (!r.split) r.split = Math.abs(r.steer) > 0.3 ? Math.sign(r.steer) : r.d < 0 ? -1 : 1;
++        const side = Math.abs(r.d) > 1.5 ? Math.sign(r.d) : r.split;
++        r.d += side * 17 * h;
++      } else r.split = 0;
++    }
      const adv = sdot * h;
      r.s = td.wrap(r.s + adv); r.dist += adv;
 +    this.fly(r, prevS, h);
@@ -1260,7 +1289,7 @@ index ef394ac..10927fb 100644
      const iw = td.islandAt(r.s);
      if (iw > 0) {
        const il = iw + T.shipHalf;
-@@ -257,12 +356,43 @@ export class Sim {
+@@ -257,12 +370,43 @@ export class Sim {
      }
    }
  
@@ -1305,7 +1334,7 @@ index ef394ac..10927fb 100644
        r.vphi = -r.vphi * 0.2;
        r.phi = r.phi * 0.55 - dir * 0.02;
        if (imp > 5) this.emit('wall', r, imp);
-@@ -281,9 +411,9 @@ export class Sim {
+@@ -281,9 +425,9 @@ export class Sim {
      if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
      if (r.hitT <= 0) {
        const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
@@ -1317,7 +1346,7 @@ index ef394ac..10927fb 100644
        this.emit('crash', r, head);
      }
      // Slide sideways around it; hold position until clear.
-@@ -305,6 +435,7 @@ export class Sim {
+@@ -305,6 +449,7 @@ export class Sim {
          if (dsr > 5.2 || dsr < -5.2) continue;
          const dd = b.d - a.d;
          if (dd > 3.5 || dd < -3.5) continue;
@@ -1325,7 +1354,7 @@ index ef394ac..10927fb 100644
          const nx = dsr / 5.2, ny = dd / 3.5;
          if (nx * nx + ny * ny >= 1) continue;
          if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
-@@ -380,6 +511,10 @@ export class Sim {
+@@ -380,6 +525,10 @@ export class Sim {
  
    resetRacer(r) {
      if (r.resetCool > 0) return;
@@ -1336,7 +1365,7 @@ index ef394ac..10927fb 100644
      const iw = this.td.islandAt(r.s);
      r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
      r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
-@@ -452,6 +587,8 @@ export class Sim {
+@@ -452,6 +601,8 @@ export class Sim {
      }
      c.gas = r.v < vAllow;
      c.brake = r.v > vAllow + 5;
@@ -1346,7 +1375,7 @@ index ef394ac..10927fb 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..06e8f56 100644
+index 8faba4c..a3c7909 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,66 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -1378,7 +1407,7 @@ index 8faba4c..06e8f56 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.17.0';
++const VERSION = '0.18.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -1909,7 +1938,7 @@ index 8faba4c..06e8f56 100644
    const c = Math.cos(yawShown), s = Math.sin(yawShown);
    fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
    right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
-@@ -470,35 +631,60 @@ function placeShip(i, r, dt, gasOn) {
+@@ -470,35 +631,67 @@ function placeShip(i, r, dt, gasOn) {
    // Barrel roll: one full spin and a small hop while the ship slides sideways.
    let spin = 0, hop = 0;
    if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
@@ -1964,7 +1993,14 @@ index 8faba4c..06e8f56 100644
 -    const dist = 9.6 + 1.4 * sf + 2.8 * cam.bv + (portrait ? 3 : 0), height = 3.3 + 0.4 * sf + (portrait ? 0.8 : 0);
 -    const c = Math.cos(cam.ang), s = Math.sin(cam.ang);
 +    const dist = 6.9 + 0.7 * sf + 1.3 * cam.bv + (portrait ? 3.6 : 0), height = 3.6 + 0.2 * sf + (portrait ? 1.1 : 0);
-+    const swing = cam.ang + cam.fly * 0.42 * (cam.side || 1);
++    // The view follows the road averaged over 120 metres around the ship, so it glides through quick wiggles instead of
++    // whipping left and right. Not in loops, twists and jumps, where the road turns over (glide fades out there).
++    const s0 = p.rs, over = loop || p.air || td.feat.twists.some((w) => s0 > w.s0 - 60 && s0 < w.s1 + 60) || td.feat.loops.some((l) => s0 > l.s0 - 70 && s0 < l.s1 + 60);
++    cam.glide = damp(cam.glide ?? 0, over ? 0 : 1, 3, dt);
++    let lead = 0;
++    if (cam.glide > 0.01) { for (let k = -2; k <= 4; k++) { td.frame(s0 + k * 17, null, tmp); lead += tmp.dot(R) / 7; } }
++    cam.lead = Math.asin(clamp(lead, -0.5, 0.5)) * cam.glide;
++    const swing = cam.lead + cam.ang + cam.fly * 0.42 * (cam.side || 1);
 +    const c = Math.cos(swing), s = Math.sin(swing);
      fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
 -    pos.copy(P).addScaledVector(R, cam.d).addScaledVector(N, height).addScaledVector(fwd, -dist);
@@ -1985,7 +2021,7 @@ index 8faba4c..06e8f56 100644
      pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
      look.copy(shipPos).addScaledVector(N, 0.5);
      fov = portrait ? 62 : 46;
-@@ -511,15 +697,14 @@ function updateCamera(dt) {
+@@ -511,15 +704,14 @@ function updateCamera(dt) {
      // Slide the view sideways so the ship sits clear of the menu.
      camera.updateMatrixWorld();
      tmp.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -2003,7 +2039,7 @@ index 8faba4c..06e8f56 100644
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
      const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
-@@ -533,12 +718,33 @@ function updateCamera(dt) {
+@@ -533,12 +725,33 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
@@ -2039,7 +2075,7 @@ index 8faba4c..06e8f56 100644
      G.countT -= dt;
      const n = Math.ceil(G.countT);
      if (n !== G.countN && n <= 3) {
-@@ -548,8 +754,16 @@ function update(dt) {
+@@ -548,8 +761,16 @@ function update(dt) {
      }
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
@@ -2058,7 +2094,7 @@ index 8faba4c..06e8f56 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +790,31 @@ function update(dt) {
+@@ -576,19 +797,31 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -2092,7 +2128,7 @@ index 8faba4c..06e8f56 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -599,49 +825,89 @@ function update(dt) {
+@@ -599,49 +832,89 @@ function update(dt) {
      blurPass.enabled = amt > 0.004; blurPass.uniforms.uAmount.value = amt;
    }
  
@@ -2207,7 +2243,7 @@ index 8faba4c..06e8f56 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +942,8 @@ async function friendsLeave() {
+@@ -676,7 +949,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -2217,7 +2253,7 @@ index 8faba4c..06e8f56 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +962,12 @@ function onFriends() {
+@@ -695,6 +969,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -2230,7 +2266,7 @@ index 8faba4c..06e8f56 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,21 +999,46 @@ function setupOnline(go) {
+@@ -726,21 +1006,46 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -2282,7 +2318,7 @@ index 8faba4c..06e8f56 100644
  function updateRemotes(dt, p) {
    const now = performance.now();
    const byPeer = new Map(friends.peers.map((q) => [q.peer, q]));
-@@ -749,10 +1047,11 @@ function updateRemotes(dt, p) {
+@@ -749,10 +1054,11 @@ function updateRemotes(dt, p) {
      const st = q ? friends.state(q) : null;
      const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
      r.present = !!q;
@@ -2296,7 +2332,7 @@ index 8faba4c..06e8f56 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,16 +1061,38 @@ function updateRemotes(dt, p) {
+@@ -762,16 +1068,38 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -2341,7 +2377,7 @@ index 8faba4c..06e8f56 100644
    }
    // The host left: carry on alone.
    if (G.state === 'race' && friends.room && !friends.hostPeer()) {
-@@ -794,13 +1115,18 @@ function onlinePlace() {
+@@ -794,13 +1122,18 @@ function onlinePlace() {
  function onlineResults() {
    const p = sim.player, list = onlineList();
    return {
@@ -2361,7 +2397,7 @@ index 8faba4c..06e8f56 100644
    if (composer) composer.render(); else renderer.render(scene, camera);
  }
  
-@@ -812,6 +1138,7 @@ function shipPhoto(ctx, w, h) {
+@@ -812,6 +1145,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -2369,7 +2405,7 @@ index 8faba4c..06e8f56 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -840,6 +1167,7 @@ function frame(now) {
+@@ -840,6 +1174,7 @@ function frame(now) {
    last = now;
    if (document.hidden) return;
    if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
@@ -2377,7 +2413,7 @@ index 8faba4c..06e8f56 100644
    if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
    update(dt);
    render();
-@@ -853,4 +1181,10 @@ function bindCanvas() {
+@@ -853,4 +1188,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -3168,7 +3204,7 @@ index 0000000..99e1319
 +  return { name: cleanName(p.n), loop, opts };
 +}
 diff --git a/zero-gravity-racing/www/src/track/data.js b/zero-gravity-racing/www/src/track/data.js
-index 1dee9be..14057a2 100644
+index 1dee9be..c1f1d85 100644
 --- a/zero-gravity-racing/www/src/track/data.js
 +++ b/zero-gravity-racing/www/src/track/data.js
 @@ -2,10 +2,9 @@
@@ -3263,8 +3299,13 @@ index 1dee9be..14057a2 100644
    // Which side of a rock has room to squeeze past.
    for (const rk of feat.rocks) {
      const h = at(hw, rk.s);
-@@ -133,7 +157,11 @@ export function buildTrackData(id) {
+@@ -131,10 +155,18 @@ export function buildTrackData(id) {
+     rk.roomR = h - (rk.d + rk.r) > 5.2;
+   }
  
++  const bends = new Float32Array(n), reach = Math.max(1, Math.round(60 / ds));
++  for (let i = 0; i < n; i++) { let q = 0; for (let j = -reach; j <= reach; j++) q += kappa[(i + j + n) % n]; bends[i] = q / (reach * 2 + 1); }
++
    return {
      id: def.id, name: def.name, def, L, n, ds, pos, T, R, N, kappa, slope, hw, isl, line, roll, feat,
 -    wrap, delta, at, frame,
@@ -3274,9 +3315,11 @@ index 1dee9be..14057a2 100644
 +    gapAt: (s) => { for (const j of jumps) if (s > j.s0 && s < j.s1) return j; return null; },
 +    liftAt: (s) => { for (const j of jumps) if (s <= j.s0 && s > j.s0 - RAMP) { const t = 1 - (j.s0 - s) / RAMP; return LIP * t * t; } return 0; },
      kappaAt: (s) => at(kappa, s),
++    bendAt: (s) => at(bends, s), // the same, averaged over 120 m of road
      hwAt: (s) => at(hw, s),
      islandAt: (s) => at(isl, s),
-@@ -146,6 +174,80 @@ export function buildTrackData(id) {
+     lineAt: (s) => at(line, s),
+@@ -146,6 +178,91 @@ export function buildTrackData(id) {
    };
  }
  
@@ -3329,6 +3372,17 @@ index 1dee9be..14057a2 100644
 +    while (d + seg < s) { d += seg; k++; seg = P[(k + 1) % P.length].distanceTo(P[k % P.length]); }
 +    pos.push(P[k % P.length].clone().lerp(P[(k + 1) % P.length], (s - d) / seg)); out.push(side[k % P.length] || null);
 +  }
++  // A loop does not leave in quite the direction the road goes on, which made a hard corner right after it.
++  // Round it off over about 90 metres on each side (tools/feel-test.mjs checks that no corner is left).
++  const turnOut = 30;
++  for (const l of marks) {
++    const c = Math.round((l.s1 / L) * n), at = (j) => pos[((j % n) + n) % n];
++    for (let pass = 0; pass < 60; pass++) {
++      const next = [];
++      for (let j = -turnOut + 1; j < turnOut; j++) { const w = 0.5 + 0.5 * Math.cos((j / turnOut) * Math.PI); next.push(at(c + j).clone().lerp(at(c + j - 1).clone().add(at(c + j + 1)).multiplyScalar(0.5), 0.5 * w)); }
++      next.forEach((p, q) => at(c - turnOut + 1 + q).copy(p));
++    }
++  }
 +  const F = (f) => { const u = clamp(f, 0, 1) * n0, a = Math.min(n0 - 1, Math.floor(u)); return (cum[a] + (cum[a + 1] - cum[a]) * (u - a)) / L; };
 +  const feat = {};
 +  for (const key in FEAT) {
@@ -3357,7 +3411,7 @@ index 1dee9be..14057a2 100644
  // Places pads, recharge strips, rocks, drifting debris and energy curtains on a track that does not list them.
  // Hazards go on gentle stretches only, never near the start, a twist, the split or the bridge, and always
  // leave a clear lane. Seeded, so the track is the same on every device.
-@@ -159,6 +261,9 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+@@ -159,6 +276,9 @@ function autoFeatures(def, L, n, ds, k0, hw) {
    for (const t of F.twists || []) busy.push([t.a - 0.015, t.b + 0.015]);
    if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
    if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
@@ -3367,7 +3421,7 @@ index 1dee9be..14057a2 100644
    for (const nr of F.narrow || []) busy.push([nr.a - 0.015, nr.b + 0.015]);
    const used = [];
    const free = (f, gap) => !busy.some(([a, b]) => f > a && f < b) && !used.some((u) => Math.abs(u - f) < gap);
-@@ -179,11 +284,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
+@@ -179,11 +299,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
      const side = i % 2 ? 1 : -1, h = hwAt(f);
      return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
    });
