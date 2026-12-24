@@ -12,9 +12,9 @@ function direct(s,d){let e=EX.get(s);if(e)return e[L];if(/^[a-z]/.test(s)&&(e=EX
 // a text can be several sentences glued together: take the longest run that is known, then the next
 function sentences(s,d){const a=s.split(/(?<=[.!?]) /);if(a.length<2)return null;let hit=0;const o=[];for(let i=0;i<a.length;){let j=a.length;for(;j>i;j--){if(!i&&j==a.length)continue;const q=a.slice(i,j).join(' '),t=j-i>1?direct(q,d+1):find(q,d+1);if(t!=null){hit=1;o.push(t);break}}if(j==i){o.push(a[i]);j=i+1}i=j}return hit?o.join(' '):null}
 function find(s,d){let m=direct(s,d);if(m!=null||d>8||!/[A-Za-z]/.test(s))return m;
- m=/^([+\-$\d.,%×/ ]+ )(.+)$/.exec(s);if(m){const r=find(m[2],d+1);if(r!=null)return m[1]+r}
+ m=sentences(s,d);if(m!=null)return m;m=/^([+\-$\d.,%×/ ]+ )(.+)$/.exec(s);if(m){const r=find(m[2],d+1);if(r!=null)return m[1]+r}
  const cut=(re,j)=>{const a=s.split(re);if(a.length<2)return null;let hit=0;const r=a.map(q=>{const t=q&&find(q,d+1);if(t!=null&&t!==''){hit=1;return t}return q});return hit?r.join(j):null}
- return sentences(s,d)??cut(', ',', ')??cut(' and ',AND[L])??(/\.$/.test(s)?(m=find(s.slice(0,-1),d+1))&&m+'.':null)}
+ return cut(', ',', ')??cut(' and ',AND[L])??(/\.$/.test(s)?(m=find(s.slice(0,-1),d+1))&&m+'.':null)}
 export function tr(s){if(L=='en'||!s)return s;let r=memo.get(s);if(r!==undefined)return r;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),k=m[2].replace(/\s+/g,' ');const f=k?find(k,0):null;if(f==null&&/[A-Za-z]{3}/.test(k))miss.add(k);r=f==null?s:m[1]+f+m[3];if(memo.size>4000)memo.clear();memo.set(s,r);return r}
 const src=new WeakMap(),AT=['aria-label','title'];
 const text=n=>{const v=n.nodeValue,o=src.get(n);if(o&&o.out===v)return;const t=tr(v);src.set(n,{in:v,out:t});if(t!==v)n.nodeValue=t}

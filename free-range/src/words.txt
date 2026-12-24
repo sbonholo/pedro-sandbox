@@ -1021,3 +1021,143 @@ Lavender Pearl|Pérola Lavanda|Perla Lavanda
 Midnight|Meia-noite|Medianoche
 Golden Sunrise|Nascer Dourado|Amanecer Dorado
 eggs|ovos|huevos
+Tractor|Trator|Tractor
+Drive it to harvest and to plant with cheaper seeds.|Dirija para colher e plantar com sementes mais baratas.|Condúcelo para cosechar y sembrar con semillas más baratas.
+Truck|Caminhonete|Camioneta
+Drive your eggs, milk and more to town for a better price.|Leve ovos, leite e mais para a cidade e ganhe mais.|Lleva huevos, leche y más al pueblo y gana más.
+Hunt truffles|Caçar trufas|Buscar trufas
+Fish expert|Mestre dos peixes|Experto en peces
+Fill the whole fish book|Complete o livro dos peixes|Completa el libro de peces
+Big truck driver|Motorista de primeira|Gran conductor
+Drive to town 5 times and drop nothing|Vá à cidade 5 vezes sem derrubar nada|Ve al pueblo 5 veces sin perder nada
+Truffle nose|Faro de trufa|Olfato de trufa
+Find 40 truffles|Ache 40 trufas|Encuentra 40 trufas
+Best friends|Melhores amigos|Mejores amigos
+Get 5 hearts with every friend|Tenha 5 corações com todos os amigos|Consigue 5 corazones con cada amigo
+Saving everything for the truck|Guardando tudo para a caminhonete|Guardando todo para la camioneta
+Catch a fish|Pesque um peixe|Pesca un pez
+Harvest with a tractor|Colha com o trator|Cosecha con el tractor
+Drive your goods to town|Leve seus produtos à cidade|Lleva tus productos al pueblo
+Find 5 truffles with a pig|Ache 5 trufas com um porco|Encuentra 5 trufas con un cerdo
+Trade an animal with a friend|Troque um animal com um amigo|Cambia un animal con un amigo
+Catch 6 kinds of fish|Pesque 6 tipos de peixe|Pesca 6 tipos de peces
+Perch|Perca|Perca
+Bluegill|Peixe-sol|Pez sol
+Carp|Carpa|Carpa
+Rainbow trout|Truta arco-íris|Trucha arcoíris
+Bass|Robalo|Lubina
+Catfish|Bagre|Bagre
+Pike|Lúcio|Lucio
+Koi|Carpa colorida|Carpa koi
+Golden fish|Peixe dourado|Pez dorado
+Old boot|Bota velha|Bota vieja
+Tap Cast to throw your line.|Toque em Lançar para jogar a linha.|Toca Lanzar para echar la línea.
+{0} caught|{0} pescados|{0} pescados
+Fishing|Pesca|Pesca
+Cast|Lançar|Lanzar
+Wait for it...|Espere...|Espera...
+Too early! You scared it away.|Cedo demais! Você assustou o peixe.|¡Muy pronto! Lo asustaste.
+Got one!|Fisgou!|¡Picó!
+Hold to go right, let go to go left. Stay on the fish!|Segure para ir à direita, solte para ir à esquerda. Fique em cima do peixe!|Mantén para ir a la derecha, suelta para ir a la izquierda. ¡Sigue al pez!
+Hold to reel|Segure para puxar|Mantén para recoger
+It bites! Pull now!|Mordeu! Puxe agora!|¡Muerde! ¡Tira ya!
+Too slow! It took the worm.|Devagar demais! Ele levou a minhoca.|¡Muy lento! Se llevó la lombriz.
+Try again!|Tente de novo!|¡Prueba otra vez!
+Well, somebody lost a boot.|Bom, alguém perdeu uma bota.|Vaya, alguien perdió una bota.
+{0} kg.|{0} kg.|{0} kg.
+New in your fish book!|Novo no seu livro dos peixes!|¡Nuevo en tu libro de peces!
+Your biggest one!|O maior até agora!|¡El más grande hasta ahora!
+It got away!|Escapou!|¡Se escapó!
+{0} caught, biggest {1} kg|{0} pescados, maior {1} kg|{0} pescados, mayor {1} kg
+Very rare|Muito raro|Muy raro
+Hard to find|Difícil de achar|Difícil de encontrar
+Somewhere in the pond|Em algum lugar do lago|En algún lugar del estanque
+Your pond is full of fish. Pull when the float goes under, then keep the green on the fish. Rain and night bring other fish.|Seu lago está cheio de peixes. Puxe quando a boia afundar e depois mantenha o verde em cima do peixe. Chuva e noite trazem outros peixes.|Tu estanque está lleno de peces. Tira cuando se hunda el flotador y luego mantén lo verde sobre el pez. La lluvia y la noche traen otros peces.
+Go fishing|Pescar|Ir a pescar
+Fish book, {0} of {1}|Livro dos peixes, {0} de {1}|Libro de peces, {0} de {1}
+{0} is tired of digging. Try again tomorrow.|{0} cansou de cavar. Tente de novo amanhã.|{0} se cansó de cavar. Prueba otra vez mañana.
+Wait for the morning. It is too dark to look for truffles.|Espere amanhecer. Está escuro demais para procurar trufas.|Espera a la mañana. Está muy oscuro para buscar trufas.
+There is not enough room to look here. Herd the pig to an open field.|Aqui não tem espaço para procurar. Leve o porco para um campo aberto.|Aquí no hay espacio para buscar. Lleva el cerdo a un campo abierto.
+Truffle hunt|Caça às trufas|Búsqueda de trufas
+Tap the grass to send {0}. Follow the nose!|Toque na grama para mandar {0}. Siga o faro!|Toca la hierba para enviar a {0}. ¡Sigue el olfato!
+Cold...|Frio...|Frío...
+A little warm|Morno|Tibio
+Warm!|Quente!|¡Caliente!
+Hot!|Muito quente!|¡Muy caliente!
+Very hot!|Pegando fogo!|¡Quemando!
+White truffle! ${0}|Trufa branca! ${0}|¡Trufa blanca! ${0}
+Truffle! ${0}|Trufa! ${0}|¡Trufa! ${0}
+truffle|trufa|trufa
+truffles|trufas|trufas
+fish|peixes|peces
+Something is here! Digging...|Tem algo aqui! Cavando...|¡Aquí hay algo! Cavando...
+{0} of {1}, {2} s|{0} de {1}, {2} s|{0} de {1}, {2} s
+You found them all!|Você achou todas!|¡Las encontraste todas!
+{0} truffles found|{0} trufas achadas|{0} trufas encontradas
+You found one truffle!|Você achou uma trufa!|¡Encontraste una trufa!
+No truffles this time|Nenhuma trufa desta vez|Ninguna trufa esta vez
+{0} did a great job. Sell the truffles in Market or drive them to town.|{0} mandou bem. Venda as trufas no Mercado ou leve para a cidade.|{0} lo hizo genial. Vende las trufas en el Mercado o llévalas al pueblo.
+{0} will try again tomorrow.|{0} vai tentar de novo amanhã.|{0} lo intentará mañana.
+You harvested {0} crops with the tractor.|Você colheu {0} plantações com o trator.|Cosechaste {0} cultivos con el tractor.
+You harvested {0} crop with the tractor.|Você colheu {0} plantação com o trator.|Cosechaste {0} cultivo con el tractor.
+Just drive|Só dirigir|Solo conducir
+Hold and drag where you want to drive. Ripe crops get harvested.|Segure e arraste para onde quer ir. O que está maduro é colhido.|Mantén y arrastra hacia donde quieres ir. Lo maduro se cosecha.
+Park|Estacionar|Estacionar
+You need more money for seeds.|Você precisa de mais dinheiro para sementes.|Necesitas más dinero para semillas.
+Welcome to town|Bem-vindo à cidade|Bienvenido al pueblo
+Drive to town|Ir para a cidade|Ir al pueblo
+Tap left or right to change lanes. Keep the load safe!|Toque à esquerda ou à direita para mudar de faixa. Proteja a carga!|Toca a la izquierda o a la derecha para cambiar de carril. ¡Cuida la carga!
+Turn back|Voltar|Volver
+{0}% safe|{0}% salvo|{0}% a salvo
+You made it to town!|Você chegou à cidade!|¡Llegaste al pueblo!
+Perfect drive!|Viagem perfeita!|¡Viaje perfecto!
+{0}% of the load was safe.|{0}% da carga chegou inteira.|{0}% de la carga llegó a salvo.
+Nothing fell off.|Nada caiu.|No se cayó nada.
+That is ${0} more than at home.|São ${0} a mais do que em casa.|Son ${0} más que en casa.
+That is ${0} less than at home.|São ${0} a menos do que em casa.|Son ${0} menos que en casa.
+You also found ${0} on the road.|Você também achou ${0} na estrada.|También encontraste ${0} en el camino.
+Your load is worth ${0} here and ${1} in town.|Sua carga vale ${0} aqui e ${1} na cidade.|Tu carga vale ${0} aquí y ${1} en el pueblo.
+Your basket is empty. Collect something to sell first.|Sua cesta está vazia. Junte algo para vender primeiro.|Tu cesta está vacía. Junta algo para vender primero.
+You already went today, so town pays a little less now.|Você já foi hoje, então a cidade paga um pouco menos agora.|Ya fuiste hoy, así que el pueblo paga un poco menos ahora.
+In town people pay more. Drive carefully: every bump makes some of the load fall off.|Na cidade pagam mais. Dirija com cuidado: cada batida derruba um pouco da carga.|En el pueblo pagan más. Conduce con cuidado: con cada golpe se cae parte de la carga.
+Helpers save everything for the truck: yes|Ajudantes guardam tudo para a caminhonete: sim|Los ayudantes guardan todo para la camioneta: sí
+Helpers save everything for the truck: no|Ajudantes guardam tudo para a caminhonete: não|Los ayudantes guardan todo para la camioneta: no
+Lily's chicken farm|Granja da Lily|Granja de Lily
+I love chickens! Want to trade?|Eu amo galinhas! Quer trocar?|¡Me encantan las gallinas! ¿Cambiamos?
+Marco's cow farm|Fazenda de vacas do Marco|Granja de vacas de Marco
+My cows are the best around. Let us trade!|Minhas vacas são as melhores daqui. Vamos trocar!|Mis vacas son las mejores de aquí. ¡Cambiemos!
+Nina's pig and sheep farm|Porcos e ovelhas da Nina|Cerdos y ovejas de Nina
+Pigs, sheep, I have them all. What do you have?|Porcos, ovelhas, tenho de tudo. O que você tem?|Cerdos, ovejas, tengo de todo. ¿Qué tienes tú?
+{0} gave you {1} corn.|{0} deu {1} milhos para você.|{0} te dio {1} de maíz.
+You have no grown animal to trade here.|Você não tem animal adulto para trocar aqui.|No tienes un animal adulto para cambiar aquí.
+Pick one of yours|Escolha um dos seus|Elige uno de los tuyos
+Trade and pay ${0}|Trocar e pagar ${0}|Cambiar y pagar ${0}
+Trade and get ${0}|Trocar e receber ${0}|Cambiar y recibir ${0}
+Trade|Trocar|Cambiar
+Worth ${0}|Vale ${0}|Vale ${0}
+What will you give?|O que você vai dar?|¿Qué vas a dar?
+Back|Anterior|Anterior
+Next|Próximo|Siguiente
+Nothing more to trade today. Come back tomorrow!|Nada mais para trocar hoje. Volte amanhã!|Nada más para cambiar hoy. ¡Vuelve mañana!
+{0} of 5 hearts|{0} de 5 corações|{0} de 5 corazones
+Deal! {0} is walking to your farm.|Fechado! {0} está indo para a sua fazenda.|¡Trato! {0} va caminando a tu granja.
+{0} of 5 hearts. {1} animals to trade today|{0} de 5 corações. {1} animais para trocar hoje|{0} de 5 corazones. {1} animales para cambiar hoy
+{0} of 5 hearts. {1} animal to trade today|{0} de 5 corações. {1} animal para trocar hoje|{0} de 5 corazones. {1} animal para cambiar hoy
+Visit|Visitar|Visitar
+These friends live down the road. They have new animals to trade every day. Trade often and they like you more, so you get better animals and better prices.|Estes amigos moram na mesma estrada. Todo dia eles têm animais novos para trocar. Troque sempre e eles gostam mais de você, com animais e preços melhores.|Estos amigos viven en el mismo camino. Cada día tienen animales nuevos para cambiar. Cambia a menudo y les caerás mejor, con mejores animales y precios.
+Visit a friend|Visitar um amigo|Visitar a un amigo
+Drive|Dirigir|Conducir
+{0} is ready. Tap it to drive.|{0} no lugar. Toque para dirigir.|{0} en su lugar. Tócalo para conducir.
+New: a tractor and a truck! Press Build to buy them.|Novidade: trator e caminhonete! Toque em Construir para comprar.|Novedad: ¡tractor y camioneta! Toca Construir para comprarlos.
+Also new: tap the pond to fish, and visit friends in Market.|Também: toque no lago para pescar e visite amigos no Mercado.|También: toca el estanque para pescar y visita amigos en el Mercado.
+Tap a grown pig and send it to hunt truffles.|Toque num porco adulto e mande caçar trufas.|Toca un cerdo adulto y mándalo a buscar trufas.
+Perch!|Perca!|¡Perca!
+Bluegill!|Peixe-sol!|¡Pez sol!
+Carp!|Carpa!|¡Carpa!
+Rainbow trout!|Truta arco-íris!|¡Trucha arcoíris!
+Bass!|Robalo!|¡Lubina!
+Catfish!|Bagre!|¡Bagre!
+Pike!|Lúcio!|¡Lucio!
+Koi!|Carpa colorida!|¡Carpa koi!
+Golden fish!|Peixe dourado!|¡Pez dorado!
+Old boot!|Bota velha!|¡Bota vieja!
