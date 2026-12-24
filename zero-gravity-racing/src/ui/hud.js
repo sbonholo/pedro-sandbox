@@ -86,6 +86,8 @@ export class Hud {
       b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
       $('designSeg').appendChild(b);
     });
+    const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
+    click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
     const swatches = (host, list, key, css) => list.forEach((p, i) => {
       const b = document.createElement('button'); b.className = 'swatch'; b.dataset.i = i;
       b.style.background = css(p); b.setAttribute('aria-label', p.name); b.title = p.name;
@@ -153,6 +155,8 @@ export class Hud {
     press('designSeg', (b) => +b.dataset.i === save.look.design);
     press('paintSw', (b) => +b.dataset.i === save.look.paint);
     press('engineSw', (b) => +b.dataset.i === save.look.engine);
+    $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
+    $('shipSub').textContent = `${PAINTS[save.look.paint % PAINTS.length].name}, ${ENGINES[save.look.engine % ENGINES.length].name.toLowerCase()} engines`;
     $('tGas').hidden = !!s.autoGas;
   }
 

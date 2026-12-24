@@ -11,6 +11,7 @@ import { makeTrackDef, packDesign, unpackDesign } from './track/builder.js';
 import { Builder } from './ui/builder.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
+import { Garage } from './ships/garage.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
 import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
@@ -24,7 +25,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -260,12 +261,14 @@ function switchTrack(id, force) {
 function setLook(key, idx) {
   save.look[key] = idx;
   ships[0].setLook(save.look);
+  if (garage) garage.setLook(save.look, key);
   store(save); hud.sync(save);
 }
+let garage = null; // the Ship screen's own room, made the first time it is opened
 function sheetChanged(name) {
   G.shipView = name === 'ship';
   if (name === 'friends') { hud.friendNote(friends.ready && !friends.available ? notHere() : ''); drawFriends(); }
-  if (name === 'ship') { cam.from.copy(camera.position); cam.fromQ.copy(camera.quaternion); cam.blend = 0; }
+  if (name === 'ship') { if (!garage) garage = new Garage(save.look, document.getElementById('shipStage')); garage.open(save.look); }
 }
 
 function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
@@ -592,8 +595,8 @@ function updateCamera(dt) {
     pos.addScaledVector(N, tip * 9); look.addScaledVector(N, tip * 5);
     fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv * (1 - cam.dive) + 15 * cam.dive - 4 * cam.fly;
   } else {
-    if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
-    const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
+    if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : 0.05);
+    const rad = (G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = 3.2;
     pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
     look.copy(shipPos).addScaledVector(N, 0.5);
     fov = portrait ? 62 : 46;
@@ -606,8 +609,7 @@ function updateCamera(dt) {
     // Slide the view sideways so the ship sits clear of the menu.
     camera.updateMatrixWorld();
     tmp.setFromMatrixColumn(camera.matrixWorld, 0);
-    const shift = G.shipView ? 2.2 : -3.4;
-    camera.position.addScaledVector(tmp, shift);
+    camera.position.addScaledVector(tmp, -3.4);
   }
   if (cam.shake > 0.01) {
     if (calm) cam.shake *= 0.3;
@@ -979,6 +981,11 @@ function onlineResults() {
 }
 
 function render() {
+  if (G.shipView && garage) { // the garage goes through the same glow and smoothing as the race
+    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; composer.render(); r.scene = scene; r.camera = camera; }
+    else renderer.render(garage.scene, garage.camera);
+    return;
+  }
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
 
@@ -989,6 +996,7 @@ function frame(now) {
   last = now;
   if (document.hidden) return;
   if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
+  if (G.shipView && garage && G.state === 'menu') { garage.update(dt, scene.environment, vw, vh); render(); return; }
   if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
   update(dt);
   render();

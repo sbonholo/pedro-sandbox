@@ -195,9 +195,24 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
 /* ---------- sheet (ship, settings, help, pause, results) ---------- */
 #sheet { position: absolute; inset: 0; display: grid; place-items: center; padding-block: 14px; padding-left: var(--gl); padding-right: var(--gr); background: rgba(2, 4, 10, .55); }
-#sheet.side { background: none; place-items: center end; pointer-events: none; }
-#sheet.side .card { pointer-events: auto; width: min(100%, 340px); background: var(--panel); }
-@media (orientation: portrait) { #sheet.side { place-items: end center; } #sheet.side .card { width: 100%; } }
+/* The Ship screen: a clear field with the live ship, and the choices beside it (below it on an upright phone). */
+#sheet.side { background: none; place-items: stretch; }
+.card.ship { width: 100%; max-width: 1180px; height: 100%; margin: 0 auto; padding: 0; border: 0; background: none; overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 340px); gap: 14px; }
+.ship-stage { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--line); border-top: 3px solid var(--blue); touch-action: none; cursor: grab; }
+.ship-stage:active { cursor: grabbing; }
+.ship-name { position: absolute; left: 14px; top: 10px; pointer-events: none; }
+.ship-name b { display: block; font-size: clamp(24px, 5vw, 40px); line-height: 1.05; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+.ship-name span { font: 600 13px var(--body); color: #cfdcf0; }
+.ship-arrow { position: absolute; bottom: 10px; width: 56px; height: 48px; font-size: 34px; line-height: 1; color: var(--blue); background: var(--panel); border: 1px solid var(--line); }
+.ship-arrow.l { left: 8px; } .ship-arrow.r { right: 8px; }
+.ship-tip { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 500 13px var(--body); color: var(--muted); pointer-events: none; }
+.ship-ctl { align-self: center; max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 14px; display: grid; gap: 12px; }
+.ship-ctl .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.ship-ctl #engineSw { grid-template-columns: repeat(5, 1fr); }
+.ship-ctl .swatch { width: 100%; height: 44px; }
+.ship-ctl .btn { min-height: 46px; width: 100%; }
+@media (max-height: 460px) { .ship-ctl { gap: 8px; padding: 9px 12px; } .ship-ctl h3 { margin-bottom: 4px; } }
+@media (orientation: portrait) { .card.ship { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; } .ship-ctl { align-self: end; } }
 .card { width: min(100%, 540px); max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 18px 18px 16px; display: grid; gap: 14px; }
 .card h2 { margin: 0; font-size: 20px; letter-spacing: .2em; font-weight: 800; }
 .card h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .28em; color: var(--blue); font-weight: 700; }
@@ -304,13 +319,19 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 </div>
 
 <div id="sheet" hidden>
-  <div class="card" id="pShip" hidden>
-    <h2>SHIP</h2>
+  <div class="card ship" id="pShip" hidden>
+    <div class="ship-stage" id="shipStage">
+      <div class="ship-name"><b id="shipName"></b><span id="shipSub"></span></div>
+      <button class="ship-arrow l" id="shipPrev" aria-label="Previous design">&#8249;</button>
+      <button class="ship-arrow r" id="shipNext" aria-label="Next design">&#8250;</button>
+      <span class="ship-tip">Drag to spin</span>
+    </div>
+    <div class="ship-ctl">
     <div><h3>DESIGN</h3><div class="seg" id="designSeg"></div></div>
     <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
     <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
-    <p>Drag on the ship to spin it.</p>
-    <div class="actions"><button class="btn" data-close>Done</button></div>
+    <button class="btn primary" data-close>Done</button>
+    </div>
   </div>
   <div class="card" id="pSettings" hidden>
     <h2>SETTINGS</h2>

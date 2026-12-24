@@ -94,10 +94,10 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..212a7de 100644
+index 93e53f6..c4bf278 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,8 @@
+@@ -1 +1,9 @@
 -New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
 +The biggest update yet!
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
@@ -105,6 +105,7 @@ index 93e53f6..212a7de 100644
 +- Build your own track: draw it, then race it.
 +- A whole new look: new ships, roads, rocks and skies.
 +- Loop-the-loops and neon tunnels.
++- See your ship live while you design and paint it.
 +- Better steering and harder tracks.
 +Best times start fresh, because every track changed.
 diff --git a/zero-gravity-racing/fastlane/metadata/review_information/notes.txt b/zero-gravity-racing/fastlane/metadata/review_information/notes.txt
@@ -221,7 +222,7 @@ index 0da7ccf..76c841e 100644
    "private": true,
    "scripts": {
 diff --git a/zero-gravity-racing/www/index.html b/zero-gravity-racing/www/index.html
-index fc73895..380bd0c 100644
+index fc73895..d64de9c 100644
 --- a/zero-gravity-racing/www/index.html
 +++ b/zero-gravity-racing/www/index.html
 @@ -1,6 +1,9 @@
@@ -329,7 +330,7 @@ index fc73895..380bd0c 100644
  #msg { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); text-align: center; font-size: clamp(18px, 3.6vw, 34px); font-weight: 800; letter-spacing: .14em; white-space: nowrap; opacity: 0; transition: opacity .25s; text-shadow: 0 0 22px rgba(62, 195, 255, .8), 0 2px 8px #000; }
  #msg.show { opacity: 1; }
  .tut #msg { top: 44%; } /* first race: the tutorial bubble is above */
-@@ -170,8 +197,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -170,14 +197,29 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .tb.sm { width: 64px; height: 64px; font-size: 10.5px; }
  .tb svg { width: 34px; height: 34px; fill: currentColor; }
  @media (max-height: 460px) { .card { padding: 12px 16px; gap: 10px; } .card h2 { font-size: 17px; } }
@@ -340,7 +341,31 @@ index fc73895..380bd0c 100644
  
  /* ---------- sheet (ship, settings, help, pause, results) ---------- */
  #sheet { position: absolute; inset: 0; display: grid; place-items: center; padding-block: 14px; padding-left: var(--gl); padding-right: var(--gr); background: rgba(2, 4, 10, .55); }
-@@ -192,9 +219,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+-#sheet.side { background: none; place-items: center end; pointer-events: none; }
+-#sheet.side .card { pointer-events: auto; width: min(100%, 340px); background: var(--panel); }
+-@media (orientation: portrait) { #sheet.side { place-items: end center; } #sheet.side .card { width: 100%; } }
++/* The Ship screen: a clear field with the live ship, and the choices beside it (below it on an upright phone). */
++#sheet.side { background: none; place-items: stretch; }
++.card.ship { width: 100%; max-width: 1180px; height: 100%; margin: 0 auto; padding: 0; border: 0; background: none; overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 340px); gap: 14px; }
++.ship-stage { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--line); border-top: 3px solid var(--blue); touch-action: none; cursor: grab; }
++.ship-stage:active { cursor: grabbing; }
++.ship-name { position: absolute; left: 14px; top: 10px; pointer-events: none; }
++.ship-name b { display: block; font-size: clamp(24px, 5vw, 40px); line-height: 1.05; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
++.ship-name span { font: 600 13px var(--body); color: #cfdcf0; }
++.ship-arrow { position: absolute; bottom: 10px; width: 56px; height: 48px; font-size: 34px; line-height: 1; color: var(--blue); background: var(--panel); border: 1px solid var(--line); }
++.ship-arrow.l { left: 8px; } .ship-arrow.r { right: 8px; }
++.ship-tip { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 500 13px var(--body); color: var(--muted); pointer-events: none; }
++.ship-ctl { align-self: center; max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 14px; display: grid; gap: 12px; }
++.ship-ctl .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
++.ship-ctl #engineSw { grid-template-columns: repeat(5, 1fr); }
++.ship-ctl .swatch { width: 100%; height: 44px; }
++.ship-ctl .btn { min-height: 46px; width: 100%; }
++@media (max-height: 460px) { .ship-ctl { gap: 8px; padding: 9px 12px; } .ship-ctl h3 { margin-bottom: 4px; } }
++@media (orientation: portrait) { .card.ship { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 10px; } .ship-ctl { align-self: end; } }
+ .card { width: min(100%, 540px); max-height: 100%; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 18px 18px 16px; display: grid; gap: 14px; }
+ .card h2 { margin: 0; font-size: 20px; letter-spacing: .2em; font-weight: 800; }
+ .card h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .28em; color: var(--blue); font-weight: 700; }
+@@ -192,9 +234,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; font: 500 14px var(--body); color: #cfdcf0; }
  .keys kbd { font: 700 12px var(--display); letter-spacing: .08em; border: 1px solid var(--line); padding: 3px 8px; background: rgba(20, 36, 66, .7); white-space: nowrap; }
  .big-place { font-size: clamp(40px, 9vw, 64px); font-weight: 800; line-height: 1; text-shadow: 0 0 30px rgba(62, 195, 255, .55); }
@@ -350,7 +375,7 @@ index fc73895..380bd0c 100644
  .big-place small { font-size: .32em; letter-spacing: .24em; color: var(--muted); display: block; margin-top: 6px; }
  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
  .stat { border: 1px solid var(--line); padding: 8px 10px; }
-@@ -219,6 +243,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -219,6 +258,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
  @media (prefers-reduced-motion: reduce) { .bar i, #wrong, #count.pop { animation: none; } }
  </style>
@@ -359,7 +384,7 @@ index fc73895..380bd0c 100644
  <canvas id="view" tabindex="-1" aria-label="Zero Gravity Racing game view"></canvas>
  
  <div id="hud" hidden>
-@@ -273,12 +299,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -273,12 +314,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
    </div>
    <div class="menu-col">
      <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
@@ -374,7 +399,31 @@ index fc73895..380bd0c 100644
      <div class="row3"><button class="btn" id="mShip">Ship</button><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">Help</button></div>
      <div class="records" id="records"></div>
      <div id="rotateTip" hidden>Turn your phone sideways for a wider view.</div>
-@@ -307,6 +333,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -286,13 +327,19 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+ </div>
+ 
+ <div id="sheet" hidden>
+-  <div class="card" id="pShip" hidden>
+-    <h2>SHIP</h2>
++  <div class="card ship" id="pShip" hidden>
++    <div class="ship-stage" id="shipStage">
++      <div class="ship-name"><b id="shipName"></b><span id="shipSub"></span></div>
++      <button class="ship-arrow l" id="shipPrev" aria-label="Previous design">&#8249;</button>
++      <button class="ship-arrow r" id="shipNext" aria-label="Next design">&#8250;</button>
++      <span class="ship-tip">Drag to spin</span>
++    </div>
++    <div class="ship-ctl">
+     <div><h3>DESIGN</h3><div class="seg" id="designSeg"></div></div>
+     <div><h3>PAINT</h3><div class="swatches" id="paintSw"></div></div>
+     <div><h3>ENGINE GLOW</h3><div class="swatches" id="engineSw"></div></div>
+-    <p>Drag on the ship to spin it.</p>
+-    <div class="actions"><button class="btn" data-close>Done</button></div>
++    <button class="btn primary" data-close>Done</button>
++    </div>
+   </div>
+   <div class="card" id="pSettings" hidden>
+     <h2>SETTINGS</h2>
+@@ -307,6 +354,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
    </div>
    <div class="card" id="pHelp" hidden>
      <h2>HOW TO PLAY</h2>
@@ -382,7 +431,7 @@ index fc73895..380bd0c 100644
      <p>Finish all your laps before the other 9 ships. Stay off the walls: scraping them slows you down. On the menu, pick the track, how good the other ships are (Easy to Impossible) and how many laps.</p>
      <div class="kbd-help"><h3>KEYBOARD</h3>
        <div class="keys">
-@@ -323,12 +350,13 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -323,12 +371,13 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
      <div><h3>PHONE AND TABLET</h3><p>Arrows on the left steer: tap for a small move, hold for a big one. The ROLL buttons above them hop the ship sideways. BOOST, DRIFT and BRAKE are on the right. The ship accelerates by itself; you can turn that off in Settings.</p></div>
      <div><h3>ON THE TRACK</h3>
        <ul>
@@ -399,7 +448,7 @@ index fc73895..380bd0c 100644
        </ul>
      </div>
      <div class="actions"><button class="btn" id="hTut" hidden>Show me</button><button class="btn" data-close>Got it</button></div>
-@@ -361,6 +389,25 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -361,6 +410,25 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
      <p class="note" id="fNote" role="status"></p>
      <div class="actions"><button class="btn" data-close>Back</button></div>
    </div>
@@ -425,7 +474,7 @@ index fc73895..380bd0c 100644
    <div class="card" id="pBoard" hidden>
      <h2>LEADERBOARD</h2>
      <div class="seg board-tabs" id="bKind"><button data-k="race">Race</button><button data-k="trial">Time trial</button><button data-k="lap">Best lap</button></div>
-@@ -372,9 +419,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -372,9 +440,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
    </div>
    <div class="card" id="pResults" hidden>
      <div class="r-head"><div class="big-place num" id="rPlace"></div><button class="btn share" id="rShare" hidden></button></div>
@@ -436,7 +485,7 @@ index fc73895..380bd0c 100644
    </div>
  </div>
  
-@@ -382,7 +429,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+@@ -382,7 +450,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
  <div id="loading"><b>ZERO GRAVITY</b><div class="bar"><i></i></div><span id="loadTxt">Building the track</span></div>
  
  <script src="share-kit.js"></script>
@@ -444,7 +493,7 @@ index fc73895..380bd0c 100644
  <script type="module" src="src/main.js"></script>
  <script>
  // If the game script cannot start at all, say so instead of showing a blank screen.
-@@ -391,5 +437,5 @@ window.addEventListener('error', function (e) {
+@@ -391,5 +458,5 @@ window.addEventListener('error', function (e) {
    if (t && !window.__zgBooted) t.textContent = 'The game could not start. Restart the app to try again.';
  });
  </script>
@@ -765,10 +814,10 @@ index ef394ac..0e8fb44 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..22733d1 100644
+index 8faba4c..f8071c1 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
-@@ -6,33 +6,62 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
+@@ -6,33 +6,63 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
  import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
  import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
  import { buildTrackData, TRACKS } from './track/data.js';
@@ -777,6 +826,7 @@ index 8faba4c..22733d1 100644
 +import { Builder } from './ui/builder.js';
  import { buildTrackMesh } from './track/mesh.js';
  import { buildSpace, SUN_DIR } from './world/space.js';
++import { Garage } from './ships/garage.js';
  import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 -import { Trails, Particles, Streaks } from './fx/fx.js';
 +import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
@@ -794,7 +844,7 @@ index 8faba4c..22733d1 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.12.0';
++const VERSION = '0.13.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -838,7 +888,7 @@ index 8faba4c..22733d1 100644
        gl_FragColor = c / tot; }`,
  };
  
-@@ -42,7 +71,8 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
+@@ -42,7 +72,8 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less shake and no speed blur for players who ask for it
  const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
  // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
@@ -848,7 +898,7 @@ index 8faba4c..22733d1 100644
  let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, tutorial, quality, Q, sun, hemi;
  const board = new Board();
  const friends = new Friends();
-@@ -51,7 +81,7 @@ const remotes = new Map();
+@@ -51,7 +82,7 @@ const remotes = new Map();
  let names = {};
  const audio = new GameAudio(), input = new Input();
  const ships = [];
@@ -857,7 +907,7 @@ index 8faba4c..22733d1 100644
  
  // Scratch vectors
  const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3(), N = new THREE.Vector3();
-@@ -72,7 +102,14 @@ async function boot() {
+@@ -72,7 +103,14 @@ async function boot() {
    if (!QUALITY[save.settings.quality]) save.settings.quality = touch ? 'medium' : 'high';
    if (save.settings.autoGas == null) save.settings.autoGas = touch;
    if (QUALITY[params.get('q')]) save.settings.quality = params.get('q');
@@ -873,7 +923,7 @@ index 8faba4c..22733d1 100644
    if (!DIFFICULTY[save.settings.difficulty]) save.settings.difficulty = 'normal';
    if (!LAP_CHOICES.includes(save.settings.laps)) save.settings.laps = 3;
    quality = save.settings.quality; Q = QUALITY[quality];
-@@ -104,16 +141,18 @@ async function boot() {
+@@ -104,16 +142,18 @@ async function boot() {
      ship.pw = 0.2; ship.bs = 0; ship.lean = 0; ship.fresh = true;
      ships.push(ship); scene.add(ship.group);
    }
@@ -893,7 +943,7 @@ index 8faba4c..22733d1 100644
    tutorial = initTutorial({ G, save, input, hud, startRace, click: () => audio.sfx('click'), sim: () => sim, td: () => td, camera: () => camera });
    input.onMenuKey = (k) => {
      if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
-@@ -153,7 +192,7 @@ async function boot() {
+@@ -153,7 +193,7 @@ async function boot() {
    hud.loaded();
    last = performance.now();
    requestAnimationFrame(frame);
@@ -902,7 +952,7 @@ index 8faba4c..22733d1 100644
      stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
  }
  
-@@ -168,11 +207,12 @@ function setSetting(key, val) {
+@@ -168,11 +208,12 @@ function setSetting(key, val) {
    save.settings[key] = val;
    if (key === 'quality' && val !== quality) {
      quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; buildComposer(); resize();
@@ -917,7 +967,7 @@ index 8faba4c..22733d1 100644
    if (G.state === 'menu') {
      if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps }); freshShips(); }
      hud.showMenu(save);
-@@ -206,9 +246,10 @@ function loadTrack(id, force) {
+@@ -206,9 +247,10 @@ function loadTrack(id, force) {
    scene.environment = space.env;
    scene.environmentIntensity = 0.95;
    scene.fog.color.set(th.fog); scene.fog.density = th.fogDensity;
@@ -929,7 +979,7 @@ index 8faba4c..22733d1 100644
    scene.add(trackMesh.group);
    if (hud) hud.setTrack(td);
    if (ships.length) freshShips();
-@@ -218,7 +259,7 @@ let switchT = 0;
+@@ -218,7 +260,7 @@ let switchT = 0;
  function switchTrack(id, force) {
    clearTimeout(switchT);
    if (!force && td && td.id === id) return;
@@ -938,7 +988,23 @@ index 8faba4c..22733d1 100644
    hud.loading('Building ' + name);
    switchT = setTimeout(() => {
      try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
-@@ -257,7 +298,7 @@ function buildComposer() {
+@@ -230,12 +272,14 @@ function switchTrack(id, force) {
+ function setLook(key, idx) {
+   save.look[key] = idx;
+   ships[0].setLook(save.look);
++  if (garage) garage.setLook(save.look, key);
+   store(save); hud.sync(save);
+ }
++let garage = null; // the Ship screen's own room, made the first time it is opened
+ function sheetChanged(name) {
+   G.shipView = name === 'ship';
+   if (name === 'friends') { hud.friendNote(friends.ready && !friends.available ? notHere() : ''); drawFriends(); }
+-  if (name === 'ship') { cam.from.copy(camera.position); cam.fromQ.copy(camera.quaternion); cam.blend = 0; }
++  if (name === 'ship') { if (!garage) garage = new Garage(save.look, document.getElementById('shipStage')); garage.open(save.look); }
+ }
+ 
+ function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
+@@ -257,7 +301,7 @@ function buildComposer() {
    // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
    composer.setPixelRatio(1);
    composer.addPass(new RenderPass(scene, camera));
@@ -947,7 +1013,7 @@ index 8faba4c..22733d1 100644
    if (touchDevice) {
      // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
      const setSize = bloom.setSize.bind(bloom);
-@@ -265,9 +306,16 @@ function buildComposer() {
+@@ -265,9 +309,16 @@ function buildComposer() {
    }
    composer.addPass(bloom);
    blurPass = new ShaderPass(RadialBlur);
@@ -964,7 +1030,7 @@ index 8faba4c..22733d1 100644
  }
  
  let vw = 0, vh = 0;
-@@ -279,6 +327,7 @@ function resize() {
+@@ -279,6 +330,7 @@ function resize() {
    renderer.setSize(w, h, false);
    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
    if (composer) composer.setSize(size.x, size.y);
@@ -972,7 +1038,7 @@ index 8faba4c..22733d1 100644
    camera.aspect = w / h; camera.updateProjectionMatrix();
    if (hud) hud.fit();
  }
-@@ -301,6 +350,7 @@ function toMenu() {
+@@ -301,6 +353,7 @@ function toMenu() {
    audio.intense = false; audio.setPaused(false); audio.quiet();
    cam.orbit = 2.55;
    setCam('orbit');
@@ -980,7 +1046,7 @@ index 8faba4c..22733d1 100644
  }
  function startRace(mode, go) {
    audio.unlock();
-@@ -318,7 +368,7 @@ function startRace(mode, go) {
+@@ -318,7 +371,7 @@ function startRace(mode, go) {
    else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
    input.enabled = true; input.clear();
    audio.intense = true; audio.setPaused(false);
@@ -989,7 +1055,7 @@ index 8faba4c..22733d1 100644
    setCam('chase');
    perf.t = 0; perf.frames = 0;
    tutorial.start(mode);
-@@ -376,7 +426,7 @@ function showResults() {
+@@ -376,7 +429,7 @@ function showResults() {
    if (G.online) { hud.results(onlineResults()); return; }
    const p = sim.player, order = sim.standings();
    hud.results({
@@ -998,7 +1064,7 @@ index 8faba4c..22733d1 100644
      newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
      table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
    });
-@@ -388,26 +438,30 @@ function handleEvents() {
+@@ -388,26 +441,30 @@ function handleEvents() {
    for (let i = 0; i < ev.length; i++) {
      const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
      if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
@@ -1033,7 +1099,7 @@ index 8faba4c..22733d1 100644
          if (!p.finished) {
            const lapNo = p.lapDone + 1;
            hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
-@@ -423,7 +477,14 @@ function handleEvents() {
+@@ -423,7 +480,14 @@ function handleEvents() {
  function steerFx(p) {
    const ship = ships[0];
    tmp.copy(shipFwd).multiplyScalar(p.v * 0.86);
@@ -1049,7 +1115,7 @@ index 8faba4c..22733d1 100644
      const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
      for (const side of [-1, 1]) {
        pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
-@@ -440,6 +501,18 @@ function steerFx(p) {
+@@ -440,6 +504,18 @@ function steerFx(p) {
      particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
    }
  }
@@ -1068,7 +1134,7 @@ index 8faba4c..22733d1 100644
  const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
  function sparkAt(r, type) {
    td.frame(r.s, P, T, R, N);
-@@ -450,13 +523,23 @@ function sparkAt(r, type) {
+@@ -450,13 +526,23 @@ function sparkAt(r, type) {
  }
  
  // ---------- per-frame update ----------
@@ -1095,7 +1161,7 @@ index 8faba4c..22733d1 100644
    const c = Math.cos(yawShown), s = Math.sin(yawShown);
    fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
    right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
-@@ -470,32 +553,55 @@ function placeShip(i, r, dt, gasOn) {
+@@ -470,35 +556,58 @@ function placeShip(i, r, dt, gasOn) {
    // Barrel roll: one full spin and a small hop while the ship slides sideways.
    let spin = 0, hop = 0;
    if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
@@ -1162,9 +1228,23 @@ index 8faba4c..22733d1 100644
 +    pos.addScaledVector(N, tip * 9); look.addScaledVector(N, tip * 5);
 +    fov = (portrait ? 84 : 70) + 11 * Math.min(sf, 1) + 11 * cam.bv * (1 - cam.dive) + 15 * cam.dive - 4 * cam.fly;
    } else {
-     if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
-     const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
-@@ -519,7 +625,7 @@ function updateCamera(dt) {
+-    if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : G.shipView ? 0.12 : 0.05);
+-    const rad = (G.shipView ? 8.4 : G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = G.shipView ? 2.5 : 3.2;
++    if (!cam.drag) cam.orbit += dt * (G.state === 'finished' ? 0.5 : 0.05);
++    const rad = (G.state === 'finished' ? 11 : 12) * (portrait ? 1.35 : 1), h = 3.2;
+     pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
+     look.copy(shipPos).addScaledVector(N, 0.5);
+     fov = portrait ? 62 : 46;
+@@ -511,15 +620,14 @@ function updateCamera(dt) {
+     // Slide the view sideways so the ship sits clear of the menu.
+     camera.updateMatrixWorld();
+     tmp.setFromMatrixColumn(camera.matrixWorld, 0);
+-    const shift = G.shipView ? 2.2 : -3.4;
+-    camera.position.addScaledVector(tmp, shift);
++    camera.position.addScaledVector(tmp, -3.4);
+   }
+   if (cam.shake > 0.01) {
+     if (calm) cam.shake *= 0.3;
      camera.position.x += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.y += (Math.random() - 0.5) * cam.shake * 0.5; camera.position.z += (Math.random() - 0.5) * cam.shake * 0.5;
      cam.shake *= Math.exp(-5 * dt);
    }
@@ -1173,7 +1253,7 @@ index 8faba4c..22733d1 100644
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
      const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
-@@ -533,6 +639,21 @@ function updateCamera(dt) {
+@@ -533,6 +641,21 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
@@ -1195,7 +1275,7 @@ index 8faba4c..22733d1 100644
  let boostWas = false, mapTick = 0;
  function update(dt) {
    G.time += dt;
-@@ -549,7 +670,19 @@ function update(dt) {
+@@ -549,7 +672,19 @@ function update(dt) {
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
    if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
@@ -1216,7 +1296,7 @@ index 8faba4c..22733d1 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +709,26 @@ function update(dt) {
+@@ -576,19 +711,26 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -1244,7 +1324,7 @@ index 8faba4c..22733d1 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -604,7 +744,7 @@ function update(dt) {
+@@ -604,7 +746,7 @@ function update(dt) {
      const op = G.online ? onlinePlace() : null;
      hud.race({
        place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
@@ -1253,7 +1333,7 @@ index 8faba4c..22733d1 100644
        speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
      });
      if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
-@@ -636,12 +776,51 @@ function update(dt) {
+@@ -636,12 +778,51 @@ function update(dt) {
    }
  }
  
@@ -1306,7 +1386,7 @@ index 8faba4c..22733d1 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +855,8 @@ async function friendsLeave() {
+@@ -676,7 +857,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -1316,7 +1396,7 @@ index 8faba4c..22733d1 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +875,12 @@ function onFriends() {
+@@ -695,6 +877,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -1329,7 +1409,7 @@ index 8faba4c..22733d1 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,13 +912,13 @@ function setupOnline(go) {
+@@ -726,13 +914,13 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -1345,7 +1425,7 @@ index 8faba4c..22733d1 100644
        boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
      i++;
    }
-@@ -752,7 +938,7 @@ function updateRemotes(dt, p) {
+@@ -752,7 +940,7 @@ function updateRemotes(dt, p) {
      if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
      ships[r.id].group.visible = r.present;
      if (!r.present) { trails.hide(r.id); continue; }
@@ -1354,7 +1434,7 @@ index 8faba4c..22733d1 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,15 +948,18 @@ function updateRemotes(dt, p) {
+@@ -762,15 +950,18 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -1374,7 +1454,19 @@ index 8faba4c..22733d1 100644
        f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
    }
    // The host left: carry on alone.
-@@ -812,6 +1001,7 @@ function shipPhoto(ctx, w, h) {
+@@ -801,6 +992,11 @@ function onlineResults() {
+ }
+ 
+ function render() {
++  if (G.shipView && garage) { // the garage goes through the same glow and smoothing as the race
++    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; composer.render(); r.scene = scene; r.camera = camera; }
++    else renderer.render(garage.scene, garage.camera);
++    return;
++  }
+   if (composer) composer.render(); else renderer.render(scene, camera);
+ }
+ 
+@@ -812,6 +1008,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -1382,7 +1474,15 @@ index 8faba4c..22733d1 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -853,4 +1043,10 @@ function bindCanvas() {
+@@ -840,6 +1037,7 @@ function frame(now) {
+   last = now;
+   if (document.hidden) return;
+   if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
++  if (G.shipView && garage && G.state === 'menu') { garage.update(dt, scene.environment, vw, vh); render(); return; }
+   if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
+   update(dt);
+   render();
+@@ -853,4 +1051,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -1442,6 +1542,102 @@ index fa8748b..6f977d9 100644
        fin: typeof s.fin === 'number' && isFinite(s.fin) && s.fin > 0 ? s.fin : null,
      };
    }
+diff --git a/zero-gravity-racing/www/src/ships/garage.js b/zero-gravity-racing/www/src/ships/garage.js
+new file mode 100644
+index 0000000..1dfb230
+--- /dev/null
++++ b/zero-gravity-racing/www/src/ships/garage.js
+@@ -0,0 +1,90 @@
++// The Ship screen: a turntable that shows the ship being set up, live, in its own clean room.
++// The room is drawn over the whole screen, but the camera is aimed so the ship sits in the middle of the
++// preview field (#shipStage), whatever the size or shape of the screen.
++import * as THREE from '../three.js';
++import { clamp, damp } from '../core/util.js';
++import { Ship } from './ship.js';
++
++const HOVER = 1.15;
++export class Garage {
++  constructor(look, stage) {
++    this.stage = stage;
++    this.scene = new THREE.Scene();
++    this.camera = new THREE.PerspectiveCamera(28, 1, 0.5, 120);
++    this.ship = new Ship(look);
++    this.table = new THREE.Group(); this.scene.add(this.table);
++    this.ship.group.matrix.makeTranslation(0, HOVER, 0); this.ship.group.matrixWorldNeedsUpdate = true;
++    this.table.add(this.ship.group);
++
++    const back = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({
++      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uC: { value: new THREE.Color() } },
++      vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
++      fragmentShader: 'varying vec3 vP; uniform vec3 uC; void main() { float h = normalize(vP).y; float g = exp(-pow((h + 0.02) * 4.2, 2.0)); gl_FragColor = vec4(vec3(0.003, 0.006, 0.014) + vec3(0.008, 0.018, 0.04) * g + uC * 0.025 * g, 1.0); }',
++    }));
++    this.back = back; this.scene.add(back);
++    const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShaderMaterial({
++      transparent: true, depthWrite: false, fog: false, uniforms: { uC: { value: new THREE.Color() } },
++      vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
++      fragmentShader: `varying vec2 vP; uniform vec3 uC;
++        float ln(float x, float w) { float d = abs(fract(x - 0.5) - 0.5) / max(fwidth(x), 1e-4); return 1.0 - clamp(d / w, 0.0, 1.0); }
++        void main() {
++          float r = length(vP), f = exp(-r * r * 0.009);
++          float a = atan(vP.y, vP.x) / 6.28318;
++          float ring = smoothstep(0.09, 0.0, abs(r - 4.7)) + 0.35 * smoothstep(0.05, 0.0, abs(r - 5.1));
++          float ticks = step(4.85, r) * step(r, 5.02) * step(0.5, fract(a * 60.0));
++          float grid = max(ln(vP.x * 0.4, 1.2), ln(vP.y * 0.4, 1.2)) * step(5.2, r) * 0.1;
++          vec3 c = vec3(0.022, 0.034, 0.06) + uC * (ring * 1.1 + ticks * 0.35 + grid) + vec3(0.03, 0.05, 0.08) * exp(-r * r * 0.05);
++          gl_FragColor = vec4(c, clamp(f + ring, 0.0, 1.0));
++        }`,
++    }));
++    floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; this.floor = floor; this.scene.add(floor);
++
++    const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(5, 9, 7);
++    const rim = new THREE.DirectionalLight(0xc4deff, 3.4); rim.position.set(-7, 4, -8);
++    this.scene.add(key, rim, new THREE.HemisphereLight(0xbcd4ff, 0x2a3448, 1.9));
++
++    this.yaw = 2.6; this.goal = null; this.tilt = 0.3; this.pulse = 0; this.pop = 1; this.t = 0; this.drag = null;
++    stage.addEventListener('pointerdown', (e) => {
++      if (e.target.closest('button')) return;
++      this.goal = null; this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, a: this.yaw, b: this.tilt };
++      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
++    });
++    stage.addEventListener('pointermove', (e) => {
++      const d = this.drag; if (!d || d.id !== e.pointerId) return;
++      this.yaw = d.a + (e.clientX - d.x) * 0.011; this.tilt = clamp(d.b + (e.clientY - d.y) * 0.006, 0.08, 1.1);
++    });
++    for (const ev of ['pointerup', 'pointercancel']) stage.addEventListener(ev, () => { this.drag = null; });
++    this.setLook(look);
++  }
++
++  open(look) { this.setLook(look); this.yaw = 2.6; this.goal = null; this.tilt = 0.3; this.pulse = 0.8; this.pop = 0; }
++
++  // what: the part that was changed. The turntable swings round to show it: the engines from behind, the rest from the front.
++  setLook(look, what) {
++    this.ship.setLook(look);
++    this.back.material.uniforms.uC.value.copy(this.ship.engine); this.floor.material.uniforms.uC.value.copy(this.ship.engine);
++    if (!what) return;
++    if (what === 'design') this.pop = 0;
++    if (what === 'engine') this.pulse = 1.6;
++    const want = what === 'engine' ? 0.55 : 2.6; // 0 = seen from behind, pi = from the front
++    this.goal = want + Math.round((this.yaw - want) / (Math.PI * 2)) * Math.PI * 2;
++  }
++
++  update(dt, env, w, h) {
++    this.t += dt; this.scene.environment = env; this.scene.environmentIntensity = 0.8;
++    if (this.goal !== null) { this.yaw = damp(this.yaw, this.goal, 5, dt); if (Math.abs(this.yaw - this.goal) < 0.02) this.goal = null; }
++    else if (!this.drag) this.yaw += dt * 0.35;
++    this.pulse = Math.max(0, this.pulse - dt); this.pop = Math.min(1, this.pop + dt / 0.4);
++    const e = 1 - Math.pow(1 - this.pop, 3), hover = HOVER + Math.sin(this.t * 1.7) * 0.07 + (1 - e) * 0.9;
++    this.ship.group.matrix.makeTranslation(0, hover, 0); this.ship.group.matrixWorldNeedsUpdate = true;
++    this.ship.body.scale.setScalar(0.8 + 0.2 * e);
++    this.ship.setFx(0.35, clamp(this.pulse, 0, 1) * 0.8, this.t, hover);
++    this.table.rotation.y = this.yaw;
++    const box = this.stage.getBoundingClientRect(), bw = Math.max(40, box.width), bh = Math.max(40, box.height), c = this.camera;
++    const half = (c.fov * Math.PI) / 360, side = Math.atan(Math.tan(half) * (bw / bh));
++    const dist = Math.max(2.7 / Math.sin(half), 4.0 / Math.sin(side));
++    c.position.set(0, 1.0 + Math.sin(this.tilt) * dist, Math.cos(this.tilt) * dist);
++    c.lookAt(0, 1.0, 0);
++    c.aspect = bw / bh; c.setViewOffset(bw, bh, -box.left, -box.top, w, h);
++  }
++}
 diff --git a/zero-gravity-racing/www/src/ships/ship.js b/zero-gravity-racing/www/src/ships/ship.js
 index f769361..9278d86 100644
 --- a/zero-gravity-racing/www/src/ships/ship.js
@@ -3001,7 +3197,7 @@ index 0000000..35d64cd
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ui/hud.js b/zero-gravity-racing/www/src/ui/hud.js
-index f507888..0057821 100644
+index f507888..83093dd 100644
 --- a/zero-gravity-racing/www/src/ui/hud.js
 +++ b/zero-gravity-racing/www/src/ui/hud.js
 @@ -1,17 +1,17 @@
@@ -3056,7 +3252,16 @@ index f507888..0057821 100644
        stepper('bLevel', DIFF_ORDER, () => this.bsel.level, (v) => { this.bsel.level = v; this.drawBoard(); }, (v) => DIFFICULTY[v].label),
        stepper('fTrack', trackIds, () => this.save.settings.track, (v) => h.setSetting('track', v), trackName),
        stepper('fLaps', LAP_CHOICES, () => this.save.settings.laps, (v) => h.setSetting('laps', v), lapsLabel),
-@@ -100,7 +103,7 @@ export class Hud {
+@@ -89,6 +92,8 @@ export class Hud {
+       b.addEventListener('click', () => { h.click(); h.setLook('design', i); });
+       $('designSeg').appendChild(b);
+     });
++    const turn = (d) => h.setLook('design', (this.save.look.design + d + DESIGNS.length) % DESIGNS.length);
++    click('shipPrev', () => turn(-1)); click('shipNext', () => turn(1));
+     const swatches = (host, list, key, css) => list.forEach((p, i) => {
+       const b = document.createElement('button'); b.className = 'swatch'; b.dataset.i = i;
+       b.style.background = css(p); b.setAttribute('aria-label', p.name); b.title = p.name;
+@@ -100,7 +105,7 @@ export class Hud {
  
      for (const [id, name] of [['tL', 'left'], ['tR', 'right'], ['tGas', 'gas'], ['tBrake', 'brake'], ['tBoost', 'boost'], ['tDrift', 'drift']]) input.bind($(id), name);
      input.bindTap($('tDashL'), -1); input.bindTap($('tDashR'), 1);
@@ -3065,7 +3270,7 @@ index f507888..0057821 100644
  
      this.map = $('map'); this.mctx = this.map.getContext('2d');
      this.setTrack(td);
-@@ -132,8 +135,8 @@ export class Hud {
+@@ -132,8 +137,8 @@ export class Hud {
    // ----- menu -----
    showMenu(save) {
      $('menu').hidden = false; $('hud').hidden = true;
@@ -3076,7 +3281,16 @@ index f507888..0057821 100644
      const parts = [];
      if (lap) parts.push(`Best lap <b>${fmtTime(lap)}</b>`);
      if (race) parts.push(`Best race <b>${fmtTime(race[0].t)}</b>`);
-@@ -199,7 +202,7 @@ export class Hud {
+@@ -156,6 +161,8 @@ export class Hud {
+     press('designSeg', (b) => +b.dataset.i === save.look.design);
+     press('paintSw', (b) => +b.dataset.i === save.look.paint);
+     press('engineSw', (b) => +b.dataset.i === save.look.engine);
++    $('shipName').textContent = DESIGNS[save.look.design % DESIGNS.length].name;
++    $('shipSub').textContent = `${PAINTS[save.look.paint % PAINTS.length].name}, ${ENGINES[save.look.engine % ENGINES.length].name.toLowerCase()} engines`;
+     $('tGas').hidden = !!s.autoGas;
+   }
+ 
+@@ -199,7 +206,7 @@ export class Hud {
        return el;
      };
      const local = b.kind === 'lap'
@@ -3085,7 +3299,7 @@ index f507888..0057821 100644
        : this.save.records.boards[key] || [];
      if (B.shared) {
        const top = B.top(key, 10);
-@@ -304,7 +307,7 @@ export class Hud {
+@@ -304,7 +311,7 @@ export class Hud {
      if (!o.inRoom) return;
      $('fCodeShow').textContent = o.code;
      $('fHostSet').hidden = !o.host;
