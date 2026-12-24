@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.11.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.12.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -50,7 +50,11 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
 
-## Version 0.11.0: loops, star trails, neon tunnels
+## Version 0.12.0: Levels and stars removed
+
+Pedro asked to take out the Levels game and the stars. Gone: levels.js, circuit.js, tools/levels-test.mjs, the Levels screen, star trails. The big button on the menu is now Race. Loops, tunnels, jumps and the five tracks stay. Level progress stays in the save (`levels`). To bring them back, look at commit 566ae6a. Leaderboards started fresh, because stars gave free speed.
+
+## Version 0.11.0: loops, star trails, neon tunnels (stars removed in 0.12.0)
 
 Pedro asked for funner maps.
 

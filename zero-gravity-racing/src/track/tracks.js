@@ -8,7 +8,7 @@ const ring = (count, fn) => Array.from({ length: count }, (_, i) => fn((i / coun
 export const TRACKS = [
   {
     id: 'highway', name: 'Asteroid Highway', blurb: 'A loop, two jumps, and a 470 metre dive into a giant curve.',
-    rev: 4, // changed in versions 0.7.0, 0.10.0 and 0.11.0, so times start fresh (see trackKey in board.js)
+    rev: 5, // changed in versions 0.7.0, 0.10.0, 0.11.0 and 0.12.0, so times start fresh (see trackKey in board.js)
     ctrl: [
       [0, 0, 0], [360, 0, 0], [720, 14, -30], [1010, 70, -190], [1120, 120, -470],
       [1010, 115, -740], [760, 75, -850], [520, 30, -760], [420, 15, -540], [200, 45, -420],
@@ -60,7 +60,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'nebula', name: 'Nebula Rush', blurb: 'Two loops and three jumps through pink and purple clouds.', auto: true, seed: 21, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 3,
+    id: 'nebula', name: 'Nebula Rush', blurb: 'Two loops and three jumps through pink and purple clouds.', auto: true, seed: 21, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 4,
     // A long, wide loop with big climbs: the fastest track.
     ctrl: [
       [0, 0, 0], [650, 0, 0], [1250, 30, -90], [1750, 110, -380], [1950, 170, -820], [1820, 150, -1270],
@@ -90,7 +90,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty: a loop and a jump next to a black hole.', auto: true, seed: 33, rocks: 10, movers: 4, barriers: 4, pace: 1.4, rev: 3,
+    id: 'blackhole', name: 'Black Hole Circuit', blurb: 'Dark, tight and twisty: a loop and a jump next to a black hole.', auto: true, seed: 33, rocks: 10, movers: 4, barriers: 4, pace: 1.4, rev: 4,
     // Short and technical: lots of turns, two corkscrews.
     ctrl: [
       [0, 0, 0], [320, 0, 0], [560, 20, -110], [640, 50, -380], [500, 80, -600], [250, 60, -620],
@@ -116,7 +116,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'ring', name: 'Planetary Ring', blurb: 'Two loops and three jumps high above a ringed planet.', auto: true, seed: 47, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 3,
+    id: 'ring', name: 'Planetary Ring', blurb: 'Two loops and three jumps high above a ringed planet.', auto: true, seed: 47, rocks: 13, movers: 5, barriers: 4, pace: 1.3, rev: 4,
     // A big wavy circle around a planet below; the road climbs and dives as it goes round.
     ctrl: ring(16, (a) => {
       const r = 1150 + 250 * Math.sin(3 * a);
@@ -144,7 +144,7 @@ export const TRACKS = [
     },
   },
   {
-    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight with two loops and three jumps.', auto: true, seed: 59, rocks: 13, movers: 7, barriers: 5, pace: 1.5, rev: 3,
+    id: 'storm', name: 'Galaxy Storm', blurb: 'A figure eight with two loops and three jumps.', auto: true, seed: 59, rocks: 13, movers: 7, barriers: 5, pace: 1.5, rev: 4,
     // A figure eight: the two lanes cross at the start, one 140 metres above the other.
     ctrl: ring(18, (a) => [1250 * Math.sin(a), 75 * Math.cos(a) + 55 * Math.sin(3 * a), -760 * Math.sin(2 * a)]),
     feat: {

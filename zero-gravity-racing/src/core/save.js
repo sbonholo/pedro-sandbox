@@ -9,7 +9,8 @@ export function defaults() {
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
     records: { boards: {}, lap: {}, splits: {} },
     stats: { races: 0, wins: 0, podiums: 0 },
-    // The Levels game: open = the level to beat now, tries = losses in a row on it, best = best time per level won.
+    // The Levels game was taken out in version 0.12.0. Its progress is kept here in case it comes back.
+    // open = the level to beat now, tries = losses in a row on it, best = best time per level won.
     levels: { open: 1, tries: 0, best: {}, rev: 3 },
     // Tracks this player built: [{ id, name, loop, opts }] (see track/builder.js). At most 12.
     custom: [],

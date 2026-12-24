@@ -60,10 +60,9 @@ export class Sim {
     const td = this.td;
     this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
     this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
-    this.stars = 0; this.got = new Map(); this.trail = new Map(); // stars taken by the player: star or trail -> lap
     this.pendReset = false; this.pendDash = 0;
     this.events.length = 0;
-    const D = o.ai || DIFFICULTY[o.difficulty] || DIFFICULTY.normal; // Levels bring their own opponents (see levelAI)
+    const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     this.band = D.band;
     const rnd = rng(o.seed || 20261205);
     const count = o.mode === 'trial' || o.mode === 'online' ? 1 : 10; // friend races: other players are not simulated here
@@ -252,17 +251,8 @@ export class Sim {
     }
 
     if (r.isPlayer && !r.finished && this.running) {
-      // Neon tunnels fill the boost bar a little; stars fill it more, and a whole trail of them is a burst of speed.
+      // Neon tunnels fill the boost bar a little.
       for (const t of F.tunnels || []) if (r.s > t.s0 && r.s < t.s1) r.energy = Math.min(100, r.energy + 9 * h);
-      const list = F.stars || [];
-      for (let q = 0; q < list.length; q++) {
-        const st = list[q];
-        if (Math.abs(r.d - st.d) > 3 || r.h - td.liftAt(r.s) > 3 || !(td.delta(st.s, prevS) > 0 && td.delta(st.s, r.s) <= 0) || this.got.get(q) === r.lapDone) continue;
-        this.got.set(q, r.lapDone); this.stars++; r.energy = Math.min(100, r.energy + 4);
-        const w = this.trail.get(st.g), run = w && w.lap === r.lapDone ? w : { lap: r.lapDone, c: 0 };
-        run.c++; this.trail.set(st.g, run); this.emit('star', r, run.c);
-        if (run.c === list.filter((x) => x.g === st.g).length) { r.padT = Math.max(r.padT, 1.6); r.energy = Math.min(100, r.energy + 20); this.emit('trail', r); }
-      }
     }
 
     // Rocks, drifting debris, energy barriers

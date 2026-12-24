@@ -3,7 +3,6 @@ import { fmtTime, ordinal } from '../core/util.js';
 import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
 import { TRACKS, findTrack, customTracks } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
-import { openLevel, levelName, levelLaps } from '../track/levels.js';
 import { boardKey, trackKey } from '../core/board.js';
 
 export const LAP_CHOICES = [1, 3, 5, 10];
@@ -11,7 +10,7 @@ const lapsLabel = (n) => n + (n === 1 ? ' LAP' : ' LAPS');
 const levelClass = (d) => (d === 'impossible' ? 'hot' : d === 'extreme' ? 'warm' : '');
 
 const $ = (id) => document.getElementById(id);
-const PANELS = { build: 'pBuild', ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard', friends: 'pFriends', levels: 'pLevels' };
+const PANELS = { build: 'pBuild', ship: 'pShip', settings: 'pSettings', help: 'pHelp', pause: 'pPause', results: 'pResults', board: 'pBoard', friends: 'pFriends' };
 
 export class Hud {
   constructor(h, input, td, board, save) {
@@ -24,8 +23,6 @@ export class Hud {
     const click = (id, fn) => $(id).addEventListener('click', () => { h.click(); fn(); });
 
     click('mRace', () => h.startRace('race'));
-    click('mLevels', () => this.openLevels());
-    click('lvGo', () => h.startLevel(this.lvSel));
     click('mTrial', () => h.startRace('trial'));
     click('mShip', () => this.open('ship'));
     click('mSettings', () => this.open('settings'));
@@ -52,7 +49,7 @@ export class Hud {
     const codeIn = $('fCode');
     codeIn.addEventListener('input', () => { const v = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (v !== codeIn.value) codeIn.value = v; });
     codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); h.friendsJoin(codeIn.value); } });
-    click('rBoard', () => { this.returnTo = 'results'; if (this.lastResults && this.lastResults.mode === 'level') this.openLevels(); else this.openBoard(); });
+    click('rBoard', () => { this.returnTo = 'results'; this.openBoard(); });
     for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { h.click(); this.close(); });
 
     // Menu pickers
@@ -139,7 +136,6 @@ export class Hud {
     if (race) parts.push(`Best race <b>${fmtTime(race[0].t)}</b>`);
     if (save.stats.wins) parts.push(`Wins <b>${save.stats.wins}</b>`);
     $('records').innerHTML = parts.length ? parts.join(' &nbsp;·&nbsp; ') : `${lapsLabel(s.laps).toLowerCase()} of ${t.name} against 9 ships.`;
-    $('mLevels').textContent = 'Level ' + save.levels.open;
     $('trackKicker').textContent = t.name.toUpperCase();
     $('trackBlurb').textContent = t.blurb;
     this.fit();
@@ -177,47 +173,6 @@ export class Hud {
     if (was === 'ship') $('menu').hidden = false;
     if (this.returnTo) { const r = this.returnTo; this.returnTo = null; this.open(r); return; }
     this.h.sheetChanged(null, was);
-  }
-
-  // ----- levels -----
-  openLevels(n) {
-    this.open('levels');
-    this.lvSel = n || this.save.levels.open;
-    this.drawLevels();
-    const on = $('lvGrid').querySelector('[aria-pressed="true"]');
-    if (on) on.scrollIntoView({ block: 'nearest' });
-  }
-  drawLevels() {
-    const L = this.save.levels, sel = this.lvSel, count = Math.max(20, Math.ceil((L.open + 5) / 5) * 5);
-    $('lvGrid').replaceChildren(...Array.from({ length: count }, (_, i) => {
-      const n = i + 1, b = document.createElement('button'), done = n < L.open;
-      b.textContent = String(n); b.className = done ? 'done' : n === L.open ? 'now' : 'locked';
-      b.disabled = n > L.open;
-      b.setAttribute('aria-label', `Level ${n}, ${levelName(n)}, ${done ? 'won' : n === L.open ? 'open' : 'locked'}`);
-      b.setAttribute('aria-pressed', n === sel ? 'true' : 'false');
-      b.addEventListener('click', () => { this.h.click(); this.lvSel = n; this.drawLevels(); });
-      return b;
-    }));
-    const d = openLevel(sel), I = d.info, s = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
-    $('lvName').textContent = `${sel}. ${levelName(sel)}`;
-    const parts = [s(I.drops.length, 'big drop') + ' (' + Math.max(...I.drops) + ' m)'];
-    if (I.jumps) parts.push(s(I.jumps, 'jump'));
-    if (I.twists) parts.push(s(I.twists, 'corkscrew'));
-    if (d.rocks) parts.push('rocks');
-    $('lvInfo').textContent = `${parts.join(', ')}. ${levelLaps(sel)} laps.` + (L.best[sel] ? ` Your best: ${fmtTime(L.best[sel])}.` : sel === L.open ? ' Finish 1st to open the next level.' : '');
-    $('lvGo').textContent = `Race level ${sel}`;
-    // The circuit from above.
-    const c = $('lvMap'), g = c.getContext('2d'), S = c.width, P = d.ctrl;
-    const xs = P.map((p) => p[0]), zs = P.map((p) => p[2]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), k = (S - 36) / Math.max(x1 - x0, z1 - z0);
-    const at = (p) => [S / 2 + (p[0] - (x0 + x1) / 2) * k, S / 2 + (p[2] - (z0 + z1) / 2) * k];
-    g.clearRect(0, 0, S, S); g.lineJoin = 'round';
-    const ys = P.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
-    for (let i = 0; i < P.length; i++) { // blue is low, amber is high
-      const [ax, ay] = at(P[i]), [bx, by] = at(P[(i + 1) % P.length]), t = (P[i][1] - lo) / Math.max(1, hi - lo);
-      g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineWidth = 7; g.lineCap = 'round';
-      g.strokeStyle = `rgb(${Math.round(62 + 193 * t)},${Math.round(195 - 13 * t)},${Math.round(255 - 216 * t)})`; g.stroke();
-    }
-    const [sx, sy] = at(P[0]); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 9, 0, 7); g.fill();
   }
 
   // ----- leaderboard -----
@@ -269,7 +224,7 @@ export class Hud {
   }
   race(o) {
     this.set('posN', String(o.place)); this.set('posSuf', ordinal(o.place).slice(-2)); this.set('posOf', '/ ' + o.total);
-    this.set('lapTxt', `${o.lv ? 'LV ' + o.lv + ' \u00b7 ' : ''}LAP ${o.lap}/${o.laps}`);
+    this.set('lapTxt', `LAP ${o.lap}/${o.laps}`);
     this.set('timeTxt', fmtTime(o.time));
     this.set('bestTxt', 'BEST LAP ' + fmtTime(o.best));
     this.set('spdN', String(Math.round(o.speed)));
@@ -313,7 +268,7 @@ export class Hud {
     const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
     $('rPlace').innerHTML = o.mode === 'trial'
       ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
-      : `${ordinal(o.place)}<small>${o.mode === 'level' && o.won ? 'LEVEL ' + o.lv + ' CLEARED' : o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.mode === 'level' ? (o.won ? 'LEVEL ' + (o.lv + 1) + ' IS OPEN' : 'FINISH 1ST TO CLEAR LEVEL ' + o.lv) : o.levelLabel.toUpperCase()}</small>`;
+      : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}</small>`;
     this.lastResults = o;
     this.drawStats();
     // Names can come from other players, so the table is built with textContent, never as HTML.
@@ -326,8 +281,7 @@ export class Hud {
     $('rTable').replaceChildren(...(o.mode === 'trial'
       ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
       : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
-    $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : o.mode !== 'level' ? 'Race again' : o.won ? 'Play level ' + (o.lv + 1) : 'Try again';
-    $('rBoard').textContent = o.mode === 'level' ? 'Levels' : 'Leaderboard';
+    $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
   }
 
   // ----- race friends -----

@@ -8,7 +8,6 @@ import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
 import { buildTrackData, TRACKS } from './track/data.js';
 import { findTrack, registerTrack, unregisterTrack } from './track/tracks.js';
 import { makeTrackDef, packDesign, unpackDesign } from './track/builder.js';
-import { openLevel, levelAI, levelId, levelName, levelLaps } from './track/levels.js';
 import { Builder } from './ui/builder.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
@@ -25,7 +24,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
   medium: { pr: 1.5, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
@@ -147,7 +146,7 @@ async function boot() {
 
   hud = new Hud({
     click: () => { audio.unlock(); audio.sfx('click'); },
-    startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : G.mode === 'level' && G.state === 'finished' && G.won ? startLevel(G.lv + 1) : startRace(G.mode)), quit: toMenu, startLevel,
+    startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
     friendsCreate, friendsJoin, friendsLeave, friendsStart, buildOpen,
     setSetting, setLook, sheetChanged,
   }, input, td, board, save);
@@ -182,7 +181,7 @@ async function boot() {
   hud.loaded();
   last = performance.now();
   requestAnimationFrame(frame);
-  window.__zg = { G, get builder() { return builder; }, buildOpen, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, startLevel, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
+  window.__zg = { G, get builder() { return builder; }, buildOpen, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
     stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
 }
 
@@ -340,36 +339,21 @@ function toMenu() {
   audio.intense = false; audio.setPaused(false); audio.quiet();
   cam.orbit = 2.55;
   setCam('orbit');
-  if (G.stale || td.id !== save.settings.track) { G.stale = false; switchTrack(save.settings.track, true); } // back from a level
-}
-// Levels: win one to open the next. Building the track takes a moment, so the loading screen paints first.
-function startLevel(n) {
-  audio.unlock();
-  n = Math.min(n, save.levels.open);
-  clearTimeout(switchT);
-  hud.loading('Level ' + n + ': ' + levelName(n));
-  switchT = setTimeout(() => {
-    try { G.lv = n; loadTrack(openLevel(n).id); startRace('level'); }
-    catch (e) { console.error(e); hud.toast('That level could not be built. Try again.'); if (G.state !== 'menu') toMenu(); }
-    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
-    hud.loaded(); last = performance.now();
-  }, 80);
+  if (G.stale || td.id !== save.settings.track) { G.stale = false; switchTrack(save.settings.track, true); }
 }
 function startRace(mode, go) {
   audio.unlock();
-  const lv = mode === 'level' ? G.lv : 0;
-  const trackId = go ? go.track : lv ? levelId(lv) : save.settings.track;
+  const trackId = go ? go.track : save.settings.track;
   if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
-  G.laps = go ? go.laps : lv ? levelLaps(lv) : save.settings.laps; G.level = lv ? 'normal' : save.settings.difficulty; G.won = false;
+  G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
   G.online = mode === 'online'; G.onlinePaused = false;
   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  sim.reset({ mode, difficulty: G.level, ai: lv ? levelAI(lv, lv === save.levels.open ? save.levels.tries : 0) : null, laps: G.laps, autopilot: params.has('autopilot') });
+  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
   if (G.online) setupOnline(go);
-  else if (lv) hud.message(`LEVEL ${lv}<small>${levelName(lv).toUpperCase()}. FINISH 1ST TO OPEN LEVEL ${lv + 1}</small>`, '', 2600);
   else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
@@ -420,22 +404,6 @@ function finishRace() {
     return;
   }
   const st = save.stats;
-  if (G.mode === 'level') {
-    const L = save.levels, n = G.lv;
-    G.won = p.place === 1; G.opened = false; G.key = null;
-    if (G.won) {
-      G.newRace = !L.best[n] || p.finishTime < L.best[n];
-      if (G.newRace) L.best[n] = p.finishTime;
-      if (n === L.open) { L.open = n + 1; L.tries = 0; G.opened = true; }
-      hud.message(`LEVEL ${n} CLEARED<small>${G.opened ? 'LEVEL ' + (n + 1) + ' IS OPEN' : 'YOU WIN AGAIN'}</small>`, '', 2400);
-    } else {
-      if (n === L.open) L.tries++;
-      hud.message(`${p.place}${['TH', 'ST', 'ND', 'RD'][p.place > 3 ? 0 : p.place]} PLACE<small>FINISH 1ST TO OPEN THE NEXT LEVEL</small>`, 'warn', 2400);
-    }
-    st.races++; if (p.place === 1) st.wins++; if (p.place <= 3) st.podiums++;
-    store(save);
-    return;
-  }
   G.key = boardKey(td.id, G.mode === 'trial' ? 'trial' : 'race', G.level, G.laps);
   G.newRace = addTime(save, G.key, p.finishTime);
   if (G.mode !== 'trial') { st.races++; if (p.place === 1) st.wins++; if (p.place <= 3) st.podiums++; }
@@ -447,7 +415,7 @@ function showResults() {
   if (G.online) { hud.results(onlineResults()); return; }
   const p = sim.player, order = sim.standings();
   hud.results({
-    mode: G.mode, lv: G.lv, won: G.won, opened: G.opened, laps: G.laps, levelLabel: G.mode === 'level' ? 'Level ' + G.lv : DIFFICULTY[G.level].label, rank: () => (board.shared && G.key ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
+    mode: G.mode, laps: G.laps, levelLabel: DIFFICULTY[G.level].label, rank: () => (board.shared && G.key ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
     newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
     table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
   });
@@ -469,8 +437,6 @@ function handleEvents() {
       case 'bump': audio.sfx('bump', e.v / 20); cam.shake = Math.max(cam.shake, 0.25); break;
       case 'reset': audio.sfx('reset'); break;
       case 'dash': audio.sfx('roll'); break;
-      case 'star': audio.sfx('star', e.v); break;
-      case 'trail': audio.sfx('trail'); hud.message('STAR TRAIL<small>FREE SPEED</small>', '', 1000); break;
       case 'jump': audio.sfx('jump'); cam.shake = Math.max(cam.shake, 0.3); hud.message(e.v ? 'CORKSCREW' : 'BACKFLIP', '', 1500); break;
       case 'land': audio.sfx('land'); cam.shake = 0.4; hud.message('NICE LANDING<small>BOOST +25</small>', '', 1100); break;
       case 'fall': audio.sfx('fall'); hud.flash(); hud.message('TOO SLOW<small>KEEP THE GAS ON FOR THE JUMP</small>', 'bad', 1500); break;
@@ -751,7 +717,7 @@ function update(dt) {
   engineLight.intensity = 45 * pw + 80 * bs;
   engineLight.position.copy(shipPos).addScaledVector(shipFwd, -3.6).addScaledVector(shipN, 0.5);
 
-  trackMesh.tick(G.time, sim.time, clamp(p.v / TUNE.vmax, 0, 1), (k) => sim.got.get(k) === p.lapDone);
+  trackMesh.tick(G.time, sim.time, clamp(p.v / TUNE.vmax, 0, 1));
   space.tick(G.time, dt, camera);
   hemi.intensity = 0.95 + 2.2 * space.flash();
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
@@ -766,7 +732,7 @@ function update(dt) {
     audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
     const op = G.online ? onlinePlace() : null;
     hud.race({
-      place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps, lv: G.mode === 'level' ? G.lv : 0,
+      place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
       time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[trackKey(td.id)],
       speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
     });

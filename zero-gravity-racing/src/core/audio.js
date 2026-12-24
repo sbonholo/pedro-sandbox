@@ -101,8 +101,6 @@ export class GameAudio {
       case 'checkpoint': this.tone(880, 0.12, 'triangle', 0.16); this.tone(1320, 0.2, 'triangle', 0.16, 0, t + 0.09); break;
       case 'lap': [784, 988, 1175].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.16, 0, t + i * 0.09)); break;
       case 'pad': this.tone(280, 0.4, 'sawtooth', 0.13, 1500); this.burst(0.35, 'highpass', 2000, 0.12); break;
-      case 'star': this.tone(NOTE(76 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][((amt || 1) - 1) % 10]), 0.16, 'triangle', 0.15); this.tone(NOTE(88 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][((amt || 1) - 1) % 10]), 0.1, 'sine', 0.06, 0, t + 0.03); break;
-      case 'trail': [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.14, 0, t + i * 0.05)); this.burst(0.5, 'highpass', 2200, 0.14); break;
       case 'loop': this.tone(200, 1.8, 'sawtooth', 0.1, 900); this.burst(2.2, 'bandpass', 800, 0.3, 0, null, 0.6); break;
       case 'boost': this.tone(180, 0.45, 'sawtooth', 0.12, 900); this.burst(0.5, 'bandpass', 1200, 0.2); break;
       case 'empty': this.tone(220, 0.14, 'square', 0.07, 150); break;

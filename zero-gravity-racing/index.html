@@ -103,20 +103,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .players .tr.host span:nth-child(2)::after { content: " (host)"; color: var(--amber); font-size: 11px; }
 .or { text-align: center; font-size: 11px; letter-spacing: .3em; color: var(--muted); }
 .btn.go::before { background: rgba(20, 74, 130, .85); border-color: var(--blue); }
-.card.levels { width: min(100%, 780px); }
-.lv-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.lv-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; max-height: 300px; overflow-y: auto; padding: 3px; touch-action: pan-y; }
-.lv-grid button { min-height: 48px; font-size: 19px; font-weight: 800; border: 1px solid var(--line); background: var(--panel); color: var(--text); position: relative; }
-.lv-grid .done { background: linear-gradient(160deg, #ffd76a, #d98a12); color: #2a1700; border-color: #ffe6a0; }
-.lv-grid .now { background: var(--blue); color: #03101f; border-color: #c5f1ff; box-shadow: 0 0 16px rgba(62, 195, 255, .6); }
-.lv-grid .locked { color: rgba(147, 168, 198, .4); cursor: default; }
-.lv-grid button[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: -1px; }
-.lv-side { display: grid; gap: 10px; min-width: 0; }
-.lv-head { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; }
-.lv-head canvas { width: 120px; height: 120px; border: 1px solid var(--line); background: rgba(4, 8, 18, .8); }
-.lv-head b { font-size: 18px; line-height: 1.15; display: block; margin-bottom: 5px; }
-@media (max-width: 620px) { .lv-wrap { grid-template-columns: minmax(0, 1fr); } .lv-grid { max-height: 220px; } }
-@media (max-height: 460px) and (min-width: 621px) { .lv-grid { max-height: 250px; } .lv-grid button { min-height: 44px; } .lv-head { grid-template-columns: 92px minmax(0, 1fr); } .lv-head canvas { width: 92px; height: 92px; } }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
 .row3 .btn { padding: 0 8px; letter-spacing: .1em; }
 .stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: stretch; min-height: 48px; background: var(--panel); border: 1px solid var(--line); }
@@ -304,13 +290,13 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     <p class="blurb note" id="trackBlurb"></p>
   </div>
   <div class="menu-col">
-    <div class="race-row"><button class="btn primary" id="mLevels">Levels</button><button class="btn friends" id="mFriends">Race friends</button></div>
+    <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
     <div class="track-row"><div class="stepper" id="sTrack" data-label="TRACK"></div><button class="btn" id="mBuild">Build</button></div>
     <div class="row2">
       <div class="stepper" id="sLevel" data-label="OPPONENTS"></div>
       <div class="stepper" id="sLaps" data-label="LENGTH"></div>
     </div>
-    <div class="row3"><button class="btn go" id="mRace">Race</button><button class="btn" id="mTrial">Trial</button><button class="btn" id="mBoard">Board</button></div>
+    <div class="row2"><button class="btn" id="mTrial">Trial</button><button class="btn" id="mBoard">Board</button></div>
     <div class="row3"><button class="btn" id="mShip">Ship</button><button class="btn" id="mSettings">Settings</button><button class="btn" id="mHelp">Help</button></div>
     <div class="records" id="records"></div>
     <div id="rotateTip" hidden>Turn your phone sideways for a wider view.</div>
@@ -318,17 +304,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 </div>
 
 <div id="sheet" hidden>
-  <div class="card levels" id="pLevels" hidden>
-    <h2>LEVELS</h2>
-    <div class="lv-wrap">
-      <div class="lv-grid" id="lvGrid"></div>
-      <div class="lv-side">
-        <div class="lv-head"><canvas id="lvMap" width="240" height="240" aria-hidden="true"></canvas><div><b id="lvName"></b><p class="note" id="lvInfo"></p></div></div>
-        <button class="btn primary" id="lvGo">Race</button>
-        <button class="btn" data-close>Back</button>
-      </div>
-    </div>
-  </div>
   <div class="card" id="pShip" hidden>
     <h2>SHIP</h2>
     <div><h3>DESIGN</h3><div class="seg" id="designSeg"></div></div>
@@ -350,7 +325,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   </div>
   <div class="card" id="pHelp" hidden>
     <h2>HOW TO PLAY</h2>
-    <p><b>Levels:</b> finish 1st to open the next level. Every level is a new track, and each one is harder than the last. <b>Race:</b> pick any track yourself.</p>
+    <p><b>Race:</b> pick a track, how good the other ships are and how many laps, then finish 1st.</p>
     <p>Finish all your laps before the other 9 ships. Stay off the walls: scraping them slows you down. On the menu, pick the track, how good the other ships are (Easy to Impossible) and how many laps.</p>
     <div><h3>KEYBOARD</h3>
       <div class="keys">

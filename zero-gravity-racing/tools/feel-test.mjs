@@ -1,13 +1,13 @@
 // How the ship feels to a person, in numbers.
-//   node tools/feel-test.mjs [levels] [folder that holds src/, to compare with an older copy]
+//   node tools/feel-test.mjs [laps] [folder that holds src/, to compare with an older copy]
 // 1. A tap and a hold on a straight. 2. Holding the arrow in bends of several sizes at top speed.
-// 3. A phone player on each level: automatic gas, arrows and boost only, never brakes.
+// 3. A phone player on each track and strength: automatic gas, arrows and boost only, never brakes.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 const dir = pathToFileURL(resolve(process.argv[3] || '.') + '/').href;
 const { Sim, TUNE } = await import(dir + 'src/game/sim.js');
 const { buildTrackData } = await import(dir + 'src/track/data.js');
-const { levelDef, levelAI } = await import(dir + 'src/track/levels.js');
+const { TRACKS } = await import(dir + 'src/track/tracks.js');
 const key = () => ({ steer: 0, gas: true, brake: false, boost: false, drift: false, reset: false, dash: 0 });
 
 // A made-up endless road with one bend size, everything else empty.
@@ -27,8 +27,8 @@ for (const R of [70, 85, 100, 130, 180]) {
   const o = run(road(1 / R, 500), 138, 3, (i) => { i.steer = 1; });
   console.log(`bend R ${R}: holding the arrow, pushed out ${Math.max(0, -Math.min(...o.map((q) => q[1]))).toFixed(1)} m, speed after 3 s ${(o[o.length - 1][2] * 3.6).toFixed(0)} km/h`);
 }
-for (let n = 1; n <= (+process.argv[2] || 12); n++) {
-  const td = buildTrackData(levelDef(n)), sim = new Sim(td); sim.reset({ mode: 'race', ai: levelAI(n), laps: 2 }); sim.running = true;
+for (const T of TRACKS) for (const n of ['easy', 'normal', 'hard', 'extreme', 'impossible']) {
+  const td = buildTrackData(T), sim = new Sim(td); sim.reset({ mode: 'race', difficulty: n, laps: +process.argv[2] || 2 }); sim.running = true;
   const p = sim.player, i = key(), c = {}; let t = 0, think = 0, wall = 0;
   while (t < 300 && !p.finished) {
     if ((think -= 1 / 60) <= 0) {
@@ -46,5 +46,5 @@ for (let n = 1; n <= (+process.argv[2] || 12); n++) {
     sim.events.length = 0;
   }
   const ai = sim.racers.filter((r) => !r.isPlayer).map((r) => sim.estimate(r)).sort((a, b) => a - b);
-  console.log(`level ${n}: place ${p.place}, ${t.toFixed(1)} s (best other ${ai[0].toFixed(1)}, last ${ai[8].toFixed(1)}), on the wall ${wall.toFixed(1)} s, hits ${c.crash || 0} zaps ${c.zap || 0} falls ${c.fall || 0}`);
+  console.log(`${T.name}, ${n}: place ${p.place}, ${t.toFixed(1)} s (best other ${ai[0].toFixed(1)}, last ${ai[8].toFixed(1)}), on the wall ${wall.toFixed(1)} s, hits ${c.crash || 0} zaps ${c.zap || 0} falls ${c.fall || 0}`);
 }

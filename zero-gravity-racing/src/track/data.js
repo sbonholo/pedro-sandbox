@@ -148,7 +148,6 @@ export function buildTrackData(id) {
   for (const k of ['rocks', 'movers', 'barriers']) feat[k] = feat[k].filter((q) => off(q.s, q.s));
   for (const k of ['pads', 'recharge']) feat[k] = feat[k].filter((q) => off(q.s0, q.s1));
   feat.tunnels = placeTunnels(feat, L, delta);
-  feat.stars = placeStars(def, feat, L, wrap, delta, (s) => at(hw, s), (s) => at(isl, s));
   // Which side of a rock has room to squeeze past.
   for (const rk of feat.rocks) {
     const h = at(hw, rk.s);
@@ -249,31 +248,6 @@ function placeTunnels(feat, L, delta) {
   return out;
 }
 
-// Star trails to collect. g = which trail a star belongs to; take a whole trail for a free burst of speed.
-function placeStars(def, feat, L, wrap, delta, hwAt, islAt) {
-  const rnd = rng((def.seed || 7) * 31 + 5), out = [];
-  const bad = (s, d) => Math.abs(d) > hwAt(s) - 3 || (islAt(s) > 0 && Math.abs(d) < islAt(s) + 2.6)
-    || feat.jumps.some((j) => s > j.s0 - 45 && s < j.s1 + 60)
-    || feat.rocks.some((q) => Math.abs(delta(q.s, s)) < q.r + 9 && Math.abs(q.d - d) < q.r + 3.4)
-    || feat.movers.some((q) => Math.abs(delta(q.s, s)) < 12)
-    || feat.barriers.some((q) => Math.abs(delta(q.s, s)) < 16 && d > q.d0 - 3 && d < q.d1 + 3);
-  let g = 0;
-  const trail = (s0, gap, count) => {
-    for (let k = 0; k < 10; k++) {
-      const w = hwAt(s0) - 4, c = (rnd() * 2 - 1) * w * 0.5, amp = (rnd() * 2 - 1) * w * 0.55, turns = 0.5 + rnd() * 0.6, list = [];
-      for (let i = 0; i < count; i++) list.push({ s: wrap(s0 + i * gap), d: c + amp * Math.sin((i / (count - 1)) * 6.283 * turns), g });
-      if (list.every((q) => !bad(q.s, q.d))) { out.push(...list); g++; return; }
-    }
-  };
-  for (const l of feat.loops) trail(l.s0 + (l.s1 - l.s0) * 0.12, (l.s1 - l.s0) * 0.76 / 9, 10);
-  const step = Math.max(520, L / 13);
-  for (let s = 260; s < L - 260; s += step) {
-    const a = s + rnd() * step * 0.4;
-    if (feat.loops.every((l) => a + 120 < l.s0 || a > l.s1 + 40)) trail(a, 15, 8);
-  }
-  return out;
-}
-
 // Places pads, recharge strips, rocks, drifting debris and energy curtains on a track that does not list them.
 // Hazards go on gentle stretches only, never near the start, a twist, the split or the bridge, and always
 // leave a clear lane. Seeded, so the track is the same on every device.
@@ -288,19 +262,18 @@ function autoFeatures(def, L, n, ds, k0, hw) {
   if (F.split) busy.push([F.split.a - 0.02, F.split.b + 0.01]);
   if (F.bridge) busy.push([F.bridge.a - 0.01, F.bridge.b + 0.01]);
   for (const l of F.loops || []) busy.push([l.a - 60 / L, l.b + 60 / L]);
-  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + (def.level ? 150 : 250)) / L]);
-  // On levels there can be things to dodge on the way down a drop, once you have seen over the edge.
-  for (const d of F.drops || []) if (def.level > 3) busy.push([d.a - 40 / L, d.a + (d.b - d.a) * 0.45], [d.b - 20 / L, d.b + 60 / L]); else busy.push([d.a - 40 / L, d.b + 90 / L]);
+  for (const j of F.jumps || []) busy.push([j.f - 200 / L, j.f + (j.len + 250) / L]);
+  for (const d of F.drops || []) busy.push([d.a - 40 / L, d.b + 90 / L]);
   for (const nr of F.narrow || []) busy.push([nr.a - 0.015, nr.b + 0.015]);
   const used = [];
   const free = (f, gap) => !busy.some(([a, b]) => f > a && f < b) && !used.some((u) => Math.abs(u - f) < gap);
   // On a twisty track there are few gentle stretches, so each round of tries accepts a little more curve.
   const pick = (count, gap, kmax, span) => {
     const out = [];
-    for (const relax of def.level ? [1, 1.5, 2.2, 3.4] : [1, 1.5, 2.2]) {
+    for (const relax of [1, 1.5, 2.2]) {
       for (let i = 0; i < 300 && out.length < count; i++) {
         const f = 0.05 + rnd() * 0.88;
-        if (free(f, relax > 2 ? gap * 0.7 : gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
+        if (free(f, gap) && maxK(f, span) < kmax * relax) { out.push(f); used.push(f); }
       }
     }
     return out.sort((a, b) => a - b);
@@ -311,13 +284,11 @@ function autoFeatures(def, L, n, ds, k0, hw) {
     const side = i % 2 ? 1 : -1, h = hwAt(f);
     return { a: f, b: f + 85 / L, d0: side < 0 ? -h + 2 : 2, d1: side < 0 ? -2 : h - 2 };
   });
-  // Levels have little free road: place the special obstacles first, then fill up with rocks.
-  const spots = def.level ? { m: pick(def.movers, 0.022 * lenK, 1 / 300, 0.012), b: pick(def.barriers, 0.022 * lenK, 1 / 400, 0.012) } : null;
   const rocks = pick(def.rocks ?? 8, 0.025 * lenK, 1 / 300, 0.01).map((f, i) => {
     const r = 2.6 + rnd() * 0.8, side = i % 2 ? 1 : -1;
     return { f, d: side * (5.5 + rnd() * 3), r };
   });
-  const movers = (spots ? spots.m : pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012)).map((f, i) => ({ f, c: 0, amp: 8, w: (0.55 + rnd() * 0.2) * (def.pace || 1), ph: i * 2.1, r: 2.3 }));
-  const barriers = (spots ? spots.b : pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012)).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
+  const movers = pick(def.movers ?? 3, 0.022 * lenK, 1 / 300, 0.012).map((f, i) => ({ f, c: 0, amp: 8, w: (0.55 + rnd() * 0.2) * (def.pace || 1), ph: i * 2.1, r: 2.3 }));
+  const barriers = pick(def.barriers ?? 3, 0.022 * lenK, 1 / 400, 0.012).map((f, i) => ({ f, side: i % 2 ? 1 : -1 }));
   return { pads, recharge, rocks, movers, barriers };
 }
