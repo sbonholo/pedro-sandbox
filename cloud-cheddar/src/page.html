@@ -1,5 +1,5 @@
 <title>Pedro · Cloud Cheddar</title>
-<meta name="claude:search" content="A 3D platform game. A white mouse in a red scarf and flying goggles balances on a rolling wheel of cheese and jumps between wooden platforms above a sea of clouds. Dodge swinging mallets, mousetraps, rolling oranges, a fan and a giant cat paw. Steer with a thumb stick, tap to jump, collect cheese crumbs, reach checkpoints and unlock new cheese wheels. Also known as the mouse on cheese game, an endless obby or runner.">
+<meta name="claude:search" content="A 3D platform game. A white mouse in a red scarf and flying goggles balances on a rolling wheel of cheese and jumps between wooden platforms above a sea of clouds. Do air flips, grind rails, grab chili, balloon and magnet power-ups, fill the fever meter to turn gold and smash through things, and escape a giant cat. Dodge swinging mallets, mousetraps, rolling oranges, a fan and a giant cat paw. Steer with a thumb stick, tap to jump, collect cheese crumbs, reach checkpoints and unlock new cheese wheels. Also known as the mouse on cheese game, an endless obby or runner.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -9,7 +9,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 body{font:500 16px/1.4 Lexend,system-ui,sans-serif;color:var(--wood);user-select:none;-webkit-user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #load{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#b9cbe8;color:var(--ch);font:400 30px Chango,Impact,sans-serif;-webkit-text-stroke:7px var(--wood);paint-order:stroke fill;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#1a0f2a26)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#1a0f2a10)}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--st) + 18px) var(--sr) calc(var(--sb) + 18px) var(--sl);pointer-events:none}.scr>*{pointer-events:auto}
@@ -18,7 +18,7 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
 #menu .low{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,520px);align-self:center}
 .big{min-height:64px;border-radius:18px;background:var(--red);color:var(--cream);font-size:27px;padding:8px 28px;box-shadow:0 6px 0 #7d0f19,inset 0 3px 0 #f0626b;width:100%}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #7d0f19,inset 0 3px 0 #f0626b}
 .plank{background:var(--cream);border:4px solid var(--wood);border-radius:20px;padding:12px;box-shadow:0 5px 0 #2b150c}
-.row{display:flex;justify-content:space-between;gap:12px;font-weight:700;padding:0 4px 8px}
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:700;padding:0 4px 6px;font-size:15px}
 #shop{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:0 -4px;padding:2px 4px}#shop::-webkit-scrollbar{display:none}
 .sk{flex:1 0 88px;background:#f3dfbb;border-radius:14px;padding:9px 4px 7px;display:grid;justify-items:center;gap:1px;min-height:44px;touch-action:pan-x}.sk b{font-weight:700;font-size:14px}.sk span{font-size:13px}.sk.sel{background:var(--ch);box-shadow:inset 0 0 0 3px var(--wood)}
 .sk i{width:44px;height:44px;border-radius:50%;margin-bottom:3px;border:5px solid var(--r);box-shadow:0 0 0 2px var(--b);background:radial-gradient(circle at 34% 34%,var(--h) 5px,#0000 5.6px),radial-gradient(circle at 66% 56%,var(--h) 6px,#0000 6.6px),radial-gradient(circle at 38% 74%,var(--h) 3.4px,#0000 4px),radial-gradient(circle at 66% 24%,var(--h) 3px,#0000 3.6px),var(--f)}.sk.lock i{filter:saturate(.45) brightness(.86)}
@@ -36,11 +36,17 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
 .desk #stick,.desk #jump{display:none}
 #hint,#tip{position:fixed;z-index:1;left:0;right:0;top:calc(var(--st) + 112px);font-size:14px;margin:auto;width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--cream);border:3px solid var(--wood);border-radius:14px;padding:8px 14px;pointer-events:none}.desk .t,body:not(.desk) .k{display:none}
 #tip{background:var(--ch);font-weight:700;font-size:16px}
-#ban{position:fixed;z-index:3;left:0;right:0;top:27%;text-align:center;font:400 clamp(30px,9vw,54px)/1 Chango,Impact,sans-serif;color:var(--ch);-webkit-text-stroke:8px var(--wood);paint-order:stroke fill;opacity:0;pointer-events:none}#ban.go{animation:ban 1.5s both}@keyframes ban{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
+#fev{height:15px;width:min(38vw,190px);margin:7px auto 0;border-radius:9px;background:#2b150cb0;border:3px solid var(--wood);overflow:hidden;-webkit-text-stroke:0}#fev i{display:block;height:100%;width:var(--v,0%);background:linear-gradient(#ffe08a,#f7a51c);transition:width .15s}#fev.hot{box-shadow:0 0 18px 4px #ffc531}#fev.hot i{background:linear-gradient(#fff3b8,#ffb300)}
+#pw{font:700 14px Lexend,sans-serif;color:var(--wood);-webkit-text-stroke:0;background:var(--cream);border:3px solid var(--wood);border-radius:12px;padding:2px 10px;width:max-content;margin:6px auto 0;white-space:pre}
+#pop{position:fixed;z-index:3;left:0;right:0;top:28.5%;text-align:center;font:400 clamp(20px,5.8vw,34px)/1.1 Chango,Impact,sans-serif;color:#fff;-webkit-text-stroke:7px var(--wood);paint-order:stroke fill;opacity:0;pointer-events:none;padding:0 16px}#pop.go{animation:pop 1.1s both}@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}16%{opacity:1;transform:scale(1.16) rotate(-3deg)}30%,65%{opacity:1;transform:rotate(-2deg)}100%{opacity:0;transform:translateY(-34px) rotate(-2deg)}}
+.goal{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--ch);border-radius:12px;padding:7px 12px;margin-bottom:8px;font-size:14px;line-height:1.3;text-align:left}.goal b{font-weight:700}.goal span{flex:none;white-space:pre}.card .goal{margin:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.tabs button{min-height:44px;border-radius:12px;background:#efd8ae;font-weight:700}.tabs [aria-pressed=true]{background:var(--wood);color:var(--cream)}
+.sk i.h{border:0;box-shadow:none;background:none;border-radius:0}.sk i.h svg{width:44px;height:44px;display:block}
+#ban{position:fixed;z-index:3;left:0;right:0;top:21%;text-align:center;font:400 clamp(30px,9vw,54px)/1 Chango,Impact,sans-serif;color:var(--ch);-webkit-text-stroke:8px var(--wood);paint-order:stroke fill;opacity:0;pointer-events:none}#ban.go{animation:ban 1.5s both}@keyframes ban{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
 .mid{z-index:5;align-items:center;justify-content:center;background:#2b150c70}.card{width:min(100%,360px);display:grid;gap:14px;text-align:center;padding:22px 20px}.card h2{font-size:32px;line-height:1.05}.card .num{font-size:66px;color:var(--ch)}.card .row{padding:0;font-weight:500}.card .row b{font-weight:700}
 .sec{min-height:50px;border-radius:14px;background:#efd8ae;font-weight:700;width:100%}#onew{color:var(--red);font-weight:700;margin:0}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(var(--sb) + 20px);margin:auto;width:fit-content;max-width:420px;background:var(--wood);color:var(--cream);border-radius:14px;padding:12px 18px;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none;text-align:center}#toast.on{opacity:1;transform:none}
-@media(max-height:520px){#menu{padding-top:calc(var(--st) + 10px)}h1{font-size:46px;text-align:left}#menu .low{width:min(54%,430px);align-self:flex-start;gap:9px}.big{min-height:52px;font-size:22px}.sk i{width:32px;height:32px}.card{gap:8px;padding:12px 18px}.card .num{font-size:44px}#jump{bottom:calc(var(--sb) + 26px)}#stick{top:calc(100% - var(--sb) - 88px)}#hint{top:calc(var(--st) + 84px)}}
+@media(max-height:700px){.sk{min-height:0;padding:6px 4px}.sk i{width:34px;height:34px}h1{font-size:clamp(36px,11vw,60px)}}@media(max-height:520px){#menu .goal{display:none}#menu h1{font-size:34px!important;-webkit-text-stroke-width:8px}#menu h1 br{display:none}#menu .plank{padding:9px 12px}.tabs button{min-height:44px}#menu{padding-top:calc(var(--st) + 10px)}h1{font-size:46px;text-align:left}#menu .low{width:min(54%,430px);align-self:flex-start;gap:9px}.big{min-height:52px;font-size:22px}.sk i{width:32px;height:32px}.card{gap:8px;padding:12px 18px}.card .num{font-size:44px}#jump{bottom:calc(var(--sb) + 26px)}#stick{top:calc(100% - var(--sb) - 88px)}#hint{top:calc(var(--st) + 84px)}}
 @media(min-width:900px) and (min-height:521px){h1{text-align:left}#menu{padding:5vh 6vw}#menu .low{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){#ban.go{animation-timing-function:step-end}}
 </style>
@@ -52,20 +58,21 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
   <h1>Cloud<br>Cheddar</h1>
   <button class="ib snd" id="snd1" aria-label="Turn sound off"><svg viewBox="0 0 24 24" fill="none" stroke="#4a2819" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="#4a2819"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   <div class="low">
-    <div class="plank"><div class="row"><span>Best <span id="mbest">0</span> m</span><span><span id="wallet">0</span> crumbs</span></div><div id="shop"></div></div>
+    <div class="plank"><div class="goal"></div><div class="row"><span>Best <span id="mbest">0</span> m</span><span><span id="wallet">0</span> crumbs</span></div><div class="tabs"><button id="tab-cheese">Cheese</button><button id="tab-hats">Hats</button></div><div id="shop"></div></div>
     <button class="big" id="play">Roll!</button>
   </div>
 </div>
 <div id="pad" hidden><div id="stick"><div id="knob"></div></div><button id="jump" tabindex="-1">Jump</button></div>
 <div id="hud" class="scr" hidden>
   <div class="l"><div id="lives" role="img"><svg><use href="#wh"/></svg><svg><use href="#wh"/></svg><svg><use href="#wh"/></svg></div><div class="pill"><svg><use href="#cb"/></svg><span id="cr">0</span></div></div>
-  <div class="num"><span id="dist">0</span><small> m</small></div>
+  <div class="num"><span id="dist">0</span><small> m</small><div id="fev" role="img" aria-label="Fever meter"><i></i></div><div id="pw" hidden></div></div>
   <div class="r"><button class="ib" id="bp" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#4a2819"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button></div>
 </div>
-<div id="hint" hidden><span class="t">Left thumb rolls. Tap Jump, hold to go higher.</span><span class="k">WASD or arrows to roll. Space to jump, hold to go higher.</span></div>
+<div id="hint" hidden><span class="t">Left thumb rolls. Tap Jump, then tap again in the air for a trick.</span><span class="k">WASD or arrows to roll. Space to jump, and again in the air for a trick.</span></div>
 <div id="tip" role="status" hidden></div>
+<div id="pop" aria-live="polite"></div>
 <div id="ban" aria-live="polite"></div>
-<div id="pause" class="scr mid" hidden><div class="plank card"><h2>Paused</h2><button class="big" id="resume">Keep rolling</button><button class="sec snd" id="snd2"><span class="w">Sound is on</span><span class="x">Sound is off</span></button><button class="sec" id="quit">Back to menu</button></div></div>
-<div id="over" class="scr mid" hidden><div class="plank card"><h2>Lost in the clouds</h2><div class="num"><span id="odist">0</span><small> m</small></div><p id="onew" hidden>New best!</p><div class="row"><span>Best <b id="obest">0</b> m</span><span>Crumbs <b id="ocr">0</b></span></div><button class="big" id="again">Roll again</button><button class="sec" id="home">Pick a cheese</button></div></div>
+<div id="pause" class="scr mid" hidden><div class="plank card"><h2>Paused</h2><div class="goal"></div><button class="big" id="resume">Keep rolling</button><button class="sec snd" id="snd2"><span class="w">Sound is on</span><span class="x">Sound is off</span></button><button class="sec" id="quit">Back to menu</button></div></div>
+<div id="over" class="scr mid" hidden><div class="plank card"><h2>Lost in the clouds</h2><div class="num"><span id="odist">0</span><small> m</small></div><p id="onew" hidden>New best!</p><div class="row"><span>Best <b id="obest">0</b> m</span><span>Crumbs <b id="ocr">0</b></span></div><div class="goal"></div><button class="big" id="again">Roll again</button><button class="sec" id="home">Pick a cheese</button></div></div>
 <div id="toast" role="status"></div>
 <script>requestAnimationFrame(()=>setTimeout(()=>{/*GAME*/},40))</script>

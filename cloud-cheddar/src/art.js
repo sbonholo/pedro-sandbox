@@ -50,7 +50,7 @@ export function mouse(){
   const tail=[];{let p=new T.Group();p.position.set(0,.27,.36);body.add(p);for(let i=0;i<11;i++){const s=new T.Group();if(i)s.position.z=.125;const r=.048*(1-i*.065);const c=add(s,new T.CapsuleGeometry(r,.11,3,8),pink,0,0,.06);c.rotation.x=Math.PI/2;p.add(s);tail.push(s);p=s}}
   const arms=[1,-1].map(s=>{const a=new T.Group();a.position.set(s*.25,.76,0);body.add(a);const c=add(a,new T.CapsuleGeometry(.085,.24,4,12),fur,0,-.17,0);add(a,S,pink,0,-.36,0,.07,.08,.06);for(let i=0;i<4;i++){const f=add(a,new T.CapsuleGeometry(.021,.075,3,8),pink,(i-1.5)*.036,-.445,-.012);f.rotation.z=(i-1.5)*.24}{const f=add(a,new T.CapsuleGeometry(.021,.06,3,8),pink,-s*.02,-.38,-.075);f.rotation.x=.9}return a});
   const feet=[1,-1].map(s=>{const f=new T.Group();f.position.x=s*.17;tilt.add(f);add(f,S,pink,0,.055,-.03,.1,.055,.17);for(let i=0;i<4;i++){const t=add(f,new T.CapsuleGeometry(.024,.06,3,8),pink,(i-1.5)*.05,.04,-.2+Math.abs(i-1.5)*.018);t.rotation.x=Math.PI/2}add(f,new T.CapsuleGeometry(.09,.14,3,10),fur,0,.18,.02);return f});
-  return{g,tilt,body,head,eyes,ears,scarf,tail,arms,feet}}
+  const nose=head.children.find(o=>o.position.z===-.61),mouth=add(head,S,M('#4a1014'),0,.055,-.5,.085,.001,.05);return{g,tilt,body,head,eyes,ears,scarf,tail,arms,feet,gog,nose,mouth}}
 
 // ---------- platforms
 const matTop={};export const mats=()=>{if(matTop.wood)return matTop;const w=wood(0),k=wood(1),S=o=>new T.MeshStandardMaterial(o),N=new T.Vector2(1,1);
@@ -100,6 +100,7 @@ export function platform(p){
     tb.push(grain(cyl(.055,.075,4.2,-x+.5,2.1,-d/2+.9,12),[.1,4,.1]));
     const f=new T.PlaneGeometry(1.7,1.05,14,4).translate(.85,.52,0),q=f.attributes.position;for(let i=0;i<q.count;i++){const u=q.getX(i)/1.7;q.setY(i,.52+(q.getY(i)-.52)*(1-u*.92));q.setZ(i,Math.sin(u*7)*.13*u)}f.computeVertexNormals();
     p.flag=new T.Mesh(f,m.flagOff);p.flag.position.set(-x+.55,1.2,-d/2+.9);p.flag.castShadow=true;g.add(p.flag)}
+  if(['wood','move','lift'].includes(p.type)&&p.i>1){p.bull=1;for(const[a,b,c]of[[.0,.3,STR[1]],[.52,.78,'#efe6d6'],[1.0,1.24,STR[1]]])pt.push(paint(new T.RingGeometry(a,b,44).rotateX(-Math.PI/2).translate(0,.007,0),c))}
   if(p.type==='pin'){ir.push(cyl(.13,.32,.95,0,.47,0,18))}
   if(tb.length)g.add(merged(tb,m.timber));if(pt.length)g.add(merged(pt,m.paint));if(ir.length)g.add(merged(ir,m.iron));
   if(p.type==='spring'){const q=new T.Mesh(new T.TorusGeometry(Math.min(p.hw,p.hd)*.62,.05,8,40),m.steel);q.rotation.x=Math.PI/2;q.position.y=.02;g.add(q)}

@@ -7,5 +7,7 @@ Play: https://claude.ai/artifact/L4yXB3sWbJ4XH2yPuD3Hpg
 - `src/art.js`: mouse, cheese, platforms, sky, clouds
 - `src/tex.js`: wood, cheese, fur and cloud surfaces, all made in code
 - `src/obstacles.js`: logs, lazy Susan, mallet, mousetrap, oranges, fan, cat paw
+- `src/fun.js`: rails, power-ups, hats, flying splinters, birds, snow and the giant cat
+- `src/post.js`: film-style light bloom, speed blur and colour finish
 - `src/sound.js`: sounds and music
 - `src/page.html`: menus and styles
