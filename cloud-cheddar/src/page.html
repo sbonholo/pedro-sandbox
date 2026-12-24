@@ -1,5 +1,5 @@
 <title>Pedro · Cloud Cheddar</title>
-<meta name="claude:search" content="A 3D platform game. A white mouse in a red scarf and flying goggles balances on a rolling wheel of cheese and jumps between wooden platforms above a sea of clouds. Steer with a thumb stick, tap to jump, collect cheese crumbs, reach checkpoints and unlock new cheese wheels. Also known as the mouse on cheese game, an endless obby or runner.">
+<meta name="claude:search" content="A 3D platform game. A white mouse in a red scarf and flying goggles balances on a rolling wheel of cheese and jumps between wooden platforms above a sea of clouds. Dodge swinging mallets, mousetraps, rolling oranges, a fan and a giant cat paw. Steer with a thumb stick, tap to jump, collect cheese crumbs, reach checkpoints and unlock new cheese wheels. Also known as the mouse on cheese game, an endless obby or runner.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /*FONTS*/
@@ -8,6 +8,8 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#cfd6ea;padding:0!important}
 body{font:500 16px/1.4 Lexend,system-ui,sans-serif;color:var(--wood);user-select:none;-webkit-user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#b9cbe8;color:var(--ch);font:400 30px Chango,Impact,sans-serif;-webkit-text-stroke:7px var(--wood);paint-order:stroke fill;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#1a0f2a26)}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--st) + 18px) var(--sr) calc(var(--sb) + 18px) var(--sl);pointer-events:none}.scr>*{pointer-events:auto}
@@ -32,7 +34,8 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
 #knob{position:absolute;inset:27px;border-radius:50%;background:var(--ch);border:4px solid var(--wood);box-shadow:inset 0 4px 0 #ffdc83}
 #jump{position:absolute;right:calc(var(--sr) + 8px);bottom:calc(var(--sb) + 52px);width:112px;height:112px;border-radius:50%;background:var(--red);border:5px solid var(--wood);box-shadow:0 7px 0 #2b150c,inset 0 5px 0 #f0626b;color:var(--cream);font:400 22px Chango,Impact,sans-serif;padding:0}#jump.dn{transform:translateY(6px);box-shadow:0 1px 0 #2b150c,inset 0 5px 0 #f0626b}
 .desk #stick,.desk #jump{display:none}
-#hint{position:fixed;z-index:1;left:0;right:0;top:calc(var(--st) + 112px);font-size:14px;margin:auto;width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--cream);border:3px solid var(--wood);border-radius:14px;padding:8px 14px;pointer-events:none}.desk .t,body:not(.desk) .k{display:none}
+#hint,#tip{position:fixed;z-index:1;left:0;right:0;top:calc(var(--st) + 112px);font-size:14px;margin:auto;width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--cream);border:3px solid var(--wood);border-radius:14px;padding:8px 14px;pointer-events:none}.desk .t,body:not(.desk) .k{display:none}
+#tip{background:var(--ch);font-weight:700;font-size:16px}
 #ban{position:fixed;z-index:3;left:0;right:0;top:27%;text-align:center;font:400 clamp(30px,9vw,54px)/1 Chango,Impact,sans-serif;color:var(--ch);-webkit-text-stroke:8px var(--wood);paint-order:stroke fill;opacity:0;pointer-events:none}#ban.go{animation:ban 1.5s both}@keyframes ban{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
 .mid{z-index:5;align-items:center;justify-content:center;background:#2b150c70}.card{width:min(100%,360px);display:grid;gap:14px;text-align:center;padding:22px 20px}.card h2{font-size:32px;line-height:1.05}.card .num{font-size:66px;color:var(--ch)}.card .row{padding:0;font-weight:500}.card .row b{font-weight:700}
 .sec{min-height:50px;border-radius:14px;background:#efd8ae;font-weight:700;width:100%}#onew{color:var(--red);font-weight:700;margin:0}
@@ -43,7 +46,9 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
 </style>
 <canvas id="c" aria-label="3D game view"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wh" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#f7b52c" stroke="#4a2819" stroke-width="3"/><g fill="#c97c14"><circle cx="11" cy="11" r="3"/><circle cx="19" cy="17" r="3.4"/><circle cx="11.5" cy="20" r="1.8"/></g></symbol><symbol id="cb" viewBox="0 0 26 20"><path d="M2 17V13L22 3l2 14z" fill="#f7b52c" stroke="#4a2819" stroke-width="2.5" stroke-linejoin="round"/><circle cx="17" cy="12" r="2.4" fill="#c97c14"/></symbol></svg>
-<div id="menu" class="scr">
+<div id="vig"></div>
+<div id="load">Slicing the cheese</div>
+<div id="menu" class="scr" hidden>
   <h1>Cloud<br>Cheddar</h1>
   <button class="ib snd" id="snd1" aria-label="Turn sound off"><svg viewBox="0 0 24 24" fill="none" stroke="#4a2819" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="#4a2819"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   <div class="low">
@@ -58,8 +63,9 @@ h1{font-size:clamp(44px,13.5vw,84px);line-height:.92;text-align:center;color:var
   <div class="r"><button class="ib" id="bp" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#4a2819"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button></div>
 </div>
 <div id="hint" hidden><span class="t">Left thumb rolls. Tap Jump, hold to go higher.</span><span class="k">WASD or arrows to roll. Space to jump, hold to go higher.</span></div>
+<div id="tip" role="status" hidden></div>
 <div id="ban" aria-live="polite"></div>
 <div id="pause" class="scr mid" hidden><div class="plank card"><h2>Paused</h2><button class="big" id="resume">Keep rolling</button><button class="sec snd" id="snd2"><span class="w">Sound is on</span><span class="x">Sound is off</span></button><button class="sec" id="quit">Back to menu</button></div></div>
 <div id="over" class="scr mid" hidden><div class="plank card"><h2>Lost in the clouds</h2><div class="num"><span id="odist">0</span><small> m</small></div><p id="onew" hidden>New best!</p><div class="row"><span>Best <b id="obest">0</b> m</span><span>Crumbs <b id="ocr">0</b></span></div><button class="big" id="again">Roll again</button><button class="sec" id="home">Pick a cheese</button></div></div>
 <div id="toast" role="status"></div>
-<script>/*GAME*/</script>
+<script>requestAnimationFrame(()=>setTimeout(()=>{/*GAME*/},40))</script>

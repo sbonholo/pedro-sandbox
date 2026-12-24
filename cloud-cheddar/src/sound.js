@@ -7,6 +7,7 @@ export function wake(){try{if(!A){A=new(window.AudioContext||window.webkitAudioC
 export function sleep(){clearInterval(timer);timer=0;if(A)A.suspend().catch(()=>{})}
 export function rolling(v){if(!A)return;rg.gain.setTargetAtTime(v*.34,A.currentTime,.05);rf.frequency.setTargetAtTime(120+v*620,A.currentTime,.05)}
 function tone(f,t,d,v,type='sine',f2,dst=out){if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dst);o.start(t);o.stop(t+d+.02)}
+let nb;function N(t,d,v,f,f2){if(!A)return;if(!nb){nb=A.createBuffer(1,A.sampleRate,A.sampleRate);const q=nb.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;b.type='bandpass';b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(out);s.start(t);s.stop(t+d+.02)}
 const P=f=>f*(.95+Math.random()*.1);
 export const sfx=n=>{if(!A||!on)return;const t=A.currentTime;({
  jump(){tone(P(420),t,.16,.16,'sine',900);tone(P(1500),t+.02,.09,.05,'sine',2300)},
@@ -19,6 +20,7 @@ export const sfx=n=>{if(!A||!on)return;const t=A.currentTime;({
  puff(){tone(90,t,.4,.3,'sine',40)},
  check(){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.32,.17,'triangle'))},
  over(){[523,440,349,262].forEach((f,i)=>tone(f,t+i*.17,.35,.16,'triangle'))},
+ whoosh(){N(t,.42,.2,300,900)},snap(){tone(1400,t,.05,.4,'square',200);tone(120,t,.18,.4,'sine',60);N(t,.08,.4,3000,900)},click(){tone(900,t,.04,.16,'square',600)},thud(){tone(110,t,.18,.32,'sine',50)},slam(){tone(85,t,.35,.6,'sine',34);N(t,.2,.4,500,120)},
  ui(){tone(660,t,.09,.12,'triangle',880)}
 }[n]||(()=>{}))()};
 const CH=[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],PT=[0,2,1,3,2,1,3,2],ML=[16,-1,19,-1,-1,21,19,-1,16,-1,14,12,-1,14,-1,-1];
