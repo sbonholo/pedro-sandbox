@@ -17,6 +17,7 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 | `src/monster.js` | Monster skin, skeleton and walking (feet plant on the floor) |
 | `src/weapons.js` | The sword, knife and metal spike: their shapes, and the rust, scratches and wear on them |
 | `src/spiders.js` | The spiders on the ceiling: their shape, how they walk, and the jump onto your face |
+| `src/bigspider.js` | The very big spider that drops down when you turn a corner: its shape, its legs, and the jump at your face |
 | `src/net.js` | Playing with friends: game codes, who is here, who runs the monster |
 | `src/friend.js` | How a friend looks in the game |
 | `src/floors.js` | The three floors: room layout, names, colours, quests, pages, and how each monster sees, hears and runs |

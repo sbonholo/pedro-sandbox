@@ -54,6 +54,12 @@ const G={
  // a spider running over a ceiling tile: a short burst of tiny dry ticks
  skit(){const d=rr(.22,.42),o=buf(d);let t=.005;while(t<d-.02){mix(o,fade(hp(white(.004),3000),.0002,.003),t,rr(.3,1));t+=rr(.012,.036)}return norm(bp(o,rr(3800,5200),1.2),.5)},
  // an angry spider right in your face
+ // the big spider: a dry shriek with a fast rattle of clicks inside it
+ screech(){const d=1.05,x=white(d),o=bp(x,t=>2600+2600*Math.min(1,t/.08)-900*t,3);mix(o,bp(x,t=>4700+600*Math.sin(t*23),5),0,.7);env(o,(t,u)=>.55+.45*Math.sign(Math.sin(t*TAU*(48+30*u))));
+  mix(o,voice(d,(t,u)=>(1250+500*Math.sin(Math.PI*Math.min(1,u*2.2))-420*u)*(1+.07*Math.sin(t*83)),[[2100,5,1],[3300,6,.9],[4600,6,.6]],{breath:.25,fry:.5,jit:.06,sub:.4,tilt:6500}),0,.9);
+  mix(o,rattle(d,(t,u)=>70-25*u,[[3000,3,1],[5200,4,.7]],.4),0,.6);env(o,(t,u)=>Math.min(1,t/.008)*Math.pow(1-u,.6));return norm(sat(o,1.6),.95)},
+ // its jaws working, right at your ear
+ chitter(){const d=1,o=rattle(d,t=>24+10*Math.sin(t*9),[[1800,4,1],[3400,5,.8],[5600,5,.5]],.5);mix(o,bp(white(d),t=>3800+800*Math.sin(t*40),4),0,.12);env(o,(t,u)=>Math.min(1,t/.01)*Math.pow(1-u,.5));return norm(o,.8)},
  hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
  // someone whispering right behind your ear: breath shaped by a moving mouth, never real words
  whisper(){const d=rr(1.3,1.9),x=white(d),o=buf(d);let t=.03;for(let i=0;i<9&&t<d-.3;i++){const l=rr(.11,.26),f1=rr(600,1300),f2=rr(1700,3100),s=x.slice(t*SR|0,(t+l)*SR|0),a=bp(s,tt=>f1+300*Math.sin(tt*14),4);mix(a,bp(s,tt=>f2-500*tt/l,5),0,.8);env(a,(tt,u)=>Math.sin(Math.PI*u)**.7);if(R()<.5)mix(a,env(hp(white(.03),4500),(tt,u)=>(1-u)**2),0,.5);mix(o,a,t,rr(.6,1));t+=l+rr(.02,.12)}return norm(fade(hp(o,400),.01,.05),.55)},
