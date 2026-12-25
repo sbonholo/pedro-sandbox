@@ -1,5 +1,7 @@
 # Imposter Ward
 
+Play: https://claude.ai/artifact/NajytSUYZzrsFei1Bnpc4N
+
 A first-person 3D imposter game on Three.js 0.170. You and seven computer players are locked in a clinic for 3 minutes.
 One is the imposter with a knife, one is the sheriff with a revolver, the rest are innocents.
 
