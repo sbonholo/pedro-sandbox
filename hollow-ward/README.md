@@ -17,8 +17,9 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 | `src/monster.js` | Monster skin, skeleton and walking (feet plant on the floor) |
 | `src/net.js` | Playing with friends: game codes, who is here, who runs the monster |
 | `src/friend.js` | How a friend looks in the game |
-| `src/rig.js` | The monster's skeleton and where its two heads sit |
-| `bake-monster.mjs` | Sculpts the monster into `gen/monster.bin` (delete that file to sculpt again) |
+| `src/floors.js` | The three floors: room layout, names, colours, quests, pages, and how each monster sees, hears and runs |
+| `src/rig.js` | The skeletons of the three monsters |
+| `bake-monster.mjs` | Sculpts the monster into `gen/monster0.bin` to `monster2.bin` (delete them to sculpt again) |
 | `src/textures.js` | Walls, floors and other surfaces, painted in code |
 | `src/sfx.js` | Builds every sound from models of the real thing (steps, creaks, the monster's voice, rain) |
 | `src/audio.js` | Plays the sounds in 3D with echo and muffling through walls |

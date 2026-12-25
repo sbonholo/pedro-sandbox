@@ -38,7 +38,7 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
  thunder(){this.play('thunder',{g:.75,at:.3+R(),wet:.2,vary:.1})}
  scream(g=1,p){this.play('scream',{g:1.15*g,pos:p,ref:3,wet:.45,vary:.04});this.play('scream',{g:.6*g,pos:p,ref:3,wet:.45,rate:.78,at:.05});this.play('drum',{g:.9*g,wet:.3})}
  stinger(g=.7){this.play('stinger',{g,wet:.2,vary:0})}
- roar(p,occ){this.play('roar',{pos:p,g:1.3,occ,ref:4,wet:.6,vary:.06});this.play('roar',{pos:p,g:.8,occ,ref:4,wet:.6,rate:1.4,at:.12})}
+ roar(p,occ,k=1){this.play('roar',{pos:p,g:1.3,occ,ref:4,wet:.6,vary:.06,rate:k});this.play('roar',{pos:p,g:.8,occ,ref:4,wet:.6,rate:1.4*k,at:.12})}
  musicbox(i,p){const s=[76,79,83,81,79,76,74,71,72,76,79,78,76,71,69,71],n=s[i%16]-(i%32>15?1:0);this.play('mbox',{pos:p,g:.5,rate:2**((n-81)/12),vary:.004,wet:.5,ref:1.2})}
  // each frame: where the monster is, how it sounds, and whether a wall is between you
  monster(x,y,z,run,occ,on=1){if(!this.c)return;this.mv(this.mp,x,y,z);this.set(this.mgI.gain,on&&!run?1.5:0,.25);this.set(this.mgC.gain,on&&run?1.3:0,.15);this.set(this.mgI2.gain,on&&!run?.8:0,.25);this.set(this.mgC2.gain,on&&run?.8:0,.15);this.set(this.mocc.frequency,occ?520:16000,.12)}
