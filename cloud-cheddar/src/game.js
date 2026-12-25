@@ -181,7 +181,8 @@ function step(h){
     if(act){let df=wrap(Math.atan2(-wx,-wz)-P.yaw);if(Math.abs(df)>1.95){if(Math.abs(s)>4)A.bodyP.s+=5;about(df);oy+=Math.PI;s=-s;df=wrap(df+Math.PI)}P.lead=df;
       P.yaw+=clamp(df,-1,1)*(slip?4:lerp(10,6.4,clamp(Math.abs(s)/MAX,0,1)))*h*1.15;tgt=MAX*m*clamp(Math.cos(df),.2,1);rate=s<-.2?(slip?10:44):slip?9:s<tgt?21:14;
       if(s<-2.5&&Math.random()<h*75)puff(P.x,P.y+.08,P.z,1,{s:.2,v:1.6,vx:P.vx*.35,vz:P.vz*.35})}
-    else{P.lead=0;if(!slip)rate=lerp(17,11,clamp(Math.abs(s)/MAX,0,1))}
+    else{P.lead=0;if(!P.stun&&Math.abs(s)<4.5){const q=wrap(P.yaw-camYaw),t=Math.abs(q)<1.8?0:Math.PI;P.yaw-=wrap(q-t)*ease(7*(1-Math.abs(s)/4.5)+1,h)} // straighten up, so he always leans over the front
+      if(!slip)rate=lerp(17,11,clamp(Math.abs(s)/MAX,0,1))}
     const v=Math.hypot(P.vx,P.vz)*Math.sign(s||1);f=fw(P.yaw);const r=rt(P.yaw);let s2=P.vx*f[0]+P.vz*f[1],l=P.vx*r[0]+P.vz*r[1];if(!slip)s2=lerp(s2,v,.85);l*=Math.exp(-(slip?1.2:12)*h);
     s2+=clamp(tgt-s2,-rate*h,rate*h);P.vx=f[0]*s2+r[0]*l;P.vz=f[1]*s2+r[1]*l;P.vy=0;P.y=p.y}
   else{P.coy=Math.max(0,P.coy-h);
@@ -231,12 +232,12 @@ function animate(h){
     spr(A.hop,g?0:P.vy<0?.26:.03,130,13,h);if(A.hop.v<0){A.hop.v=0;A.hop.s*=-.2}
     mo.g.position.y=2*R*(1+q)-.02+A.hop.v;const w=A.wob,t=time;
     spr(A.bodyR,-A.roll.v*.75+Math.sin(t*9)*.16*w+Math.sin(t*2.1)*.035,110,11,h);spr(A.bodyP,g?clamp(-P.ax*.012-s*.2,-.5,.42)+Math.sin(t*7.3)*.12*w:clamp(-.15+P.vy*.014,-.42,.2),100,11,h);
-    const sl=.4*O1;mo.g.rotation.y=tn+A.lead.v;mo.tilt.position.set(0,R*(Math.cos(sl)-1),R*Math.sin(sl));mo.tilt.rotation.set(A.bodyP.v*(1-O1)-1.36*O,0,A.bodyR.v*(1-O1*.6));
+    const sl=.4*O1;mo.g.rotation.y=tn+A.lead.v;mo.tilt.position.set(0,R*(Math.cos(sl)-1),R*Math.sin(sl));mo.tilt.rotation.set(A.bodyP.v*(1-O1)-1.36*O,0,A.bodyR.v*(1-O1*.85));
     A.ph+=h*clamp(as*31,0,27)*Math.sign(s||1);if(tw>.05)A.ph+=h*19*tw;const run=g?Math.max(clamp(as*3,0,1),tw*.85):0;
     mo.feet.forEach((f,i)=>{const a=A.ph+i*Math.PI,z=-Math.sin(a)*.24*run,l=Math.max(0,-Math.cos(a))*.17*run;if(g){f.position.set((i?-1:1)*.17,l-z*z*.5,z);f.rotation.x=z*1.1+l*1.5}else{f.position.set((i?-1:1)*.2,.03,.05+Math.sin(t*22+i*3)*.09);f.rotation.x=.5+Math.sin(t*22+i*3)*.4}
       if(O>.01){const kick=i?clamp(A.over.s*.05+Math.max(0,O-1)*1.6,0,.5)+(A.still>1?Math.max(0,Math.sin(A.still*2.4))*.16:0):Math.max(0,O-1)*.7;f.rotation.x+=1.36*O+sl-kick*2.2;f.position.y+=kick*.35;f.position.z+=kick*.55}});
     mo.body.position.z=.4*O1;mo.body.position.y=g?Math.abs(Math.sin(A.ph))*.06*run+Math.min(0,q*.4):.05;mo.body.scale.set(1-q*.25,1+q*.35,1-q*.25);
-    mo.body.rotation.y=Math.sin(A.ph)*.1*run;const peek=A.still<1.1?-.5:-.5+1.15*ease3(clamp((A.still-1.1)/.5,0,1))*(A.still%7<5?1:.0),gaze=A.still>1.5?Math.sin((A.still-1.5)*1.25)*.6:0;A.pk=lerp(A.pk||0,peek,ease(7,h));mo.head.rotation.set(-A.bodyP.v*.6*(1-O1)+(g?0:P.vy*-.016)+A.pk*O1,clamp(P.yr*.09,-.5,.5)-mo.body.rotation.y+(state==='menu'?Math.sin(t*.7)*.25:0)+clamp(-tn*.45,-.85,.85)+A.lead.v*.6,-A.bodyR.v*.6+gaze*O1);
+    mo.body.rotation.y=Math.sin(A.ph)*.1*run;const peek=A.still<1.1?-.5:-.5+1.15*ease3(clamp((A.still-1.1)/.5,0,1))*(A.still%7<5?1:.0),gaze=A.still>1.5?Math.sin((A.still-1.5)*1.25)*.13:0;A.pk=lerp(A.pk||0,peek,ease(7,h));mo.head.rotation.set(-A.bodyP.v*.6*(1-O1)+(g?0:P.vy*-.016)+A.pk*O1,clamp(P.yr*.09,-.5,.5)-mo.body.rotation.y+(state==='menu'?Math.sin(t*.7)*.25:0)+clamp(-tn*.45,-.85,.85)+A.lead.v*.6,-A.bodyR.v*.6+gaze*O1);
     mo.arms.forEach((a,i)=>{const k=i?-1:1,up=g?1.15+w*.5:P.vy>0?1.9:2.5,sw=Math.sin(A.ph+i*Math.PI)*.35*run,wm=w*(Math.sin(t*15+i*2.4))*.8;let z=k*(up+wm*.6+Math.sin(t*3+i)*.06+(g?0:Math.sin(t*26+i)*.25))+A.bodyR.v*1.2,x=sw+w*Math.cos(t*15+i*2.4)*.7;z+=k*tw*.55;if(O>.01){const fl=clamp(Math.abs(A.over.s)*.3-as,0,1);z=lerp(z,k*(.42+fl*1.5),O1);x=lerp(x,1.25+Math.sin(t*2.2+i*2)*.07+fl*Math.sin(t*24+i*2.6)*.9,O1)}if(state==='menu'&&!i){z=2.5+Math.sin(t*8)*.35;x=-.2}a.rotation.z=lerp(a.rotation.z,z,ease(16,h));a.rotation.x=lerp(a.rotation.x,x,ease(16,h))});
   }else{loose.vy-=24*h;const p=mo.g.position;p.x+=loose.vx*h;p.y+=loose.vy*h;p.z+=loose.vz*h;mo.g.rotation.x+=loose.rx*h;mo.g.rotation.z+=loose.rz*h;mo.arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(2.2+Math.sin(time*30+i)*.7)});mo.feet.forEach((f,i)=>f.position.z=Math.sin(time*28+i*3)*.2)}
   spr(A.ear,g?-O1*.55+as*.35+Math.sin(A.ph*2)*.05*as:clamp(-P.vy*.05,-.5,.75),150,9,h);spr(A.earS,clamp(P.yr*.07,-.4,.4),120,9,h);
