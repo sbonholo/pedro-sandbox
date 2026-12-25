@@ -1165,3 +1165,53 @@ How to play|Como jogar|Cómo jugar
 Press Corn, then tap the grass to feed.|Aperte Milho e toque no capim para alimentar.|Pulsa Maíz y toca el pasto para alimentar.
 Tap the egg. Then hold the button to pick it up.|Toque no ovo. Depois segure o botão para pegar.|Toca el huevo. Luego mantén el botón para recogerlo.
 Open the Market and sell your egg.|Abra o Mercado e venda seu ovo.|Abre el Mercado y vende tu huevo.
+Welcome to your farm!|Bem-vindo à sua fazenda!|¡Bienvenido a tu granja!
+You will learn everything by playing. It takes about two minutes.|Você aprende tudo jogando. Leva uns dois minutos.|Aprenderás todo jugando. Toma unos dos minutos.
+Drag with one finger to look around.|Arraste com um dedo para olhar em volta.|Arrastra con un dedo para mirar alrededor.
+Hold the mouse button and drag to look around.|Segure o botão do mouse e arraste para olhar em volta.|Mantén el botón del ratón y arrastra para mirar alrededor.
+Pinch with two fingers to zoom in or out.|Use dois dedos para aproximar ou afastar.|Usa dos dedos para acercar o alejar.
+Turn the mouse wheel to zoom in or out.|Gire a roda do mouse para aproximar ou afastar.|Gira la rueda del ratón para acercar o alejar.
+Hungry chickens run to the corn. Now tap one to meet it.|Galinhas com fome correm para o milho. Agora toque em uma para conhecer.|Las gallinas con hambre corren al maíz. Ahora toca una para conocerla.
+The bars show how it feels. Press Pet to make a friend.|As barras mostram como ela está. Aperte Carinho para virar amigo.|Las barras muestran cómo está. Pulsa Mimar para hacerte su amigo.
+You have money! Press Plant and pick the sunflowers.|Você tem dinheiro! Aperte Plantar e escolha os girassóis.|¡Tienes dinero! Pulsa Plantar y elige los girasoles.
+Tap the grass where you want them, then press Place.|Toque no capim onde quer e depois aperte Colocar.|Toca el pasto donde los quieras y luego pulsa Colocar.
+Keep everyone safe|Proteja todo mundo|Cuida a todos
+At night the chickens sleep in the coop. Tap the fox 3 times to chase it away. A fence and a dog help too.|À noite as galinhas dormem no galinheiro. Toque 3 vezes na raposa para espantar. Cerca e cachorro também ajudam.|De noche las gallinas duermen en el gallinero. Toca 3 veces al zorro para espantarlo. Una cerca y un perro también ayudan.
+You are ready!|Você está pronto!|¡Ya sabes jugar!
+Follow the goals at the top to earn money and grow. Open the Market and press How to play when you need help.|Siga as metas no alto para ganhar dinheiro e crescer. Precisa de ajuda? Abra o Mercado e aperte Como jogar.|Sigue las metas de arriba para ganar dinero y crecer. ¿Necesitas ayuda? Abre el Mercado y pulsa Cómo jugar.
+Let's farm!|Vamos lá!|¡A la granja!
+Well done! Here are 20 corn for your flock.|Muito bem! Ganhe 20 milhos para suas galinhas.|¡Muy bien! Toma 20 de maíz para tus gallinas.
+Play the tutorial|Jogar o tutorial|Jugar el tutorial
+Bigger animals|Animais maiores|Animales más grandes
+Make money|Ganhar dinheiro|Ganar dinero
+Grow and protect|Crescer e proteger|Crecer y proteger
+Feed and water|Comida e água|Comida y agua
+Hungry chickens come when you drop corn. A trough gives them water. Tap one to see its bars.|Galinhas com fome vêm quando você joga milho. O bebedouro dá água. Toque em uma para ver as barras.|Las gallinas con hambre vienen cuando echas maíz. El bebedero les da agua. Toca una para ver sus barras.
+A place to sleep|Um lugar para dormir|Un lugar para dormir
+Every chicken needs room in a coop at night. Build more coops when the flock grows.|Toda galinha precisa de lugar no galinheiro à noite. Construa mais quando elas aumentarem.|Cada gallina necesita lugar en el gallinero de noche. Construye más cuando haya más gallinas.
+Get chicks|Ter pintinhos|Tener pollitos
+You need a rooster. Leave an egg in the nest, or tap it and choose Let them hatch.|Você precisa de um galo. Deixe um ovo no ninho, ou toque nele e escolha Deixar chocar.|Necesitas un gallo. Deja un huevo en el nido, o tócalo y elige Dejar que nazcan.
+Rare breeds|Raças raras|Razas raras
+Some chicks are a mix of mom and dad. The chicken book in Animals shows what to try.|Alguns pintinhos misturam a mãe e o pai. O livro das galinhas em Animais mostra o que tentar.|Algunos pollitos mezclan a mamá y papá. El libro de gallinas en Animales muestra qué probar.
+Cows|Vacas|Vacas
+Buy one in Animals. When you see the milk bubble, tap the cow and press Milk. Feed cows with corn or hay.|Compre em Animais. Quando aparecer o balão de leite, toque na vaca e aperte Leite. Dê milho ou feno.|Compra una en Animales. Cuando veas la burbuja de leche, toca la vaca y pulsa Leche. Dale maíz o heno.
+Bulls|Touros|Toros
+A bull and a cow can have a calf. Big parents make big calves, and big bulls win the contest.|Um touro e uma vaca podem ter um bezerro. Pais grandes têm filhotes grandes, e touros grandes vencem o concurso.|Un toro y una vaca pueden tener un ternero. Padres grandes dan crías grandes, y los toros grandes ganan el concurso.
+Pigs|Porcos|Cerdos
+A grown pig can hunt truffles once a day. Tap it and press Hunt truffles.|Um porco adulto caça trufas uma vez por dia. Toque nele e aperte Caçar trufas.|Un cerdo adulto busca trufas una vez al día. Tócalo y pulsa Buscar trufas.
+Sheep|Ovelhas|Ovejas
+Tap a sheep with thick wool and press Shear. Sell the wool in Market.|Toque numa ovelha com muita lã e aperte Tosar. Venda a lã no Mercado.|Toca una oveja con mucha lana y pulsa Esquilar. Vende la lana en el Mercado.
+Crops|Plantações|Cultivos
+Plant corn, wheat or fruit. Tap it when it is ripe. It grows again.|Plante milho, trigo ou frutas. Toque quando estiver maduro. Cresce de novo.|Planta maíz, trigo o fruta. Tócalo cuando esté maduro. Vuelve a crecer.
+Build it, then cook eggs and milk into food. Shoppers pay more for food.|Construa e cozinhe com ovos e leite. Os clientes pagam mais por comida.|Constrúyela y cocina con huevos y leche. Los clientes pagan más por la comida.
+Drive your goods to town. People there pay more. Every bump makes some fall off.|Leve seus produtos à cidade. Lá pagam mais. Cada batida derruba um pouco.|Lleva tus productos al pueblo. Allí pagan más. Con cada golpe se cae algo.
+Visitors|Visitantes|Visitantes
+Build a ticket booth. People pay to see your farm and leave stars.|Construa uma bilheteria. As pessoas pagam para ver sua fazenda e dão estrelas.|Construye una taquilla. La gente paga por ver tu granja y deja estrellas.
+Tap the pond. Pull when the float goes under, then keep the green on the fish.|Toque no lago. Puxe quando a boia afundar e mantenha o verde no peixe.|Toca el estanque. Tira cuando se hunda el flotador y mantén lo verde sobre el pez.
+Tap it and press Drive. Hold and drag to steer. It harvests and plants for you.|Toque nele e aperte Dirigir. Segure e arraste para guiar. Ele colhe e planta para você.|Tócalo y pulsa Conducir. Mantén y arrastra para guiar. Cosecha y siembra por ti.
+They work every day for a wage. Rosa picks up eggs, Sam feeds, Ines harvests.|Eles trabalham todo dia por um salário. Rosa pega ovos, Sam alimenta, Ines colhe.|Trabajan cada día por un sueldo. Rosa recoge huevos, Sam alimenta, Ines cosecha.
+Fences and land|Cercas e terreno|Cercas y terreno
+Draw fences in Build. Tap a For sale sign to buy more land.|Desenhe cercas em Construir. Toque numa placa À venda para comprar terreno.|Dibuja cercas en Construir. Toca un letrero En venta para comprar terreno.
+Fox and hawk|Raposa e gavião|Zorro y halcón
+Tap the fox 3 times. A dog, closed fences and coops help. A scarecrow keeps the hawk away.|Toque 3 vezes na raposa. Cachorro, cercas fechadas e galinheiros ajudam. O espantalho afasta o gavião.|Toca 3 veces al zorro. Un perro, cercas cerradas y gallineros ayudan. El espantapájaros aleja al halcón.
+Chickens|Galinhas|Gallinas

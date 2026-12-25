@@ -1,4 +1,6 @@
 /* TutorialKit: the first-play tutorial, one small file used by every game. Three steps at most, just the basics.
+   Free Range's own copy: Pedro asked for a full tutorial, so run() takes {max}, and longer runs show a bar, not dots.
+   A step may also have start(): runs once when the step opens.
    Nothing is tracked. It draws in its own shadow root, so the game's styles and the tutorial's never touch.
      TutorialKit.init({key, lang, theme, sfx})   once, at start. key: where "seen" is saved (localStorage).
                                                  lang: () => 'en' | 'pt' | 'es'. sfx: k => 0 ('step' | 'done')
@@ -37,7 +39,7 @@
     '.b{background:var(--tk-bg);border:var(--tk-line);border-radius:var(--tk-radius);box-shadow:0 14px 40px rgba(0,0,0,.45)}' +
     '.card .b{width:min(400px,100%);max-height:100%;overflow:auto;padding:18px;text-align:center;animation:p .28s cubic-bezier(.2,1.3,.5,1)}' +
     '.art{position:relative;height:min(200px,32vh);border-radius:calc(var(--tk-radius) - 6px);background:var(--tk-stage);overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:14px}' +
-    '.art>svg:not(.hand),.art>img,.art>canvas{width:100%;height:100%;object-fit:contain;display:block}' +
+    '.art>svg:not(.hand),.art>img,.art>canvas{width:100%;height:100%;object-fit:cover;display:block}' +
     'h2{font:800 23px/1.2 var(--tk-font);letter-spacing:var(--tk-track,0)}p{font:500 17px/1.4 var(--tk-font);margin-top:6px;text-wrap:balance}' +
     '.f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}' +
     '.d{display:flex;gap:7px}.d i{width:9px;height:9px;border-radius:9px;background:currentColor;opacity:.28;transition:.2s}.d i.on{opacity:1;background:var(--tk-accent);width:22px}.d i.ok{opacity:.8;background:var(--tk-accent)}' +
@@ -46,10 +48,11 @@
     'button:focus-visible{outline:3px solid var(--tk-accent);outline-offset:2px}' +
     '.coach .b{position:absolute;left:50%;transform:translateX(-50%);width:min(430px,calc(100% - 24px - max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px)) - max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))));padding:10px 8px 10px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;animation:f .25s}' +
     '.coach .b p{margin:0;font-weight:650;font-size:17px;line-height:1.3;text-wrap:pretty}.coach .d{grid-column:1;margin-top:4px}.coach .d i{height:6px;width:6px}.coach .d i.on{width:16px}' +
+    '.d.bar{display:block;flex:1;height:8px;border-radius:9px;background:rgba(127,110,90,.28);overflow:hidden}.d.bar u{display:block;height:100%;border-radius:9px;background:var(--tk-accent)}.coach .d.bar{height:6px;margin-top:8px}' +
     '.coach .q{grid-column:2;grid-row:1/3;display:flex}.coach .b.yes{border-color:var(--tk-accent)}' +
     '.hand{position:absolute;width:46px;height:54px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}' +
     '.art .hand{left:calc(50% - 8px);top:46%}' +
-    '.ring{position:absolute;border:3px solid var(--tk-accent);border-radius:14px;animation:r 1.2s ease-in-out infinite;pointer-events:none}' +
+    '.ring{position:absolute;border:4px solid var(--tk-ring);box-shadow:0 0 0 2px rgba(42,29,20,.55),0 0 16px 3px var(--tk-ring);border-radius:14px;animation:r 1.2s ease-in-out infinite;pointer-events:none}' +
     '.g-tap{animation:tap 1.2s ease-in-out infinite}.g-hold{animation:hold 2.2s ease-in-out infinite}.g-dragx,.g-drag{animation:dx 2.2s ease-in-out infinite}.g-drag{animation-name:dxy}.g-dragy{animation:dy 2.2s ease-in-out infinite}' +
     '.g-swipeup{animation:su 1.5s ease-out infinite}.g-swipedown{animation:sd 1.5s ease-out infinite}.g-swipex{animation:sx 1.5s ease-out infinite}' +
     '@keyframes f{from{opacity:0}}@keyframes p{from{opacity:0;transform:scale(.92)}}@keyframes r{50%{opacity:.35;transform:scale(1.05)}}' +
@@ -82,7 +85,7 @@
     var t = cfg.theme, v = {
       font: t.font || 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', bg: t.bg || '#fff', ink: t.ink || '#1b2230',
       accent: t.accent || '#2f7bff', on: t.on || '#fff', line: t.line || '0', radius: t.radius || '20px',
-      stage: t.stage || 'rgba(127,127,127,.14)', dim: t.dim || 'rgba(8,12,24,.62)', track: t.track || '0'
+      stage: t.stage || 'rgba(127,127,127,.14)', dim: t.dim || 'rgba(8,12,24,.62)', track: t.track || '0', ring: t.ring || t.accent || '#2f7bff'
     }, vars = ':host{';
     for (var k in v) vars += '--tk-' + k + ':' + v[k] + ';';
     var st = el('style'); st.textContent = CSS + vars + '}'; root.appendChild(st);
@@ -103,6 +106,7 @@
   }
   function dots() {
     var d = el('div', 'd'); d.setAttribute('aria-hidden', 'true');
+    if (run.steps.length > 6) { d.className = 'd bar'; d.appendChild(el('u')).style.width = Math.max(4, 100 * run.i / (run.steps.length - 1)) + '%'; return d; }
     run.steps.forEach(function (s, i) { d.appendChild(el('i', i === run.i ? 'on' : i < run.i ? 'ok' : '')); }); return d;
   }
   function btn(cls, txt, fn) {
@@ -112,7 +116,8 @@
   }
   function draw() {
     cancelAnimationFrame(raf); if (run.view) run.view.remove();
-    var s = run.steps[run.i], last = run.i === run.steps.length - 1, coach = typeof s.done === 'function';
+    var s = run.steps[run.i]; if (s.start) try { s.start(); } catch (e) {}
+    var last = run.i === run.steps.length - 1, coach = typeof s.done === 'function';
     run.kind = coach ? 'coach' : 'card'; run.t0 = performance.now(); run.shown = 0; run.yes = 0; run.ring = run.hand = null;
     var v = run.view = el('div', 'v ' + run.kind), b = run.box = el('div', 'b');
     b.setAttribute('role', coach ? 'status' : 'dialog');
@@ -160,7 +165,7 @@
       if (run.ring) { run.ring.style.cssText = 'left:' + (r.x - 5) + 'px;top:' + (r.y - 5) + 'px;width:' + (r.w + 10) + 'px;height:' + (r.h + 10) + 'px'; }
       if (s.gesture !== null) {
         if (!run.hand) { run.view.insertAdjacentHTML('beforeend', HAND); run.hand = run.view.lastChild; run.hand.classList.add('g-' + (s.gesture || 'tap')); }
-        run.hand.style.left = Math.max(4, Math.min(W - 50, r.x + (r.w || 0) / 2 - 21)) + 'px'; run.hand.style.top = Math.max(4, Math.min(H - 58, r.y + (r.h || 0) / 2 - 3)) + 'px';
+        run.hand.style.left = Math.max(4, Math.min(W - 50, r.x + (r.w || 0) / 2 - 21)) + 'px'; run.hand.style.top = Math.max(4, Math.min(H - 58, r.y + (r.h || 0) * (r.box ? .72 : .5) - 3)) + 'px';
       }
     }
     if (run.ring) run.ring.style.display = r ? '' : 'none'; if (run.hand) run.hand.style.display = r ? '' : 'none';
@@ -185,11 +190,11 @@
   }
   window.TutorialKit = {
     init: function (o) { for (var k in o) cfg[k] = o[k]; },
-    isNew: function (hasSave) { var g = get(); if (g === '1') return false; if (hasSave && !/^p\d$/.test(g || '')) { mark(); return false; } return true; },
+    isNew: function (hasSave) { var g = get(); if (g === '1') return false; if (hasSave && !/^p\d+$/.test(g || '')) { mark(); return false; } return true; },
     seen: seen, mark: mark,
     run: function (steps, o) {
-      if (run) return false; steps = (steps || []).slice(0, 3); if (!steps.length) return false;
-      mount(); o = o || {}; var p = /^p(\d)$/.exec(get() || ''), i = p && !o.replay ? Math.min(+p[1], steps.length - 1) : 0;
+      if (run) return false; steps = (steps || []).slice(0, (o && o.max) || 3); if (!steps.length) return false;
+      mount(); o = o || {}; var p = /^p(\d+)$/.exec(get() || ''), i = p && !o.replay ? Math.min(+p[1], steps.length - 1) : 0;
       run = { steps: steps, i: i, o: o }; host.style.display = 'block';
       window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); draw(); return true;
     },
