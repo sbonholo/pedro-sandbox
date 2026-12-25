@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.21.0, 24 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.22.0, 25 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,10 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.22.0: harder rivals
+
+Upgrades had made every level easy: a good player with half the upgrades won Impossible by 19 seconds. All five levels in `DIFFICULTY` (sim.js) have faster rivals that take bends better. For a good player in the right ship: Easy to Hard can be won with no upgrades, Extreme needs a few, Impossible needs nearly all. `tools/level-test.mjs` measures it; run it after changing rivals, upgrades or ships.
 
 ## Version 0.21.0: ships that look like real aircraft
 

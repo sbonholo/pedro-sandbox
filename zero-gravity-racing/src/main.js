@@ -26,7 +26,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.21.0';
+const VERSION = '0.22.0';
 const QUALITY = {
   // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
   // metres away a rival is drawn as one simple piece.

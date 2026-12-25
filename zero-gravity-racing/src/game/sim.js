@@ -47,12 +47,15 @@ export const shipBars = (i, up) => {
 };
 const H = 1 / 120; // physics step
 
+// The nine rivals. v: top speed (slowest, fastest), skill: how close to the limit they take bends, grip: how fast they can go
+// round bends, boostAt: how full the bar is when they use turbo, band: how much they wait for you or catch up.
+// Extreme needs a few upgrades to win, Impossible needs nearly all of them. After a change run tools/level-test.mjs.
 export const DIFFICULTY = {
-  easy: { v: [0.84, 0.92], skill: [0.7, 0.82], grid: 5, band: 1, label: 'Easy' },
-  normal: { v: [0.895, 0.972], skill: [0.8, 0.92], grid: 7, band: 0.6, label: 'Normal' },
-  hard: { v: [0.955, 1.012], skill: [0.86, 0.94], grid: 9, band: 0.25, label: 'Hard' },
-  extreme: { v: [1.0, 1.06], skill: [0.92, 0.98], grid: 9, band: 0.1, label: 'Extreme', grip: 1.06, boostAt: [35, 60] },
-  impossible: { v: [1.07, 1.14], skill: [0.96, 1.0], grid: 9, band: 0, label: 'Impossible', grip: 1.14, boostAt: [20, 40] },
+  easy: { v: [0.88, 0.97], skill: [0.74, 0.86], grid: 5, band: 0.8, label: 'Easy' },
+  normal: { v: [0.96, 1.04], skill: [0.84, 0.94], grid: 7, band: 0.4, label: 'Normal', grip: 1.05 },
+  hard: { v: [1.05, 1.13], skill: [0.9, 0.97], grid: 9, band: 0.15, label: 'Hard', grip: 1.18, boostAt: [35, 60] },
+  extreme: { v: [1.18, 1.27], skill: [0.94, 1.0], grid: 9, band: 0, label: 'Extreme', grip: 1.4, boostAt: [25, 45] },
+  impossible: { v: [1.36, 1.45], skill: [0.96, 1.0], grid: 9, band: 0, label: 'Impossible', grip: 1.7, boostAt: [20, 40] },
 };
 export const DIFF_ORDER = ['easy', 'normal', 'hard', 'extreme', 'impossible'];
 const NAMES = ['Vega', 'Orion', 'Nyx', 'Atlas', 'Lyra', 'Draco', 'Juno', 'Rigel', 'Astra'];

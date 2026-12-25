@@ -323865,10 +323865,10 @@ index 6db7dbf..ac49f77 100644
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/game/sim.js b/zero-gravity-racing/www/src/game/sim.js
-index ef394ac..208922b 100644
+index ef394ac..4240587 100644
 --- a/zero-gravity-racing/www/src/game/sim.js
 +++ b/zero-gravity-racing/www/src/game/sim.js
-@@ -9,10 +9,42 @@ export const TUNE = {
+@@ -9,18 +9,53 @@ export const TUNE = {
    rechargeRate: 42, driftCharge: 10, padKick: 20, padTime: 1.5,
    shipHalf: 1.7,
    // The player's steering (see move()): fastest sideways speed in metres per second, normal and drifting.
@@ -323911,8 +323911,24 @@ index ef394ac..208922b 100644
 +};
  const H = 1 / 120; // physics step
  
++// The nine rivals. v: top speed (slowest, fastest), skill: how close to the limit they take bends, grip: how fast they can go
++// round bends, boostAt: how full the bar is when they use turbo, band: how much they wait for you or catch up.
++// Extreme needs a few upgrades to win, Impossible needs nearly all of them. After a change run tools/level-test.mjs.
  export const DIFFICULTY = {
-@@ -32,10 +64,13 @@ function makeRacer(id, isPlayer) {
+-  easy: { v: [0.84, 0.92], skill: [0.7, 0.82], grid: 5, band: 1, label: 'Easy' },
+-  normal: { v: [0.895, 0.972], skill: [0.8, 0.92], grid: 7, band: 0.6, label: 'Normal' },
+-  hard: { v: [0.955, 1.012], skill: [0.86, 0.94], grid: 9, band: 0.25, label: 'Hard' },
+-  extreme: { v: [1.0, 1.06], skill: [0.92, 0.98], grid: 9, band: 0.1, label: 'Extreme', grip: 1.06, boostAt: [35, 60] },
+-  impossible: { v: [1.07, 1.14], skill: [0.96, 1.0], grid: 9, band: 0, label: 'Impossible', grip: 1.14, boostAt: [20, 40] },
++  easy: { v: [0.88, 0.97], skill: [0.74, 0.86], grid: 5, band: 0.8, label: 'Easy' },
++  normal: { v: [0.96, 1.04], skill: [0.84, 0.94], grid: 7, band: 0.4, label: 'Normal', grip: 1.05 },
++  hard: { v: [1.05, 1.13], skill: [0.9, 0.97], grid: 9, band: 0.15, label: 'Hard', grip: 1.18, boostAt: [35, 60] },
++  extreme: { v: [1.18, 1.27], skill: [0.94, 1.0], grid: 9, band: 0, label: 'Extreme', grip: 1.4, boostAt: [25, 45] },
++  impossible: { v: [1.36, 1.45], skill: [0.96, 1.0], grid: 9, band: 0, label: 'Impossible', grip: 1.7, boostAt: [20, 40] },
+ };
+ export const DIFF_ORDER = ['easy', 'normal', 'hard', 'extreme', 'impossible'];
+ const NAMES = ['Vega', 'Orion', 'Nyx', 'Atlas', 'Lyra', 'Draco', 'Juno', 'Rigel', 'Astra'];
+@@ -32,10 +67,13 @@ function makeRacer(id, isPlayer) {
      s: 0, dist: 0, d: 0, v: 0, phi: 0, vphi: 0, steer: 0, slip: 0,
      energy: 55, boosting: false, drifting: false, inRecharge: false,
      padT: 0, hitT: 0, wallT: 0, resetCool: 0, stuckT: 0, bumpT: 0,
@@ -323928,7 +323944,7 @@ index ef394ac..208922b 100644
      finished: false, finishTime: 0, place: 1,
      ctl: { steer: 0, gas: false, brake: false, boost: false, drift: false },
    };
-@@ -47,6 +82,8 @@ export class Sim {
+@@ -47,6 +85,8 @@ export class Sim {
      this.racers = [];
      this.events = [];
      this.blocks = [];
@@ -323937,7 +323953,7 @@ index ef394ac..208922b 100644
      this.tick = 0;
      this.player = null;
      this.reset({ mode: 'race', difficulty: 'normal', laps: 3 });
-@@ -56,8 +93,8 @@ export class Sim {
+@@ -56,8 +96,8 @@ export class Sim {
      const td = this.td;
      this.mode = o.mode; this.laps = o.laps; this.diff = o.difficulty;
      this.time = 0; this.raceTime = 0; this.running = false; this.acc = 0;
@@ -323948,7 +323964,7 @@ index ef394ac..208922b 100644
      const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
      this.band = D.band;
      const rnd = rng(o.seed || 20261205);
-@@ -78,6 +115,9 @@ export class Sim {
+@@ -78,6 +118,9 @@ export class Sim {
      ais.sort((a, b) => b.vmax0 - a.vmax0);
      const p = makeRacer(0, true);
      p.auto = !!o.autopilot;
@@ -323958,7 +323974,7 @@ index ef394ac..208922b 100644
      const slot = count === 1 ? 0 : D.grid;
      const order = ais.slice();
      order.splice(Math.min(slot, order.length), 0, p);
-@@ -97,10 +137,16 @@ export class Sim {
+@@ -97,10 +140,16 @@ export class Sim {
      // One-shot presses are remembered until the next physics step, so a fast screen never drops them.
      if (input.reset) this.pendReset = true;
      if (input.dash) this.pendDash = input.dash;
@@ -323976,7 +323992,7 @@ index ef394ac..208922b 100644
      this.standings();
    }
  
-@@ -118,7 +164,8 @@ export class Sim {
+@@ -118,7 +167,8 @@ export class Sim {
            r.dashT = TUNE.dashTime; r.dashDir = this.pendDash > 0 ? 1 : -1; r.dashCool = TUNE.dashCool;
            this.emit('dash', r, r.dashDir);
          }
@@ -323986,7 +324002,7 @@ index ef394ac..208922b 100644
        } else {
          // Opponents speed up a little when far behind the player and ease off when far ahead.
          const gap = r.isPlayer ? 0 : clamp((pd - r.dist) / 600, -0.5, 0.5);
-@@ -129,11 +176,62 @@ export class Sim {
+@@ -129,11 +179,62 @@ export class Sim {
        this.move(r, c, h);
      }
      this.collide();
@@ -324051,7 +324067,7 @@ index ef394ac..208922b 100644
      const k = td.kappaAt(r.s), hw = td.hwAt(r.s), slope = td.slopeAt(r.s);
      const prevS = r.s;
      r.padT = Math.max(0, r.padT - h); r.hitT = Math.max(0, r.hitT - h);
-@@ -142,20 +240,23 @@ export class Sim {
+@@ -142,20 +243,23 @@ export class Sim {
      // Boost energy
      const want = c.boost && r.energy > 0.5 && r.v > 12;
      r.boosting = want && (r.boosting || r.energy >= 6);
@@ -324080,7 +324096,7 @@ index ef394ac..208922b 100644
      r.v = Math.max(0, r.v + a * h);
  
      // Steering. phi = where the nose points, vphi = where the ship is really going, both measured from the road direction.
-@@ -163,22 +264,22 @@ export class Sim {
+@@ -163,22 +267,22 @@ export class Sim {
      const stick = clamp(c.steer, -1, 1);
      // The player's stick builds up over a moment (a tap is a nudge, a hold is a full turn) and lets go fast.
      const building = Math.abs(stick) > Math.abs(r.steer) && stick * r.steer >= 0;
@@ -324115,7 +324131,7 @@ index ef394ac..208922b 100644
      } else {
        let wmax = Math.min(1.3, r.latA / Math.max(r.v, 30));
        if (r.drifting) wmax *= 1.5;
-@@ -186,9 +287,22 @@ export class Sim {
+@@ -186,9 +290,22 @@ export class Sim {
      }
      // Drifting turns tighter but scrubs speed (see the slip term above) and charges boost.
      const cap = ((r.drifting ? 1.3 : 1.05) * r.latA) / Math.max(r.v, 30);
@@ -324141,7 +324157,7 @@ index ef394ac..208922b 100644
      const sliding = r.drifting && Math.abs(r.slip) > 0.1 && r.v > 60;
      if (sliding) r.energy = Math.min(100, r.energy + T.driftCharge * h);
      if (human) {
-@@ -213,34 +327,52 @@ export class Sim {
+@@ -213,34 +330,52 @@ export class Sim {
        r.dashT = Math.max(0, r.dashT - h);
      }
      r.d += r.v * Math.sin(r.vphi) * h;
@@ -324201,7 +324217,7 @@ index ef394ac..208922b 100644
      const iw = td.islandAt(r.s);
      if (iw > 0) {
        const il = iw + T.shipHalf;
-@@ -257,12 +389,43 @@ export class Sim {
+@@ -257,12 +392,43 @@ export class Sim {
      }
    }
  
@@ -324246,7 +324262,7 @@ index ef394ac..208922b 100644
        r.vphi = -r.vphi * 0.2;
        r.phi = r.phi * 0.55 - dir * 0.02;
        if (imp > 5) this.emit('wall', r, imp);
-@@ -281,9 +444,9 @@ export class Sim {
+@@ -281,9 +447,9 @@ export class Sim {
      if (rk) { if (side > 0 && !rk.roomR) side = -1; else if (side < 0 && !rk.roomL) side = 1; }
      if (r.hitT <= 0) {
        const head = clamp(1 - Math.abs(dd) / sum, 0, 1);
@@ -324258,7 +324274,7 @@ index ef394ac..208922b 100644
        this.emit('crash', r, head);
      }
      // Slide sideways around it; hold position until clear.
-@@ -305,6 +468,7 @@ export class Sim {
+@@ -305,6 +471,7 @@ export class Sim {
          if (dsr > 5.2 || dsr < -5.2) continue;
          const dd = b.d - a.d;
          if (dd > 3.5 || dd < -3.5) continue;
@@ -324266,7 +324282,7 @@ index ef394ac..208922b 100644
          const nx = dsr / 5.2, ny = dd / 3.5;
          if (nx * nx + ny * ny >= 1) continue;
          if (Math.abs(ny) >= Math.abs(nx) * 0.8) {
-@@ -380,6 +544,10 @@ export class Sim {
+@@ -380,6 +547,10 @@ export class Sim {
  
    resetRacer(r) {
      if (r.resetCool > 0) return;
@@ -324277,7 +324293,7 @@ index ef394ac..208922b 100644
      const iw = this.td.islandAt(r.s);
      r.d = iw > 0 ? (r.d >= 0 ? 1 : -1) * (iw + 8) : 0;
      r.phi = 0; r.vphi = 0; r.v = 35; r.hitT = 1; r.resetCool = 2;
-@@ -452,6 +620,8 @@ export class Sim {
+@@ -452,6 +623,8 @@ export class Sim {
      }
      c.gas = r.v < vAllow;
      c.brake = r.v > vAllow + 5;
@@ -324287,7 +324303,7 @@ index ef394ac..208922b 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..6e87bce 100644
+index 8faba4c..332783c 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,66 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -324320,7 +324336,7 @@ index 8faba4c..6e87bce 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.21.0';
++const VERSION = '0.22.0';
  const QUALITY = {
 -  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
 -  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
