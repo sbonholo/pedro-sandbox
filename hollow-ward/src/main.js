@@ -11,7 +11,7 @@ addEventListener('error',e=>{if(e.message)toast('Something went wrong. Reload th
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('hollowward.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hollowward.'+k,JSON.stringify(v))}catch{}}};
 const coarse=matchMedia('(pointer:coarse)').matches;
 const S=Object.assign({vol:.8,sens:1,bri:1.2,flash:matchMedia('(prefers-reduced-motion:reduce)').matches,soft:false,guide:true,q:coarse?1:2,diff:1},store.get('set',{}));const saveS=()=>store.set('set',S);
-const DIFF=[{name:'Easy',chase:3.25,walk:1.25,see:.75,mem:3.2,drain:17,text:'It is slower and forgets you sooner. If it gets you, you wake up and keep your quests.'},{name:'Normal',chase:3.65,walk:1.5,see:1,mem:4.6,drain:21,text:'If it gets you, you wake up and keep your quests.'},{name:'Nightmare',chase:4.25,walk:1.85,see:1.3,mem:6.5,drain:25,text:'It is fast and sharp. You have one life.'}];
+const DIFF=[{name:'Easy',chase:3.25,walk:1.25,see:.75,mem:3.2,drain:9,text:'It is slower and forgets you sooner. If it gets you, you wake up and keep your quests.'},{name:'Normal',chase:3.65,walk:1.5,see:1,mem:4.6,drain:11,text:'If it gets you, you wake up and keep your quests.'},{name:'Nightmare',chase:4.25,walk:1.85,see:1.3,mem:6.5,drain:14,text:'It is fast and sharp. You have one life.'}];
 const snd=new Sound();snd.vol=S.vol;
 let R,scene,cam,post,L,M,T,flash,flashT,fill,view,G=null,mode='load',hiTex=S.q>1;
 const touch={on:coarse,id:null,mx:0,my:0,look:null,run:false};
