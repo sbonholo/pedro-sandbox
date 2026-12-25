@@ -224,8 +224,8 @@ function animate(h){
   mo.nose.position.y=.23+Math.sin(time*17)*.006*(Math.sin(time*1.3)>.2?1:0);mo.mouth.scale.y=lerp(mo.mouth.scale.y,state==='fall'?.12:P.flip>0||P.chili>0||P.fever>0?.075:.001,ease(18,h));
   A.tn.t+=h;{const u=clamp(A.tn.t/.34,0,1);A.tn.v=A.tn.a*(1-u*u*(3-2*u))}const tn=A.tn.v,tw=clamp(Math.abs(tn)/1.6,0,1);
   spr(A.lead,g?clamp((P.lead||0)*.5,-.6,.6):0,120,16,h);spr(A.rock,0,70,5.5,h);
-  // stopping tips him over the front of the cheese, and he hangs there until you roll again
-  const want=state==='play'&&P.on&&!P.act&&!P.stun&&P.moved?1-.7*clamp(as*1.15,0,1):0;if(want)spr(A.over,want,58,7.6,h);else spr(A.over,0,190,24,h);A.still=want>.95&&as<.02?A.still+h:0;
+  // he just stands up straight on the cheese when you stop
+  A.still=0;
   const O=clamp(A.over.v,0,1.16),O1=Math.min(1,O);
   {const k=A.rock.v,f=fw(P.yaw);rig.position.set(P.x+f[0]*k*R,P.y,P.z+f[1]*k*R);spin.rotation.x-=(k-(A.rk||0))*(P.wf?-1:1);A.rk=k}rig.rotation.y=P.yaw;
   if(!loose.on){
