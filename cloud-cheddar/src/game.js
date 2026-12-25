@@ -244,7 +244,7 @@ function animate(h){
   A.blink-=h;if(A.blink<0)A.blink=rnd(1.6,4);mo.eyes.scale.y=A.blink<.1?.12:g?1:1.18;
   spr(A.tx,g?.32-as*.3:clamp(P.vy*.05,-.5,.5),60,7,h);spr(A.ty,clamp(-P.yr*.14,-.55,.55),50,6,h);
   mo.tail.forEach((e,i)=>{e.rotation.x=(i?-A.tx.v*.45+Math.sin(time*(3+as*7)-i*.7)*(.07+as*.06):-.35);e.rotation.y=A.ty.v*.5+Math.sin(time*(2.4+as*5)-i*.6)*.09});
-  const wind=g?as:clamp(Math.abs(P.vy)*.08+as*.7,0,1.2);mo.scarf.forEach((c,k)=>c.forEach((e,i)=>{e.rotation.x=(i?0:-(.22+wind*1.05)+(g?0:clamp(P.vy*.04,-.9,.5)))+Math.sin(time*(5+wind*10)-i*1.1+k)*(.06+wind*.17);e.rotation.z=A.ty.v*.3+(k?-1:1)*(.06+(i<3?.34:.1)*O1)}));
+  const wind=g?as:clamp(Math.abs(P.vy)*.08+as*.7,0,1.2);mo.scarf.forEach((c,k)=>c.forEach((e,i)=>{e.rotation.x=(i?0:-(.22+wind*1.05)+(g?0:clamp(P.vy*.04,-.9,.5)))+Math.sin(time*(5+wind*10)-i*1.1+k)*(.06+wind*.17);e.rotation.z=A.ty.v*.3+(k?-1:1)*(.06+(i<1?.12:.03)*O1)}));
 }
 function camera(h){
   const n=plats.find(p=>p.i===(P.last?.i||0)+1),n2=plats.find(p=>p.i===(P.last?.i||0)+2);let ty=P.last?.yaw0||0;if(n){const dx=(n2||n).x0-P.x,dz=(n2||n).z0-P.z;if(Math.hypot(dx,dz)>3)ty=lerp(ty,ty+wrap(Math.atan2(-dx,-dz)-ty),.8)}
