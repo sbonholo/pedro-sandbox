@@ -13,7 +13,7 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
   const loop=(name,g,dst=m,rate=1)=>{const s=c.createBufferSource();s.buffer=this.b[name][0];s.loop=true;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=g;s.connect(gn);gn.connect(dst);s.start(0,R()*s.buffer.duration);return gn};
   loop('tone',.5);loop('drone',.22);this.windG=loop('wind',.05);this.rainF=c.createBiquadFilter();this.rainF.type='lowpass';this.rainF.frequency.value=700;this.rainF.connect(m);this.rainG=loop('rain',.05,this.rainF);
   this.buzz=loop('buzz',0);this.pad=loop('pad',0);this.crankG=loop('crank',0);
-  this.gp=this.pan(0,1,0,2,1.4);this.gG=loop('gen',0,this.gp);
+  this.gp=this.pan(0,1,0,2,1.4);this.gG=loop('gen',0,this.gp);this.wp=this.pan(0,1,0,1.3,1.5,.5);this.wG=loop('spray',0,this.wp);
   // the monster's own voice: a slow rattling breath, and a snarl when it runs
   this.mp=this.pan(0,0,0,2.4,1.2);this.mocc=c.createBiquadFilter();this.mocc.type='lowpass';this.mocc.frequency.value=16000;this.mocc.connect(this.mp);this.mgI=loop('growl',0,this.mocc);this.mgC=loop('snarl',0,this.mocc);this.mgI2=loop('growl',0,this.mocc,1.37);this.mgC2=loop('snarl',0,this.mocc,.74)} // two heads, two throats
  pan(x,y,z,ref=1.5,roll=1.3,wet=.35){const c=this.c,p=c.createPanner();p.panningModel=this.coarse?'equalpower':'HRTF';p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=roll;this.mv(p,x,y,z);p.connect(this.m);const s=c.createGain();s.gain.value=wet;p.connect(s);s.connect(this.send);p._s=s;return p}
@@ -49,4 +49,6 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
  crank(on){this.set(this.crankG?.gain,on?.5:0,.04)}
  // hall: 1 in a hallway, 0 in a room. win: 0..1 how close a window is.
  room(hall,win){if(!this.c)return;this.set(this.wetH.gain,hall?.55:.12,.4);this.set(this.wetR.gain,hall?.1:.5,.4);this.set(this.rainG.gain,.035+.2*win,.5);this.set(this.rainF.frequency,600+5200*win*win,.5);this.set(this.windG.gain,.03+.09*win,.8)}
+ // a broken pipe spraying water: where, and how hard (0 = off)
+ water(x,z,g){if(!this.c)return;if(g>0)this.mv(this.wp,x,1.1,z);this.set(this.wG.gain,g,.12)}
  volume(v){this.vol=v;if(this.m)this.m.gain.value=v}}
