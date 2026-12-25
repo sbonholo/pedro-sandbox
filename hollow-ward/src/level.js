@@ -12,8 +12,8 @@ export const zoneAt=(cx,cy)=>cx<0||cy<0||cx>=W||cy>=H?' ':MAP[cy][cx];
 export const zoneXZ=(x,z)=>zoneAt(Math.floor(x/C),Math.floor(z/C));
 for(const id in ROOMS){const r=ROOMS[id];r.id=id;let x0=99,y0=99,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(MAP[y][x]==id){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}Object.assign(r,{x0,y0,x1,y1,X:x0*C,Z:y0*C,w:(x1-x0+1)*C,d:(y1-y0+1)*C,cx:(x0+x1+1)*C/2,cz:(y0+y1+1)*C/2})}
 const NF=96,cellTex=new THREE.DataTexture(new Float32Array(W*H*3*4),W,H*3,THREE.RGBAFormat,THREE.FloatType),fixTex=new THREE.DataTexture(new Float32Array(NF*3*4),NF,3,THREE.RGBAFormat,THREE.FloatType);
-export const U={uCells:{value:cellTex},uFix:{value:fixTex},uNoise:{value:null},uTime:{value:0},uAmb:{value:new THREE.Color(.010,.013,.017)},uFlash:{value:0}};
-const GL=`uniform sampler2D uCells,uFix,uNoise;uniform vec3 uAmb;varying vec3 vWP;`;
+export const U={uCells:{value:cellTex},uFix:{value:fixTex},uNoise:{value:null},uTime:{value:0},uAmb:{value:new THREE.Color(.010,.013,.017)},uFlash:{value:0},uTp:{value:[0,1,2].map(()=>new THREE.Vector4())},uTd:{value:[0,1,2].map(()=>new THREE.Vector4())}}; // uTp, uTd: friends' flashlights (place + reach, direction + brightness)
+const GL=`uniform sampler2D uCells,uFix,uNoise;uniform vec3 uAmb;uniform vec4 uTp[3],uTd[3];varying vec3 vWP;`;
 // Teach a normal three.js material about our room lights.
 export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -32,6 +32,8 @@ export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.u
  for(int i=0;i<2;i++){int di=int(b[i*2]),id=int(b[i*2+1]);if(di<0||id<0)continue;vec4 D=texelFetch(uFix,ivec2(di,2),0);if(D.w<.02)continue;vec3 e=texelFetch(uFix,ivec2(id,1),0).rgb;if(e.r+e.g+e.b<.002)continue;vec3 L=texelFetch(uFix,ivec2(id,0),0).xyz;vec3 d=L-P;float r2=dot(d,d),r=sqrt(r2);
   float t=D.z<.5?(D.y-P.z)/(d.z+1e-5):(D.x-P.x)/(d.x+1e-5);if(t<0.||t>1.)continue;vec3 h=P+d*t;float off=D.z<.5?abs(h.x-D.x):abs(h.z-D.y);float so=.05+.12*t;
   float v=smoothstep(.6*D.w+so,.6*D.w-so,off)*smoothstep(2.15+so,2.15-so,h.y);if(v<.002)continue;float win=clamp(1.-pow(r/11.,4.),0.,1.);dl.direction=normalize((viewMatrix*vec4(d,0.)).xyz);dl.color=e*win*v*1.25/(r2+.35)*o;RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
+ for(int i=0;i<3;i++){if(uTd[i].w<.01)continue;vec3 d=uTp[i].xyz-P;float r=length(d);if(r>16.)continue;vec3 q=d/r;float cc=dot(-q,uTd[i].xyz),ax=cc*r;float v=(smoothstep(.8,.91,cc)*.5+smoothstep(.89,.99,cc)*.65)*smoothstep(uTp[i].w+.75,uTp[i].w+.35,ax)*smoothstep(16.,9.,r)*smoothstep(.12,.5,r);if(v<.004)continue;
+  dl.direction=normalize((viewMatrix*vec4(q,0.)).xyz);dl.color=vec3(1.,.93,.82)*uTd[i].w*v/pow(r,1.3);RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
  reflectedLight.indirectDiffuse+=(uAmb+bounce)*o*diffuseColor.rgb*(.75+.25*Nw.y);reflectedLight.directDiffuse*=mix(1.,o,.35);
  }}`)};m.customProgramCacheKey=()=>'lit'+grime+ao;return m}
 const pointAt=(id,x,y,z,w)=>fixTex.image.data.set([x,y,z,w],id*4);

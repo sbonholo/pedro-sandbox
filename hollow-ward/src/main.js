@@ -4,6 +4,8 @@ import {buildLevel,lit,U,C,W,H,CEIL,MAP,ROOMS,zoneXZ,zoneAt} from './level.js';
 import {Monster} from './monster.js';
 import {Post} from './post.js';
 import {Sound} from './audio.js';
+import {Net,num,cleanName,cleanCode,MAX_PLAYERS} from './net.js';
+import {Friend,COLORS} from './friend.js';
 import bytes from '../gen/monster.bin';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 let toastT;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)};
@@ -16,6 +18,9 @@ const snd=new Sound();snd.vol=S.vol;
 let R,scene,cam,post,L,M,T,flash,flashT,fill,view,G=null,mode='load',hiTex=S.q>1;
 const touch={on:coarse,id:null,mx:0,my:0,look:null,run:false};
 const P={x:0,z:0,y:1.62,yaw:0,pitch:0,vx:0,vz:0,st:100,out:false,rest:0,bob:0,hid:null,hideT:0,light:true,noise:0,shake:0,step:0,px:0,pz:0};
+
+// Playing with friends: FR = the friends, CR = everyone including me. The host runs the monster and the quests, guests copy them.
+const net=new Net(),FR=new Map();let CR=[P];const pend={},WT=['knife','stick','sword'],co=()=>net.on&&!!G,guest=()=>net.on&&!net.host,live=()=>mode=='play'||(mode=='menu'&&co()),up=q=>q===P?live():!q.gone&&!q.dead&&!q.away;
 
 /* ---------- space helpers ---------- */
 const solidDoor=d=>d.open<.45;
@@ -61,23 +66,26 @@ const goalRooms=()=>G.stage==3?items.filter(i=>i.kind=='fuse').map(i=>i.room):[Q
 function showQuest(anim=true){const q=Q[G.stage];$('qt').textContent=q.t+(G.stage==3?` (${G.fuses} of 3)`:'');let s=q.s;if(G.stage==3)s='Look in '+goalRooms().map(r=>ROOMS[r].name).join(', ')+'.';if(G.stage==6)s=`The code is ${G.code}. Go to Reception.`;if(G.stage==7)s=`The doors open in ${Math.ceil(G.hold)} seconds.`;$('qs').textContent=s;if(anim){$('quest').classList.remove('new');void $('quest').offsetWidth;$('quest').classList.add('new')}
  $('bHit').hidden=!G.wp;$('bag').innerHTML=[G.wp&&`${WPN[G.wp.t].name}: ${G.wp.hp} hit${G.wp.hp>1?'s':''}`,G.stage>1&&'Key card',G.fuses&&G.stage<5&&`Fuses: ${G.fuses}`,G.pages.length&&`Pages: ${G.pages.length} of 5`].filter(Boolean).map(t=>`<span>${t}</span>`).join('')}
 function setStage(n){G.stage=n;showQuest();save()}
-const save=()=>{if(G&&!G.over)store.set('save',{v:1,stage:G.stage>6?6:G.stage,fuses:G.fuses,time:G.time,caught:G.caught,pages:G.pages,diff:G.diff,code:G.code,fr:G.fr,pr:G.pr,got:G.got,wp:G.wp,ws:G.ws,hits:G.hits})};
+const save=()=>{if(G&&!G.over&&!G.co)store.set('save',{v:1,stage:G.stage>6?6:G.stage,fuses:G.fuses,time:G.time,caught:G.caught,pages:G.pages,diff:G.diff,code:G.code,fr:G.fr,pr:G.pr,got:G.got,wp:G.wp,ws:G.ws,hits:G.hits})};
 let sayT;const say=(t,s=4.2)=>{const e=$('say');e.textContent=t;e.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>e.style.opacity=0,s*1000)};
 
 const timers=[];const after=(t,f)=>timers.push([t,f]); // counts game time, so pausing is safe
 /* ---------- start, restart ---------- */
-function newGame(old){timers.length=0;for(const i of items)scene.remove(i.g);items.length=0;
+// what should be lying around right now. Anything missing is put there, anything already taken goes away.
+const sp=r=>L.spots.find(s=>s.room==r);
+function syncItems(){const want=new Map(),at=(kind,k,q,d)=>want.set(k,()=>addItem(kind,q.x,q.y,q.z,{k,...d})),c=L.anchors.card;if(G.stage<1)at('light','light',sp('A'));if(G.stage<2)at('card','card',{x:c[0],y:c[1],z:c[2]});
+ G.fr.forEach((r,i)=>{if(!G.got.includes(i))at('fuse','f'+i,sp(r),{room:r,i})});G.pr.forEach((r,i)=>{if(!G.pages.includes(i))at('page','p'+i,sp(r),{i})});G.ws.forEach((w,wi)=>{if(w)at('weapon',`w${wi}:${w.t}:${w.hp}`,w,{w:w.t,hp:w.hp,wi})});
+ for(const i of items.slice())if(!want.delete(i.k)){scene.remove(i.g);items.splice(items.indexOf(i),1)}for(const[k,f]of want)if(!(pend[k]>time))f()}
+function newGame(old){for(const k in pend)delete pend[k];timers.length=0;for(const i of items)scene.remove(i.g);items.length=0;
  const pool=['B','D','G','K','M','F','H','I','J','L','N','O','P','Q'].sort(()=>Math.random()-.5);let fr=[];for(const r of pool)if(fr.length<3&&fr.every(o=>Math.hypot(ROOMS[o].cx-ROOMS[r].cx,ROOMS[o].cz-ROOMS[r].cz)>12))fr.push(r);for(const r of pool)if(fr.length<3&&!fr.includes(r))fr.push(r);
  const pr=pool.filter(r=>!fr.includes(r)).slice(0,5);G=Object.assign({stage:0,fuses:0,time:0,caught:0,pages:[],diff:S.diff,code:String(1000+Math.random()*9000|0),fr,pr,got:[],hold:0,black:0,over:false,scare:rand(35,55),glimpse:false,exitOpen:0,kid:false,tray:rand(40,80),heart:0,th:rand(15,30)},old||{});
- const sp=r=>L.spots.find(s=>s.room==r);for(const d of L.doors){d.locked=!!ROOMS[d.room].locked&&G.stage<3;d.target=0;L.setDoor(d,0)}
- if(G.stage<1){const s=sp('A');addItem('light',s.x,s.y,s.z)}if(G.stage<2){const a=L.anchors.card;addItem('card',...a)}
- G.fr.forEach((r,i)=>{if(!G.got.includes(i)){const s=sp(r);addItem('fuse',s.x,s.y,s.z,{room:r,i})}});G.pr.forEach((r,i)=>{if(!G.pages.includes(i)){const s=sp(r);addItem('page',s.x,s.y,s.z,{i})}});
+ for(const d of L.doors){d.locked=!!ROOMS[d.room].locked&&G.stage<3;d.target=0;L.setDoor(d,0)}
  if(!G.ws){ // weapons: knives on tables in rooms, a spike near the start, a spike and a sword somewhere in the hallways
   const fl=(x,z)=>{const n=snap(x,z);return{x:n%NX*.5,y:.02,z:(n/NX|0)*.5}},free=pool.filter(r=>!G.fr.includes(r)&&!G.pr.includes(r)),hall=()=>Math.random()<.6?fl(rand(3,42),pick([7.5,16.5,25.5])+rand(-.9,.9)):fl(pick([1.5,22.5,43.5])+rand(-.8,.8),rand(9,24));
   G.ws=[{t:'stick',...fl(rand(9,14),7.5+rand(-.8,.8))},{t:'knife',...sp(free[0])},{t:'knife',...sp(free[1])},{t:'stick',...hall()},{t:'sword',...hall()}].map(w=>({t:w.t,hp:WPN[w.t].hits,x:w.x,y:w.y,z:w.z}))}
- G.ws.forEach((w,wi)=>{if(w)addItem('weapon',w.x,w.y,w.z,{w:w.t,hp:w.hp,wi})});setWview();
- powerLamps();drawScreens();L.exitPlane.scale.x=.001;L.exitPlane.visible=false;spawn(!old||G.stage==0);AI.reset();if(G.stage>=2)AI.wake();showQuest()}
-function spawn(first){P.sw=0;Object.assign(P,{x:ROOMS.A.X+3.5,z:ROOMS.A.Z+3,y:1.62,yaw:Math.PI/2,pitch:-.12,st:100,out:false,hid:null,light:G.stage>0,vx:0,vz:0,shake:0});$('sta').className=''}
+ syncItems();setWview();
+ powerLamps();drawScreens();L.exitPlane.scale.x=.001;L.exitPlane.visible=false;spawn(!old||G.stage==0);AI.reset();AI.T=P;if(G.stage>=2&&!guest())AI.wake();if(G.stage>=7)alarm();showQuest()}
+function spawn(first){P.sw=0;Object.assign(P,{x:ROOMS.A.X+3.5+(net.on?rand(-.7,.7):0),z:ROOMS.A.Z+3+(net.on?rand(-.8,.8):0),y:1.62,yaw:Math.PI/2,pitch:-.12,st:100,out:false,hid:null,light:G.stage>0,vx:0,vz:0,shake:0});$('sta').className=''}
 function start(old){snd.start();snd.volume(S.vol);newGame(old);mode='play';ui();fadeV=0;fadeTo=1;$('dot').className='';say(old?'Back in Room 101.':'Where am I? It is so dark.');lock()}
 function powerLamps(){const on=G.stage>=5;L.fixtures.forEach((f,i)=>{if(f.type!='tube'){f.mode='on';return}if(f.base===undefined)f.base=f.color.clone();f.color.copy(f.base);const k=(i*7919%100)/100;if(on)f.mode=k<.72?'on':k<.93?'flick':'off';else f.mode=k<.2?'flick':k<.3?'dim':'off';if(f.zone=='A'&&!on)f.mode=i%2?'dim':'off'});L.genLight.color.set(on?'#7dffa0':'#ff7a2a');snd.power(on,L.panel.x+2.5,L.panel.z+.8)}
 function drawScreens(){const on=G&&G.stage>=5;L.screens.forEach((s,k)=>{const g=s.c.getContext('2d');g.fillStyle=on?'#04150c':'#050808';g.fillRect(0,0,256,192);if(on){g.fillStyle='#8dffb4';g.font='700 30px "Barlow Condensed",sans-serif';if(k==1){g.fillText('FRONT DOORS',24,48);g.font='800 84px "Barlow Condensed",sans-serif';g.fillText(G.code,44,136);g.font='600 22px "Barlow Condensed",sans-serif';g.fillText('Locked',24,174)}else{g.fillText(k?'CAMERA 7':'CAMERA 2',18,36);g.strokeStyle='#5fc98a';g.lineWidth=3;g.beginPath();g.moveTo(0,190);g.lineTo(100,90);g.lineTo(156,90);g.lineTo(256,190);g.moveTo(100,90);g.lineTo(100,60);g.lineTo(156,60);g.lineTo(156,90);g.stroke();for(let i=0;i<300;i++){g.fillStyle=`rgba(140,255,180,${Math.random()*.3})`;g.fillRect(Math.random()*256,Math.random()*192,4,1)}}}s.t.needsUpdate=true;s.m.color.setScalar(on?1.5:1)})}
@@ -85,42 +93,58 @@ function drawScreens(){const on=G&&G.stage>=5;L.screens.forEach((s,k)=>{const g=
 /* ---------- monster brain ---------- */
 const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,spd:0,doorT:0,search:0,since:0,
  reset(){Object.assign(this,{state:'off',alert:0,path:null,since:0,search:0,seen:9,ghost:null,doorT:0});M.root.visible=false;snd.monsterOff()},
- hit(){this.state='stun';this.stun=2.3;this.t=0;this.path=null;this.alert=0;this.star=0;this.doorT=0;this.seen=9;snd.hurt([this.x,1.7,this.z]);P.shake=.5},
- far(){let b=null,bd=0;for(const[x,z]of[[1.5,7.5],[22.5,7.5],[43.5,7.5],[1.5,25.5],[22.5,25.5],[43.5,25.5],[1.5,16.5],[43.5,16.5]]){const d=Math.hypot(x-P.x,z-P.z)+rand(0,6);if(d>bd){bd=d;b=[x,z]}}return b},
+ // everyone hears its voice: the count goes to the guests, who play the same sound
+ voice(k){this.vn=(this.vn||0)+1;this.vk=k;this.vo(k)},
+ vo(k){const p=[this.x,1.8,this.z];if(k=='roar')snd.roar(p,!los(this.x,this.z,P.x,P.z));if(k=='ratl')snd.play('ratl',{pos:p,g:1.8,ref:3,wet:.5});if(k=='hurt')snd.hurt(p)},
+ onMe(){return guest()?this.me:this.T===P},
+ hit(){this.state='stun';this.stun=2.3;this.t=0;this.path=null;this.alert=0;this.star=0;this.doorT=0;this.seen=9;this.voice('hurt')},
+ far(){let b=null,bd=0;for(const[x,z]of[[1.5,7.5],[22.5,7.5],[43.5,7.5],[1.5,25.5],[22.5,25.5],[43.5,25.5],[1.5,16.5],[43.5,16.5]]){const d=Math.min(...CR.map(q=>Math.hypot(x-q.x,z-q.z)))+rand(0,6);if(d>bd){bd=d;b=[x,z]}}return b},
  wake(){const f=this.far();this.x=f[0];this.z=f[1];this.state='patrol';this.path=null;this.t=0;this.since=0;M.root.visible=true},
  go(x,z){const p=findPath(this.x,this.z,x,z);this.path=p;this.pi=0;return!!p},
- hear(x,z,r){if(this.state=='off'||this.state=='ghost'||this.state=='chase'||this.state=='stun'||this.state=='flee')return;const d=Math.hypot(x-this.x,z-this.z);if(d<r){this.lx=x;this.lz=z;if(this.state!='hunt'){this.state='hunt';if(d<16)snd.roar([this.x,1.8,this.z],!los(this.x,this.z,P.x,P.z))}this.go(x,z)}},
- sees(){const dx=P.x-this.x,dz=P.z-this.z,d=Math.hypot(dx,dz);if(P.hid||mode!='play')return 0;const D=DIFF[G.diff];let lamp=0;for(const f of L.fixtures)if(f.type=='tube'&&f.cur>.4&&Math.hypot(f.x-P.x,f.z-P.z)<4)lamp=1;const R_=(P.light&&G.stage>0?15:lamp?11:5.5)*(D.see*.5+.5);if(d>R_)return 0;const dot=(dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw))/(d||1);if(dot<(this.state=='chase'?-.3:.25)&&d>1.5)return 0;if(!los(this.x,this.z,P.x,P.z,true))return 0;return(d<3.2?7:lerp(3.2,.8,d/R_))*D.see},
+ hear(x,z,r){if(this.state=='off'||this.state=='ghost'||this.state=='chase'||this.state=='stun'||this.state=='flee'||this.state=='feast')return;const d=Math.hypot(x-this.x,z-this.z);if(d<r){this.lx=x;this.lz=z;if(this.state!='hunt'){this.state='hunt';if(d<16)this.voice('roar')}this.go(x,z)}},
+ sees(P){const dx=P.x-this.x,dz=P.z-this.z,d=Math.hypot(dx,dz);if(P.hid||!up(P))return 0;const D=DIFF[G.diff];let lamp=0;for(const f of L.fixtures)if(f.type=='tube'&&f.cur>.4&&Math.hypot(f.x-P.x,f.z-P.z)<4)lamp=1;const R_=(P.light&&G.stage>0?15:lamp?11:5.5)*(D.see*.5+.5);if(d>R_)return 0;const dot=(dx*Math.sin(this.yaw)+dz*Math.cos(this.yaw))/(d||1);if(dot<(this.state=='chase'?-.3:.25)&&d>1.5)return 0;if(!los(this.x,this.z,P.x,P.z,true))return 0;return(d<3.2?7:lerp(3.2,.8,d/R_))*D.see},
+ // who it is after: the one it sees best, or else whoever is nearest
+ look(){let b=null,bs=0,sv=0;for(const q of CR){const s=this.sees(q);if(!s)continue;let w=s/(1+Math.hypot(q.x-this.x,q.z-this.z)*.25);if(q===this.T&&this.state=='chase')w*=2.2;if(w>bs){bs=w;b=q;sv=s}}
+  if(b){const n=b!==this.T;this.T=b;if(n&&this.state=='chase'&&b===P)this.spot();return sv}
+  if(!up(this.T)||(this.state!='chase'&&CR.length>1)){let bd=1e9,t=null;for(const q of CR)if(up(q)){const d=Math.hypot(q.x-this.x,q.z-this.z);if(d<bd){bd=d;t=q}}if(t&&t!==this.T){if(this.state=='chase')this.seen=9;this.T=t}}return 0},
  follow(dt,sp){if(this.doorT>0){this.doorT-=dt;this.spd=0;if(this.doorT<=0&&this.door){const d=this.door;d.target=1;d.fast=this.state=='chase';snd[this.state=='chase'?'slam':'creak']([d.x,1.2,d.z]);if(Math.hypot(d.x-P.x,d.z-P.z)<6)P.shake=Math.max(P.shake,.35)}return false}
   if(!this.path||this.pi>=this.path.length)return true;while(this.pi<this.path.length-1&&clear(this.x,this.z,...this.path[this.pi+1]))this.pi++;const[tx,tz]=this.path[this.pi];let dx=tx-this.x,dz=tz-this.z,d=Math.hypot(dx,dz);
   for(const o of L.doors)if(o.target<.5&&!o.locked&&Math.hypot(o.x-this.x,o.z-this.z)<1.15&&segBox(this.x,this.z,tx+dx/d*.7,tz+dz/d*.7,o.box,.12)){this.door=o;this.doorT=this.state=='chase'?.5:1.1;return false}
   const wy=Math.atan2(dx,dz);let a=wy-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));this.yaw+=clamp(a,-dt*(sp>3?7:3.6),dt*(sp>3?7:3.6));const f=Math.max(.15,Math.cos(a));this.spd=lerp(this.spd,sp*f,Math.min(1,dt*5));const st=Math.min(d,this.spd*dt);if(d>1e-4){this.x+=dx/d*st;this.z+=dz/d*st}if(d<.18)this.pi++;return this.pi>=this.path.length},
- chase(){if(this.state=='chase')return;this.state='chase';this.star=0;this.path=null;this.t=0;snd.roar([this.x,1.8,this.z]);snd.stinger(S.soft?.3:.75);snd.play('gasp',{g:.5,wet:.05,at:.15});P.shake=.6;G.chases=(G.chases||0)+1;if(G.chases==1)say('RUN!',2)},
- update(dt){if(this.state=='off')return;const D=DIFF[G.diff],d=Math.hypot(P.x-this.x,P.z-this.z);let anim='walk';this.t+=dt;this.since+=dt;
+ chase(){if(this.state=='chase')return;this.state='chase';this.star=0;this.path=null;this.t=0;this.voice('roar');if(this.T===P)this.spot()},
+ spot(){snd.stinger(S.soft?.3:.75);snd.play('gasp',{g:.5,wet:.05,at:.15});P.shake=.6;G.chases=(G.chases||0)+1;if(G.chases==1)say('RUN!',2)},
+ // it caught somebody (or was scared off): run far away
+ run(t=12){this.state='flee';this.fleeT=t;this.path=null;this.alert=0;this.seen=9;const f=this.far();this.go(f[0],f[1])},
+ update(dt){if(this.state=='off')return;const D=DIFF[G.diff];let anim='walk';this.t+=dt;this.since+=dt;
+  if(this.state=='feast'){this.fe-=dt;this.spd=0;if(this.fe<=0)this.run(8);return this.place(dt,'grab')}
+  const s=this.state=='ghost'||this.state=='stun'||this.state=='flee'?0:this.look(),P=this.T,d=Math.hypot(P.x-this.x,P.z-this.z);
   if(this.state=='ghost')return this.ghosted(dt);
   if(this.state=='stun'){ // just got hit: it reels back, then runs
-   this.stun-=dt;const k=Math.max(0,1-this.t/.4);if(k>0&&d>.01){this.x+=(this.x-P.x)/d*2.6*k*dt;this.z+=(this.z-P.z)/d*2.6*k*dt;push(this,.32,true)}this.spd=0;this.place(dt,'hurt',d);if(this.stun<=0){this.state='flee';this.fleeT=12;this.path=null;const f=this.far();this.go(f[0],f[1])}return}
+   this.stun-=dt;const k=Math.max(0,1-this.t/.4);if(k>0&&d>.01){this.x+=(this.x-P.x)/d*2.6*k*dt;this.z+=(this.z-P.z)/d*2.6*k*dt;push(this,.32,true)}this.spd=0;this.place(dt,'hurt',d);if(this.stun<=0){this.run()}return}
   if(this.state=='flee'){this.fleeT-=dt;if(this.follow(dt,D.chase*1.08)||this.fleeT<=0){this.state='patrol';this.path=null;this.since=0;this.alert=0;this.wait=2}return this.place(dt,this.doorT>0?'stand':'run',d)}
-  const s=this.sees();if(s){this.seen=0;this.lx=P.x;this.lz=P.z;this.since=0}else this.seen+=dt;
+  if(s){this.seen=0;this.lx=P.x;this.lz=P.z;this.since=0}else this.seen+=dt;
   if(this.state!='chase'){this.alert=clamp(this.alert+(s?s*dt:-dt*.45),0,1);if(this.alert>=1)this.chase()}
   if(this.state!='chase'&&s&&this.alert>.12&&!(this.lean>0)){ // it noticed something: it stops and stares
-   if(!this.star){this.star=1;snd.play('ratl',{pos:[this.x,1.7,this.z],g:1.8,ref:3,wet:.5})}const q=Math.atan2(P.x-this.x,P.z-this.z)-this.yaw;this.yaw+=clamp(Math.atan2(Math.sin(q),Math.cos(q)),-dt*3,dt*3);this.spd=0;return this.place(dt,'stand',d)}
+   if(!this.star){this.star=1;this.voice('ratl')}const q=Math.atan2(P.x-this.x,P.z-this.z)-this.yaw;this.yaw+=clamp(Math.atan2(Math.sin(q),Math.cos(q)),-dt*3,dt*3);this.spd=0;return this.place(dt,'stand',d)}
   if(this.star&&!s&&this.state!='chase'){this.star=0;if(this.alert>.3){this.state='hunt';this.go(this.lx,this.lz)}}
   if(this.state=='chase'){anim='run';this.alert=1;const known=s||this.seen<1.1;if(known&&!P.hid){this.lx=P.x;this.lz=P.z}
-   if(P.hid&&P.hid.caught){this.lx=P.hid.fx;this.lz=P.hid.fz;if(Math.hypot(this.lx-this.x,this.lz-this.z)<1.25)return die()}
+   if(P.hid&&P.hid.caught){this.lx=P.hid.fx;this.lz=P.hid.fz;if(Math.hypot(this.lx-this.x,this.lz-this.z)<1.25)return this.got(P)}
    if(this.t>.25||!this.path){this.t=0;this.go(this.lx,this.lz)}const end=this.follow(dt,D.chase*(d<2.4&&s?1.06:1));
-   if(!P.hid&&d<.95&&los(this.x,this.z,P.x,P.z))return die();
+   if(!P.hid&&d<.95&&los(this.x,this.z,P.x,P.z))return this.got(P);
    if(!(P.hid&&P.hid.caught)&&(this.seen>D.mem||(end&&this.seen>1.3))){this.state='search';this.search=3;this.path=null;this.alert=.5;this.t=0;this.wait=1.2}}
   else if(this.state=='hunt'){anim='walk';if(this.follow(dt,D.walk*1.9)){this.state='search';this.search=2;this.path=null;this.wait=1.4;this.t=0}}
   else if(this.state=='search'){if(this.wait>0){this.wait-=dt;anim='stand';this.spd=0;this.yaw+=Math.sin(this.t*1.6)*dt*1.5;
-    if(P.hid&&d<2.1&&!this.peeked&&los(this.x,this.z,P.x,P.z)){this.peeked=1;this.lean=2.6;this.wait=2.8;after(.9,()=>{if(P.hid&&this.lean>0){snd.stinger(S.soft?.15:.4);P.shake=.3}})}
+    if(P.hid&&d<2.1&&!this.peeked&&los(this.x,this.z,P.x,P.z)){this.peeked=1;this.lean=2.6;this.wait=2.8;if(P===CR[0])this.peek()}
     if(this.lean>0){this.lean-=dt;anim='lean';const a=Math.atan2(P.x-this.x,P.z-this.z);this.yaw+=clamp(Math.atan2(Math.sin(a-this.yaw),Math.cos(a-this.yaw)),-dt*4,dt*4)}}
    else if(!this.path){if(this.search--<=0){this.state='patrol';this.path=null;this.since=0;this.peeked=0}else{const zo=zoneXZ(this.lx,this.lz);let x,z;if(zo!='.'&&ROOMS[zo]){const r=ROOMS[zo];x=r.X+rand(1.5,r.w-1.5);z=r.Z+rand(1,r.d-1)}else{x=clamp(this.lx+rand(-7,7),1.5,43.5);z=clamp(this.lz+rand(-4,4),1.5,31)}if(P.hid&&d<9&&Math.random()<.45&&zoneXZ(this.x,this.z)==zoneXZ(P.x,P.z)){x=P.hid.fx;z=P.hid.fz}this.go(x,z)}}
    else if(this.follow(dt,D.walk*1.35)){this.path=null;this.wait=rand(1,2.2)}}
   else{ // patrol: wanders, and slowly drifts toward the player
    if(!this.path||this.follow(dt,D.walk)){if(this.wait>0){this.wait-=dt;anim='stand';this.spd=0}else{this.wait=Math.random()<.4?rand(.8,2.4):0;const nearP=Math.random()<clamp(.18+this.since/110,0,.8);let x,z;if(nearP){x=P.x+rand(-9,9);z=P.z+rand(-7,7)}else if(Math.random()<.4){const r=ROOMS[pick(Object.keys(ROOMS).filter(k=>k!='R'||G.stage>2))];x=r.cx;z=r.cz}else{x=pick([1.5,7.5,16.5,22.5,28.5,37.5,43.5]);z=pick([7.5,16.5,25.5])}this.go(clamp(x,1,44),clamp(z,1,32))}}}
   this.place(dt,anim,d)},
- place(dt,anim,d){const r=M.root;r.position.set(this.x,0,this.z);r.rotation.y=this.yaw;let a=Math.atan2(P.x-this.x,P.z-this.z)-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));const lk=this.alert>.15||anim=='run'?clamp(a,-1.1,1.1):Math.sin(this.t*.8)*.5;if(!(this.oc=((this.oc||0)+1)%6))this.occ=!los(this.x,this.z,P.x,P.z);const occ=this.occ,lp=this.alert>.15||anim=='run'?clamp(Math.atan2(P.y-2.1,Math.max(.7,d))*.8,-.7,.3):0;
+ peek(){after(.9,()=>{if(P.hid&&this.an=='lean'){snd.stinger(S.soft?.15:.4);P.shake=.3}})},
+ // its hands are on somebody. My own game decides if it got me. A friend's game decides for them, so here it only waits.
+ got(q){if(q===P)return die();this.place(0,'grab')},
+ place(dt,anim){const r=M.root,q=this.T,d=Math.hypot(P.x-this.x,P.z-this.z);this.an=anim;r.position.set(this.x,0,this.z);r.rotation.y=this.yaw;let a=Math.atan2(q.x-this.x,q.z-this.z)-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));const lk=this.alert>.15||anim=='run'?clamp(a,-1.1,1.1):Math.sin(this.t*.8)*.5;if(!(this.oc=((this.oc||0)+1)%6))this.occ=!los(this.x,this.z,P.x,P.z);const occ=this.occ,lp=this.alert>.15||anim=='run'?clamp(Math.atan2(q.y-2.1,Math.max(.7,Math.hypot(q.x-this.x,q.z-this.z)))*.8,-.7,.3):0;
   if(M.animate(dt,anim=='walk'&&this.spd<.12?'stand':anim,this.spd,lk,lp)&&d<24){snd.mstep([this.x,.1,this.z],anim=='run',occ);if(d<7)P.shake=Math.max(P.shake,(anim=='run'?.32:.12)*(1-d/7))}
   snd.monster(this.x,1.7,this.z,anim=='run',occ)},
  // fake charge: it rushes down the hall in the dark, then is gone
@@ -129,63 +153,92 @@ const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,
 
 /* ---------- player ---------- */
 const keys={};
-function noise(r){AI.hear(P.x,P.z,r)}
+let myNoise=0;function noise(r){if(guest())myNoise=Math.max(myNoise,r);else AI.hear(P.x,P.z,r)}
 function movePlayer(dt){let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+touch.mx,mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+touch.my;let l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;l=1}
  if(P.hid){P.hideT=Math.min(1,P.hideT+dt*2.6);P.st=Math.min(100,P.st+dt*16);P.rest=0;return}
  const want=(keys.ShiftLeft||keys.ShiftRight||touch.run)&&l>.3,run=want&&!P.out&&P.st>0;if(run){P.st-=dt*DIFF[G.diff].drain;P.rest=0;if(P.st<=0){P.st=0;P.out=true;touch.run=false;$('bRun').classList.remove('on');snd.breath(.4);say('I need to catch my breath.',2.2)}}else{P.rest+=dt;if(P.rest>1)P.st=Math.min(100,P.st+dt*(l>.1?13:19));if(P.out&&P.st>38)P.out=false}
  if(P.out||P.st<30){P.pt=(P.pt||0)-dt;if(P.pt<=0){P.pt=1.25;snd.breath(P.out?.32:.15)}}
  const sp=run?4.75:P.out?1.75:2.35,s=Math.sin(P.yaw),c=Math.cos(P.yaw),tx=(mx*c+mz*s)*sp,tz=(-mx*s+mz*c)*sp,k=Math.min(1,dt*10);P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;const bx=P.x,bz=P.z;
- push(P,.3,d=>{if(run&&!d.locked&&d.target<.5){d.target=1;d.fast=1;snd.slam([d.x,1.2,d.z],.7);noise(16);P.shake=.25}});P.x=clamp(P.x,.4,44.6);P.z=clamp(P.z,.4,32.6);
+ push(P,.3,d=>{if(run&&!d.locked&&d.target<.5){d.target=1;d.fast=1;if(net.on){pend['d'+d.id]=time+1.5;did('door',d.id,1,1)}snd.slam([d.x,1.2,d.z],.7);noise(16);P.shake=.25}});P.x=clamp(P.x,.4,44.6);P.z=clamp(P.z,.4,32.6);
  const v=Math.hypot(P.vx,P.vz)*(Math.hypot(P.x-bx,P.z-bz)>.02?.6:1);P.v=v;P.run=run;P.bob+=v*dt*(run?1.75:2.15);const st=Math.floor(P.bob/Math.PI);if(st!=P.step&&v>.5){P.step=st;snd.step(run,P.out);noise(run?13:P.out?5:2.4)}}
 let TG=null;const GETOUT={x:0,z:0,force:1,label:'Get out',use:()=>unhide()};
 function buildTargets(){TG=[];for(const d of L.doors)TG.push({x:d.x,y:1.2,z:d.z,r:1.75,door:d,get label(){return d.locked?(G.stage==2?'Use key card':'Locked'):d.target>.5?'Close door':'Open door'},use:()=>useDoor(d)});
  for(const h of L.hides)TG.push({x:h.x,y:h.kind=='bed'?.5:1.2,z:h.z,r:h.kind=='bed'?1.75:1.45,hide:h,label:h.kind=='bed'?'Hide under bed':'Hide in locker',use:()=>hide(h)});
  TG.push({...L.panel,r:1.9,pr:.4,on:()=>G.stage>=3&&G.stage<5,get label(){return G.fuses<3?`Needs ${3-G.fuses} more fuse${G.fuses==2?'':'s'}`:'Hold to start generator'},get hold(){return G.fuses==3?3:0},use:()=>{if(G.fuses<3){snd.play('lock',{g:.6});say('Three empty fuse slots. I have to find the fuses.')}else powerOn()}});
- TG.push({...L.computer,r:1.9,pr:.3,on:()=>G.stage>=5&&G.stage<7,label:'Read the code',use:()=>{snd.beep();say(`The code is ${G.code}.`,5);if(G.stage==5)setStage(6)}});
+ TG.push({...L.computer,r:1.9,pr:.3,on:()=>G.stage>=5&&G.stage<7,label:'Read the code',use:()=>{snd.beep();say(`The code is ${G.code}.`,5);did('code')}});
  TG.push({...L.keypad,r:1.7,pr:.3,on:()=>G.stage<7,get label(){return G.stage<5?'Keypad has no power':'Type the code'},use:()=>{if(G.stage<5){snd.play('click',{g:.8});say('Dead. The whole building needs power first.')}else openPad()}})}
 const targets=()=>P.hid?[GETOUT]:TG.concat(items.map(i=>i.tg));
 let cur=null,holdT=0,useHeld=false,cranking=false;
 let tb,ts,tfx,tfy,tfz;const tryT=t=>{if(t.on&&!t.on())return;const dx=t.x-P.x,dy=t.y-P.y,dz=t.z-P.z,h=Math.hypot(dx,dz);if(h>t.r)return;const d=Math.hypot(dx,dy,dz),dot=(dx*tfx+dy*tfy+dz*tfz)/d,flat=(dx*-Math.sin(P.yaw)+dz*-Math.cos(P.yaw))/(h||1);if(dot<.74&&!(h<1.0&&flat>.45))return;const s=(1-dot)*3+h*.35-(t.pr||0);if(s<ts&&(t.door||los(P.x,P.z,lerp(P.x,t.x,.8),lerp(P.z,t.z,.8)))){ts=s;tb=t}};
 function findTarget(){if(P.hid)return GETOUT;tb=null;ts=9;tfx=-Math.sin(P.yaw)*Math.cos(P.pitch);tfy=Math.sin(P.pitch);tfz=-Math.cos(P.yaw)*Math.cos(P.pitch);for(const t of TG)tryT(t);for(const i of items)tryT(i.tg);return tb}
-function take(i){scene.remove(i.g);items.splice(items.indexOf(i),1);snd.play({light:'clack',card:'card',fuse:'glass',page:'paper',weapon:'shing'}[i.kind],{g:1,wet:.12});
- if(i.kind=='weapon'){const old=G.wp,W=WPN[i.w];G.wp={t:i.w,hp:i.hp};G.ws[i.wi]=old?{t:old.t,hp:old.hp,x:i.x,y:i.y,z:i.z}:null;if(old)addItem('weapon',i.x,i.y,i.z,{w:old.t,hp:old.hp,wi:i.wi});setWview();showQuest(false);save();
+function take(i){scene.remove(i.g);items.splice(items.indexOf(i),1);if(guest())pend[i.k]=time+2.5;snd.play({light:'clack',card:'card',fuse:'glass',page:'paper',weapon:'shing'}[i.kind],{g:1,wet:.12});
+ if(i.kind=='weapon'){const old=G.wp,W=WPN[i.w];G.wp={t:i.w,hp:i.hp};did('wp',i.wi,old?WT.indexOf(old.t)+1:0,old?old.hp:0);setWview();showQuest(false);save();
   if(!G.wtip){G.wtip=1;say(`A ${W.name.toLowerCase()}! ${touch.on?'Tap Hit':'Left click'} when it gets close. It breaks after ${W.hits} hit${W.hits>1?'s':''}.`,6)}else say(`${W.name}. Good for ${i.hp} hit${i.hp>1?'s':''}.`,3);return}
- if(i.kind=='light'){P.light=true;snd.play('click',{g:.9,wet:.05,at:.25});setStage(1);say(touch.on?'It works. The Light button turns it on and off.':'It works. Press F to turn it on and off.')}
- if(i.kind=='card'){setStage(2);G.black=4.2;snd.slam(null,.9);P.shake=.7;say('What was that?',3);after(1.7,()=>{AI.wake();snd.roar([AI.x,1.8,AI.z]);after(1.8,()=>say('Something is out there. I should not run unless I have to.'))})}
- if(i.kind=='fuse'){G.fuses++;G.got.push(i.i);if(G.stage==3&&G.fuses==3)setStage(4);else{showQuest();save()}say(G.fuses==3?'That is all three. Back to the generator.':G.fuses==2?'One more.':'A fuse. The generator needs three.',3);noise(7);if(G.fuses>=2)G.scare=Math.min(G.scare,14)}
- if(i.kind=='page'){G.pages.push(i.i);showQuest(false);save();$('ntext').innerHTML=PAGES[i.i];open_('note')}}
-function useDoor(d){if(d.locked){if(G.stage==2){d.locked=false;d.target=1;snd.beep(990);snd.play('lock',{pos:[d.x,1.1,d.z],at:.14});after(.3,()=>snd.creak([d.x,1.2,d.z]));if(G.fuses>=3)setStage(4);else setStage(3);say('The generator is dead. Its three fuses are missing.')}else{snd.play('lock',{pos:[d.x,1.1,d.z],g:.7,rate:1.5});say('Locked. It needs a key card.')}return}d.target=d.target>.5?0:1;d.fast=0;snd.creak([d.x,1.2,d.z],!d.target);noise(5);
+ if(i.kind=='fuse')noise(7);did(i.kind,i.i||0);if(i.kind=='page'){$('ntext').innerHTML=PAGES[i.i];open_('note')}}
+function useDoor(d){if(d.locked){if(G.stage==2)did('unlock');else{snd.play('lock',{pos:[d.x,1.1,d.z],g:.7,rate:1.5});say('Locked. It needs a key card.')}return}d.target=d.target>.5?0:1;d.fast=0;snd.creak([d.x,1.2,d.z],!d.target);noise(5);if(net.on){pend['d'+d.id]=time+1.5;return did('door',d.id,d.target,0)}
  if(d.target&&G.stage==3&&!G.face&&AI.state=='patrol'&&Math.hypot(AI.x-P.x,AI.z-P.z)>15&&Math.random()<.4&&zoneXZ(P.x,P.z)=='.'){G.face=1;const n=d.into;after(.42,()=>{if(P.hid||AI.state!='patrol')return;G.fl=.55;M.root.visible=true;faceT=.55;AI.keep=[AI.x,AI.z];AI.x=d.x;AI.z=d.z+n*1.0;AI.yaw=Math.atan2(P.x-AI.x,P.z-AI.z);snd.scream(S.soft?.3:.85);snd.play('gasp',{g:.5,wet:.05,at:.1});P.shake=S.soft?.3:1})}}
+
+/* ---------- things that change the game for everyone ---------- */
+// did() is called by whoever does it. share() changes the game: only on the host, or when playing alone.
+// fx() is what you see, hear and read about it, on every screen. who = '' means it was me.
+function did(w,a=0,b=0,c=0){if(guest())net.act(w,a,b,c);else share(w,a,b,c,P)}
+function share(w,a,b,c,q){if(!G||(G.over&&w!='again'))return;const st=G.stage;let n=0;
+ if(w=='door'){const d=L.doors.find(d=>d.id===a);if(d&&!d.locked&&q!==P&&d.target!=(b?1:0)){d.target=b?1:0;d.fast=c?1:0;doorSnd(d)}return}
+ if(w=='wp'){const s=G.ws[a];if(s){G.ws[a]=b>0&&b<4&&c>0&&c<4?{t:WT[b-1],hp:c,x:s.x,y:s.y,z:s.z}:null;syncItems();save()}return}
+ if(w=='hit'){if(M.root.visible&&!/off|stun|ghost|flee|feast/.test(AI.state)&&Math.hypot(q.x-AI.x,q.z-AI.z)<5)AI.hit();return}
+ if(w=='again'){if(G.co&&G.over)again();return}
+ if(w=='light'){if(st)return;G.stage=1}
+ if(w=='card'){if(st>1)return;G.stage=2}
+ if(w=='fuse'){if(!(a===0||a===1||a===2)||G.got.includes(a))return;G.got.push(a);n=G.fuses=G.got.length;if(st==3&&n==3)G.stage=4;if(n>=2)G.scare=Math.min(G.scare,14)}
+ if(w=='page'){if(!(a>=0&&a<5&&a===(a|0))||G.pages.includes(a))return;G.pages.push(a)}
+ if(w=='unlock'){if(st!=2)return;G.stage=G.fuses>=3?4:3;const d=L.doors.find(d=>d.room=='R');d.locked=false;d.target=1;d.fast=0}
+ if(w=='power'){if(st>4)return;G.stage=5;after(1.2,()=>{let d=99;for(const p of CR)d=Math.min(d,Math.hypot(AI.x-p.x,AI.z-p.z));if(d<16){const f=AI.far();AI.x=f[0];AI.z=f[1]}AI.hear(q.x,q.z,99)})}
+ if(w=='code'){if(st!=5)return;G.stage=6}
+ if(w=='pad'){if(st>6)return;G.stage=7;G.hold=22;after(.05,()=>AI.hear(q.x,q.z,99))}
+ if(w=='open')G.stage=8;
+ syncItems();if(net.on){evs.push([++evN,w,q===P?net.label():q.peer,n]);while(evs.length>5)evs.shift()}fx(w,q===P?'':q.nm,n);if(!G.over){showQuest(G.stage!=st||w=='fuse');save()}}
+const doorSnd=d=>{d.fast&&d.target?snd.slam([d.x,1.2,d.z],.8):snd.creak([d.x,1.2,d.z],!d.target)};
+function fx(w,who,n){
+ if(w=='light'){if(!P.hid)P.light=true;snd.play('click',{g:.9,wet:.05,at:.25});say((who?who+' found flashlights for everyone. ':'It works. ')+(touch.on?'The Light button turns it on and off.':'Press F to turn it on and off.'))}
+ if(w=='card'){G.black=4.2;snd.slam(null,.9);P.shake=.7;say((who?who+' got the key card. ':'')+'What was that?',3);after(1.7,()=>{if(!guest()){if(AI.state=='off')AI.wake();AI.voice('roar')}after(1.8,()=>say(net.on?'Something is out there. Do not run unless you have to.':'Something is out there. I should not run unless I have to.'))})}
+ if(w=='fuse')say((who?who+' found a fuse. ':'')+(n==3?'That is all three. Back to the generator.':n==2?'One more.':who?'':'A fuse. The generator needs three.'),3);
+ if(w=='page'){if(who)say(who+' found a page.',2.5)}
+ if(w=='unlock'){const d=L.doors.find(d=>d.room=='R');snd.beep(990);snd.play('lock',{pos:[d.x,1.1,d.z],at:.14});after(.3,()=>snd.creak([d.x,1.2,d.z]));say((who?who+' opened the Generator room. ':'')+'The generator is dead. Its three fuses are missing.')}
+ if(w=='power'){G.black=0;powerLamps();drawScreens();cranking=false;snd.crank(0);snd.play('breaker',{pos:[L.panel.x,1.1,L.panel.z],g:1.2});snd.play('genstart',{pos:[L.panel.x+2.5,1,L.panel.z+.8],g:1.4,vary:0,ref:2.5});for(let i=0;i<8;i++)snd.play('tink',{at:.6+i*.22+Math.random()*.2,g:.5,pan:Math.random()*2-1});P.shake=.8;say('The lights are on! And it heard that. Hide!',4.5)}
+ if(w=='code'){if(who)say(`${who} read the code: ${G.code}. Go to Reception.`,4.5)}
+ if(w=='pad'){snd.beep(1200);alarm();say('The doors are opening. It knows. Stay alive!',4)}
+ if(w=='open'){snd.slam([L.exit.x,1,.3],1);say('The doors are open. GO!',3)}
+ if(w=='exit')win(who)}
 let faceT=0;
-function hide(h){const f=[Math.sin(h.rot),Math.cos(h.rot)];P.px=P.x;P.pz=P.z;const d=Math.hypot(AI.x-P.x,AI.z-P.z);const seen=AI.state=='chase'&&AI.seen<.9&&d<13;P.hid={h,caught:seen,fx:P.x,fz:P.z};P.hideT=0;P.hx=P.x;P.hz=P.z;P.hy=P.y;P.litWas=P.light;P.light=false;P.vx=P.vz=0;AI.peeked=0;
+function hide(h){const f=[Math.sin(h.rot),Math.cos(h.rot)];P.px=P.x;P.pz=P.z;const d=Math.hypot(AI.x-P.x,AI.z-P.z);const seen=AI.state=='chase'&&AI.onMe()&&AI.seen<.9&&d<13;P.hid={h,caught:seen,fx:P.x,fz:P.z};P.hideT=0;P.hx=P.x;P.hz=P.z;P.hy=P.y;P.litWas=P.light;P.light=false;P.vx=P.vz=0;AI.peeked=0;
  if(h.kind=='bed'){const r=h.room=='.'?null:ROOMS[h.room],tx=r?r.cx:h.x,tz=r?r.cz:Math.floor(h.z/3)*3+1.5;P.yawT=Math.atan2(-(tx-h.x),-(tz-h.z));P.hidX=h.x;P.hidZ=h.z}else{P.yawT=Math.atan2(-f[0],-f[1]);P.hidX=h.x+f[0]*.34;P.hidZ=h.z+f[1]*.34}P.x=h.x;P.z=h.z;snd.play(h.kind=='bed'?'cloth':'locker',{g:.8,wet:.15});if(!G.hidOnce){G.hidOnce=1;say(seen?'It saw me get in!':'Stay quiet. Do not move.',3)}else if(seen)say('It saw me get in!',2)}
 function unhide(){const h=P.hid;P.x=P.px;P.z=P.pz;P.hid=null;P.light=P.litWas;P.y=1.0;snd.play(h.h.kind=='bed'?'cloth':'locker',{g:.7,wet:.15});noise(3)}
-function powerOn(){setStage(5);G.black=0;powerLamps();drawScreens();cranking=false;snd.crank(0);snd.play('breaker',{pos:[L.panel.x,1.1,L.panel.z],g:1.2});snd.play('genstart',{pos:[L.panel.x+2.5,1,L.panel.z+.8],g:1.4,vary:0,ref:2.5});for(let i=0;i<8;i++)snd.play('tink',{at:.6+i*.22+Math.random()*.2,g:.5,pan:Math.random()*2-1});P.shake=.8;say('The lights are on! And it heard that. Hide!',4.5);after(1.2,()=>{const d=Math.hypot(AI.x-P.x,AI.z-P.z);if(d<16){const f=AI.far();AI.x=f[0];AI.z=f[1]}AI.hear(P.x,P.z,99)})}
+const powerOn=()=>did('power');
 let padV='';function openPad(){padV='';$('num').textContent='';$('num').className='';open_('keyp')}
-function padKey(k){if(k=='x')padV=padV.slice(0,-1);else if(padV.length<4)padV+=k;snd.beep(700+(+k||0)*40);$('num').className='';$('num').textContent=padV;if(padV.length==4)setTimeout(()=>{if(padV==G.code){close_();G.stage=7;G.hold=22;showQuest();snd.beep(1200);alarm();say('The doors are opening. It knows. Stay alive!',4);AI.hear(P.x,P.z,99)}else{snd.bad();$('num').className='no';padV=''}},220)}
+function padKey(k){if(k=='x')padV=padV.slice(0,-1);else if(padV.length<4)padV+=k;snd.beep(700+(+k||0)*40);$('num').className='';$('num').textContent=padV;if(padV.length==4)setTimeout(()=>{if(padV==G.code){close_();did('pad')}else{snd.bad();$('num').className='no';padV=''}},220)}
 function alarm(){for(const f of L.fixtures)if(f.type=='tube'){f.mode='alarm';f.color.set('#ff3a22')}L.exitPlane.visible=true}
-function die(){if(mode!='play'||G.over)return;mode='dead';G.caught++;deadT=0;P.sw=0;if(P.hid){P.hid=null;P.y=.8}P.light=true;snd.scream(S.soft?.35:1);snd.chasing(0,.1);document.exitPointerLock?.();save()}
+function die(){if(!live()||G.over)return;const m=mode=='menu';mode='dead';if(m)ui();if(net.on&&net.host){AI.state='feast';AI.fe=9}G.caught++;deadT=0;P.sw=0;if(P.hid){P.hid=null;P.y=.8}P.light=true;snd.scream(S.soft?.35:1);snd.chasing(0,.1);document.exitPointerLock?.();save()}
 let deadT=0,fadeV=0,fadeTo=1;
-function win(){mode='win';G.over=true;store.set('save',null);const b=store.get('best',null);if(!b||G.time<b)store.set('best',G.time);fadeTo=3;setTimeout(()=>{$('et').textContent='You escaped';$('ep').textContent=G.pages.length==5?'You found every page. Now someone will know what happened in here.':'Cold air. Morning light. Behind you, something hits the doors once, and stops.';stats();$('again').textContent='Play again';ui('end');document.exitPointerLock?.()},1500);snd.chasing(0,.4);AI.reset();chev.visible=mark.visible=false;$('guide').hidden=true}
+function win(who=''){if(mode=='win'||mode=='title')return;const hud=mode=='menu';mode='win';if(hud)ui();G.over=true;G.walk=!who;const me=G;if(!G.co){store.set('save',null);const b=store.get('best',null);if(!b||G.time<b)store.set('best',G.time)}fadeTo=3;setTimeout(()=>{if(G!==me)return;$('et').textContent=G.co?'You all escaped':'You escaped';$('ep').textContent=(who?who+' got the doors open. ':'')+(G.pages.length==5?'You found every page. Now someone will know what happened in here.':'Cold air. Morning light. Behind you, something hits the doors once, and stops.');stats();$('again').textContent='Play again';ui('end');document.exitPointerLock?.()},1500);snd.chasing(0,.4);AI.reset();chev.visible=mark.visible=false;$('guide').hidden=true}
 const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
-function stats(){const b=store.get('best',null);$('es').innerHTML=[['Time',mmss(G.time)],['Best time',b?mmss(b):'None yet'],['Times it got you',G.caught],['Hits on the monster',G.hits||0],['Pages found',`${G.pages.length} of 5`],['Difficulty',DIFF[G.diff].name]].map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+function stats(){const b=store.get('best',null);$('es').innerHTML=[['Time',mmss(G.time)],G.co?['Players',CR.length]:['Best time',b?mmss(b):'None yet'],['Times it got you',G.caught],['Hits on the monster',G.hits||0],['Pages found',`${G.pages.length} of 5`],['Difficulty',DIFF[G.diff].name]].map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
 
 /* ---------- screens ---------- */
-const scr=['title','how','opts','pause','maps','note','keyp','end'];let backTo=null;
+const scr=['title','friends','how','opts','pause','maps','note','keyp','end'];let backTo=null;
 function ui(open){for(const s of scr)$(s).hidden=s!=open;$('hud').hidden=mode!='play';document.body.classList.toggle('t',touch.on)}
 function open_(s){mode='menu';ui(s);document.exitPointerLock?.();for(const k in keys)keys[k]=false;touch.mx=touch.my=0;useHeld=cranking=false;snd.crank(0)}
 function close_(){mode='play';ui();lock();last=performance.now()}
-const pause=()=>{if(mode!='play')return;$('pq').textContent='Quest: '+Q[G.stage].t+'.';open_('pause');snd.c?.suspend?.()};
+const pause=()=>{if(mode!='play')return;$('pq').textContent='Quest: '+Q[G.stage].t+'.';$('ph').textContent=co()?'Game menu':'Paused';$('pn').textContent=co()?`The game keeps going for your friends. Game code: ${net.code}`:'Your quests are saved.';$('inv2').hidden=!co();open_('pause');if(!co())snd.c?.suspend?.()};
 function lock(){if(touch.on)return;try{const p=$('c').requestPointerLock?.();p?.catch?.(()=>{})}catch{}}
-function toTitle(){mode='title';G=null;AI.reset();const s=store.get('save',null);$('cont').hidden=!s;if(s)$('cont').textContent=`Continue: ${Q[s.stage].t}`;ui('title');titleScene();fadeV=0;fadeTo=1;snd.chasing(0);snd.monsterOff();if(chev)chev.visible=mark.visible=false}
+function toTitle(){if(net.on)net.leave();endCo();mode='title';G=null;AI.reset();const s=store.get('save',null);$('cont').hidden=!s;if(s)$('cont').textContent=`Continue: ${Q[s.stage].t}`;ui('title');titleScene();fadeV=0;fadeTo=1;snd.chasing(0);snd.monsterOff();if(chev)chev.visible=mark.visible=false}
 function titleScene(){L.fixtures.forEach((f,i)=>{if(f.type=='tube'){if(f.base)f.color.copy(f.base);f.mode=f.zone=='.'&&Math.abs(f.z-16.5)<.1?(f.x>20&&f.x<24?'title':f.x>24&&f.x<30?'dim':'off'):'off'}});for(const d of L.doors)L.setDoor(d,d.id%5==0?.6:0);M.root.visible=true;M.root.position.set(23.6,0,16.7);M.root.rotation.y=-Math.PI/2}
 function drawMap(){const g=$('mapc').getContext('2d'),k=100/3,o=0;g.setTransform(1,0,0,1,0,20);g.fillStyle='#d9d3bd';g.fillRect(0,-20,1500,1140);g.strokeStyle='#2c3a36';g.lineWidth=6;g.textAlign='center';g.textBaseline='middle';const goal=goalRooms();
  for(const id in ROOMS){const r=ROOMS[id],hid=L.hides.some(h=>h.room==id&&h.kind=='bed');g.fillStyle=goal.includes(id)?'#efc7b4':id=='R'&&L.doors.some(d=>d.locked)?'#cbb878':'#c6c9b2';g.fillRect(r.X*k,r.Z*k,r.w*k,r.d*k);g.strokeRect(r.X*k,r.Z*k,r.w*k,r.d*k);g.fillStyle='#1f2b28';g.font='700 60px "Barlow Condensed",sans-serif';g.fillText(r.name,r.cx*k,r.cz*k,r.w*k-20)}
  g.strokeStyle='#d9d3bd';g.lineWidth=9;for(const d of L.doors){g.beginPath();g.moveTo((d.x-.6)*k,d.z*k);g.lineTo((d.x+.6)*k,d.z*k);g.stroke()}g.fillStyle='#2f6d4c';g.fillRect((ROOMS.C.cx-1.3)*k,-8,2.6*k,12);g.font='700 44px "Barlow Condensed",sans-serif';g.fillText('Front doors',ROOMS.C.cx*k,32);
  g.strokeStyle='#c43822';g.lineWidth=8;for(const id of goal){const r=ROOMS[id];g.beginPath();g.ellipse(r.cx*k,r.cz*k,r.w*k*.47,r.d*k*.42,0,0,7);g.stroke()}
- g.save();g.translate(P.x*k,P.z*k);g.rotate(-P.yaw);g.fillStyle='#fff';g.strokeStyle='#1f2b28';g.lineWidth=5;g.beginPath();g.moveTo(0,-30);g.lineTo(20,22);g.lineTo(0,10);g.lineTo(-20,22);g.closePath();g.fill();g.stroke();g.restore()}
+ for(const q of[...FR.values(),P]){if(q!==P&&q.away)continue;g.save();g.translate(q.x*k,q.z*k);if(q!==P){g.font='700 46px "Barlow Condensed",sans-serif';g.lineWidth=8;g.strokeStyle='#f4f1e4';g.strokeText(q.nm,0,-52);g.fillStyle='#1f2b28';g.fillText(q.nm,0,-52)}g.rotate(-q.yaw);g.fillStyle=q===P?'#fff':COLORS[q.c];g.strokeStyle='#1f2b28';g.lineWidth=5;g.beginPath();g.moveTo(0,-30);g.lineTo(20,22);g.lineTo(0,10);g.lineTo(-20,22);g.closePath();g.fill();g.stroke();g.restore()}}
 function wire(){const c=(i,f)=>$(i).addEventListener('click',f);
- c('go',()=>{store.set('save',null);start()});c('cont',()=>{const s=store.get('save',null);if(s){S.diff=s.diff;start(s)}});c('res',()=>{snd.c?.resume?.();close_()});c('quit',()=>{save();snd.c?.resume?.();toTitle()});c('bPause',pause);c('bMap',()=>{drawMap();open_('maps')});c('mapx',close_);c('notex',close_);c('padx',close_);c('again',()=>{if(G.win===0)start();else start()});c('etitle',toTitle);
+ c('go',()=>{store.set('save',null);start()});c('cont',()=>{const s=store.get('save',null);if(s){S.diff=s.diff;start(s)}});c('res',()=>{snd.c?.resume?.();close_()});c('quit',()=>{save();snd.c?.resume?.();toTitle()});c('bPause',pause);c('bMap',()=>{drawMap();open_('maps')});c('mapx',close_);c('notex',close_);c('padx',close_);c('again',()=>{if(co()){did('again');if(guest())say('Starting again...')}else start()});c('fr0',()=>{$('fname').value=store.get('name','');fmsg('');ui('friends')});c('frx',()=>{ftok++;if(net.on)net.leave();ui('title')});c('fmake',()=>friends(0));c('fjoin',()=>friends(1));$('fcode').addEventListener('input',()=>{$('fcode').value=cleanCode($('fcode').value)});for(const i of['fcode','fname'])$(i).addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter'&&$('fcode').value)friends(1)});c('etitle',toTitle);
  const sub=(b,s)=>c(b,()=>{backTo=scr.find(x=>!$(x).hidden);ui(s)});sub('opt0','opts');sub('opt1','opts');sub('how0','how');sub('how1','how');document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>ui(backTo)));
  const seg=(id,k,f)=>{const up=()=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+Object.values(b.dataset)[0]==S[k]));$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=+Object.values(b.dataset)[0];up();saveS();f?.()});up()};seg('diff','diff',()=>$('dtext').textContent=DIFF[S.diff].text);$('dtext').textContent=DIFF[S.diff].text;seg('qual','q',applyQ);
  for(const[i,k]of[['sVol','vol'],['sSens','sens'],['sBri','bri']]){$(i).value=S[k];$(i).addEventListener('input',e=>{S[k]=+e.target.value;saveS();if(k=='vol')snd.volume(S.vol)})}for(const[i,k]of[['sFlash','flash'],['sSoft','soft'],['sGuide','guide']]){$(i).checked=S[k];$(i).addEventListener('change',e=>{S[k]=e.target.checked;saveS()})}
@@ -199,7 +252,7 @@ function wire(){const c=(i,f)=>$(i).addEventListener('click',f);
  addEventListener('pointermove',e=>{if(drag&&e.pointerType=='mouse'&&document.pointerLockElement!=cv){look(e.clientX-drag[0],e.clientY-drag[1],.005);drag=[e.clientX,e.clientY]}if(e.pointerId===touch.id){let x=(e.clientX-touch.ox)/48,y=(e.clientY-touch.oy)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}touch.mx=x;touch.my=y;$('stick').firstChild.style.transform=`translate(${x*36}px,${y*36}px)`}else if(touch.look&&e.pointerId==touch.look.id){look(e.clientX-touch.look.x,e.clientY-touch.look.y,.0062);touch.look.x=e.clientX;touch.look.y=e.clientY}});
  const up=e=>{drag=null;if(e.pointerId===touch.id){touch.id=null;touch.mx=touch.my=0;$('stick').firstChild.style.transform=''}if(touch.look&&e.pointerId==touch.look.id)touch.look=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
  $('bUse').addEventListener('pointerdown',e=>{e.preventDefault();useHeld=true;press()});for(const v of['pointerup','pointercancel','pointerleave'])$('bUse').addEventListener(v,()=>useHeld=false);$('bRun').addEventListener('pointerdown',e=>{e.preventDefault();if(P.out)return;touch.run=!touch.run;$('bRun').classList.toggle('on',touch.run)});$('bLight').addEventListener('pointerdown',e=>{e.preventDefault();togLight()});$('bHit').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
- cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='play')pause();else snd.c?.suspend?.()}else if(mode!='menu')snd.c?.resume?.()});addEventListener('resize',resize);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('The 3D picture stopped. Reload the page. Your quests are saved.')})}
+ cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='play')pause();if(net.on)net.send({f:32});snd.c?.suspend?.()}else if(mode!='menu'||co())snd.c?.resume?.()});addEventListener('resize',resize);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('The 3D picture stopped. Reload the page. Your quests are saved.')})}
 const press=()=>{if(mode=='play'&&cur&&!cur.hold)cur.use()};const togLight=()=>{if(mode!='play'||G.stage<1||P.hid)return;P.light=!P.light;snd.play('click',{g:.9,wet:.05})};
 let dyn=1,baseFov=70;function resize(){const w=innerWidth,h=innerHeight,base=[.75,1.1,1.6][S.q],dpr=Math.min(devicePixelRatio||1,base)*dyn;R.setPixelRatio(1);R.setSize(Math.max(2,w*dpr|0),Math.max(2,h*dpr|0),false);post.size(R.domElement.width,R.domElement.height);cam.aspect=w/h;cam.fov=baseFov=w<h?82:70;cam.updateProjectionMatrix()}
 // picture quality: Fast, Good, Best. The game also lowers the picture size by itself to stay smooth.
@@ -208,9 +261,9 @@ function applyQ(){post.setMSAA(S.q==2&&!coarse);const sz=[768,1024,coarse?1024:2
 /* ---------- weapons: swing, hit, break ---------- */
 function setWview(){if(wview){cam.remove(wview);wview=null}if(G&&G.wp){wview=weaponModel(G.wp.t,vmMat);wview.position.set(-.2,-.5,-.3);wview.rotation.set(0,Math.PI/2-.25,.5);cam.add(wview)}}
 function attack(){if(mode!='play'||!G.wp||P.hid||P.sw>0)return;P.sw=WPN[G.wp.t].cd;P.swHit=false;snd.play('swing',{g:.8,wet:.1,pan:-.2});noise(4)}
-function swing(dt){if(!(P.sw>0))return;const w=G.wp,W=w&&WPN[w.t],tt=W?W.cd-P.sw:9;P.sw-=dt;if(!w||P.swHit||tt<.07||tt>.34)return;const st=AI.state;if(!M.root.visible||st=='off'||st=='stun'||st=='ghost'||st=='flee')return;
+function swing(dt){if(!(P.sw>0))return;const w=G.wp,W=w&&WPN[w.t],tt=W?W.cd-P.sw:9;P.sw-=dt;if(!w||P.swHit||tt<.07||tt>.34)return;const st=AI.state;if(!M.root.visible||st=='off'||st=='stun'||st=='ghost'||st=='flee'||st=='feast')return;
  const dx=AI.x-P.x,dz=AI.z-P.z,d=Math.hypot(dx,dz);if(d>W.reach||(dx*-Math.sin(P.yaw)+dz*-Math.cos(P.yaw))/(d||1)<.5||!los(P.x,P.z,AI.x,AI.z))return;
- P.swHit=true;AI.hit();G.hits=(G.hits||0)+1;if(--w.hp<=0){G.wp=null;setWview();snd.play('snap',{g:.9,at:.12,wet:.2});say(`Got it! But the ${W.name.toLowerCase()} broke. Run and find another.`,4.5)}else say(`Got it! ${w.hp} hit${w.hp>1?'s':''} left. Run!`,3.5);showQuest(false);save()}
+ P.swHit=true;P.shake=.5;did('hit');G.hits=(G.hits||0)+1;if(--w.hp<=0){G.wp=null;setWview();snd.play('snap',{g:.9,at:.12,wet:.2});say(`Got it! But the ${W.name.toLowerCase()} broke. Run and find another.`,4.5)}else say(`Got it! ${w.hp} hit${w.hp>1?'s':''} left. Run!`,3.5);showQuest(false);save()}
 const wT=new THREE.Vector3();
 function poseW(dt,bx,by){if(!wview)return;const w=G.wp;wview.visible=!!w&&!P.hid&&mode=='play';if(!w)return;const W=WPN[w.t],u=P.sw>0?1-P.sw/W.cd:0,f=Math.sin(Math.PI*Math.min(1,u*1.25))**1.5,nar=cam.aspect<1?.1:.2;
  let px=-nar,py=w.t=='knife'?-.15:-.21,pz=-.3,ry=Math.PI/2-.25,rz=w.t=='knife'?.75:.5; // held low on the left, point up and forward
@@ -237,6 +290,67 @@ function updGuide(dt){const el=$('guide'),g=S.guide?goal():null;if(!g){el.hidden
 function torchModel(){const g=new THREE.Group(),pts=[[0,0],[.019,0],[.022,.004],[.022,.02],[.0195,.024]];for(let i=0;i<9;i++){const y=.028+i*.012;pts.push([.0206,y],[.0206,y+.008],[.019,y+.0105])}pts.push([.019,.142],[.022,.15],[.024,.158],[.033,.185],[.036,.19],[.036,.226],[.0335,.232],[.031,.232]);
  const add=(geo,c,x=0,y=0)=>{const m=new THREE.Mesh(geo);m.position.set(x,y,0);m.userData.c=c;g.add(m)};add(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),28).rotateZ(-Math.PI/2),[.05,.054,.06]);add(new THREE.CircleGeometry(.031,24).rotateY(Math.PI/2),[3,2.7,2.1],.2305);add(new THREE.BoxGeometry(.024,.007,.012),[.45,.05,.04],.115,.0215);return g}
 
+/* ---------- playing with friends ---------- */
+const MN={};let evs=[],evN=0,evSeen=0,pubT=0,nzN=0,noHost=0,lastEp=0,lastPeers=null,lastW=null,worldT=0,crewT=0,crewH='',joinT=0;
+const ST=['off','patrol','hunt','search','chase','stun','flee','feast'],AN=['walk','run','stand','lean','grab','hurt'],POOL='BCDFGHIJKLMNOPQ',r2=v=>Math.round(v*100)/100,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Positions arrive about 15 times a second. put() stores one, glide() moves smoothly between them.
+const put=(o,x,z)=>{const t=Math.max(.05,time-(o.nt??-9));if(o.nt!==undefined&&t<.6&&Math.hypot(x-o.nx,z-o.nz)<3){o.nvx=(x-o.nx)/t;o.nvz=(z-o.nz)/t}else o.nvx=o.nvz=0;o.nx=x;o.nz=z;o.nt=time};
+const glide=(o,cx,cz,dt)=>{const age=time-o.nt;if(age>.3)o.nvx=o.nvz=0;const k=Math.min(age,.16),x=o.nx+o.nvx*k,z=o.nz+o.nvz*k;if(Math.hypot(x-cx,z-cz)>3)return[x,z];const f=Math.min(1,dt*11);return[cx+(x-cx)*f,cz+(z-cz)*f]};
+const wmodel=t=>weaponModel(WT[t-1],c=>lit(new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:.4,metalness:c[0]>.5?.5:.1}),{grime:0,ao:0}));
+function readPeers(){const list=net.others().sort((a,b)=>a.peer<b.peer?-1:1).slice(0,MAX_PLAYERS-1),seen=new Set();
+ for(const p of list){const d=p.presence,f=num(d.f,0,255)|0;seen.add(p.peer);let q=FR.get(p.peer);
+  const c=num(d.c,0,COLORS.length-1)|0,nm=cleanName(d.nm)||'Friend';if(q&&(q.nm!=nm||q.c!=c)){q.av.dispose();q.nm=nm;q.c=c;q.av=new Friend(scene,nm,c,L.glow,wmodel)}
+  if(!q){q={peer:p.peer,nm,c,y:1.62,sx:0,sz:0,f:32};q.av=new Friend(scene,nm,c,L.glow,wmodel);FR.set(p.peer,q);put(q,num(d.x,0,45,5),num(d.z,0,33,3));q.sx=q.nx;q.sz=q.nz;if(time-joinT>4)say(q.nm+' is here.',3)}
+  if(q.ref!==d){q.ref=d;put(q,num(d.x,0,45,5),num(d.z,0,33,3));q.x=q.nx;q.z=q.nz;q.yaw=num(d.yw,-7,7);q.pitch=num(d.pt,-1.5,1.5);const was=q.f;q.f=f;q.light=!!(f&1);q.dead=!!(f&16);q.away=!!(f&32);q.run=!!(f&8);q.swing=!!(f&64);q.hid=f&2?{fx:num(d.hx,0,45),fz:num(d.hz,0,33),caught:!!(f&4)}:null;q.wp=num(d.wp,0,3)|0;q.av.hold(q.wp);
+   if(q.dead&&!(was&16)&&!(was&32)&&live()){snd.scream(S.soft?.3:.8,[q.x,1.5,q.z]);say(`It got ${q.nm}!`,3)}if(q.dead&&!(was&16)&&net.host&&AI.state=='chase'&&Math.hypot(q.x-AI.x,q.z-AI.z)<4){AI.state='feast';AI.fe=2.4}
+   if(q.swing&&!(was&64))snd.play('swing',{pos:[q.x,1.3,q.z],g:.7,wet:.2});
+   const nz=Array.isArray(d.nz)?d.nz:[0,0],n=num(nz[0],0,1e9);if(q.nzn!==undefined&&n!=q.nzn&&net.host)AI.hear(q.x,q.z,num(nz[1],0,20));q.nzn=n}}
+ for(const[k,q]of FR)if(!seen.has(k)){q.gone=1;q.av.dispose();FR.delete(k);if(live())say(q.nm+' left.',2.5)}CR=[P,...FR.values()]}
+// The world the host sends, checked piece by piece. null when it makes no sense.
+function readW(w){if(!w||typeof w!='object'||!/^\d{4}$/.test(w.k))return null;const rs=(t,n)=>typeof t=='string'&&t.length==n&&new Set(t).size==n&&[...t].every(c=>POOL.includes(c)&&c!='C'&&sp(c)),bits=(v,n)=>{const o=[];for(let i=0;i<n;i++)if((num(v,0,2**23)|0)>>i&1)o.push(i);return o};if(!rs(w.fr,3)||!rs(w.pr,5)||!Array.isArray(w.ws))return null;
+ return{n:num(w.n,1,1e9),stage:num(w.s,0,8)|0,code:w.k,diff:num(w.d,0,2)|0,fr:[...w.fr],pr:[...w.pr],got:bits(w.fg,3),pages:bits(w.pg,5),doors:num(w.dr,0,2**23)|0,fast:num(w.df,0,2**23)|0,hold:num(w.hd,0,30),time:num(w.t,0,1e6),over:w.o===1,
+  ws:[0,1,2,3,4].map(i=>{const a=w.ws[i];return Array.isArray(a)&&WT[a[0]]?{t:WT[a[0]],hp:num(a[1],1,3)|0,x:num(a[2],0,45),y:num(a[3],0,2),z:num(a[4],0,33)}:null}),ev:Array.isArray(w.ev)?w.ev.slice(-6).filter(e=>Array.isArray(e)&&typeof e[1]=='string'):[]}}
+const readM=m=>m&&typeof m=='object'?{x:num(m.x,0,45),z:num(m.z,0,33),yaw:num(m.w,-7,7),an:AN[num(m.a,0,5)|0],spd:num(m.s,0,9),st:ST[num(m.t,0,7)|0],al:num(m.l,0,1),to:typeof m.o=='string'?m.o.slice(0,60):'',seen:m.k===1,vn:Array.isArray(m.v)?num(m.v[0],0,1e9):0,vk:Array.isArray(m.v)?m.v[1]:''}:null;
+const packW=()=>{const m=a=>a.reduce((s,i)=>s|1<<i,0);let dr=0,df=0;for(const d of L.doors){if(d.target>.5)dr|=1<<d.id;if(d.fast)df|=1<<d.id}return{n:G.n,s:G.stage,k:G.code,d:G.diff,fr:G.fr.join(''),pr:G.pr.join(''),fg:m(G.got),pg:m(G.pages),dr,df,hd:Math.round(G.hold*2)/2,t:Math.round(G.time/5)*5,o:G.over?1:0,ws:G.ws.map(w=>w?[WT.indexOf(w.t),w.hp,r2(w.x),r2(w.y),r2(w.z)]:0),ev:evs}};
+const packM=()=>({x:r2(AI.x),z:r2(AI.z),w:r2(wrap(AI.yaw)),a:Math.max(0,AN.indexOf(AI.an)),s:r2(AI.spd),t:Math.max(0,ST.indexOf(AI.state)),l:r2(AI.alert),o:AI.T===P?net.label():AI.T.peer||'',k:AI.seen<.9?1:0,v:[AI.vn||0,AI.vk||'']});
+const setDoors=(W,now)=>{for(const d of L.doors){const t=W.doors>>d.id&1;if(d.room=='R')d.locked=!!ROOMS.R.locked&&G.stage<3;if(now){d.target=t;L.setDoor(d,t)}else if(d.target!=t&&!(pend['d'+d.id]>time)){d.target=t;d.fast=W.fast>>d.id&1;doorSnd(d)}else if(d.target==t)delete pend['d'+d.id]}};
+// a guest walks into the host's game (or the host started a new one)
+function enter(W,late){const wp=late?G&&G.wp:null;newGame({n:W.n,co:1,stage:W.stage,fuses:W.got.length,got:W.got,pages:W.pages,fr:W.fr,pr:W.pr,ws:W.ws,code:W.code,diff:W.diff,time:W.time,hold:W.hold});if(wp){G.wp=wp;setWview();showQuest(false)}setDoors(W,1);evSeen=0;for(const e of W.ev)evSeen=Math.max(evSeen,num(e[0],0,1e9));evN=evSeen;evs=W.ev;AI.net=null;mode='play';ui();fadeV=0;fadeTo=1;say(late?'Everyone is back in Room 101.':'You are in. Stay close to your friends.');if(!touch.on)lock()}
+function applyWorld(pr){if(pr===lastW&&time-worldT<1)return;const W=readW(pr.w);lastW=pr;worldT=time;if(!W)return;if(!G||W.n!=G.n){if(!W.over)enter(W,!!G);return}
+ const o=G.stage;G.got=W.got;G.fuses=W.got.length;const pg=G.pages.length;G.pages=W.pages;G.ws=W.ws;if(W.stage!=o){G.stage=W.stage;if(o<5&&W.stage>=5){powerLamps();drawScreens()}if(o<7&&W.stage>=7)alarm();if(o<1&&!P.hid)P.light=true}if(W.stage==7&&(o<7||Math.abs(W.hold-G.hold)>.8))G.hold=W.hold;if(Math.abs(W.time-G.time)>6)G.time=W.time;
+ setDoors(W);syncItems();if(W.stage!=o||G.fuses!=G.fs||pg!=G.pages.length){G.fs=G.fuses;showQuest(W.stage!=o)}
+ evs=W.ev;for(const e of W.ev){const id=num(e[0],0,1e9);if(id<=evSeen)continue;evSeen=evN=id;const me=e[2]===net.label(),q=FR.get(e[2]);if(/^(light|card|fuse|page|unlock|power|code|pad|open|exit)$/.test(e[1]))fx(e[1],me?'':q?q.nm:'A friend',num(e[3],0,9)|0);if(G.over)return}
+ const m=readM(pr.m);if(m){if(AI.net&&m.vn!=AI.net.vn&&/^(roar|ratl|hurt)$/.test(m.vk))AI.vo(m.vk);if(!AI.net||AI.net.st=='off'){MN.nt=undefined;AI.x=m.x;AI.z=m.z;AI.yaw=m.yaw}put(MN,m.x,m.z);AI.vn=m.vn;AI.vk=m.vk;AI.net=m}}
+// the monster on a guest's screen: it goes where the host says. Being caught is decided here, on your own screen, so it is fair.
+AI.mirror=function(dt){const m=this.net;if(!m)return;const was=this.state,wasMe=this.me;this.state=m.st;if(m.st=='off'){if(was!='off')this.reset();return}
+ M.root.visible=true;this.t+=dt;[this.x,this.z]=glide(MN,this.x,this.z,dt);this.yaw+=wrap(m.yaw-this.yaw)*Math.min(1,dt*10);this.spd+=(m.spd-this.spd)*Math.min(1,dt*8);this.alert=m.al;this.seen=m.seen?0:9;this.me=m.to===net.label();this.T=this.me?P:FR.get(m.to)||P;
+ if(m.st=='chase'&&this.me&&!(was=='chase'&&wasMe))this.spot();const pa=this.an;this.place(dt,m.an||'walk');if(m.an=='lean'&&pa!='lean'&&this.me)this.peek();
+ if(m.st=='chase'&&live()&&(P.hid?P.hid.caught&&Math.hypot(P.hid.fx-this.x,P.hid.fz-this.z)<1.35:Math.hypot(P.x-this.x,P.z-this.z)<1&&los(this.x,this.z,P.x,P.z)))die()};
+// the host left, so now it runs here: carry on from what it was doing
+AI.adopt=function(){this.net=null;this.path=null;this.wait=0;if(!CR.includes(this.T))this.T=P;this.lx=this.T.x;this.lz=this.T.z;if(this.state=='stun')this.stun=1;if(this.state=='flee')this.run(6);if(this.state=='feast')this.fe=1;if(this.state=='search')this.search=2};
+function coop(dt){if(net.peers!==lastPeers){lastPeers=net.peers;readPeers();for(const p of net.others()){const l=net.fresh(p),q=FR.get(p.peer);if(net.host&&q)for(const e of l)if(/^(door|wp|hit|again|light|card|fuse|page|unlock|power|code|pad|exit)$/.test(e[1]))share(e[1],num(e[2],0,99),num(e[3],0,99),num(e[4],0,99),q)}}
+ const hp=net.hostPeer();if(hp)lastEp=Math.max(lastEp,hp.h);
+ if(net.host){if(hp&&(hp.h>net.ep||(hp.h==net.ep&&hp.p.peer<net.label()))){net.stepDown();AI.net=null;lastW=null}}
+ else if(hp&&!(num(hp.p.presence.f,0,255)&32))noHost=0;else if((noHost+=dt)>1.2&&net.first()){net.takeHost(++lastEp);noHost=0;AI.adopt()}
+ if(guest()){if(hp)applyWorld(hp.p.presence)}else if(G.stage>=2&&!G.over&&AI.state=='off'){if((G.offT=(G.offT||0)+dt)>5){G.offT=0;AI.wake()}}
+ if((pubT-=dt)<=0){pubT=.066;const h=P.hid,o={x:r2(P.x),z:r2(P.z),yw:r2(wrap(P.yaw)),pt:r2(P.pitch),wp:G.wp?WT.indexOf(G.wp.t)+1:0,hx:h?r2(h.fx):null,hz:h?r2(h.fz):null,f:(P.light&&G.stage>0?1:0)|(h?2:0)|(h&&h.caught?4:0)|(P.run&&!h?8:0)|(mode=='dead'?16:0)|(document.hidden?32:0)|(P.sw>0?64:0)};if(myNoise){o.nz=[++nzN,r2(myNoise)];myNoise=0}if(net.host){o.w=packW();o.m=packM()}net.send(o)}
+ // draw the friends, and light the walls with their flashlights (the three nearest)
+ const near=[];for(const q of FR.values()){[q.sx,q.sz]=glide(q,q.sx,q.sz,dt);q.hidden=!!q.hid||q.away;q.ds=Math.hypot(q.sx-P.x,q.sz-P.z);if(q.av.update(dt,q,cam)&&!q.hidden&&q.ds<16)snd.play('step',{pos:[q.sx,.1,q.sz],g:q.run?1:.5,rate:q.run?1.08:1,vary:.07,wet:.3,ref:1.4,occ:!los(q.sx,q.sz,P.x,P.z)});if(q.light&&!q.hidden&&!q.dead)near.push(q)}near.sort((a,b)=>a.ds-b.ds);
+ for(let i=0;i<3;i++){const q=near[i],p=U.uTp.value[i],d=U.uTd.value[i];if(!q){d.w=0;continue}const yw=q.av.yaw,pt=q.av.pt,s=Math.sin(yw),c=Math.cos(yw),cp=Math.cos(pt),x=q.sx+c*.18-s*.42,z=q.sz-s*.18-c*.42;if(!q.rc||!--q.rc){q.rc=5;let hi=15;if(!los(q.sx,q.sz,q.sx-s*15,q.sz-c*15,true)){let lo=0;for(let k=0;k<7;k++){const m=(lo+hi)/2;los(q.sx,q.sz,q.sx-s*m,q.sz-c*m,true)?lo=m:hi=m}}q.reach=Math.max(.2,hi-.42)}q.rs=(q.rs??q.reach)+(q.reach-(q.rs??q.reach))*Math.min(1,dt*14);p.set(x,1.2,z,q.rs/Math.max(.35,cp));d.set(-s*cp,Math.sin(pt),-c*cp,34)}
+ if((crewT-=dt)<=0){crewT=.3;const h=`<span>Game code: <b>${net.code}</b></span>`+[...FR.values()].map(q=>`<span><i style="background:${COLORS[q.c]}"></i>${q.nm} <em>${q.away?'away':q.dead?'caught':q.hid?'hiding':AI.state=='chase'&&AI.T===q?'being chased!':Math.round(q.ds)+' m'}</em></span>`).join('');if(h!=crewH){crewH=h;$('crew').innerHTML=h}$('crew').hidden=false}}
+function endCo(){for(const q of FR.values()){q.gone=1;q.av.dispose()}FR.clear();CR=[P];AI.T=P;AI.net=null;lastW=lastPeers=null;for(const d of U.uTd.value)d.w=0;$('crew').hidden=true;crewH='';noHost=0;myNoise=0}
+net.onLost=()=>{const g=G;endCo();if(g){AI.adopt();toast('You lost the connection to your friends. You can keep playing alone.')}};
+function again(){const n=G.n+1;timers.length=0;newGame({co:1,n});mode='play';ui();fadeV=0;fadeTo=1;say('Everyone is back in Room 101.');if(!touch.on)lock()}
+const netReady=net.init(),fmsg=(t,bad)=>{$('fmsg').textContent=t;$('fmsg').className=bad?'bad':''};let ftok=0,fbusy=false,wf=null;
+function warm(){if(wf)return;wf=new Friend(scene,'',0,L.glow,wmodel);R.compile(scene,cam);wf.root.visible=false} // gets the look of a friend ready now, so the game does not stop when one walks in
+const FERR={unavailable:'Friends mode only works on the game\'s claude.ai link, signed in to Claude.',denied:'You can not join from here. Ask the owner of the game to share it with your Claude account.',nohost:'No game with that code. Check the letters, and check that your friend is in the game now.',full:'That game is full.',over:'That game just ended. Ask your friend to press Play again, then join.',bad:'That game could not be opened. Both of you: reload the page and try again.',unreachable:'Could not connect. Check your internet and try again.'};
+async function friends(join){if(fbusy)return;const nm=cleanName($('fname').value)||'Player',code=cleanCode($('fcode').value);if(join&&code.length!=5)return fmsg('Type the 5 letters and numbers of your friend\'s game code.',1);store.set('name',nm);const my=++ftok;fbusy=true;snd.start();snd.volume(S.vol);warm();fmsg(join?'Looking for the game...':'Making the game...');
+ try{const ok=net.ns||await Promise.race([netReady,new Promise(r=>setTimeout(r,9000))]);if(!ok)throw new Error('unavailable');const base={nm,c:0,x:5,z:3,yw:0,pt:0,f:32};join?await net.join(code,base):await net.create(base);if(my!=ftok){await net.leave();return}
+  const used=net.others().map(p=>p.presence.c);let c=0;while(used.includes(c)&&c<COLORS.length-1)c++;net.send({c});endCo();evs=[];evN=evSeen=0;lastEp=1;joinT=time;pubT=0;AI.vn=0;
+  if(join){const hp=net.hostPeer(),W=hp&&readW(hp.p.presence.w);if(!W||W.over){await net.leave();throw new Error(W?'over':'bad')}lastEp=hp.h;G=null;enter(W);applyWorld(hp.p.presence)}
+  else{newGame({co:1,n:1+(Math.random()*1e6|0)});mode='play';ui();fadeV=0;fadeTo=1;say(`Tell your friends the game code: ${net.code}`,9);if(!touch.on)lock()}fmsg('')}
+ catch(e){if(my==ftok)fmsg(FERR[e&&e.message]||FERR.unreachable,1)}finally{fbusy=false}}
+
 /* ---------- each frame ---------- */
 let last=0,time=0,ft=0,fn=0,visT=0,lampT=0;const camP=new THREE.Vector3();
 function lamps(dt){lampT+=dt;const tick=lampT>.05;if(tick)lampT=0;const hot=AI.state!='off'&&M.root.visible&&G;if(G&&G.black>0)G.black-=dt;for(const f of L.fixtures){let v=0;const s=f.seed;if(f.type=='moon')v=1+U.uFlash.value*26;else if(f.type=='exit')v=G&&G.stage>=7?1.5+1.2*Math.sin(time*5):G&&G.stage>=5?1.3:.8;else if(f.type=='gen')v=.7+.3*Math.sin(time*3);else{
@@ -248,27 +362,28 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-las
  // keep it smooth: shrink the picture a little when frames get slow, grow it back when there is room
  if(mode=='play'&&!window.__hwNoDyn){ft+=raw;fn++;if(ft>1.5){const f=fn/ft;ft=fn=0;if(skipW)skipW=0;else if(f<45&&dyn>.5){dyn=Math.max(.5,dyn*(f<30?.75:.87));good=0;skipW=1;resize()}else if(f>57&&dyn<1&&++good>3){dyn=Math.min(1,dyn*1.1);good=0;skipW=1;resize()}else if(f<57)good=0}}}
 function step(dt){time+=dt;U.uTime.value=time;fadeV+=(fadeTo-fadeV)*Math.min(1,dt*1.8);
+ if(net.on&&G)coop(dt);
  if(mode=='title'){const a=time*.12;cam.position.set(16.6+Math.sin(a)*.4,1.42,17.1+Math.cos(a*1.3)*.12);cam.rotation.set(.05+Math.sin(time*.4)*.01,-Math.PI/2+(cam.aspect<1?.12:.3)+Math.sin(a)*.03,0,'YXZ');flash.intensity=0;fill.intensity=.1;M.animate(dt,'stand',0,Math.sin(time*.3)*.3);lamps(dt);visT-=dt;if(visT<0){visT=.3;visible()}view.visible=false;return}
- if(mode=='menu')return;
+ if(mode=='menu'&&!co())return;
  if(mode=='dead'){deadT+=dt;const k=Math.min(1,deadT/.16);P.y=lerp(P.y,1.5,.15);const a=Math.atan2(-(AI.x-P.x),-(AI.z-P.z));let q=a-P.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));P.yaw+=q*Math.min(1,dt*16);P.pitch=lerp(P.pitch,.04,Math.min(1,dt*14));M.root.visible=true;const dx=-Math.sin(P.yaw),dz=-Math.cos(P.yaw),r=lerp(1.2,.66,k)-Math.max(0,deadT-.5)*.12;AI.x=P.x+dx*r;AI.z=P.z+dz*r;M.root.rotation.y=Math.atan2(-dx,-dz);M.animate(dt,'grab',0);M.root.position.set(AI.x,0,AI.z);M.root.updateMatrixWorld(true);const hp=M.b.head.getWorldPosition(camP);M.root.position.y=P.y-hp.y-.05;M.root.position.x+=(P.x+dx*r-hp.x);M.root.position.z+=(P.z+dz*r-hp.z);P.shake=1.1;setCam(dt);flashT.position.set(M.root.position.x-dx*.1,P.y+.02,M.root.position.z-dz*.1);flash.position.set(cam.position.x+.1,P.y-.02,cam.position.z);flash.intensity=S.flash?26:Math.random()<.82?34:5;lamps(dt);if(deadT>1.35)fadeV=0,fadeTo=0;if(deadT>2.6)afterDeath();return}
- if(mode=='win'){P.z-=dt*1.2;setCam(dt);lamps(dt);return}
+ if(mode=='win'){if(G.walk)P.z-=dt*1.2;setCam(dt);lamps(dt);return}
  for(let i=timers.length;i--;)if((timers[i][0]-=dt)<=0){const f=timers.splice(i,1)[0][1];f()}
- G.time+=dt;movePlayer(dt);AI.update(dt);if(mode!='play')return;swing(dt);
+ G.time+=dt;movePlayer(dt);guest()?AI.mirror(dt):AI.update(dt);if(!live())return;swing(dt);
  for(const d of L.doors)if(Math.abs(d.open-d.target)>.001){const s=d.fast?5.5:2;d.open<d.target?L.setDoor(d,Math.min(d.target,d.open+dt*s)):L.setDoor(d,Math.max(d.target,d.open-dt*s))}
  if(faceT>0){faceT-=dt;M.root.position.set(AI.x,0,AI.z);M.root.rotation.y=AI.yaw;M.animate(dt,'grab',0);if(faceT<=0){G.black=1.3;AI.x=AI.keep[0];AI.z=AI.keep[1];AI.path=null;say('It was right there. Was it real?',3)}}
  cur=findTarget();const act=!!cur;$('dot').className=act?'on':'';$('prompt').hidden=!act;if(act){const h=(touch.on?'':`<kbd>E</kbd>`)+cur.label;if(h!=$('prompt').dataset.h){$('prompt').innerHTML=h;$('prompt').dataset.h=h}}$('bUse').classList.toggle('on',act);
  {const hd=!!(cur&&cur.hold&&useHeld);if(hd!=cranking){cranking=hd;snd.crank(hd)}if(hd){holdT+=dt;P.shake=Math.max(P.shake,.12);if(holdT>=cur.hold){holdT=0;cur.use()}}else holdT=Math.max(0,holdT-dt*2)}$('hold').hidden=holdT<=0;$('hold').firstChild.style.width=holdT/3*100+'%';
  // quest timers
- if(G.stage==7){const h=Math.ceil(G.hold);G.hold-=dt;G.exitOpen=clamp(1-G.hold/22,.02,1);if(Math.ceil(G.hold)!=h){showQuest(false);snd.tone({t:.5,f:520,f2:390,g:.07,type:'square'})}if(G.hold<=0){G.stage=8;showQuest();snd.slam([L.exit.x,1,.3],1);say('The doors are open. GO!',3)}}if(G.stage>=7){L.exitPlane.scale.x=G.stage==8?1:G.exitOpen*.9;if(G.stage==8&&P.z<.95&&Math.abs(P.x-L.exit.x)<1.3)return win()}
+ if(G.stage==7){const h=Math.ceil(G.hold);G.hold=guest()?Math.max(.01,G.hold-dt):G.hold-dt;G.exitOpen=clamp(1-G.hold/22,.02,1);if(Math.ceil(G.hold)!=h){showQuest(false);snd.tone({t:.5,f:520,f2:390,g:.07,type:'square'})}if(G.hold<=0)share('open',0,0,0,P)}if(G.stage>=7){L.exitPlane.scale.x=G.stage==8?1:G.exitOpen*.9;if(G.stage==8&&P.z<.95&&Math.abs(P.x-L.exit.x)<1.3&&!(G.ex>time)){G.ex=time+1;did('exit');if(mode=='win')return}}
  scares(dt);lamps(dt);
  // stamina and fear on screen
  const sh=P.st<99.5;$('sta').style.opacity=sh?1:.25;$('sta').className=P.out?'out':'';$('stl').textContent=P.out?'Out of breath':'Stamina';$('sta').querySelector('i').style.transform=`scaleX(${P.st/100})`;
- const e=AI.state=='chase'||AI.state=='ghost'?0:AI.alert;$('eye').style.opacity=e>.06?1:0;const o=2+e*14;$('lid').setAttribute('d',`M3 17Q32 ${17-o} 61 17Q32 ${17+o} 3 17Z`);$('iris').setAttribute('r',e*7);
+ const e=AI.state=='chase'||AI.state=='ghost'||!AI.onMe()?0:AI.alert;$('eye').style.opacity=e>.06?1:0;const o=2+e*14;$('lid').setAttribute('d',`M3 17Q32 ${17-o} 61 17Q32 ${17+o} 3 17Z`);$('iris').setAttribute('r',e*7);
  for(const i of items){const s=i.g.userData.s;s.material.opacity=.25+.25*Math.sin(time*3+i.x);s.scale.setScalar((.22+.08*Math.sin(time*3+i.x))*(i.kind=='weapon'?2.4:1))}
  setCam(dt);updGuide(dt);visT-=dt;if(visT<0){visT=.08;visible()}}
-function scares(dt){const d=AI.state=='off'?99:Math.hypot(AI.x-P.x,AI.z-P.z);
+function scares(dt){const d=AI.state=='off'?99:Math.hypot(AI.x-P.x,AI.z-P.z),ch=AI.state=='chase'&&AI.onMe();
  // heart beats faster as it gets close
- G.near=lerp(G.near||0,AI.state=='chase'?1:clamp(1-d/13,0,1)*.7,Math.min(1,dt*2));G.heart-=dt;if(G.near>.12&&G.heart<=0){G.heart=lerp(1.15,.42,G.near);snd.heart(.3+.7*G.near)}snd.chasing(AI.state=='chase'?1:0,.25);if(AI.state=='chase'&&(G.dr=(G.dr||0)-dt)<=0){G.dr=.44;snd.play('drum',{g:.45,wet:.25,vary:.03})}
+ G.near=lerp(G.near||0,ch?1:clamp(1-d/13,0,1)*.7,Math.min(1,dt*2));G.heart-=dt;if(G.near>.12&&G.heart<=0){G.heart=lerp(1.15,.42,G.near);snd.heart(.3+.7*G.near)}snd.chasing(ch?1:0,.25);if(ch&&(G.dr=(G.dr||0)-dt)<=0){G.dr=.44;snd.play('drum',{g:.45,wet:.25,vary:.03})}
  if((G.rm=(G.rm||0)-dt)<=0){G.rm=.25;const z=zoneXZ(P.x,P.z);let w=0;if(z!='.')for(const q of L.windows)w=Math.max(w,1-Math.hypot(q.x-P.x,q.z-P.z)/7.5);snd.room(z=='.',clamp(w,0,1))}
  if((G.dp=(G.dp||1)-dt)<=0){G.dp=rand(.9,2.6);if(Math.hypot(L.drip[0]-P.x,L.drip[2]-P.z)<17)snd.play('drip',{pos:L.drip,g:.8,wet:.8,vary:.12,ref:1.2})}
  if(P.hid&&d<9&&(G.hb=(G.hb||0)-dt)<=0){G.hb=rand(1.5,2.2);snd.breath(.08+.1*(1-d/9))}
@@ -277,17 +392,18 @@ function scares(dt){const d=AI.state=='off'?99:Math.hypot(AI.x-P.x,AI.z-P.z);
  if(!G.glimpse&&G.stage==1&&zoneXZ(P.x,P.z)=='.'){G.glimpse=true;G.gl=3.4;M.root.visible=true;const f=L.fixtures.find(f=>f.zone=='.'&&Math.abs(f.x-16.5)<.1&&Math.abs(f.z-7.5)<.1);G.glf=f;f.mode='on';M.root.position.set(16.5,0,7.5);snd.stinger(S.soft?.15:.4)}
  if(G.gl>0){G.gl-=dt;M.root.rotation.y=Math.atan2(P.x-16.5,P.z-7.5);M.animate(dt,'stand',0);if(G.gl<=0||Math.hypot(P.x-16.5,P.z-7.5)<5.5){G.gl=0;if(AI.state=='off')M.root.visible=false;G.glf.mode='off';G.black=1.2;snd.slam([16.5,1,7.5],.6);say('Hello? Is somebody there?',3)}}
  if((G.tray-=dt)<0){G.tray=rand(35,75);if(AI.state!='chase'){const a=rand(0,6.3),q=[P.x+Math.cos(a)*8,1,P.z+Math.sin(a)*8],k=Math.random();if(k<.3){snd.clang(q);P.shake=Math.max(P.shake,.12)}else if(k<.55)snd.play('knock',{pos:q,g:1.3,occ:1,wet:.7});else if(k<.8)snd.play('groan',{pos:q,g:1.4,wet:.9,ref:3});else snd.play('slam',{pos:q,g:.8,occ:1,wet:.9})}}
- if(G.stage>=2&&G.stage<7&&(G.scare-=dt)<0){if(AI.state=='patrol'&&d>16&&!P.hid&&faceT<=0&&AI.tryGhost())G.scare=rand(75,130);else G.scare=2.5}
+ if(!net.on&&G.stage>=2&&G.stage<7&&(G.scare-=dt)<0){if(AI.state=='patrol'&&d>16&&!P.hid&&faceT<=0&&AI.tryGhost())G.scare=rand(75,130);else G.scare=2.5}
  const inP=Math.hypot(P.x-L.musicbox.x,P.z-L.musicbox.z)<11;if(inP&&(G.mb=(G.mb||0)-dt)<=0){G.mb=.46;snd.musicbox(G.mi=(G.mi||0)+1,[L.musicbox.x,L.musicbox.y,L.musicbox.z])}
  // lamp buzz
  let bz=0;for(const f of L.fixtures)if(f.type=='tube'&&f.cur>.3)bz=Math.max(bz,(1-Math.hypot(f.x-P.x,f.z-P.z)/4)*(f.mode=='flick'?1.5:.7));snd.set(snd.buzz?.gain,Math.max(0,bz)*.1,.05)}
-function afterDeath(){if(G.diff==2){G.over=true;store.set('save',null);$('et').textContent='It got you';$('ep').textContent=`You got as far as: ${Q[G.stage].t}.`;stats();$('again').textContent='Try again';mode='end';ui('end');return}
+function afterDeath(){if(net.on){if(net.host)AI.run(9);spawn();mode='play';ui();showQuest(false);fadeV=0;fadeTo=1;say('I woke up back in Room 101. The others need me.',4);if(!touch.on)lock();return}
+ if(G.diff==2&&!G.co){G.over=true;store.set('save',null);$('et').textContent='It got you';$('ep').textContent=`You got as far as: ${Q[G.stage].t}.`;stats();$('again').textContent='Try again';mode='end';ui('end');return}
  timers.length=0;faceT=0;G.gl=0;AI.reset();if(G.stage>=7){G.stage=6;L.exitPlane.visible=false;powerLamps()}for(const d of L.doors){d.target=0;L.setDoor(d,0)}spawn();if(G.stage>=2)AI.wake();mode='play';ui();showQuest(false);fadeV=0;fadeTo=1;say('I woke up back in Room 101. It put me here.',4.5);if(!touch.on)lock()}
 function setCam(dt){let x=P.x,z=P.z,ty=1.62;if(P.hid){const k=P.hideT*P.hideT*(3-2*P.hideT);x=lerp(P.hx,P.hidX,k);z=lerp(P.hz,P.hidZ,k);P.y=lerp(P.hy,P.hid.h.y,k);if(k<1){let a=P.yawT-P.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));P.yaw+=a*Math.min(1,dt*9);P.pitch=lerp(P.pitch,.06,Math.min(1,dt*8))}}else if(mode!='dead')P.y=lerp(P.y,ty,Math.min(1,dt*7));
  const v=Math.min(1,(P.v||0)/2.3)*(P.hid?0:1),am=P.run?.05:.026;const by=Math.sin(P.bob*2)*am*v,bx=Math.cos(P.bob)*am*.8*v;P.shake=Math.max(0,P.shake-dt*1.5);const s=P.shake*P.shake*(S.flash?.4:1),n=(a)=>(Math.sin(time*47+a*9)+Math.sin(time*71+a*17))*.5;const br=Math.sin(time*(P.out?5:1.6))*(P.out?.014:.005);
  cam.position.set(x+Math.cos(P.yaw)*bx,P.y+by+br+n(1)*s*.035,z-Math.sin(P.yaw)*bx);cam.rotation.set(P.pitch+n(2)*s*.05,P.yaw+n(3)*s*.05,n(4)*s*.05+bx*.12-(P.hid?0:(P.vx*Math.cos(P.yaw)-P.vz*Math.sin(P.yaw))*.006),'YXZ');P.fk=(P.fk||0)+((P.run&&!P.hid?1:0)-(P.fk||0))*Math.min(1,dt*4);{const fv=baseFov+5*P.fk;if(Math.abs(cam.fov-fv)>.04){cam.fov=fv;cam.updateProjectionMatrix()}}
  const on=P.light&&G.stage>0;if(on&&!(P.af=((P.af||0)+1)%3)){ // eyes adjust: the beam dims when it lands on something close
-  const ax=-Math.sin(P.yaw),az=-Math.cos(P.yaw);let hd=4.2;if(!los(x,z,x+ax*4.2,z+az*4.2,true)){let lo=0,hi=4.2;for(let i=0;i<5;i++){const m=(lo+hi)/2;los(x,z,x+ax*m,z+az*m,true)?lo=m:hi=m}hd=hi}hd/=Math.max(.3,Math.cos(P.pitch));if(P.pitch<-.25)hd=Math.min(hd,1.5/Math.sin(-P.pitch));if(M.root.visible){const mx=AI.x-x,mz=AI.z-z,md=Math.hypot(mx,mz);if(md<hd&&(mx*ax+mz*az)/md>.75)hd=md}P.at=clamp((hd/3)**1.3,.05,1)}P.ad=lerp(P.ad??1,P.at??1,Math.min(1,dt*5));
+  const ax=-Math.sin(P.yaw),az=-Math.cos(P.yaw);let hd=4.2;if(!los(x,z,x+ax*4.2,z+az*4.2,true)){let lo=0,hi=4.2;for(let i=0;i<5;i++){const m=(lo+hi)/2;los(x,z,x+ax*m,z+az*m,true)?lo=m:hi=m}hd=hi}hd/=Math.max(.3,Math.cos(P.pitch));if(P.pitch<-.25)hd=Math.min(hd,1.5/Math.sin(-P.pitch));if(M.root.visible){const mx=AI.x-x,mz=AI.z-z,md=Math.hypot(mx,mz);if(md<hd&&(mx*ax+mz*az)/md>.75)hd=md}for(const q of FR.values())if(!q.hidden){const mx=q.sx-x,mz=q.sz-z,md=Math.hypot(mx,mz)||1;if(md<hd&&(mx*ax+mz*az)/md>.8)hd=md}P.at=clamp((hd/3)**1.3,.05,1)}P.ad=lerp(P.ad??1,P.at??1,Math.min(1,dt*5));
  if(mode!='dead')flash.intensity=lerp(flash.intensity,on?62*P.ad*(G.fl>0?(Math.random()<.5?0:.6):1)*(AI.state!='off'&&!S.flash&&M.root.visible&&Math.hypot(AI.x-P.x,AI.z-P.z)<6&&Math.sin(time*33)*Math.sin(time*13)>.35?.25:1):0,Math.min(1,dt*30));if(G.fl>0)G.fl-=dt;
  const cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);const lag=flash.userData;lag.y=lag.y===undefined?P.yaw:lag.y+Math.atan2(Math.sin(P.yaw-lag.y),Math.cos(P.yaw-lag.y))*Math.min(1,dt*12);lag.p=lag.p===undefined?P.pitch:lerp(lag.p,P.pitch,Math.min(1,dt*12));
  flash.position.set(cam.position.x+cy*.16-sy*.06,cam.position.y-.15,cam.position.z-sy*.16-cy*.06);flashT.position.set(flash.position.x-Math.sin(lag.y)*Math.cos(lag.p)*5-cy*.1,flash.position.y+Math.sin(lag.p)*5+.1+by*2,flash.position.z-Math.cos(lag.y)*Math.cos(lag.p)*5+sy*.1);fill.position.copy(cam.position);fill.intensity=(P.hid?.5:.32)*(S.bri*.8);
@@ -314,5 +430,5 @@ async function boot(){const bar=async p=>{$('lb').style.width=p*100+'%';await ne
  // draw everything once now, so nothing has to load in the middle of a chase
  {for(const id in ROOMS)L.chunks[id].visible=true;chev.count=9;chev.visible=mark.visible=view.visible=true;step(.016);const wc=new THREE.PerspectiveCamera(70,1.4,1,200),wt=new THREE.WebGLRenderTarget(96,64);wc.position.set(22.5,58,16.5);wc.lookAt(22.5,0,16.5);scene.add(wc);R.shadowMap.needsUpdate=true;R.setRenderTarget(wt);R.render(scene,wc);scene.remove(wc);wt.dispose();R.compile(scene,cam);render(.016);chev.visible=mark.visible=view.visible=false}
  await bar(1);last=performance.now();$('load').hidden=true;requestAnimationFrame(frame);
- window.__hw={get G(){return G},P,AI,L,M,items,cam,keys,S,start,step,render,setStage,take,useDoor,hide,unhide,powerOn,padKey,findPath,los,targets,flash,snd,attack,WPN,GD,goal,applyQ,get mode(){return mode},setMode:m=>{mode=m;ui()},snap,blocked,U,scene,post,R}}
+ window.__hw={get G(){return G},net,FR,get CR(){return CR},did,share,die,findTarget,P,AI,L,M,items,cam,keys,S,start,step,render,setStage,take,useDoor,hide,unhide,powerOn,padKey,findPath,los,targets,flash,snd,attack,WPN,GD,goal,applyQ,friends,get mode(){return mode},setMode:m=>{mode=m;ui()},snap,blocked,U,scene,post,R}}
 boot().catch(e=>{console.error(e);$('lt').textContent='The game could not load. Reload the page to try again.';toast('Loading failed. Reload the page.')});
