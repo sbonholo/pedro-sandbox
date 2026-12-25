@@ -19,4 +19,4 @@ export class Net {
   playing(map) { return this.peers.filter(p => p.presence.ph === 'play' && p.presence.m === map); }
 }
 export const pack = u => btoa(String.fromCharCode(...u));
-export function unpack(s, len) { try { if (typeof s !== 'string' || s.length > 900) return null; const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return u.length === len ? u : null; } catch { return null; } }
+export function unpack(s, len) { try { if (typeof s !== 'string' || s.length > 2200) return null; const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return u.length === len ? u : null; } catch { return null; } }

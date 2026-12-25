@@ -15,6 +15,9 @@ export const sfx = {
   burp() { if (!ac) return; for (let i = 0; i < 14; i++) tone(120 - i * 3 + (i % 3) * 14, 88 - i * 2, 0.09, 'sawtooth', 0.22, i * 0.05); },
   gulp() { tone(300, 60, 0.45, 'triangle', 0.5); noise(0.5, 1200, 0.35); [0, 7, 12].forEach((n, i) => tone(392 * Math.pow(2, n / 12), 392 * Math.pow(2, n / 12), 0.22, 'triangle', 0.24, 0.18 + i * 0.08)); },
   lose() { [0, -3, -7, -12].forEach((n, i) => tone(330 * Math.pow(2, n / 12), 320 * Math.pow(2, n / 12), 0.24, 'triangle', 0.28, i * 0.12)); noise(0.9, 1500, 0.3); },
+  crash(t) { noise(0.5 + t * 0.07, 500 + 900 / t, 0.4, 0, 1.2, 90); noise(0.35, 2600, 0.14, 0.05); tone(80, 34, 0.5, 'sine', 0.4); },
+  thunder() { noise(2.6, 260, 0.55, 0.35, 0.8, 50); noise(0.9, 900, 0.2, 0.3, 0.8, 120); },
+  power() { [0, 5, 9, 12, 17].forEach((n, i) => tone(440 * Math.pow(2, n / 12), 440 * Math.pow(2, n / 12), 0.2, 'triangle', 0.22, i * 0.05)); },
   click() { tone(520, 760, 0.06, 'sine', 0.16); },
 };
 export function tune(key) { [root, scale] = key === 'ocean' ? [174.6, [0, 3, 5, 7, 10]] : key === 'beach' ? [261.6, [0, 2, 4, 7, 9]] : [220, [0, 2, 4, 7, 11]]; }

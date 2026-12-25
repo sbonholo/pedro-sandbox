@@ -4,7 +4,15 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
-export const GLASS = 1, GLOW = 2;
+import { K } from './materials.js';
+export const GLASS = K.GLASS, GLOW = K.GLOW;
+// what each colour is made of, so the shader can give it the right grain
+const SURF = {}; const set = (k, l) => l.split(' ').forEach(c => { SURF['#' + c] = k; });
+set(K.LEAF, '4ba34c 5ab553 3f9345 2f7d4d 38905a 43a268 57b551 3f9d4a'); set(K.WOOD, '80553a a5794c 8f653d b87940 d8a565 c99a62 8d6231 b88448 a2703c c08b52 b07c45 7b5531 9a6b3f c98f55 e6bb7c 8d5a2b a46c36 b98950 8a5c2e bd8c53 d4a76f d9b25d e7c574');
+set(K.ROOF, 'b34a3c'); set(K.BRICK, 'b5573f 9a5b48'); set(K.METAL, '4b5563 36475a 3a424f c6ced6 6b7683 c9d0d8 4c5563 7d8793 2f3640 36475a'); set(K.WALL, 'f3e6cf e9e2d4 fff7ee fff3e4 fff4e2 fff8ea fdf6ec ece4d6 f6f1e7 8b7f74 d8d3c8 e5e0d5 4b5a6b 3f4d5e f4efe6 d8cdb8 fffaf0 f1dfc3 a59c91 cfc7ba'); set(K.ROCK, '8e949c a4a9ae 6d5548'); set(K.SAND, 'e3bd76 edcb88 eed08c e9cc8a f8dcaa f3d49e'); set(K.GRASS, '7cc35a 74bd52 86c95f 6cb552 5fae4d'); set(K.ASPHALT, '59606c 6b727e'); set(K.PAVE, 'cdc6b9 cfc6b8 e2dccf f1ece2 f4efe4 ead9b0 c79a62');
+set(K.PAINT, 'ffc21f'); const PAINTED = { car: K.PAINT, bus: K.PAINT, van: K.PAINT, truck: K.PAINT, scooter: K.PAINT, taxi: K.PAINT, jetski: K.PAINT, yacht: K.PAINT, tug: K.PAINT, fisher: K.PAINT, rowboat: K.WOOD, tree: K.LEAF, house: K.WALL, shop: K.BRICK, apt: K.WALL, tower: K.WALL, tower2: K.WALL, sky1: K.WALL, hotel: K.WALL };
+// toy colours turned down to natural ones
+const NAT = { '#4ba34c': '#4a7a33', '#5ab553': '#5b8a3a', '#3f9345': '#3e6b2e', '#2f7d4d': '#2c5236', '#38905a': '#35603d', '#43a268': '#3f6f45', '#57b551': '#5f8f3c', '#3f9d4a': '#4a7a35', '#7cc35a': '#6f9140', '#74bd52': '#64883a', '#86c95f': '#749646', '#6cb552': '#5f8038', '#5fae4d': '#55762f', '#59606c': '#6c6d70', '#6b727e': '#747577', '#b34a3c': '#7d3f33', '#b5573f': '#96503c', '#d9d3c7': '#b5b0a5', '#cdc6b9': '#aaa59a', '#cfc6b8': '#b3ac9e', '#e2dccf': '#b9b3a7', '#f1ece2': '#c9c4b9', '#f4efe4': '#cbc6bb', '#ead9b0': '#c2ad85', '#c79a62': '#9c7a52', '#ffd76a': '#d9b252', '#f8dcaa': '#e6cfa2', '#f3d49e': '#dcc394', '#80553a': '#5d4632', '#a5794c': '#86694a', '#8f653d': '#745839', '#e9e2d4': '#d3ccbe', '#fff7ee': '#efe8dc', '#fff3e4': '#ebe1d1', '#8e949c': '#7d7f80', '#a4a9ae': '#8f9190', '#c99a62': '#a5835a', '#bd8c53': '#977650', '#d4a76f': '#b29168', '#ffc21f': '#e0a718', '#dd3f39': '#b8342e', '#e8483d': '#c23f35', '#5b86b5': '#5d7387', '#4a739f': '#4b6175', '#3f6ea3': '#3b5468', '#355f8f': '#33495b', '#74818f': '#69727a', '#2f6fd0': '#2a55a0' };
 
 export class B {
   constructor() { this.parts = []; }
@@ -12,7 +20,7 @@ export class B {
     const r = o.r || [0, 0, 0], s = o.s || [1, 1, 1];
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(r[0], r[1], r[2])), _s.set(s[0], s[1], s[2]));
     geo.applyMatrix4(_m);
-    this.parts.push({ geo, color, mat: o.mat || 0, paint: o.paint ? 1 : 0 });
+    this.parts.push({ geo, color, mat: o.mat, paint: o.paint ? 1 : 0 });
     return this;
   }
   // y is the bottom for boxes and cylinders, the centre for spheres
@@ -40,8 +48,9 @@ export class B {
     }
     return this;
   }
-  build(ao = 0.26) {
+  build(ao = 0.3, type = '') {
     let nv = 0, ni = 0;
+    for (const p of this.parts) { p.mat ??= p.paint ? PAINTED[type] ?? 0 : SURF[p.color] ?? 0; p.color = NAT[p.color] || p.color; if (p.mat === K.LEAF && p.geo.type !== 'BoxGeometry') crumple(p.geo); }
     for (const p of this.parts) { nv += p.geo.attributes.position.count; ni += p.geo.index ? p.geo.index.count : p.geo.attributes.position.count; }
     const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), am = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let v = 0, k = 0;
@@ -63,6 +72,8 @@ export class B {
     return g;
   }
 }
+// leaves: push a smooth ball in and out so trees look bushy
+function crumple(g) { g.computeBoundingSphere(); const c = g.boundingSphere.center, r = g.boundingSphere.radius, P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), f = 1 + 0.13 * Math.sin(x * 5.1 / r + y * 3.3 / r) * Math.cos(z * 4.7 / r + 1) + 0.09 * Math.sin(y * 9 / r + z * 7 / r + x * 6 / r); P.setXYZ(i, c.x + (x - c.x) * f, c.y + (y - c.y) * f, c.z + (z - c.z) * f); } g.computeVertexNormals(); }
 const b = () => new B(), W = '#ffffff', PI = Math.PI;
 
 /* ---------- shared pieces ---------- */
@@ -137,7 +148,7 @@ export const TYPES = {
   kayak: { t: 3, n: 'kayaks', m: () => { const q = b().ball(0.45, 0, 0.18, 0, W, { paint: 1, s: [1, 0.62, 3.9], seg: 12, rings: 10 }).cyl(0.36, 0.36, 0.1, 0, 0.4, -0.1, '#2b3038', { seg: 12, s: [1, 1, 1.5] }); return person(q, 0, -0.25, -0.1, { leg: '#2b3038' }).cyl(0.03, 0.03, 2.2, 0, -0.2, 0.35, '#e8c07a', { r: [0, 0, 1.3], seg: 5 }); } },
   turtle: { t: 3, n: 'sea turtles', m: () => { const q = b().dome(0.85, 0, 0.1, 0, '#6d8f3e', { s: [1, 0.65, 1.2] }).ball(0.88, 0, 0.1, 0, '#d9c680', { s: [1, 0.22, 1.2] }).ball(0.3, 0, 0.22, 1.2, '#84a95a').ball(0.045, 0.15, 0.32, 1.43, '#16161c', { seg: 5, rings: 4 }).ball(0.045, -0.15, 0.32, 1.43, '#16161c', { seg: 5, rings: 4 }); for (const s of [-1, 1]) q.ball(0.4, s * 0.95, 0.08, 0.6, '#84a95a', { s: [1.4, 0.2, 0.6], r: [0, s * 0.5, 0] }).ball(0.28, s * 0.7, 0.08, -0.85, '#84a95a', { s: [1.2, 0.2, 0.7] }); for (let i = 0; i < 6; i++) { const a = i * 1.047; q.ball(0.2, Math.cos(a) * 0.45, 0.46, Math.sin(a) * 0.55, '#557230', { s: [1, 0.4, 1], seg: 6, rings: 4 }); } return q.ball(0.24, 0, 0.6, 0, '#557230', { s: [1, 0.4, 1], seg: 6, rings: 4 }); } },
   /* large */
-  tree: { t: 4, n: 'trees', m: () => b().cyl(0.2, 0.32, 2.2, 0, 0, 0, '#80553a', { seg: 8 }).ball(1.35, 0, 3.2, 0, W, { paint: 1, seg: 11, rings: 8 }).ball(0.95, 0.85, 2.75, 0.35, W, { paint: 1 }).ball(0.95, -0.8, 2.85, -0.25, W, { paint: 1 }).ball(0.9, 0.15, 4.2, -0.1, W, { paint: 1 }).ball(0.75, -0.2, 2.6, 0.9, W, { paint: 1 }) },
+  tree: { t: 4, n: 'trees', m: () => b().cyl(0.2, 0.32, 2.2, 0, 0, 0, '#80553a', { seg: 8 }).ball(1.4, 0, 3.2, 0, W, { paint: 1, seg: 14, rings: 10 }).ball(0.95, 0.85, 2.75, 0.35, W, { paint: 1 }).ball(0.95, -0.8, 2.85, -0.25, W, { paint: 1 }).ball(0.9, 0.15, 4.2, -0.1, W, { paint: 1 }).ball(0.75, -0.2, 2.6, 0.9, W, { paint: 1 }) },
   pine: { t: 4, n: 'trees', m: () => b().cyl(0.18, 0.28, 1.2, 0, 0, 0, '#80553a', { seg: 7 }).cone(1.4, 2.0, 0, 0.9, 0, '#2f7d4d', { seg: 12 }).cone(1.1, 1.8, 0, 2.1, 0, '#38905a', { seg: 12 }).cone(0.75, 1.6, 0, 3.3, 0, '#43a268', { seg: 12 }) },
   car: { t: 4, n: 'cars', m: () => { const q = b().box(1.85, 0.68, 4.1, 0, 0.34, 0, W, { paint: 1, round: 0.2 }).box(1.6, 0.66, 2.1, 0, 0.94, -0.2, '#39566e', { round: 0.22, mat: GLASS }).box(1.5, 0.12, 1.7, 0, 1.5, -0.2, W, { paint: 1, round: 0.05 }); wheels(q, 0.86, 1.25, 0.38); return q.box(0.4, 0.16, 0.06, 0.6, 0.66, 2.04, '#fff3c4', { mat: GLOW }).box(0.4, 0.16, 0.06, -0.6, 0.66, 2.04, '#fff3c4', { mat: GLOW }).box(0.4, 0.14, 0.06, 0.6, 0.68, -2.04, '#ff3b3b').box(0.4, 0.14, 0.06, -0.6, 0.68, -2.04, '#ff3b3b').box(1.6, 0.16, 0.12, 0, 0.36, 2.02, '#3b424f'); } },
   taxi: { t: 4, n: 'taxis', m: () => { const q = b().box(1.85, 0.68, 4.1, 0, 0.34, 0, '#ffc21f', { round: 0.2 }).box(1.6, 0.66, 2.1, 0, 0.94, -0.2, '#39566e', { round: 0.22, mat: GLASS }).box(1.5, 0.12, 1.7, 0, 1.5, -0.2, '#ffc21f', { round: 0.05 }).box(0.7, 0.26, 0.3, 0, 1.62, -0.2, '#fffbe6', { mat: GLOW }); for (const s of [-1, 1]) for (let i = 0; i < 8; i++) q.box(0.03, 0.12, 0.2, s * 0.93, 0.62 + (i % 2) * 0.12, -1.0 + i * 0.27, '#20232a'); wheels(q, 0.86, 1.25, 0.38); return q.box(0.4, 0.16, 0.06, 0.6, 0.66, 2.04, '#fff3c4', { mat: GLOW }).box(0.4, 0.16, 0.06, -0.6, 0.66, 2.04, '#fff3c4', { mat: GLOW }); } },

@@ -5,16 +5,19 @@ const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a,
 export const H = 2.55, SPLIT = 0.66, WIDE = 0.95; // height, where the round top starts, widest radius
 export function prof(h) { if (h < SPLIT) { const u = h / SPLIT; return 0.13 + (WIDE - 0.13) * (0.78 * u * u * (3 - 2 * u) + 0.22 * u); } const u = (h - SPLIT) / (1 - SPLIT); return WIDE * Math.sqrt(Math.max(0, 1 - u * u)); }
 
+// the real funnel: how wide it is at height h (0 ground, 1 top), in circle sizes
+export const FH = 2.75; export const funnel = h => 0.13 + 0.6 * Math.pow(h, 1.3);
 export const LOOKS = {
-  classic: { n: 'Classic', s: 0, top: '#ffffff', bot: '#6fa3e6' },
-  santa: { n: 'Santa', s: 0, top: '#ffffff', bot: '#7f9fe0', hat: 'santa' },
-  candy: { n: 'Cotton candy', s: 1, top: '#ffd9ee', bot: '#e06fb4', hat: 'bow' },
-  storm: { n: 'Storm', s: 3, top: '#99a5c4', bot: '#333b5c', brows: true },
-  cool: { n: 'Cool', s: 5, top: '#d8fff0', bot: '#35b39a', hat: 'shades' },
-  rainbow: { n: 'Rainbow', s: 7, top: '#ffffff', bot: '#9d86e6', rain: 1 },
-  king: { n: 'King', s: 9, top: '#fff0b0', bot: '#dd8f1f', hat: 'crown' },
+  classic: { n: 'Twister', s: 0, top: '#cfc6b8', bot: '#5a5148' },
+  toon: { n: 'Cartoon', s: 0, top: '#ffffff', bot: '#6fa3e6', toon: true },
+  santa: { n: 'Blizzard', s: 0, top: '#ffffff', bot: '#8fa9c4' },
+  candy: { n: 'Cotton candy', s: 1, top: '#ffd3ea', bot: '#b0568c' },
+  storm: { n: 'Thunder', s: 3, top: '#8f99ad', bot: '#1f2433', bolt: 1 },
+  cool: { n: 'Water', s: 5, top: '#cfeef2', bot: '#1d6a80' },
+  rainbow: { n: 'Rainbow', s: 7, top: '#ffffff', bot: '#7d74a8', rain: 1 },
+  king: { n: 'Gold', s: 9, top: '#ffe79a', bot: '#a86a14', glow: 0.25 },
   // rivals only
-  sand: { n: 'Sand', s: 99, top: '#ffe2ac', bot: '#c98a3f' }, lava: { n: 'Lava', s: 99, top: '#ffc08a', bot: '#d63a2c', brows: true }, lime: { n: 'Lime', s: 99, top: '#e4ffb0', bot: '#5da832' }, grape: { n: 'Grape', s: 99, top: '#e2ccff', bot: '#7a48c9', hat: 'bow' }, ice: { n: 'Ice', s: 99, top: '#e6fbff', bot: '#2ba9d6', hat: 'shades' },
+  sand: { n: 'Sand', s: 99, top: '#ecd3a0', bot: '#94672f' }, lava: { n: 'Fire', s: 99, top: '#ffb04a', bot: '#a32512', glow: 0.7 }, lime: { n: 'Toxic', s: 99, top: '#d3e88a', bot: '#4f7a25', glow: 0.15 }, grape: { n: 'Night', s: 99, top: '#b9a3e0', bot: '#3d2a6b', bolt: 1 }, ice: { n: 'Ice', s: 99, top: '#e4fbff', bot: '#3f93b5', glow: 0.1 },
 };
 export const LOOK_KEYS = Object.keys(LOOKS);
 
@@ -48,14 +51,37 @@ function mat() {
       #include <colorspace_fragment>
       }` });
 }
+/* layers of swirling dust; the noise picture gives the streaks */
+const NUr = 40, NVr = 22, shellG = (() => { const pos = [], t = [], idx = []; for (let i = 0; i <= NVr; i++) for (let j = 0; j <= NUr; j++) { const h = i / NVr, a = j / NUr * PI * 2, r = funnel(h); pos.push(Math.sin(a) * r, h * FH, Math.cos(a) * r); t.push(a, h); } const w = NUr + 1; for (let i = 0; i < NVr; i++) for (let j = 0; j < NUr; j++) { const a = i * w + j; idx.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(idx); return g; })();
+function shell(o) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, uN: U.uN, uSun: U.uSun, uSunC: U.uSunC, uStorm: U.uStorm, uK: { value: o.k }, uSk: { value: o.skirt ? 1 : 0 }, uSeed: { value: o.seed }, ...o.u },
+    vertexShader: `attribute vec2 aT; varying vec2 vT; varying vec3 vN,vV; uniform float uTime,uK,uSk,uSeed; uniform sampler2D uN;
+      vec3 P(vec2 t){ if(uSk>.5){ float r=.2+.95*t.y; return vec3(sin(t.x)*r,.5*uK*sin(3.1416*pow(t.y,.55))+.02,cos(t.x)*r); }
+        float r=(.13+.6*pow(t.y,1.3))*uK; r*=1.+.16*sin(t.x*2.+t.y*7.-uTime*5.+uSeed)*t.y+.08*sin(t.x*3.-t.y*11.-uTime*7.); vec2 c=vec2(sin(t.y*3.4-uTime*1.15+uSeed),cos(t.y*2.9-uTime*.93+uSeed))*.2*t.y*(1.15-.4*t.y); return vec3(c.x+sin(t.x)*r,t.y*${FH},c.y+cos(t.x)*r); }
+      void main(){ vT=aT; vec3 p=P(aT),a=P(aT+vec2(.08,0.)),b=P(aT+vec2(0.,.03)); vN=normalize(mat3(modelMatrix)*cross(a-p,b-p)); vec4 w=modelMatrix*vec4(p,1.); vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `varying vec2 vT; varying vec3 vN,vV; uniform sampler2D uN; uniform vec3 uTop,uBot,uSun,uSunC; uniform float uTime,uK,uSk,uSeed,uA,uRain,uGlow,uFlash,uStorm,uGhost;
+      vec3 hsv(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); }
+      void main(){ float u=vT.x/6.28318, h=vT.y, sp=uTime*(uSk>.5?.42:.62+.25*(1.-h));
+      vec2 q=uSk>.5?vec2(u*3.+sp,h*.5-uTime*.12+uSeed):vec2(u*2.+sp+h*1.25,h*.85-uTime*.2+uSeed*.37); vec4 a=texture2D(uN,q), b=texture2D(uN,vec2(u*4.+sp*1.7+h*2.6,h*2.1-uTime*.33)); vec4 f=texture2D(uN,vec2(u*7.+sp*2.6+h*4.5,h*1.3));
+      float n=a.r*.5+b.g*.33+f.g*.17; vec3 N=normalize(vN),V=normalize(vV); float fr=abs(dot(N,V));
+      float al=smoothstep(.22,.66,n)*.92; float edge=smoothstep(.0,.38,fr);
+      float v=uSk>.5?smoothstep(0.,.12,h)*smoothstep(1.,.35,h):smoothstep(0.,.03,h)*smoothstep(1.,.62,h)*(1.-.25*h);
+      al*=edge*v*uA; float lit=dot(N*(gl_FrontFacing?1.:-1.),normalize(uSun))*.5+.5; vec3 top=uTop; if(uRain>.5) top=mix(vec3(.9),hsv(fract(h*1.1+u-uTime*.1)),.7);
+      vec3 c=mix(uBot,top,clamp(n*1.25+lit*.5-.52,0.,1.)); c*=mix(vec3(.55,.6,.68),uSunC*1.05,lit)*(1.-.28*uStorm); c+=uTop*uGlow*n*(1.4-h)+uFlash*vec3(.8,.87,1.);
+      if(uGhost>.5) al*=.35+.3*sin(uTime*14.); gl_FragColor=vec4(c,al);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` });
+  return m;
+}
 /* the circle: dark swirl inside, coloured growth meter around the edge */
 const discG = new THREE.PlaneGeometry(2.3, 2.3); discG.rotateX(-PI / 2);
 function disc() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uC: { value: new THREE.Color('#ffd23f') }, uP: { value: 0 }, uK: { value: 0 }, uMe: { value: 0 }, uA: { value: 1 } },
     vertexShader: 'varying vec2 p; void main(){ p=vec2(position.x,-position.z); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 p; uniform vec3 uC; uniform float uTime,uP,uK,uMe,uA; void main(){ float r=length(p), w=max(fwidth(r),.0008), a=atan(p.x,p.y); float ed=mix(.055,.085,uMe)+uK*.05;
-      float ins=smoothstep(1.-ed,1.-ed-w,r); float sw=.5+.5*sin(a*4.+log(r+.05)*9.+uTime*7.); vec4 c=vec4(mix(vec3(.05,.08,.2),vec3(.75,.88,1.),smoothstep(.72,1.,sw)*.55*r),ins*(.74-.36*r)*mix(.6,1.,uMe));
-      float rim=smoothstep(1.+w,1.,r)*smoothstep(1.-ed-w,1.-ed,r); float f=(a+3.14159)/6.28318; f=1.-f; float full=step(fract(f+.5),uP); vec3 rc=mix(mix(uC*.35+.05,vec3(1.),.55*(1.-uMe)*0.),uC,max(full,1.-uMe)); c=mix(c,vec4(rc+uK*.5,1.),rim*mix(mix(.5,1.,full),1.,1.-uMe));
+      float ins=smoothstep(1.-ed,1.-ed-w,r); float sw=.5+.5*sin(a*4.+log(r+.05)*9.+uTime*7.); vec4 c=vec4(mix(vec3(.05,.08,.2),vec3(.75,.88,1.),smoothstep(.72,1.,sw)*.55*r),ins*(.5-.3*r)*mix(.6,1.,uMe));
+      float rim=smoothstep(1.+w,1.,r)*smoothstep(1.-ed-w,1.-ed,r); float f=(a+3.14159)/6.28318; f=1.-f; float full=step(fract(f+.5),uP); vec3 rc=mix(mix(uC*.35+.05,vec3(1.),.55*(1.-uMe)*0.),uC,max(full,1.-uMe)); c=mix(c,vec4(rc+uK*.5,1.),rim*mix(mix(.55,1.,full),1.,1.-uMe));
       float o=smoothstep(1.06,1.,r)*step(1.,r); c=mix(c,vec4(.06,.12,.25,1.),o*.35*(1.-rim)); if(c.a<.01) discard; gl_FragColor=vec4(c.rgb,c.a*uA);
       #include <colorspace_fragment>
       }` });
@@ -78,9 +104,16 @@ void Z;
 
 export class Tornado {
   constructor(scene) {
-    this.g = new THREE.Group(); this.mat = mat(); const b = this.body = new THREE.Mesh(geo, this.mat); b.castShadow = true; b.frustumCulled = false; this.g.add(b);
-    this.disc = new THREE.Mesh(discG, disc()); this.disc.renderOrder = 2; this.disc.frustumCulled = false; scene.add(this.g, this.disc);
-    this.face = new THREE.Group(); this.g.add(this.face); this.eyes = []; this.hats = {}; this.spin = Math.random() * 9; this.blink = 1 + Math.random() * 3; this.kick = 0; this.sq = this.sv = 0;
+    this.scene = scene; this.sq = this.sv = this.kick = 0; this.r = new THREE.Group(); const u = this.u = { uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uA: { value: 0.8 }, uRain: { value: 0 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uGhost: { value: 0 } }, seed = Math.random() * 9;
+    [[{ k: 0.45 }, 1], [{ k: 0.78 }, 2], [{ k: 1.12 }, 3], [{ k: 0.42, skirt: true }, 4]].forEach(([o, i]) => { const m = new THREE.Mesh(shellG, shell({ ...o, seed: seed + i, u })); m.frustumCulled = false; m.renderOrder = 5 + i * 0.1; this.r.add(m); });
+    const sh = this.shadow = new THREE.Mesh(shellG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sh.castShadow = true; sh.scale.set(0.62, 0.95, 0.62); sh.frustumCulled = false; this.r.add(sh);
+    this.disc = new THREE.Mesh(discG, disc()); this.disc.renderOrder = 2; this.disc.frustumCulled = false; scene.add(this.r, this.disc);
+  }
+  flash() { this.u.uFlash.value = 1; if (this.mat) this.mat.uniforms.uFlash.value = 1; }
+  toonBody() {
+    const scene = this.scene; this.g = new THREE.Group(); this.mat = mat(); const b = this.body = new THREE.Mesh(geo, this.mat); b.castShadow = true; b.frustumCulled = false; this.g.add(b);
+    scene.add(this.g);
+    this.face = new THREE.Group(); this.g.add(this.face); this.eyes = []; this.hats = {}; this.spin = Math.random() * 9; this.blink = 1 + Math.random() * 3;
     for (const s of [-1, 1]) { const e = new THREE.Group(); add(e, ball, M.dk, 0, 0, 0, [0.105, 0.15, 0.055]); add(e, ball, M.wh, 0.03, 0.06, 0.047, [0.04, 0.05, 0.016]); add(e, ball, M.wh, -0.03, -0.055, 0.047, [0.018, 0.022, 0.011]); this.face.add(on(e, s * 0.3, 0.56, 0.0)); this.eyes.push(e); this.face.add(on(add(this.face, cheekG, M.pk, 0, 0, 0, [1.1, 0.75, 1]), s * 0.56, 0.3, 0.025)); }
     this.mouth = new THREE.Group(); add(this.mouth, ball, M.m1, 0, 0, 0, [0.16, 0.16, 0.04]); add(this.mouth, ball, M.m2, 0, -0.07, 0.022, [0.1, 0.065, 0.03]); this.face.add(on(this.mouth, 0, 0.3, 0.012));
     const sm = this.smile = new THREE.Group(); add(sm, smileG, M.dk, 0, 0.05, 0).rotation.z = PI; this.face.add(on(sm, 0, 0.3, 0.02));
@@ -89,17 +122,22 @@ export class Tornado {
     this.arcs = swG.map((g, i) => { const w = new THREE.Group(), t = add(w, g, M.sw, 0, [0.35, 0.8, 1.2][i], 0); t.rotation.x = PI / 2 + 0.1 * (i - 1); this.g.add(w); return w; });
     this.bits = []; for (let i = 0; i < 7; i++) this.bits.push(add(this.g, bitG, i % 3 ? M.bit : M.bit2, 0, 0, 0));
   }
-  look(k, color) { const L = LOOKS[k] || LOOKS.classic, u = this.mat.uniforms; u.uTop.value.set(L.top); u.uBot.value.set(L.bot); u.uRain.value = L.rain || 0; for (const h in this.hats) this.hats[h].visible = h === L.hat; this.brows.visible = !!L.brows; this.disc.material.uniforms.uC.value.set(color); this.disc.material.uniforms.uMe.value = color === '#ffd23f' ? 1 : 0; }
-  // s: {x,y,z,R,vx,vz,p growth 0..1, eating, happy, menu, yaw, ghost, hide, gy ground height}
+  look(k, color) {
+    const L = LOOKS[k] || LOOKS.classic, D = this.disc.material.uniforms; this.L = L; this.toon = !!L.toon; D.uC.value.set(color); D.uMe.value = color === '#ffd23f' ? 1 : 0; this.r.visible = !this.toon;
+    const u = this.u; u.uTop.value.set(L.top); u.uBot.value.set(L.bot); u.uRain.value = L.rain || 0; u.uGlow.value = L.glow || 0;
+    if (this.toon) { if (!this.g) this.toonBody(); const m = this.mat.uniforms; m.uTop.value.set(L.top); m.uBot.value.set(L.bot); for (const h in this.hats) this.hats[h].visible = false; this.brows.visible = false; } if (this.g) this.g.visible = this.toon;
+  }
+  // s: {x,y,z,R,vx,vz,p growth 0..1, eating, happy, scared, menu, yaw, ghost, hide, k, S circle, gy ground height, a how solid}
   update(dt, s) {
-    const { R } = s, u = this.mat.uniforms, t = U.uTime.value; this.g.visible = !s.hide; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
-    const sp = Math.hypot(s.vx, s.vz) / Math.max(1, R * 0.4); this.spin += dt * (5.2 + Math.min(4, sp * 0.25) + (s.eating ? 2.5 : 0)); u.uSpin.value = this.spin; u.uWob.value = Math.min(1, Math.abs(this.sv) * 0.12); u.uFlash.value *= Math.exp(-dt * 7); u.uGhost.value = s.ghost ? 1 : 0;
+    const { R } = s, t = U.uTime.value; const body = this.toon ? this.g : this.r; body.visible = !s.hide; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
     this.sv += (-this.sq * 190 - this.sv * 13) * dt; this.sq = clamp(this.sq + this.sv * dt, -0.3, 0.36); this.kick *= Math.exp(-dt * 6);
-    const k = R * 0.92 * (s.k ?? 1); this.g.position.set(s.x, s.y, s.z); this.g.scale.set(k * (1 - this.sq * 0.45), k * (1 + this.sq * 0.8), k * (1 - this.sq * 0.45));
-    const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8); this.g.rotation.x = lerp(this.g.rotation.x, s.menu ? 0 : -0.17 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); this.g.rotation.z = lerp(this.g.rotation.z, s.menu ? Math.sin(t * 1.3) * 0.05 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f); this.g.rotation.y = s.menu ? s.yaw : lerp(this.g.rotation.y, clamp(s.vx * 0.05 / L, -0.45, 0.45), f);
-    this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 3; const op = s.scared ? 0.55 : s.eating ? 0.7 + 0.5 * Math.abs(Math.sin(t * 15)) : s.happy || s.menu ? 0.9 : 0; this.mouth.visible = op > 0; this.smile.visible = !op; this.mouth.scale.set(s.scared ? 0.7 : 1.1, op, 1); for (const e of this.eyes) e.scale.setScalar(s.scared ? 1.18 : 1), e.scale.y *= this.blink < 0 ? 0.12 : 1;
-    this.arcs.forEach((a, i) => { a.rotation.y = -t * (7 - i * 1.3) + i * 2; }); this.bits.forEach((b, i) => { const h = 0.12 + ((i * 0.137 + t * 0.11 * (1 + i % 2)) % 0.75), r = prof(h) * 1.12 + 0.12, a = -t * (6 - h * 3) + i * 2.3; b.position.set(Math.sin(a) * r, h * H, Math.cos(a) * r); b.rotation.set(t * 5 + i, t * 4, 0); });
+    const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8), sq = this.sq * (this.toon ? 1 : 0.5), k = R * (this.toon ? (s.menu ? 0.95 : 0.62) : 1) * (s.k ?? 1); body.position.set(s.x, s.y, s.z); body.scale.set(k * (1 - sq * 0.45), k * (1 + sq * 0.8), k * (1 - sq * 0.45));
+    body.rotation.x = lerp(body.rotation.x, s.menu ? 0 : -0.15 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); body.rotation.z = lerp(body.rotation.z, s.menu ? 0 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f);
+    const fl = this.u.uFlash; fl.value *= Math.exp(-dt * 7); if (this.L.bolt && Math.random() < dt * 0.9) fl.value = 0.6; this.u.uGhost.value = s.ghost ? 1 : 0; this.u.uA.value = s.a ?? 0.85;
+    if (this.toon) { const u = this.mat.uniforms, sp = Math.hypot(s.vx, s.vz) / Math.max(1, R * 0.4); this.spin += dt * (5.2 + Math.min(4, sp * 0.25) + (s.eating ? 2.5 : 0)); u.uSpin.value = this.spin; u.uWob.value = Math.min(1, Math.abs(this.sv) * 0.12); u.uFlash.value *= Math.exp(-dt * 7); u.uGhost.value = s.ghost ? 1 : 0; body.rotation.y = s.menu ? s.yaw : lerp(body.rotation.y, clamp(s.vx * 0.05 / L, -0.45, 0.45), f);
+      this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 3; const op = s.scared ? 0.55 : s.eating ? 0.7 + 0.5 * Math.abs(Math.sin(t * 15)) : s.happy || s.menu ? 0.9 : 0; this.mouth.visible = op > 0; this.smile.visible = !op; this.mouth.scale.set(s.scared ? 0.7 : 1.1, op, 1); for (const e of this.eyes) e.scale.setScalar(s.scared ? 1.18 : 1), e.scale.y *= this.blink < 0 ? 0.12 : 1;
+      this.arcs.forEach((a, i) => { a.rotation.y = -t * (7 - i * 1.3) + i * 2; }); this.bits.forEach((b, i) => { const h = 0.12 + ((i * 0.137 + t * 0.11 * (1 + i % 2)) % 0.75), r = prof(h) * 1.12 + 0.12, a = -t * (6 - h * 3) + i * 2.3; b.position.set(Math.sin(a) * r, h * H, Math.cos(a) * r); b.rotation.set(t * 5 + i, t * 4, 0); }); }
     const S = s.S * (1 + this.kick * 0.05), D = this.disc.material.uniforms; this.disc.position.set(s.x, s.gy + 0.012 * R, s.z); this.disc.scale.set(S, 1, S); D.uP.value = s.p; D.uK.value = this.kick;
   }
-  dispose() { this.g.removeFromParent(); this.disc.removeFromParent(); this.mat.dispose(); this.disc.material.dispose(); }
+  dispose() { this.r.children.forEach(m => m.material.dispose()); this.r.removeFromParent(); this.g?.removeFromParent(); this.mat?.dispose(); this.disc.removeFromParent(); this.disc.material.dispose(); }
 }
