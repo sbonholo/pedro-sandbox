@@ -22,4 +22,6 @@ export const FLOORS=[null,
  pages:['<b>The priest, page 1</b><br><br>Three heads, one body. They argue with each other at night. I can hear them in the walls.','<b>Page 2</b><br><br>It burns inside. You can see the fire through its skin. If you see orange in the dark, go.','<b>Page 3</b><br><br>It sees a flashlight from the far end of the hallway. It does not get scared for long.','<b>Page 4</b><br><br>Candles keep it asleep, but only in the right order. The music box remembers the order. I do not.','<b>Page 5</b><br><br>The roof is above you. The sky is above that. Do not look back.']}];
 export const LAST=FLOORS.length-1;
 // see: how well it sees. dark: true when a flashlight makes no difference. hear: how far it hears. flee: how long a hit scares it away.
-export const MON=[{see:1,hear:1,speed:1,flee:12,size:1,pitch:1},{see:.42,dark:true,hear:2,speed:1.05,flee:10,size:1.07,pitch:1.3},{see:1.25,hear:1.2,speed:1.08,flee:7,size:1.13,pitch:.68}];
+// Each one hunts in its own way. fov: how far round it sees (the two-headed one sees behind it). fake: how often it pretends to give up and comes back.
+// hides: how many hiding places it checks when it loses you. listen: it stops and listens. mem: how long it keeps going after it loses sight.
+export const MON=[{see:1,hear:1,speed:1,flee:12,size:1,pitch:1,fov:-.35,fake:.45,hides:2},{see:.42,dark:true,hear:2,speed:1.05,flee:10,size:1.07,pitch:1.3,fake:.2,listen:1},{see:1.25,hear:1.2,speed:1.08,flee:7,size:1.13,pitch:.68,fake:.3,hides:4,mem:1.6}];

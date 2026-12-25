@@ -73,6 +73,8 @@ const G={
  crack(){const d=.55,o=buf(d);let t=.01;for(let k=0,n=3+(R()*4|0);k<n;k++){mix(o,fade(bp(white(.012),rr(900,2200),3),.0003,.008),t,rr(.5,1));t+=rr(.03,.12)}return norm(o,.7)},
  // something eating: wet, with small bones in it
  chew(){const d=rr(.22,.34),w=rr(60,90),o=lp(white(d),t=>Math.max(300,2600-4000*t),2);env(o,(t,u)=>Math.sqrt(Math.sin(Math.PI*Math.min(1,u*1.3)))*(.5+.5*Math.sin(t*w)**2));for(let k=0;k<3;k++)mix(o,fade(bp(white(.02),rr(500,1400),4),.001,.015),rr(0,d-.03),rr(.6,1.2));return norm(o,.6)},
+ // an old telephone bell, or a wind-up alarm
+ ring(){const d=1.15,o=buf(d);for(let i=0;i<o.length;i++){const t=i/SR,a=(Math.sin(TAU*22*t)>0?1:.25)*Math.min(1,t/.01)*Math.min(1,(d-t)/.08);o[i]=a*(Math.sin(TAU*1320*t)*.5+Math.sin(TAU*1675*t)*.4+Math.sin(TAU*2640*t)*.2+Math.sin(TAU*3350*t)*.12)}return norm(o,.6)},
  hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
  // someone whispering right behind your ear: breath shaped by a moving mouth, never real words
  whisper(){const d=rr(1.3,1.9),x=white(d),o=buf(d);let t=.03;for(let i=0;i<9&&t<d-.3;i++){const l=rr(.11,.26),f1=rr(600,1300),f2=rr(1700,3100),s=x.slice(t*SR|0,(t+l)*SR|0),a=bp(s,tt=>f1+300*Math.sin(tt*14),4);mix(a,bp(s,tt=>f2-500*tt/l,5),0,.8);env(a,(tt,u)=>Math.sin(Math.PI*u)**.7);if(R()<.5)mix(a,env(hp(white(.03),4500),(tt,u)=>(1-u)**2),0,.5);mix(o,a,t,rr(.6,1));t+=l+rr(.02,.12)}return norm(fade(hp(o,400),.01,.05),.55)},
