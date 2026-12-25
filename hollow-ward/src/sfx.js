@@ -51,6 +51,10 @@ const G={
  rain(){const d=4.4,g=bumps(9,d,.3,.9),o=env(lp(hp(white(d),900),5200,2),t=>.75+.12*g(t));for(let k=0;k<520;k++)mix(o,env(bp(white(.008),rr(1800,5000),2),t=>Math.exp(-t*520)),rr(0,d-.02),rr(.5,2));return norm(loopify(o,.35),.6)},
  // water under pressure shooting out of a broken pipe: a hard hiss, with wet splatter underneath
  spray(){const d=3.4,x=white(d),o=hp(lp(x,7500),1500,2);mix(o,bp(x,t=>2700+500*Math.sin(t*11),1.2),0,.5);mix(o,env(lp(white(d),900),t=>.55+.45*Math.sin(t*23+Math.sin(t*5)*3)**2),0,.9);env(o,t=>.84+.16*Math.sin(t*37)*Math.sin(t*13));return norm(loopify(o,.4),.7)},
+ // a spider running over a ceiling tile: a short burst of tiny dry ticks
+ skit(){const d=rr(.22,.42),o=buf(d);let t=.005;while(t<d-.02){mix(o,fade(hp(white(.004),3000),.0002,.003),t,rr(.3,1));t+=rr(.012,.036)}return norm(bp(o,rr(3800,5200),1.2),.5)},
+ // an angry spider right in your face
+ hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
  wind(){const d=8.5,p=R()*9,q=R()*9,f=t=>390+150*Math.sin(t*.74+p)+80*Math.sin(t*2.2+q),x=white(d),o=bp(x,f,5);mix(o,bp(x,t=>f(t)*2.07,7),0,.3);mix(o,lp(x,200),0,.25);env(o,t=>.55+.45*Math.sin(t*.74+p+1)**2);return norm(loopify(o,.5),.6)},
  tone(){const d=4.4,o=lp(brown(d),150);mix(o,hp(white(d),5000),0,.006);return norm(loopify(o,.4),.7)},
  drone(){const d=9,o=buf(d),p=[R()*9,R()*9,R()*9,R()*9];for(let i=0;i<o.length;i++){const t=i/SR;o[i]=Math.sin(TAU*41*t)*(.6+.4*Math.sin(t*.35+p[0]))+.5*Math.sin(TAU*61.7*t+p[1])*(.5+.5*Math.sin(t*.52+p[2]))+.3*Math.sin(TAU*87.1*t)*(.5+.5*Math.sin(t*.27+p[3]))+.015*(Math.sin(TAU*1244.5*t)+Math.sin(TAU*1318.5*t))*Math.max(0,Math.sin(t*.7+p[1]))**4}
@@ -95,5 +99,5 @@ const G={
 const THROAT=[[340,7,1],[860,9,.8],[1650,10,.5],[2600,10,.3]];
 function thump(f,d){const o=buf(.28);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t*60))/SR;o[i]=Math.sin(ph)*Math.exp(-t/d)*Math.min(1,t*800)}return norm(fade(mix(o,env(lp(white(.05),180,2),t=>Math.exp(-t*60)),0,.6)),.9)}
 // how many different takes of each sound
-const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,cloth:2,swing:3,hit:3};
+const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,cloth:2,swing:3,hit:3};
 export async function makeSfx(tick){const out={},names=Object.keys(G);let i=0;for(const n of names){const k=TAKES[n]||1;out[n]=[];for(let j=0;j<k;j++)out[n].push(G[n](n=='creak'&&j==2));if(tick&&!(++i%4))await tick(i/names.length)}out.creakClose=[out.creak.pop()];return out}
