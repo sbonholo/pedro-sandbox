@@ -1,0 +1,99 @@
+<title>Pedro · Dead Mile</title>
+<meta name="claude:search" content="Dead Mile is an original 3D zombie survival story game in five chapters. You play Jonah, a tow truck driver crossing forty miles of road at night to reach his daughter, shooting walkers with a pistol, shotgun and rifle. Dark realistic third-person shooter with a flashlight, fog, rain and scary walking dead. Also called the zombie game or the walker game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>/*FONTS*/
+:root{color-scheme:dark;--ink:#e9e4d6;--dim:#9a958a;--hot:#e2531a;--bg:#07080a;--line:rgba(233,228,214,.22)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:max(24px,env(safe-area-inset-top,0px)) max(6vw,20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(6vw,20px,env(safe-area-inset-left,0px));z-index:20;overflow-y:auto}
+.scr.dark{background:rgba(4,5,7,.86)}.scr.fade{background:linear-gradient(90deg,rgba(4,5,7,.92) 0,rgba(4,5,7,.6) 46%,rgba(4,5,7,0) 80%)}
+h1{font-weight:800;font-size:clamp(54px,11vw,128px);line-height:.86;margin:0;letter-spacing:.01em;text-transform:uppercase}
+h1 small{display:block;font-size:.2em;font-weight:600;color:var(--dim);letter-spacing:.02em;margin-top:.5em;text-transform:none}
+h2{font-weight:800;font-size:clamp(34px,6vw,64px);line-height:.95;margin:0;text-transform:uppercase}
+.mile{font-weight:700;font-size:22px;color:var(--hot)}
+p{margin:0;max-width:44ch;font-size:19px;color:#cfcabd}
+.menu{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-top:10px}
+.menu button,.btn{min-height:48px;padding:6px 18px 6px 14px;font-weight:700;font-size:26px;text-transform:uppercase;border-left:4px solid transparent;text-align:left}
+.menu button:hover,.menu button:focus-visible,.btn:hover,.btn:focus-visible{border-left-color:var(--hot);background:rgba(233,228,214,.08);outline:none}
+.menu button[disabled]{opacity:.35;pointer-events:none}.menu .sub{font-size:19px;min-height:44px;color:var(--dim)}
+.foot{position:absolute;left:max(6vw,20px);bottom:max(16px,env(safe-area-inset-bottom,0px));font-size:15px;color:var(--dim)}
+#load .bar{width:min(420px,80vw);height:4px;background:var(--line)}#load .bar i{display:block;height:100%;width:0;background:var(--hot)}
+.set{display:grid;grid-template-columns:auto minmax(0,260px);gap:8px 18px;align-items:center;max-width:520px}.set label{font-size:20px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-height:44px;min-width:56px;padding:4px 12px;border:1px solid var(--line);font-size:18px;font-weight:600}.seg button.on{background:var(--ink);color:#111}
+.keys{display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:17px;color:var(--dim);width:max-content;max-width:100%}.keys b{color:var(--ink);font-weight:700}
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:860px;width:100%}.chap button{border:1px solid var(--line);padding:12px;text-align:left;min-height:84px}.chap button b{display:block;font-size:24px;text-transform:uppercase;line-height:1}.chap button span{color:var(--hot);font-weight:700}.chap button[disabled]{opacity:.35}
+.stats{display:flex;gap:26px;flex-wrap:wrap}.stats div{font-size:16px;color:var(--dim);text-transform:uppercase}.stats b{display:block;font-size:40px;line-height:1;color:var(--ink)}
+/* in the game */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#obj{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));max-width:min(46vw,460px);text-shadow:0 1px 3px #000,0 0 12px #000}
+#obj .mile{font-size:16px}#objT{font-weight:700;font-size:22px;line-height:1.1}#objD{font-size:15px;color:var(--dim)}
+#top{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;text-shadow:0 1px 3px #000}
+#timer{font-weight:800;font-size:44px;line-height:1}#boss{width:min(46vw,420px)}#boss b{font-size:20px;letter-spacing:.08em}#boss div{height:8px;background:rgba(0,0,0,.6);border:1px solid var(--line)}#boss i{display:block;height:100%;background:#a3271b}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0}#cross i{position:absolute;background:#f2eee2;box-shadow:0 0 2px #000}
+#cross i:nth-child(1),#cross i:nth-child(2){width:2px;height:9px;left:-1px}#cross i:nth-child(3),#cross i:nth-child(4){height:2px;width:9px;top:-1px}#dot{position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;background:#f2eee2;border-radius:50%;box-shadow:0 0 2px #000}
+#hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 5px,#000 6px);mask:radial-gradient(circle,transparent 5px,#000 6px)}#hit.kill{filter:drop-shadow(0 0 2px #f00) sepia(1) saturate(9) hue-rotate(-40deg)}
+#mark{position:absolute;width:0;height:0}#mark i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:2px solid var(--hot);transform:rotate(45deg);box-shadow:0 0 6px #000}#mark span{position:absolute;left:14px;top:-11px;font-weight:700;font-size:16px;text-shadow:0 1px 3px #000;white-space:nowrap}
+#prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-weight:700;font-size:22px;text-shadow:0 1px 4px #000;text-align:center;white-space:nowrap}#prompt kbd{font:inherit;border:2px solid var(--ink);padding:0 8px;margin-right:8px}
+#ring{position:absolute;left:50%;top:62%;width:min(240px,50vw);height:6px;margin:38px 0 0;transform:translateX(-50%);background:rgba(0,0,0,.6);border:1px solid var(--line)}#ring i{display:block;height:100%;width:0;background:var(--hot)}
+#cap{position:absolute;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 84px));transform:translateX(-50%);width:min(92vw,640px);text-align:center;font-size:21px;line-height:1.2;text-shadow:0 1px 3px #000,0 0 14px #000}#cap b{color:var(--hot);margin-right:8px;font-weight:700}
+#bl{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(240px,34vw)}
+#hp,#st{height:10px;background:rgba(0,0,0,.6);border:1px solid var(--line)}#hp i{display:block;height:100%;background:#cfcabd}#hp.low i{background:#c0301e}#st{height:5px;margin-top:3px;border-top:0}#st i{display:block;height:100%;background:#7c8a94}
+#med{font-weight:700;font-size:17px;margin-bottom:4px;text-shadow:0 1px 3px #000}
+#br{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));text-align:right;text-shadow:0 1px 3px #000}
+#ammo{font-weight:800;font-size:46px;line-height:.9}#ammo small{font-size:22px;color:var(--dim);font-weight:600}#wname{font-size:16px;color:var(--dim);text-transform:uppercase;font-weight:600}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:40;background:rgba(10,10,10,.85);border-left:4px solid var(--hot);padding:8px 16px;font-size:19px;font-weight:600;max-width:90vw}
+#flash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15;transition:opacity .6s}
+/* thumbs */
+#touch{position:fixed;inset:0;z-index:11}#touch>*{pointer-events:auto}
+#stick{position:fixed;width:112px;height:112px;margin:-56px;border:2px solid rgba(233,228,214,.35);border-radius:50%;pointer-events:none}#nub{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:rgba(233,228,214,.4)}
+.tb{position:fixed;width:58px;height:58px;border-radius:50%;border:2px solid rgba(233,228,214,.5);background:rgba(10,10,10,.35);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1;display:grid;place-items:center}.tb.on{background:rgba(233,228,214,.35)}.tb.lit{border-color:var(--hot);color:var(--hot)}
+#bFire{width:92px;height:92px;right:max(22px,env(safe-area-inset-right,0px));bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 86px));font-size:20px;border-color:var(--hot)}
+#bAim{right:max(124px,calc(env(safe-area-inset-right,0px) + 102px));bottom:max(150px,calc(env(safe-area-inset-bottom,0px) + 140px))}#bReload{right:max(130px,calc(env(safe-area-inset-right,0px) + 108px));bottom:max(82px,calc(env(safe-area-inset-bottom,0px) + 72px))}
+#bShove{right:max(40px,calc(env(safe-area-inset-right,0px) + 18px));bottom:max(198px,calc(env(safe-area-inset-bottom,0px) + 188px))}#bUse{right:max(196px,calc(env(safe-area-inset-right,0px) + 174px));bottom:max(120px,calc(env(safe-area-inset-bottom,0px) + 110px));border-color:var(--hot);width:66px;height:66px}
+#bSwap{right:max(108px,calc(env(safe-area-inset-right,0px) + 86px));bottom:max(218px,calc(env(safe-area-inset-bottom,0px) + 208px));width:50px;height:50px}#bHeal{left:max(18px,env(safe-area-inset-left,0px));bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 54px));width:50px;height:50px}
+#bRun{left:max(78px,calc(env(safe-area-inset-left,0px) + 60px));bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 54px));width:50px;height:50px}#bLight{left:max(138px,calc(env(safe-area-inset-left,0px) + 120px));bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 54px));width:50px;height:50px}
+#bPause{right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));width:46px;height:46px;font-size:18px}
+@media(pointer:coarse){#cap{bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(46vw,460px)}#br{bottom:auto;top:max(66px,calc(env(safe-area-inset-top,0px) + 54px))}#bl{bottom:max(124px,calc(env(safe-area-inset-bottom,0px) + 114px))}#ammo{font-size:34px}}
+@media(max-width:560px){#obj{max-width:62vw}#objT{font-size:18px}p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#flash{transition:none}}
+</style>
+<canvas id="c" tabindex="0"></canvas>
+<div id="flash"></div>
+<div id="hud" hidden>
+ <div id="obj"><div class="mile" id="objM"></div><div id="objT"></div><div id="objD"></div></div>
+ <div id="top"><div id="timer" hidden></div><div id="boss" hidden><b id="bossN"></b><div><i id="bossB"></i></div></div></div>
+ <div id="mark" hidden><i></i><span id="markD"></span></div>
+ <div id="cross"><i></i><i></i><i></i><i></i><b id="dot"></b></div><div id="hit"></div>
+ <div id="prompt" hidden></div><div id="ring" hidden><i></i></div>
+ <div id="cap"></div>
+ <div id="bl"><div id="med"></div><div id="hp"><i></i></div><div id="st"><i></i></div></div>
+ <div id="br"><div id="ammo"></div><div id="wname"></div></div>
+</div>
+<div id="touch" hidden>
+ <div id="stick" hidden><div id="nub"></div></div>
+ <button class="tb" id="bFire">Fire</button><button class="tb" id="bAim">Aim</button><button class="tb" id="bReload">Load</button><button class="tb" id="bShove">Push</button><button class="tb" id="bUse" hidden>Use</button><button class="tb" id="bSwap">Gun</button>
+ <button class="tb" id="bHeal">Heal</button><button class="tb" id="bRun">Run</button><button class="tb" id="bLight">Light</button><button class="tb" id="bPause" aria-label="Pause">II</button>
+</div>
+<div id="toast" hidden></div>
+<div class="scr dark" id="load"><h1>Dead Mile<small>Getting the road ready</small></h1><div class="bar"><i id="loadB"></i></div><p id="loadT">Sculpting the walkers</p></div>
+<div class="scr fade" id="title" hidden><h1>Dead<br>Mile<small>Forty miles of road. One night. Your daughter is at the end of it.</small></h1>
+ <div class="menu"><button id="mCont">Continue</button><button id="mNew">New game</button><button id="mChap">Chapters</button><button id="mSet">Settings</button></div><div class="foot">An original game by Pedro</div></div>
+<div class="scr dark" id="chap" hidden><h2>Chapters</h2><div class="chap" id="chapL"></div><div class="menu"><button class="sub" id="chapBack">Back</button></div></div>
+<div class="scr dark" id="card" hidden><div class="mile" id="cardM"></div><h2 id="cardN"></h2><p id="cardT"></p><div class="stats" id="cardS" hidden></div><div class="menu"><button id="cardGo">Start</button></div></div>
+<div class="scr dark" id="pause" hidden><h2>Paused</h2><div class="menu"><button id="pRes">Keep going</button><button id="pSet">Settings</button><button id="pRetry">Back to last checkpoint</button><button id="pQuit">Quit to title</button></div>
+ <div class="keys" id="keys"><b>W A S D</b><span>Move</span><b>Mouse</b><span>Look</span><b>Left click</b><span>Fire</span><b>Right click</b><span>Aim</span><b>Shift</b><span>Sprint</span><b>R</b><span>Reload</span><b>E</b><span>Use (hold)</span><b>Space</b><span>Push them back</span><b>Q</b><span>Bandage</span><b>F</b><span>Flashlight</span><b>1 2 3</b><span>Guns</span></div></div>
+<div class="scr dark" id="set" hidden><h2>Settings</h2><div class="set">
+ <label for="sSens">Look speed</label><input type="range" id="sSens" min=".3" max="2.5" step=".05">
+ <label for="sVol">Sound</label><input type="range" id="sVol" min="0" max="1" step=".05">
+ <label for="sBright">Brightness</label><input type="range" id="sBright" min=".6" max="1.8" step=".05">
+ <label>Picture quality</label><div class="seg" id="sQ"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="med">Medium</button><button data-v="high">High</button></div>
+ <label>Aim help</label><div class="seg" id="sAssist"><button data-v="1">On</button><button data-v="0">Off</button></div>
+ <label>Look up and down</label><div class="seg" id="sInv"><button data-v="0">Normal</button><button data-v="1">Flipped</button></div>
+ <label>Blood</label><div class="seg" id="sBlood"><button data-v="1">On</button><button data-v="0">Off</button></div>
+ <label>Lightning flashes</label><div class="seg" id="sFlash"><button data-v="1">On</button><button data-v="0">Soft</button></div>
+ </div><div class="menu"><button class="sub" id="setBack">Back</button></div></div>
+<div class="scr dark" id="dead" hidden><h2>They got you</h2><p id="deadT">Jonah did not make it past this mile. Mara is still waiting.</p><div class="menu"><button id="dRetry">Try again</button><button class="sub" id="dQuit">Quit to title</button></div></div>
+<script>/*JS*/</script>
