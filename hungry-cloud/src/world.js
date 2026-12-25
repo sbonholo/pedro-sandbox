@@ -5,6 +5,9 @@ import { stdMat, floatMat, waterMat, K } from './materials.js';
 export const TILE = 18, N = 18, HALF = TILE * N / 2;
 export const val = t => Math.round(Math.pow(1.72, t));
 export const TILE_VAL = 45;
+/* the one rule of the game: what is bigger than the circle can not be eaten. circle(L) is the circle at the start of size L */
+export const RIM = 1.12, radius = L => 1.35 * Math.pow(1.33, L - 1), circle = L => radius(L) * RIM;
+const fits = (t, rad) => { while (t < 10 && circle(t) < rad) t++; return t; };
 const PI = Math.PI;
 
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -71,9 +74,9 @@ export class World {
   /* placing things */
   put(type, x, z, o = {}) {
     const T = TYPES[type]; if (!T) throw new Error('no model ' + type);
-    if (!T.geo) { T.geo = T.m().build(0.3, type); const b = T.geo.boundingBox; T.hx = Math.max(-b.min.x, b.max.x); T.hz = Math.max(-b.min.z, b.max.z); T.h = b.max.y; }
-    const s = o.s || this.rr(0.92, 1.1), ry = o.ry ?? 0, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
-    const it = { type, tier: T.t, val: val(T.t), x, z, y: o.y ?? 0.2, ry, s, hx: (T.hx * c + T.hz * sn) * s, hz: (T.hx * sn + T.hz * c) * s, h: T.h * s, state: 0, t: 0, id: this.items.length, color: o.color || this.pick(COL[type] || PAL.bright), mv: null, shake: 0 };
+    if (!T.geo) { T.geo = T.m().build(0.3, type); const b = T.geo.boundingBox; T.hx = Math.max(-b.min.x, b.max.x); T.hz = Math.max(-b.min.z, b.max.z); T.h = b.max.y; const P = T.geo.attributes.position; T.rad = 0; for (let i = 0; i < P.count; i++) if (P.getY(i) > -0.25) T.rad = Math.max(T.rad, Math.hypot(P.getX(i), P.getZ(i))); }
+    const s = Math.min(o.s || this.rr(0.92, 1.1), circle(10) * 0.99 / T.rad), t = fits(T.t, T.rad * s), ry = o.ry ?? 0, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+    const it = { type, tier: t, val: val(t), rad: T.rad * s, x, z, y: o.y ?? 0.2, ry, s, hx: (T.hx * c + T.hz * sn) * s, hz: (T.hx * sn + T.hz * c) * s, h: T.h * s, state: 0, t: 0, id: this.items.length, color: o.color || this.pick(COL[type] || PAL.bright), mv: null, shake: 0 };
     it.r = Math.max(it.hx, it.hz);
     if (Math.abs(x) > HALF - 0.6 || Math.abs(z) > HALF - 0.6) return null;
     if (o.free) { if (T.t >= 4 && Math.hypot(x - this.map.start[0], z - this.map.start[1]) < T.t * 1.6 + 5) return null; if (this.hit(it, o.gap ?? 0.35)) return null; }

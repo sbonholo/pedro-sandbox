@@ -8,8 +8,9 @@ Play: https://claude.ai/artifact/DLsu1kp64gyCJt2eeSgPNw or open `index.html` (on
 - Maps are 324 x 324 (18 x 18 ground tiles) with a city, coast or sea around them to the horizon.
 - Power-ups in light beams: Giant circle, Super speed, Lightning. Only you see yours. The storm grows as the map disappears.
 - Eight tornadoes per match. Real people take the seats first, bots fill the rest.
+- The one rule: what is bigger than your circle can not be eaten, not even with Lightning. `fits` in `src/world.js` measures every thing against the circle.
 - The tornado has a cute face and glides straight through things that are still too big, like the black hole games; nothing blocks it. The look Real wind has no face.
-- Controls: drag anywhere, or arrow keys / WASD. Gust (Shift) moves fast. Lightning (Space) eats things one size too big.
+- Controls: drag anywhere, or arrow keys / WASD. Gust (Shift) moves fast. Lightning (Space) eats everything far around you that fits.
 - Stars: 1st place 3, 2nd or 3rd place 2, otherwise 1. Stars unlock looks. Stars, best scores, look and name are saved on the device.
 
 ## Files

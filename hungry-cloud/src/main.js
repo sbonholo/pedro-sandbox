@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TYPES } from './models.js';
-import { World, MAPS, HALF, TILE, TILE_VAL, N as NT } from './world.js';
+import { World, MAPS, HALF, TILE, TILE_VAL, N as NT, RIM, radius } from './world.js';
 import { U } from './materials.js';
 import { Tornado, LOOKS, LOOK_KEYS, funnel, FH } from './tornado.js';
 import { Net, num, int, pack, unpack } from './net.js';
@@ -117,8 +117,8 @@ function placeTile(t, x, y, z, rx, rz, s) { for (const p of t.parts) { const r =
 
 /* ---------- tornadoes ---------- */
 // growth is smooth: every single thing you eat makes the circle a little bigger
-function size(e) { let L = 1; while (L < MAXL && e.xp >= G.need[L]) L++; const a = G.need[L - 1], f = L < MAXL ? (e.xp - a) / (G.need[L] - a) : 0; e.L = L; e.p = L < MAXL ? f : 1; e.R = L < MAXL ? 1.35 * Math.pow(1.33, L - 1 + f) : 1.35 * Math.pow(1.33, 9) * (1 + 0.4 * (1 - Math.exp(-(e.xp - a) / (a * 1.6)))); }
-const reach = e => e.R * 1.12 * (e.mul || 1), beats = (a, b) => a.R > b.R * 1.1;
+function size(e) { let L = 1; while (L < MAXL && e.xp >= G.need[L]) L++; const a = G.need[L - 1], f = L < MAXL ? (e.xp - a) / (G.need[L] - a) : 0; e.L = L; e.p = L < MAXL ? f : 1; e.R = L < MAXL ? radius(L + f) : radius(MAXL) * (1 + 0.4 * (1 - Math.exp(-(e.xp - a) / (a * 1.6)))); }
+const reach = e => e.R * RIM * (e.mul || 1), canEat = e => e.L + (e.mul > 1.34 ? 1 : 0), beats = (a, b) => a.R > b.R * 1.1;
 function spawn(kind, id, o = {}) { const e = { kind, id, x: 0, z: 0, vx: 0, vz: 0, xp: 0, name: 0, look: 'classic', dead: 0, safe: 2.5, kills: 0, n: 0, dc: 0, by: '', lt: 0, eatT: 0, think: 0, ax: 0, az: 0, idle: 0, sp: 1, ...o }; size(e); e.show = e.R; e.view = new Tornado(scene); e.view.look(e.look, kind === 'me' ? YOU : (LOOKS[e.look] || LOOKS.classic).bot); G.ents.push(e); return e; }
 function unspawn(e, poof = true) { const i = G.ents.indexOf(e); if (i < 0) return; G.ents.splice(i, 1); if (poof && !e.dead) puff(e.x, e.R, e.z, e.R * 0.3, 14, e.R * 2.5, e.R, '#ffffff'); e.view.dispose(); e.tag?.remove(); }
 const byId = id => G.ents.find(e => e.id === id), isSim = e => e.kind === 'me' || e.kind === 'bot';
@@ -127,7 +127,7 @@ function place(e, first) { // a spot with food, far from anyone who could eat yo
   for (const f of food) { let d = 60; for (const o of G.ents) if (o !== e && !o.dead) d = Math.min(d, Math.hypot(o.x - f.x, o.z - f.z) - (beats(o, e) ? o.R * 2 : 0)); for (const it of near(f.x, f.z, 3)) if (!it.mv && it.tier > e.L + 1) d -= 25; if (d > bs) { bs = d; best = f; } }
   e.x = clamp(best.x, -HALF + 2, HALF - 2); e.z = clamp(best.z, -HALF + 2, HALF - 2); e.vx = e.vz = 0; e.safe = first ? 2 : 3; e.idle = 0;
 }
-function addBot(i, xp = 0) { const used = G.ents.map(e => e.name), nm = NAMES.map((_, k) => k).filter(k => !used.includes(k)), e = spawn('bot', 'b' + i, { xp, name: nm[Math.floor(Math.random() * nm.length)], look: RIVAL_LOOKS.filter(l => !G.ents.some(o => o.look === l))[0] || 'sand', sp: 0.64 + i * 0.035 }); place(e, true); return e; }
+function addBot(i, xp = 0) { const used = G.ents.map(e => e.name), nm = NAMES.map((_, k) => k).filter(k => !used.includes(k)), e = spawn('bot', 'b' + i, { xp, name: nm[Math.floor(Math.random() * nm.length)], look: RIVAL_LOOKS.filter(l => !G.ents.some(o => o.look === l))[0] || 'sand', sp: 0.58 + i * 0.035 }); place(e, true); return e; }
 function newRun() {
   G?.ents.slice().forEach(e => unspawn(e, false)); $('pops').textContent = ''; pops.length = 0;
   G = { r: Date.now(), j: Date.now(), t: 0, combo: 0, comboT: 0, bestCombo: 0, charge: 0, gust: 0, dash: 0, idle: 0, hintT: 0, eat: [], shake: new Set(), ents: [], need: [0], tilesLeft: W.tiles.length, bits: new Uint8Array((W.items.length + W.tiles.length >> 3) + 1), end: 0, gone: 0, rank: 1, alone: true, mega: 0, fast: 0, orbT: 6 }; for (const b of beams) { b.on = b.g.visible = false; b.tag?.remove(); b.tag = null; };
@@ -176,7 +176,7 @@ const names = L => [...new Set(W.items.filter(i => i.tier === L && !i.state).map
 function levelUp() { const e = G.me; e.happy = 1.4; sfx.grow(); navigator.vibrate?.(30); puff(e.x, e.R, e.z, e.R * 0.25, 20, e.R * 4, e.R * 1.5, '#d8c8aa'); const n = names(e.L).slice(0, 3), last = e.L === MAXL; banner('Size ' + e.L + (last ? '!' : ''), last ? 'You are HUGE. Eat the ground!' : n.length ? 'Now you can eat ' + n.join(', ') : 'Keep eating!'); }
 let camShake = 0; const shakeCam = v => { if (!calm) camShake = Math.max(camShake, v); };
 function zap() { const e = G?.me; if (mode !== 'play' || G.charge < 1 || G.end || e.dead) return; G.charge = 0; $('zap').classList.remove('ready'); sfx.zap(); e.view.flash(); if (!calm) { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } shakeCam(0.9);
-  const S = e.R * 3.2 + 2, hits = near(e.x, e.z, S).filter(i => !i.state && i.tier <= e.L + 1).sort((a, b) => b.tier - a.tier); hits.forEach((it, i) => startEat(it, e, Math.min(0.5, i * 0.012)));
+  const S = e.R * 4.5 + 2, hits = near(e.x, e.z, S).filter(i => !i.state && i.tier <= canEat(e)).sort((a, b) => b.tier - a.tier); hits.forEach((it, i) => startEat(it, e, Math.min(0.5, i * 0.012)));
   const P = boltG.attributes.position, y0 = e.R * e.view.top * 0.7; let n = 0; const tg = hits.slice(0, 7); if (!tg.length) tg.push({ x: e.x + e.R, y: 0, z: e.z + e.R, h: 0 }); const w0 = e.R * 0.09 + 0.05; for (const t of tg) { let px = e.x, py = y0, pz = e.z; for (let k = 1; k <= 9; k++) { const f = k / 9, j = k < 9 ? e.R * 0.42 : 0, x = lerp(e.x, t.x, f) + (Math.random() - 0.5) * j, y = lerp(y0, t.y + Math.min(t.h, 2) * 0.5, f), z = lerp(e.z, t.z, f) + (Math.random() - 0.5) * j, w = w0 * (1.1 - f * 0.7); P.setXYZ(n++, px - w, py, pz); P.setXYZ(n++, px + w, py, pz); P.setXYZ(n++, x - w, y, z); P.setXYZ(n++, px + w, py, pz); P.setXYZ(n++, x + w, y, z); P.setXYZ(n++, x - w, y, z); px = x; py = y; pz = z; } } boltG.setDrawRange(0, n); P.needsUpdate = true; bolt.visible = true; bolt.userData.t = 0.28; }
 function gust() { if (mode !== 'play' || G.gust > 0 || G.end || G.me.dead) return; const e = G.me; G.gust = 2.6; G.dash = 0.42; sfx.gust(); e.view.sv += 2.5; puff(e.x, e.R * 0.5, e.z, e.R * 0.2, 9, e.R * 2.4, 0.5, '#cbb898'); }
 const NG = Math.floor(HALF * 2 / 6) + 50;
@@ -185,11 +185,11 @@ function near(x, z, S) { const out = [], c = v => Math.floor((v + HALF) / 6) + 5
 /* ---------- one tornado, one moment ---------- */
 function drive(e, dt) { // move towards (ax, az), slide along things that are too big, suck up the rest
   const me = e.kind === 'me', sp = (8 + e.R * 2.4) * (me ? (G.dash > 0 ? 2.7 : G.fast > 0 ? 1.55 : 1) : e.sp), k = 1 - Math.exp(-dt * (me && G.dash > 0 ? 14 : 7)); e.vx += (e.ax * sp - e.vx) * k; e.vz += (e.az * sp - e.vz) * k; e.x = clamp(e.x + e.vx * dt, -HALF + 1, HALF - 1); e.z = clamp(e.z + e.vz * dt, -HALF + 1, HALF - 1);
-  const S = reach(e), lim = e.L; let any = false;
-  for (const it of near(e.x, e.z, S)) { if (it.tier <= lim) { startEat(it, e); any = true; continue; } const dx = it.x - e.x, dz = it.z - e.z;
+  const S = reach(e), lim = canEat(e); let any = false;
+  for (const it of near(e.x, e.z, S)) { const dx = it.x - e.x, dz = it.z - e.z; if (it.tier <= lim) { if (Math.hypot(dx, dz) + it.rad * 0.25 < S) { startEat(it, e); any = true; } continue; }
     if (me && G.hintT < 0 && !it.mv && Math.abs(dx) < it.hx && Math.abs(dz) < it.hz) { G.hintT = 7; pop('Too big! Reach size ' + it.tier, e.x, e.R * 2.2, e.z, 'big'); }
     if (me) { it.shake = 0.25; G.shake.add(it); } }
-  if (lim >= MAXL) for (const t of W.tiles) if (!t.state && Math.hypot(t.x - e.x, t.z - e.z) < S * 0.72 + 4) { startTile(t, e); any = true; }
+  if (e.L >= MAXL) for (const t of W.tiles) if (!t.state && Math.hypot(t.x - e.x, t.z - e.z) < S * 0.72 + 4) { startTile(t, e); any = true; }
   e.idle = any ? 0 : e.idle + dt;
 }
 function brain(e, dt) { // bots: run from bigger ones, chase smaller ones, otherwise go for the best food
@@ -317,7 +317,7 @@ const show = (id, on) => { $(id).hidden = !on; };
 const starRow = n => [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < n ? 'got' : ''}"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`).join('');
 function menuUI() { for (const k in MAPS) { const b = $('m-' + k), n = net.playing(k).length; b.setAttribute('aria-pressed', k === mapKey); b.querySelector('.st').innerHTML = starRow(save.stars[k] || 0); const t = b.querySelector('.bt'); t.textContent = n ? n + ' playing now' : save.hi[k] ? 'Best ' + save.hi[k] : 'Not played yet'; t.classList.toggle('live', !!n); } $('play').textContent = 'Eat the ' + MAPS[mapKey].verb; $('snd').setAttribute('aria-pressed', save.sound); $('snd').title = $('snd').ariaLabel = save.sound ? 'Turn sound off' : 'Turn sound on'; }
 function toMenu() { G?.ents.slice().forEach(e => unspawn(e, false)); mode = 'menu'; G = null; $('pops').textContent = ''; pops.length = 0; chunks.length = 0; for (const b of beams) { b.on = b.g.visible = false; b.tag?.remove(); b.tag = null; } document.body.dataset.mode = 'menu'; $('banner').classList.remove('on'); $('feed').classList.remove('on'); for (const i of ['pause', 'end', 'looks', 'hud']) show(i, false); show('menu', true); load(mapKey); W.used = false; visuals(0.016, true); menuUI(); store(); }
-function play() { snd.wake(); sfx.click(); if (W.used) load(mapKey); W.used = true; mode = 'play'; document.body.dataset.mode = 'play'; newRun(); for (const i of ['menu', 'pause', 'end', 'looks']) show(i, false); show('hud', true); $('zap').classList.toggle('ready', false); visuals(0.016, true); banner('Spin!', (matchMedia('(pointer:coarse)').matches ? 'Drag to move.' : 'Arrow keys or drag to move.') + ' Eat small things. Run from bigger tornadoes!'); }
+function play() { snd.wake(); sfx.click(); if (W.used) load(mapKey); W.used = true; mode = 'play'; document.body.dataset.mode = 'play'; newRun(); for (const i of ['menu', 'pause', 'end', 'looks']) show(i, false); show('hud', true); $('zap').classList.toggle('ready', false); visuals(0.016, true); banner('Spin!', (matchMedia('(pointer:coarse)').matches ? 'Drag to move.' : 'Arrow keys or drag to move.') + ' Eat what fits in your circle. Run from bigger tornadoes!'); }
 function pause() { if (mode !== 'play' || G.end) return; mode = 'pause'; stick.on = false; $('stick').hidden = true; $('p-info').textContent = `Size ${G.me.L}, ${ORD[board().indexOf(G.me)]} place`; show('pause', true); $('resume').focus({ preventScroll: true }); netT = 0; netOut(1); }
 function resume() { mode = 'play'; G.me.safe = Math.max(G.me.safe, 2); show('pause', false); snd.wake(); last = performance.now(); }
 function showEnd(st, rank, all, rec, got) { if (!G) return; mode = 'end'; show('hud', false); show('end', true); const gone = G.tilesLeft === 0; $('e-title').textContent = rank === 1 ? 'You win!' : `${ORD[rank - 1]} place`; $('e-sub').textContent = gone ? `The whole ${MAPS[mapKey].verb} is gone.` : `${Math.floor(G.gone / G.total * 100)}% of the ${MAPS[mapKey].verb} is gone.`; $('e-stars').innerHTML = starRow(0); [...$('e-stars').children].forEach((s, i) => { if (i < st) setTimeout(() => { s.classList.add('got', 'bump'); sfx.star(i); }, 350 + i * 380); }); $('e-board').innerHTML = all.slice(0, 6).map(rowHTML).join('') + (rank > 6 ? rowHTML(G.me, rank - 1) : ''); $('e-n').textContent = G.me.n.toLocaleString('en'); $('e-k').textContent = G.me.kills; $('e-c').textContent = G.bestCombo; $('e-tip').textContent = got.length ? `New look unlocked: ${got.map(l => l.n).join(', ')}` : rec ? 'New best score!' : rank > 1 ? 'Win for 3 stars' : 'Champion!'; const ks = Object.keys(MAPS), nx = ks[(ks.indexOf(mapKey) + 1) % 3]; $('next').textContent = 'Eat the ' + MAPS[nx].verb; $('next').onclick = () => { load(nx); play(); }; }
