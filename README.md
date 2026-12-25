@@ -39,4 +39,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Cloud Cheddar (3D mouse on a rolling cheese wheel, endless platforms above the clouds) | `cloud-cheddar/` | https://claude.ai/artifact/L4yXB3sWbJ4XH2yPuD3Hpg |
 | Ant Empire (realistic 3D ant colony: dig a cutaway nest, six species, seasons, raids) | `ant-empire/` | https://claude.ai/artifact/M4JShMDeBeyASfTtywpGhT |
 | Mega Factory Tycoon (3D factory builder: belts, robot arms, 24 products, research, land, orders) | `mega-factory-tycoon/` | https://claude.ai/artifact/JAAxCFfNqCpwRTYdkymn35 |
-| Hungry Cloud (3D cloud that eats a whole city, beach or ocean and grows) | `hungry-cloud/` | https://claude.ai/artifact/DLsu1kp64gyCJt2eeSgPNw |
+| Hungry Tornado (formerly Hungry Cloud; suck up a whole city, beach or ocean, swallow rival tornadoes, bots or real people) | `hungry-cloud/` | https://claude.ai/artifact/DLsu1kp64gyCJt2eeSgPNw |

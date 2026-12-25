@@ -2,7 +2,6 @@ import * as THREE from 'three';
 // uniforms shared by every material
 export const U = { uTime: { value: 0 }, uCloud: { value: new THREE.Vector3() }, uR: { value: 1 }, uCut: { value: 1 }, uShore: { value: -999 }, uDeep: { value: new THREE.Color('#1c86c4') }, uShal: { value: new THREE.Color('#4fd3dc') }, uSky: { value: new THREE.Color('#bfe6ff') }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#fff') } };
 const WAVE = `uniform float uTime; float wave(vec2 p){ return .24*sin(p.x*.24+uTime*1.1)+.17*sin(p.y*.31+uTime*1.35)+.09*sin((p.x+p.y)*.55+uTime*1.8); }`;
-export const waveJS = (x, z, t) => 0.24 * Math.sin(x * 0.24 + t * 1.1) + 0.17 * Math.sin(z * 0.31 + t * 1.35) + 0.09 * Math.sin((x + z) * 0.55 + t * 1.8);
 const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
 const cache = {};
 function make(key, { float = false, ground = false } = {}) {
@@ -16,7 +15,7 @@ function make(key, { float = false, ground = false } = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vM; varying vec3 vWP; uniform vec3 uCloud; uniform float uR,uCut;\n${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${ground ? 'diffuseColor.rgb *= .93+.09*vn(vWP.xz*.9)+.07*vn(vWP.xz*5.);' : `
-        if(uCut>.5 && vWP.y>uR*.8){ vec3 ab=uCloud-cameraPosition; float L=length(ab); vec3 d=ab/L, ap=vWP-cameraPosition; float t=dot(ap,d); if(t<L-uR*.8){ float k=smoothstep(uR*1.3+.7,uR*1.75+1.2,length(ap-d*t)); if(k<.98 && k<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*.96+.02) discard; } }`}`)
+        if(uCut>.5 && vWP.y>uR*.35+.3){ vec3 ab=uCloud-cameraPosition; float L=length(ab); vec3 d=ab/L, ap=vWP-cameraPosition; float t=dot(ap,d); if(t<L-uR*.8){ float k=smoothstep(uR*1.3+.7,uR*1.75+1.2,length(ap-d*t)); if(k<.98 && k<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*.96+.02) discard; } }`}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nif(vM.x>.5&&vM.x<1.5) roughnessFactor=.1;`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\nif(vM.x>.5&&vM.x<1.5) metalnessFactor=.45;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif(vM.x>1.5) totalEmissiveRadiance += vColor*.85;`);
@@ -52,23 +51,4 @@ export function waterMat(map, key) {
   };
   m.customProgramCacheKey = () => 'water';
   return m;
-}
-
-/* the hero cloud: fluffy puffs with soft light and a bright rim */
-export function cloudMat() {
-  return new THREE.ShaderMaterial({
-    uniforms: { ...U, uTop: { value: new THREE.Color('#ffffff') }, uBot: { value: new THREE.Color('#a9c8ee') }, uRim: { value: new THREE.Color('#ffffff') }, uRain: { value: 0 }, uFlash: { value: 0 }, uWob: { value: 0 } },
-    vertexShader: `attribute vec3 aC; attribute float aP,aO; varying float vO; varying vec3 vN,vW; varying vec3 vL; uniform float uTime,uWob;
-      void main(){ vec3 n=normalize(position-aC); vec3 p=position; float w=sin(uTime*1.7+aP*6.3)*.035+uWob*sin(uTime*15.+aP*9.)*.05;
-      p+=n*(w+.022*sin(p.x*13.+uTime*1.3)*sin(p.y*12.)*sin(p.z*14.+uTime)); p+=aC*w*.6;
-      vec3 bn=normalize(mix(n,normalize(position+vec3(0.,.12,0.)),.3)); vN=normalize(mat3(modelMatrix)*bn); vO=aO; vL=p; vec4 wp=modelMatrix*vec4(p,1.); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
-    fragmentShader: `varying float vO; varying vec3 vN,vW,vL; uniform vec3 uTop,uBot,uRim,uSun,uSunC; uniform float uRain,uFlash,uTime;
-      vec3 hsv(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); }
-      void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW); float d=dot(N,normalize(uSun))*.5+.5; d=smoothstep(.12,.92,d); float up=smoothstep(-.95,.7,vL.y+N.y*.35);
-      vec3 top=uTop; if(uRain>.5) top=mix(vec3(1.),hsv(fract(vL.x*.32+vL.y*.15+uTime*.05)),.42);
-      float o=smoothstep(0.,1.,vO); vec3 c=mix(uBot,top,clamp((d*.72+up*.42)*(.62+.38*o),0.,1.)); c*=mix(vec3(1.),uSunC,.22*d); c*=.9+.1*o; float f=pow(1.-max(dot(N,V),0.),2.6); c+=uRim*f*.34*(.4+d); c+=uFlash*vec3(.9,.95,1.);
-      gl_FragColor=vec4(c*1.02,1.); 
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      }` });
 }

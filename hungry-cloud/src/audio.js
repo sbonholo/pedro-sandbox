@@ -13,6 +13,8 @@ export const sfx = {
   ready() { tone(880, 880, 0.12, 'sine', 0.16); tone(1318, 1318, 0.22, 'sine', 0.16, 0.1); },
   star(i) { const f = 660 * Math.pow(2, [0, 4, 7][i] / 12); tone(f, f, 0.5, 'triangle', 0.3); tone(f * 2, f * 2, 0.4, 'sine', 0.12, 0.03); },
   burp() { if (!ac) return; for (let i = 0; i < 14; i++) tone(120 - i * 3 + (i % 3) * 14, 88 - i * 2, 0.09, 'sawtooth', 0.22, i * 0.05); },
+  gulp() { tone(300, 60, 0.45, 'triangle', 0.5); noise(0.5, 1200, 0.35); [0, 7, 12].forEach((n, i) => tone(392 * Math.pow(2, n / 12), 392 * Math.pow(2, n / 12), 0.22, 'triangle', 0.24, 0.18 + i * 0.08)); },
+  lose() { [0, -3, -7, -12].forEach((n, i) => tone(330 * Math.pow(2, n / 12), 320 * Math.pow(2, n / 12), 0.24, 'triangle', 0.28, i * 0.12)); noise(0.9, 1500, 0.3); },
   click() { tone(520, 760, 0.06, 'sine', 0.16); },
 };
 export function tune(key) { [root, scale] = key === 'ocean' ? [174.6, [0, 3, 5, 7, 10]] : key === 'beach' ? [261.6, [0, 2, 4, 7, 9]] : [220, [0, 2, 4, 7, 11]]; }
