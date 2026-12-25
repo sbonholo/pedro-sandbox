@@ -7,6 +7,7 @@ import {Post} from './post.js';
 import {Sound} from './audio.js';
 import {Net,num,cleanName,cleanCode,MAX_PLAYERS} from './net.js';
 import {Friend,COLORS} from './friend.js';
+import {weaponModel,wearStd,wearView} from './weapons.js';
 import b0 from '../gen/monster0.bin';import b1 from '../gen/monster1.bin';import b2 from '../gen/monster2.bin';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 let toastT;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)};
@@ -43,12 +44,6 @@ const clear=(ax,az,bx,bz)=>{const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.2);for(le
 const items=[];
 // weapons you can find. hits = how many hits before it breaks. reach in metres.
 const WPN={knife:{name:'Knife',hits:1,reach:2.0,cd:.5},stick:{name:'Metal spike',hits:2,reach:2.7,cd:.7},sword:{name:'Sword',hits:3,reach:2.4,cd:.65}};
-function weaponModel(t,mk){const g=new THREE.Group(),steel=[.62,.64,.66],dark=[.07,.06,.055],brass=[.42,.34,.16],add=(geo,c,x=0)=>{const m=new THREE.Mesh(geo,mk(c));m.position.x=x;g.add(m)};
- const blade=(len,w,th,tip)=>{const s=new THREE.Shape();s.moveTo(0,-w/2);s.lineTo(len-tip,-w/2);s.lineTo(len,0);s.lineTo(len-tip*1.2,w/2);s.lineTo(0,w/2);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:th*.45,bevelSize:w*.18,bevelSegments:1}).translate(0,0,-th/2)};
- if(t=='knife'){add(blade(.19,.03,.0025,.06),steel);add(new THREE.BoxGeometry(.105,.024,.018),dark,-.055);add(new THREE.BoxGeometry(.012,.04,.022),[.35,.33,.3],-.002)}
- if(t=='sword'){add(blade(.78,.042,.004,.1),steel);add(new THREE.BoxGeometry(.022,.17,.022),brass,-.008);add(new THREE.CylinderGeometry(.014,.016,.17,10).rotateZ(Math.PI/2),dark,-.1);add(new THREE.SphereGeometry(.024,10,8),brass,-.2)}
- if(t=='stick'){add(new THREE.CylinderGeometry(.014,.014,.95,8).rotateZ(Math.PI/2),[.44,.37,.32],.3);add(new THREE.ConeGeometry(.014,.18,8).rotateZ(-Math.PI/2),steel,.865);for(let i=0;i<14;i++)add(new THREE.TorusGeometry(.0145,.003,5,10).rotateY(Math.PI/2),[.36,.29,.25],.12+i*.045);add(new THREE.CylinderGeometry(.016,.016,.2,8).rotateZ(Math.PI/2),dark,-.05)}
- return g}
 function itemMesh(kind,wt,wall){const g=new THREE.Group(),m=(c,o={})=>lit(new THREE.MeshStandardMaterial({color:c,roughness:.4,...o}),{grime:0,ao:0}),b=(w,h,d,c,x=0,y=0,z=0,o)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m(c,o));q.position.set(x,y,z);q.castShadow=true;g.add(q);return q},cy=(r1,r2,h,c,x,y,z,o)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,18),m(c,o));q.position.set(x,y,z);q.rotation.z=Math.PI/2;q.castShadow=true;g.add(q);return q};
  if(kind=='light'){cy(.022,.022,.17,'#2a2f31',0,.035,0,{metalness:.6});cy(.038,.024,.05,'#363c3e',.1,.035,0,{metalness:.6});cy(.034,.034,.004,'#fff',.127,.035,0,{emissive:'#fff2cc',emissiveIntensity:.8});b(.03,.012,.016,'#b33',.02,.06,0)}
  if(kind=='card'&&wt==2){cy(.013,.013,.3,'#4a4038',0,.02,0,{metalness:.7,roughness:.5});cy(.02,.02,.1,'#7a2a1e',-.12,.02,0);b(.03,.03,.03,'#4a4038',.15,.02,0,{metalness:.7})}
@@ -58,7 +53,7 @@ function itemMesh(kind,wt,wall){const g=new THREE.Group(),m=(c,o={})=>lit(new TH
  if(kind=='valve'){const c=wt?'#3f5a44':'#a8342a';cy(.03,.03,.1,'#5a5550',0,.05,0,{metalness:.6}).rotation.z=0;const w=new THREE.Mesh(new THREE.TorusGeometry(.085,.013,8,22),m(c,{metalness:.4}));w.rotation.x=Math.PI/2;w.position.y=.11;w.rotation.z=wt?.9:0;g.add(w);for(let i=0;i<3;i++){const q=b(.17,.012,.016,c,0,.11,0,{metalness:.4});q.rotation.y=i*1.047+(wt?.9:0)}}
  if(kind=='candle'){const q=cy(.022,.024,.15,'#d8d0b4',0,.075,0);q.rotation.z=0;b(.003,.014,.003,'#1a1512',0,.157,0);if(wt){const f=new THREE.Mesh(new THREE.SphereGeometry(.013,8,8).scale(1,1.9,1),new THREE.MeshBasicMaterial({color:new THREE.Color(4,2.2,.7)}));f.position.y=.185;g.add(f)}}
  if(kind=='page'){b(.21,.004,.29,'#e6dfc6',0,.004,0,{emissive:'#e6dfc6',emissiveIntensity:.05});for(let i=0;i<6;i++)b(.14,.002,.006,'#4a4436',0,.0075,-.08+i*.032)}
- if(kind=='weapon'){const w=weaponModel(wt,c=>m(new THREE.Color(...c),{roughness:c[0]>.5?.22:.6,metalness:c[0]>.5?.5:.1}));if(wall)w.position.x=-.3;else{w.rotation.set(Math.PI/2,0,rand(0,6.28));w.position.y=.014}w.traverse(o=>o.castShadow=true);g.add(w)}
+ if(kind=='weapon'){const w=weaponModel(wt,wearStd);if(wall)w.position.x=-.3;else{w.rotation.set(Math.PI/2,0,rand(0,6.28));w.position.y=.014}w.traverse(o=>o.castShadow=true);g.add(w)}
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:L.glow,color:kind=='page'?'#cfe3ff':kind=='weapon'?'#ff9d8a':kind=='candle'&&wt?'#ffb060':kind=='valve'&&wt?'#6fd08a':'#ffd98a',transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));s.position.y=kind=='candle'?.19:wall?0:.07;s.scale.setScalar(.3);g.add(s);g.userData.s=s;g.userData.k=kind=='candle'&&wt?3.2:1;return g}
 const addItem=(kind,x,y,z,d={})=>{const g=itemMesh(kind,d.w??d.v??d.done,d.wall);g.position.set(x,y,z);g.rotation.y=d.wall?(d.wall==2?Math.PI:0):rand(-.5,.5);scene.add(g);const i={kind,x,y,z,g,...d};i.tg={x,y,z,r:1.9,pr:.6,label:d.wall?'Hold to pull the pipe off the wall':kind=='weapon'?'Take '+WPN[d.w].name.toLowerCase():{light:'Take flashlight',card:['','Take key card','Take iron handle','Take lighter'][d.v||1],fuse:'Take fuse',page:'Read page',valve:'Hold to turn the valve',candle:'Light the candle'}[kind],hold:kind=='valve'?1.8:d.wall?1.3:0,on:d.done===undefined?null:()=>G.stage==3&&!d.done,use:()=>take(i)};items.push(i)};
 /* ---------- quests ---------- */
@@ -297,7 +292,7 @@ let dyn=1,baseFov=70;function resize(){const w=innerWidth,h=innerHeight,base=[.7
 function applyQ(){post.setMSAA(S.q==2&&!coarse);const sz=[768,1024,coarse?1024:2048][S.q];if(flash.shadow.mapSize.x!=sz){flash.shadow.mapSize.setScalar(sz);flash.shadow.map?.dispose();flash.shadow.map=null}dyn=1;resize()}
 
 /* ---------- weapons: swing, hit, break ---------- */
-function setWview(){if(wview){cam.remove(wview);wview=null}if(G&&G.wp){wview=weaponModel(G.wp.t,vmMat);wview.position.set(-.2,-.5,-.3);wview.rotation.set(0,Math.PI/2-.25,.5);cam.add(wview)}}
+function setWview(){if(wview){cam.remove(wview);wview=null}if(G&&G.wp){wview=weaponModel(G.wp.t,(c,k)=>wearView(c,k,viewU));wview.position.set(-.2,-.5,-.3);wview.rotation.set(0,Math.PI/2-.25,.5);cam.add(wview)}}
 function attack(){if(mode!='play'||!G.wp||P.hid||P.sw>0)return;P.sw=WPN[G.wp.t].cd;P.swHit=false;snd.play('swing',{g:.8,wet:.1,pan:-.2});noise(4)}
 function swing(dt){if(!(P.sw>0))return;const w=G.wp,W=w&&WPN[w.t],tt=W?W.cd-P.sw:9;P.sw-=dt;if(!w||P.swHit||tt<.07||tt>.34)return;const st=AI.state;if(!M.root.visible||st=='off'||st=='stun'||st=='ghost'||st=='flee'||st=='feast')return;
  const dx=AI.x-P.x,dz=AI.z-P.z,d=Math.hypot(dx,dz);if(d>W.reach||(dx*-Math.sin(P.yaw)+dz*-Math.cos(P.yaw))/(d||1)<.5||!los(P.x,P.z,AI.x,AI.z))return;
@@ -334,7 +329,7 @@ const ST=['off','patrol','hunt','search','chase','stun','flee','feast'],AN=['wal
 // Positions arrive about 15 times a second. put() stores one, glide() moves smoothly between them.
 const put=(o,x,z)=>{const t=Math.max(.05,time-(o.nt??-9));if(o.nt!==undefined&&t<.6&&Math.hypot(x-o.nx,z-o.nz)<3){o.nvx=(x-o.nx)/t;o.nvz=(z-o.nz)/t}else o.nvx=o.nvz=0;o.nx=x;o.nz=z;o.nt=time};
 const glide=(o,cx,cz,dt)=>{const age=time-o.nt;if(age>.3)o.nvx=o.nvz=0;const k=Math.min(age,.16),x=o.nx+o.nvx*k,z=o.nz+o.nvz*k;if(Math.hypot(x-cx,z-cz)>3)return[x,z];const f=Math.min(1,dt*11);return[cx+(x-cx)*f,cz+(z-cz)*f]};
-const wmodel=t=>weaponModel(WT[t-1],c=>lit(new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:.4,metalness:c[0]>.5?.5:.1}),{grime:0,ao:0}));
+const wmodel=t=>weaponModel(WT[t-1],wearStd);
 function readPeers(){const list=net.others().sort((a,b)=>a.peer<b.peer?-1:1).slice(0,MAX_PLAYERS-1),seen=new Set();
  for(const p of list){const d=p.presence,f=num(d.f,0,255)|0;seen.add(p.peer);let q=FR.get(p.peer);
   const c=num(d.c,0,COLORS.length-1)|0,nm=cleanName(d.nm)||'Friend';if(q&&(q.nm!=nm||q.c!=c)){q.av.dispose();q.nm=nm;q.c=c;q.av=new Friend(scene,nm,c,L.glow,wmodel)}
@@ -470,5 +465,5 @@ async function boot(){const bar=async p=>{$('lb').style.width=p*100+'%';await ne
  // draw everything once now, so nothing has to load in the middle of a chase
  {for(const id in ROOMS)L.chunks[id].visible=true;chev.count=9;chev.visible=mark.visible=view.visible=true;step(.016);const wc=new THREE.PerspectiveCamera(70,1.4,1,200),wt=new THREE.WebGLRenderTarget(96,64);wc.position.set(22.5,58,16.5);wc.lookAt(22.5,0,16.5);scene.add(wc);R.shadowMap.needsUpdate=true;R.setRenderTarget(wt);R.render(scene,wc);scene.remove(wc);wt.dispose();R.compile(scene,cam);render(.016);chev.visible=mark.visible=view.visible=false}
  await bar(1);last=performance.now();$('load').hidden=true;requestAnimationFrame(frame);
- window.__hw={get G(){return G},net,FR,get CR(){return CR},did,share,die,findTarget,P,AI,get L(){return L},get M(){return M},get F(){return F},items,cam,keys,S,start,step,render,setStage,take,useDoor,hide,unhide,powerOn,padKey,findPath,los,targets,flash,snd,attack,WPN,GD,goal,applyQ,friends,get mode(){return mode},setMode:m=>{mode=m;ui()},snap,blocked,U,scene,post,R}}
+ window.__hw={get G(){return G},net,FR,get CR(){return CR},did,share,die,findTarget,P,AI,get L(){return L},get M(){return M},get F(){return F},items,cam,keys,S,start,step,render,setStage,take,useDoor,hide,unhide,powerOn,padKey,findPath,los,targets,flash,snd,attack,WPN,GD,goal,applyQ,friends,weaponModel,wearView,wearStd,get mode(){return mode},setMode:m=>{mode=m;ui()},snap,blocked,U,scene,post,R}}
 boot().catch(e=>{console.error(e);$('lt').textContent='The game could not load. Reload the page to try again.';toast('Loading failed. Reload the page.')});
