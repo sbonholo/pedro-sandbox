@@ -23,11 +23,11 @@ export function wood(cracks){
         if(kn){const du=(u-ku)*.75,dv=(v-kv)*3*.62;dk=Math.sqrt(du*du+dv*dv)/.045;r+=2.4*Math.exp(-dk*dk*.12)}
         let ring=.5+.5*Math.sin(r*6.283+vn(gx*7,gy*2)*2.4);ring=ring*ring*(3-2*ring);
         const f=vn(gx*52,gy*2.6),f2=vn(gx*118,gy*7),we=fbm(gx*1.6,gy*.7,3);
-        let t=ring*.2+f*.42+f2*.22+vn(gx*14,gy*1.3)*.16;t=t*.72+tone*.24+.06;
-        let R=mix(92,206,t),G=mix(57,155,t),B=mix(34,108,t);const gr=cl(we*1.5-.45)*(.2+grey*.5);R=mix(R,150*(.55+t*.6),gr);G=mix(G,137*(.55+t*.6),gr);B=mix(B,120*(.55+t*.6),gr);
+        let t=ring*.13+f*.4+f2*.2+vn(gx*14,gy*1.3)*.16;t=t*.68+tone*.34+.06;
+        t=.2+t*.7;let R=mix(104,218,t),G=mix(66,166,t),B=mix(40,115,t);const gr=cl(we*1.5-.45)*(.2+grey*.5);R=mix(R,150*(.55+t*.6),gr);G=mix(G,137*(.55+t*.6),gr);B=mix(B,120*(.55+t*.6),gr);
         let H=t*.5+f2*.12,rough=.6+.28*(1-ring)+gr*.15;
         if(dk<9){const q=Math.exp(-dk*dk*1.1);R=mix(R,58,q*.85);G=mix(G,31,q*.85);B=mix(B,17,q*.85);H-=q*.25;if(dk<1.6){const z=.5+.5*Math.sin(dk*13);R*=.8+z*.2;G*=.8+z*.2;B*=.8+z*.2}}
-        const ck=vn(gx*30,gy*1.1+50);if(ck<.13&&we>.42){const q=sm(.13,.05,ck);R*=1-q*.75;G*=1-q*.75;B*=1-q*.75;H-=q*.7}
+        const ck=vn(gx*30,gy*1.1+50);if(ck<.09&&we>.5){const q=sm(.13,.05,ck);R*=1-q*.55;G*=1-q*.55;B*=1-q*.55;H-=q*.5}
         const ex=Math.min(xx,127-xx),ey=Math.min(yy,511-yy),e=Math.min(ex,ey);
         const wob=1.3+vn(yy*.05+sd*5,xx*.05)*1.2;
         if(e<8){H-=Math.pow(1-e/8,2)*1.5;const q=1-Math.pow(1-e/8,2)*.35;R*=q;G*=q;B*=q}if(e<wob){R*=.16;G*=.13;B*=.11;H-=1;rough=1}
@@ -53,7 +53,10 @@ export function cheeseFace(k){const S=512,h=new Float32Array(S*S),c=cv(S),g=c.ge
       if(e<1){const w=Math.sqrt(1-e*e);H0-=w*o[2]*.62;const sh=cl(.42+(Y/o[2])*.34+(X/o[2])*.16+(1-w)*.3);R=mix(Q[0]*.5,F[0]*1.02,sh);G=mix(Q[1]*.45,F[1]*.98,sh);B=mix(Q[2]*.4,F[2]*.85,sh)}
       else if(e<1.14){const q=1-(e-1)/.14;R=mix(R,Math.min(255,F[0]*1.12+14),q*.6);G=mix(G,Math.min(255,F[1]*1.12+14),q*.6);B=mix(B,Math.min(255,F[2]*1.15+20),q*.5);H0+=q*.8}}
     const q=Math.hypot(x-256,y-256),e=sm(232,246,q+(n-.5)*14);R=mix(R,M[0]*.9,e);G=mix(G,M[1]*.86,e);B=mix(B,M[2]*.8,e);d[i]=R;d[i+1]=G;d[i+2]=B;d[i+3]=255;h[y*S+x]=H0}
-  g.putImageData(I,0,0);return{map:wrap(c,true,false),normalMap:normalMap(h,S,S,.55,false)}}
+  g.putImageData(I,0,0);
+  // Pedro's badge in the middle
+  g.fillStyle=k.band;g.beginPath();g.arc(256,256,82,0,7);g.fill();g.lineWidth=5;g.strokeStyle=k.ink;g.beginPath();g.arc(256,256,72,0,7);g.stroke();g.fillStyle=k.ink;g.font='900 106px Chango, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('P',258,262);for(let y=170;y<342;y++)for(let x=170;x<342;x++){const q=Math.hypot(x-256,y-256);if(q<82)h[y*S+x]=-3*sm(82,78,q)}
+  return{map:wrap(c,true,false),normalMap:normalMap(h,S,S,.55,false)}}
 export function cheeseRim(k){const w=2048,H=256,c=cv(w,H),g=c.getContext('2d'),m=cv(w,H),q=m.getContext('2d');
   q.fillStyle='#000';q.fillRect(0,0,w,H);q.fillStyle='#fff';q.font='900 92px Chango, Impact, sans-serif';q.textBaseline='middle';q.textAlign='center';for(let i=0;i<4;i++){q.fillText('PEDRO',256+i*512-40,132);q.beginPath();q.moveTo(450+i*512,164);q.lineTo(500+i*512,132);q.lineTo(500+i*512,164);q.fill()}
   const M=q.getImageData(0,0,w,H).data,I=g.createImageData(w,H),d=I.data,h=new Float32Array(w*H),A=hex(k.rim),B=hex(k.band),K=hex(k.ink);

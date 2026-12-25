@@ -26,9 +26,9 @@ export function wheel(){
 
 const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.85,...o});
 export function mouse(){
-  const fur=M('#ded6cc'),pink=new T.MeshPhysicalMaterial({color:'#e39a92',roughness:.5,sheen:.7,sheenColor:'#ffd6cf',emissive:'#8a2f2a',emissiveIntensity:.16}),kn=knit(),red=new T.MeshPhysicalMaterial({color:'#b81d28',roughness:.95,normalMap:kn,sheen:1,sheenColor:'#ff8d86',sheenRoughness:.5}),white=new T.MeshPhysicalMaterial({color:'#eee2d2',roughness:.95,normalMap:kn,sheen:.6}),dark=M('#17120f',{roughness:.12}),brass=M('#c98f35',{metalness:.7,roughness:.3}),glass=M('#4b9fd0',{roughness:.05,metalness:.3}),strap=M('#5b3524');
+  const fur=M('#f3e3cc',{emissive:'#6b4a2c',emissiveIntensity:.16}),pink=new T.MeshPhysicalMaterial({color:'#e39a92',roughness:.5,sheen:.7,sheenColor:'#ffd6cf',emissive:'#8a2f2a',emissiveIntensity:.16}),kn=knit(),red=new T.MeshPhysicalMaterial({color:'#b81d28',roughness:.95,normalMap:kn,sheen:1,sheenColor:'#ff8d86',sheenRoughness:.5}),white=new T.MeshPhysicalMaterial({color:'#eee2d2',roughness:.95,normalMap:kn,sheen:.6}),dark=M('#17120f',{roughness:.12}),brass=M('#c98f35',{metalness:.7,roughness:.3}),glass=M('#4b9fd0',{roughness:.05,metalness:.3}),strap=M('#5b3524');
   const g=new T.Group(),tilt=new T.Group();g.add(tilt);
-  const add=(p,geo,mat,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{if(mat===fur){geo=geo.clone().scale(sx,sy,sz);const f=furry(geo,'#e9e2d9',{len:mat===fur&&p.userData.ear?.018:Math.min(.05,.018+sx*.06*(sx<1?1:.5)),dens:34,n:12,lo:.93});f.position.set(x,y,z);p.add(f);sx=sy=sz=1}const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;p.add(m);return m};
+  const add=(p,geo,mat,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{if(mat===fur){geo=geo.clone().scale(sx,sy,sz);const f=furry(geo,'#fbecd6',{len:p.userData.ear?.01:.016,dens:62,n:8,lo:.95});f.position.set(x,y,z);p.add(f);sx=sy=sz=1}const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;p.add(m);return m};
   const S=new T.SphereGeometry(1,28,20);
   const prof=new T.SplineCurve([[.02,.1],[.27,.13],[.41,.36],[.37,.62],[.25,.86],[.12,.99],[.01,1]].map(a=>new T.Vector2(...a))).getPoints(22);
   const body=new T.Group();tilt.add(body);
@@ -40,7 +40,7 @@ export function mouse(){
   for(const s of[1,-1]){add(eyes,S,dark,s*.18,0,-.385,.075,.1,.05);add(eyes,S,M('#fff',{emissive:'#fff',emissiveIntensity:.5}),s*.18-.025,.04,-.428,.024);
     add(head,S,M('#f7b9ae'),s*.3,.14,-.3,.07,.045,.03);
     for(let i=0;i<3;i++){const w=add(head,new T.CylinderGeometry(.006,.003,.36,4),white,s*.32,.17+i*.035-.03,-.44);w.rotation.z=Math.PI/2+s*(i-1)*.22;w.castShadow=false}}
-  const ears=[1,-1].map(s=>{const e=new T.Group();e.userData.ear=1;e.position.set(s*.3,.55,.06);e.rotation.z=-s*.55;head.add(e);add(e,S,fur,0,.24,0,.32,.32,.09);add(e,S,pink,0,.24,-.07,.225,.225,.055);return e});
+  const ears=[1,-1].map(s=>{const e=new T.Group();e.userData.ear=1;e.position.set(s*.3,.53,.06);e.rotation.z=-s*.6;head.add(e);add(e,S,fur,0,.27,0,.35,.35,.1);add(e,S,pink,0,.27,-.075,.25,.25,.06);return e});
   const gog=new T.Group();gog.position.set(0,.36,0);gog.rotation.x=.38;head.add(gog);
   const st=add(gog,new T.TorusGeometry(.445,.035,8,40),strap);st.rotation.x=Math.PI/2;st.scale.set(1.02,1,1.6);
   for(const s of[1,-1]){const o=new T.Group();o.position.set(s*.155,.03,-.43);o.rotation.set(-.15,-s*.3,0);gog.add(o);const q=add(o,new T.CylinderGeometry(.135,.145,.09,24),brass);q.rotation.x=Math.PI/2;const l=add(o,S,glass,0,0,-.035,.115,.115,.04);l.castShadow=false}
@@ -86,15 +86,14 @@ export function platform(p){
     ir.push(paint(new T.TorusGeometry(R0-.02,.07,10,64).rotateX(Math.PI/2).translate(0,-.12,0),'#fff'),cyl(.5,.9,1.1,0,-.85,0,20),cyl(1.7,1.9,.22,0,-1.45,0,32));
     for(let i=0;i<16;i++){const a=i/16*6.283;pt.push(paint(new T.BoxGeometry(.34,.02,.9).translate(0,.008,-R0+.6).rotateY(a),STR[i%2?0:2]))}}
   else{const top=new T.Mesh(slab(w,d,p.type==='spring'?.34:.2,p.type==='spring'?1.4:6),['crumble','butter','spring'].includes(p.type)?m[p.type]:m.wood);top.castShadow=top.receiveShadow=true;g.add(top);p.top=top;
-    const c='#8d6a52',c2='#6d5140';
+    const c='#e8b48c',c2='#c4926e',Y='#e8ab1e';
     for(const s of[1,-1]){tb.push(box(w-.1,H,.22,0,-.18-H/2,s*(d/2-.16),c));if(d>.7)tb.push(box(.22,H,d-.5,s*(w/2-.16),-.18-H/2,0,c))}
     tb.push(box(w-.5,.12,d-.5,0,-.2-H+.1,0,c2));if(!thin)for(let i=-1;i<=1;i++)tb.push(box(.24,.3,d+.1,i*w*.32,-.2-H-.1,0,c2));
-    if(!thin){for(const s of[1,-1]){pt.push(box(w*.8,.24,.05,0,-.44,s*(d/2-.04),STR[p.i%3]),box(.05,.24,d*.8,s*(w/2-.04),-.44,0,STR[p.i%3]));
-      for(const q of[1,-1]){ir.push(paint(new T.BoxGeometry(.34,H*.92,.05).translate(q*(w/2-.2),-.2-H/2,s*(d/2-.03)),'#fff'),paint(new T.BoxGeometry(.05,H*.92,.34).translate(q*(w/2-.03),-.2-H/2,s*(d/2-.2)),'#fff'));
-        for(const y of[-.38,-.2-H*.78])ir.push(paint(new T.SphereGeometry(.05,8,6).translate(q*(w/2-.22),y,s*(d/2)),'#fff'))}}}}
+    if(!thin){for(const s of[1,-1]){pt.push(box(w-.5,.2,.07,0,-.31,s*(d/2-.03),Y),box(.07,.2,d-.5,s*(w/2-.03),-.31,0,Y));
+      for(const q of[1,-1])tb.push(box(.26,H+.1,.26,q*(w/2-.12),-.2-H/2,s*(d/2-.12),'#d39c74'))}}}
   if(p.type==='check'){const n=6,x=w/2-.35;
     for(const s of[1,-1])for(let i=0;i<=n;i++){const z=-d/2+.4+i*(d-.8)/n,end=i===0||i===n,h=end?1.9:.85;
-      ir.push(cyl(.035,.05,h,s*x,h/2,z,8),paint(new T.SphereGeometry(end?.05:.085,10,8).translate(s*x,h,z),'#fff'),cyl(.11,.13,.05,s*x,.025,z,10));
+      (end?tb:ir).push(end?grain(cyl(.05,.07,h,s*x,h/2,z,10),[.1,2,.1]):cyl(.035,.05,h,s*x,h/2,z,8));ir.push(paint(new T.SphereGeometry(end?.05:.085,10,8).translate(s*x,h,z),'#fff'),cyl(.11,.13,.05,s*x,.025,z,10));
       if(end){const l=new T.Mesh(new T.SphereGeometry(.13,14,12),m.lamp);l.position.set(s*x,2,z);g.add(l);ir.push(cyl(.16,.05,.08,s*x,2.14,z,12),cyl(.05,.12,.06,s*x,1.88,z,12))}
       if(i<n){const z2=-d/2+.4+(i+1)*(d-.8)/n,q=new T.QuadraticBezierCurve3(new T.Vector3(s*x,.8,z),new T.Vector3(s*x,.4,(z+z2)/2),new T.Vector3(s*x,.8,z2)),t=new T.Mesh(new T.TubeGeometry(q,10,.032,7),m.rope);t.castShadow=true;g.add(t)}}
     tb.push(grain(cyl(.055,.075,4.2,-x+.5,2.1,-d/2+.9,12),[.1,4,.1]));
