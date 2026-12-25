@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import {lit} from './level.js';
 import {BONES} from './srig.js';
-import bytes from '../gen/soldier.bin';
+import fine from '../gen/soldier.bin';import light from '../gen/soldier-lo.bin';
+const bytes=matchMedia('(pointer:coarse)').matches?light:fine; // phones and tablets get the lighter body
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=x=>x-Math.floor(x),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},TAU=Math.PI*2;
 // colours per team, by what the part is made of: 1 uniform, 2 gear, 3 helmet, 4 gloves and boots, 5 lens, 6 face mask
 export const TEAMS=[{n:'Blue',css:'#58a6e6',c:{1:[.085,.115,.17],2:[.035,.038,.046],3:[.065,.085,.12],4:[.02,.02,.024],5:[.02,.08,.14],6:[.032,.035,.042]}},

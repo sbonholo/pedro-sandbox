@@ -3,6 +3,7 @@
 // Every weapon lies along +x. Sizes in metres. userData: grip = right hand, fore = left hand, muzzle, sight = the
 // point you look through when aiming, eject = where empty cases fly out, mag / pump = the part that moves.
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {lit,U} from './level.js';
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // Finishes you can buy with coins. c = blade colour, g = gun metal colour.
@@ -41,7 +42,7 @@ function tube(x0,x1,nx,na,r){const g=new THREE.CylinderGeometry(1,1,1,na,nx,true
 const rod=(r,len,n=16)=>new THREE.CylinderGeometry(r,r,len,n).rotateZ(-Math.PI/2); // a round bar along x
 
 // t: 'knife' or 'gun'. mk(k) gives the material for part kind k.
-export function weaponModel(t,mk){const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m},box=(w,h,d,k,x,y,z,par)=>add(new THREE.BoxGeometry(w,h,d),k,x,y,z,par);
+export function weaponModel(t,mk){const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m},box=(w,h,d,k,x,y,z,par)=>add(Math.min(w,h,d)>=.006?new RoundedBoxGeometry(w,h,d,1,Math.min(w,h,d)*.22):new THREE.BoxGeometry(w,h,d),k,x,y,z,par);
  // a small red dot sight on a rail
  const optic=(x,y)=>{box(.05,.012,.03,5,x,y);box(.03,.004,.032,5,x,y+.008);for(const s of[-1,1])box(.005,.03,.004,5,x+.015,y+.021,s*.014);box(.005,.004,.032,5,x+.015,y+.038);add(new THREE.SphereGeometry(.0022,8,6),11,x+.015,y+.022);g.userData.sight=V(x+.015,y+.022,0)};
  if(t=='ar'){const BY=.058; // receiver (lower and upper), ejection port, charging handle, top rail

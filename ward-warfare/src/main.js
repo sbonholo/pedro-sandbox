@@ -207,15 +207,16 @@ function setCam(dt){let bx=0,by=0;const fp=G&&P.alive&&mode!='title';
  fill.position.copy(cam.position);fill.intensity=.3*S.bri;let lv=.22;for(const f of L.fixtures)if(f.type=='tube'&&f.cur>.05){const q=Math.hypot(f.x-cam.position.x,f.z-cam.position.z);if(q<5)lv+=f.cur*.5*(1-q/5)}viewU.value=lerp(viewU.value,Math.min(lv,1.1),.2);if(G)poseView(dt,bx,by);
  if((visT-=dt)<=0){visT=.1;const z=zoneXZ(cam.position.x,cam.position.z),see={};for(const d of L.doors){if(d.open<.01||see[d.room])continue;for(const o of[-.5,0,.5]){let ok=true;for(const w of L.walls)if(NAV.segBox(cam.position.x,cam.position.z,d.x+o,d.z,w,-.01)){ok=false;break}if(ok){see[d.room]=1;break}}}for(const id in ROOMS)L.chunks[id].visible=!fp||id==z||!!see[id]}}
 function render(){const u=post.u;fadeV+=(fadeTo-fadeV)*.08;u.time.value=time;u.fade.value=fadeV;u.gain.value=S.bri;u.fear.value=G&&P.alive?clamp(1-P.hp/70,0,1)*.5:.1;u.shake.value=0;u.tired.value=0;u.slat.value=0;u.red.value=G&&!P.alive&&!G.over?.18:0;R.shadowMap.needsUpdate=false;post.render(scene,cam)}
-function resize(){const w=innerWidth,h=innerHeight,base=[.75,1.1,1.6][S.q],dpr=Math.min(devicePixelRatio||1,base)*dyn;R.setPixelRatio(1);R.setSize(Math.max(2,w*dpr|0),Math.max(2,h*dpr|0),false);post.size(R.domElement.width,R.domElement.height);cam.aspect=w/h;cam.fov=baseFov=w<h?86:74;cam.updateProjectionMatrix()}
-function applyQ(){post.setMSAA(S.q==2&&!coarse);dyn=1;resize()}
+// Draw at the screen's real resolution (so nothing is blurry), up to a budget of pixels for Fast, Good and Best.
+function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,[1.25,2,3][S.q],Math.sqrt([1.1e6,2.6e6,4.6e6][S.q]/(w*h)))*dyn;R.setPixelRatio(1);R.setSize(Math.max(2,w*dpr|0),Math.max(2,h*dpr|0),false);post.size(R.domElement.width,R.domElement.height);cam.aspect=w/h;cam.fov=baseFov=w<h?86:74;cam.updateProjectionMatrix()}
+function applyQ(){post.setMSAA(S.q==2);dyn=1;resize()}
 let sdt=.016,ft=0,fn=0,good=0,skipW=1;
 function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-last)/1000||.016);last=now;if(document.hidden)return;sdt+=(raw-sdt)*.35;time+=sdt;U.uTime.value=time;
  if(mode=='title'){lamps(sdt);TP.forEach((p,i)=>p.update(sdt,{x:23.6+Math.abs(i-1.5)*.35,z:15.45+i*.7,yaw:Math.PI/2+(i-1.5)*.12,pitch:0,aim:i==1||i==2,crouch:i==3,tag:false},cam))}
  else if(G&&mode=='play'){sim(sdt);if(G&&mode=='play'){lamps(sdt);hud(sdt)}}
  setCam(sdt);render();
- // keep it smooth: shrink the picture a little when frames get slow, grow it back when there is room
- if(mode=='play'){ft+=raw;fn++;if(ft>1.5){const f=fn/ft;ft=fn=0;if(skipW)skipW=0;else if(f<45&&dyn>.5){dyn=Math.max(.5,dyn*(f<30?.75:.87));good=0;skipW=1;resize()}else if(f>57&&dyn<1&&++good>3){dyn=Math.min(1,dyn*1.1);good=0;skipW=1;resize()}else if(f<57)good=0}}}
+ // keep it smooth, but stay sharp: only when it gets really slow, first drop the edge smoothing, then shrink the picture a little (never below 75%)
+ if(mode=='play'){ft+=raw;fn++;if(ft>2){const f=fn/ft;ft=fn=0;if(skipW)skipW=0;else if(f<34&&(post.msaa||dyn>.75)){if(post.msaa)post.setMSAA(false);else dyn=Math.max(.75,dyn*.9);good=0;skipW=1;resize()}else if(f>56&&dyn<1&&++good>2){dyn=Math.min(1,dyn*1.08);good=0;skipW=1;resize()}else if(f<56)good=0}}}
 
 /* ---------- screens and buttons ---------- */
 const scr=['title','shop','how','opts','pause','end','load'];let backTo='title';
@@ -259,8 +260,8 @@ function dressTitle(){['ar','smg','shotgun','revolver'].forEach((t,i)=>TP[i].hol
 async function boot(){const bar=async p=>{$('lb').style.width=p*100+'%';await new Promise(r=>setTimeout(r,16))};await bar(.05);
  try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'})}catch{$('lt').textContent='This device cannot show 3D games. Try another browser or a newer phone.';return}
  R.shadowMap.enabled=false;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;await document.fonts?.load?.('800 40px "Barlow Condensed"').catch(()=>{});
- T=await makeTextures(S.q>1&&!coarse,Math.min(coarse?4:8,R.capabilities.getMaxAnisotropy()),p=>bar(.05+p*.6));const F=FLOORS[1];
- scene=new THREE.Scene();scene.background=new THREE.Color('#020304');scene.fog=new THREE.FogExp2(F.look.fog,.026);cam=new THREE.PerspectiveCamera(74,1,.03,70);scene.add(cam);L=buildLevel(scene,T,!coarse);NAV=makeNav(L);U.uAmb.value.setRGB(...F.look.amb);await bar(.7);await snd.prep(p=>bar(.7+p*.2));
+ T=await makeTextures(coarse?S.q>1:S.q>0,Math.min(coarse?8:16,R.capabilities.getMaxAnisotropy()),p=>bar(.05+p*.6));const F=FLOORS[1];
+ scene=new THREE.Scene();scene.background=new THREE.Color('#020304');scene.fog=new THREE.FogExp2(F.look.fog,.017);cam=new THREE.PerspectiveCamera(74,1,.03,70);scene.add(cam);L=buildLevel(scene,T,!coarse);NAV=makeNav(L);U.uAmb.value.setRGB(...F.look.amb).multiplyScalar(1.5);await bar(.7);await snd.prep(p=>bar(.7+p*.2));
  flash=new THREE.SpotLight('#fff1d8',0,30,.58,.55,1.3);flash.map=cookieTexture();scene.add(flash,flash.target);fill=new THREE.PointLight('#8fa8b8',.3,6,1.5);boom=new THREE.PointLight('#ffb866',0,9,1.6);scene.add(fill,boom);
  trG=new THREE.BoxGeometry(.012,.012,1);caseG=new THREE.CylinderGeometry(.005,.005,.02,6);caseM=new THREE.MeshBasicMaterial({color:new THREE.Color(1,.7,.25)});
  for(let i=0;i<4;i++)TP.push(new Soldier(scene,i<2?0:1,'',L.glow));dressTitle();

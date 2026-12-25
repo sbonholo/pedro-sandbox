@@ -22,7 +22,7 @@ const GL=`uniform sampler2D uCells,uFix,uNoise;uniform vec3 uAmb;uniform vec4 uT
 export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL).replace('#include <color_fragment>',`#include <color_fragment>
- {vec3 gn=texture2D(uNoise,vWP.xz*.045+vWP.y*.07).rgb;vec3 g2=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.11).rgb;float gr=smoothstep(.42,.66,gn.r*.6+g2.g*.4);diffuseColor.rgb*=mix(1.,mix(1.08,.6,gr),${grime.toFixed(2)})${grime>0?'*(.9+.2*texture2D(uNoise,vWP.xz*1.9+vWP.y*2.3).b)':''};}`)
+ {vec3 gn=texture2D(uNoise,vWP.xz*.045+vWP.y*.07).rgb;vec3 g2=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.11).rgb;float gr=smoothstep(.42,.66,gn.r*.6+g2.g*.4);diffuseColor.rgb*=mix(1.,mix(1.08,.6,gr),${grime.toFixed(2)})${grime>0?'*(.9+.2*texture2D(uNoise,vWP.xz*1.9+vWP.y*2.3).b)*(.9+.2*texture2D(uNoise,vWP.xz*5.3+vWP.y*6.1).g)':''};}`)
  .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
  {vec3 Nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec3 P=vWP;vec3 Q=P+Nw*.12;ivec2 c=ivec2(floor(Q.xz/3.));
  if(c.x>=0&&c.y>=0&&c.x<${W}&&c.y<${H}){vec4 a=texelFetch(uCells,ivec2(c.x,c.y*3),0),b=texelFetch(uCells,ivec2(c.x,c.y*3+1),0),w=texelFetch(uCells,ivec2(c.x,c.y*3+2),0);

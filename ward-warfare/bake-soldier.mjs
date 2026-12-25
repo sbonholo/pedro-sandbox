@@ -3,7 +3,7 @@
 // Output: gen/soldier.bin. Materials: 1 uniform, 2 gear, 3 helmet, 4 gloves and boots, 5 goggle lens, 6 face mask.
 import fs from 'fs';
 import {BONES} from './src/srig.js';
-export function bake(out){const NB=BONES.length,bi=n=>BONES.findIndex(b=>b[0]==n),P=[];
+export function bake(out,h=.0116){const NB=BONES.length,bi=n=>BONES.findIndex(b=>b[0]==n),P=[];
 const cap=(b,a,c,r1,r2=r1,k=.03,m=1)=>P.push({t:0,b,a,c,r1,r2,k,m}),ell=(b,c,r,k=.02,m=1)=>P.push({t:1,b,c,r,k,m}),box=(b,c,r,rad,k=.01,m=2)=>P.push({t:2,b,c,r,rad,k,m});
 // body
 cap(0,[-.075,.985,.005],[.075,.985,.005],.098,.098,.04);cap(1,[0,1.03,0],[0,1.17,-.005],.118,.112,.05);cap(2,[-.055,1.3,0],[.055,1.3,0],.128,.128,.05);cap(2,[-.12,1.425,.01],[.12,1.425,.01],.07,.07,.05);
@@ -31,7 +31,7 @@ const dist=(p,x,y,z)=>{if(p.t==0){const bx=p.c[0]-p.a[0],by=p.c[1]-p.a[1],bz=p.c
  if(p.t==1)return(Math.hypot((x-p.c[0])/p.r[0],(y-p.c[1])/p.r[1],(z-p.c[2])/p.r[2])-1)*Math.min(p.r[0],p.r[1],p.r[2]);
  const qx=Math.abs(x-p.c[0])-p.r[0],qy=Math.abs(y-p.c[1])-p.r[1],qz=Math.abs(z-p.c[2])-p.r[2];return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-p.rad};
 function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=dist(P[i],x,y,z);if(fill)D[i]=e;const k=P[i].k,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}return d}
-const X2=[],h=.0132,x0=-.62,y0=-.03,z0=-.27,nx=Math.ceil(1.24/h),ny=Math.ceil(1.92/h),nz=Math.ceil(.54/h),C=4,G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+const X2=[],x0=-.62,y0=-.03,z0=-.27,nx=Math.ceil(1.24/h),ny=Math.ceil(1.92/h),nz=Math.ceil(.54/h),C=4,G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
 // coarse pass first, so the fine pass only works near the surface
 const cx=Math.ceil((nx-1)/C)+1,cy=Math.ceil((ny-1)/C)+1,cz=Math.ceil((nz-1)/C)+1,Q=new Float32Array(cx*cy*cz),qi=(i,j,k)=>i+cx*(j+cy*k);
 for(let k=0;k<cz;k++)for(let j=0;j<cy;j++)for(let i=0;i<cx;i++)Q[qi(i,j,k)]=sdf(x0+i*C*h,y0+j*C*h,z0+k*C*h);
@@ -55,4 +55,4 @@ for(const[x,y,z]of V){const e=.003;let a=sdf(x+e,y,z)-sdf(x-e,y,z),b=sdf(x,y+e,z
  let w=W[i1]/(W[i1]+W[i2]);w=Math.min(1,.5+(w-.5)*1.15);B[o+5]=i1;B[o+6]=Math.min(254,Math.round(w*255));X2.push(i2);o+=7}
 if(o&1)o++;for(const t of T){B.writeUInt16LE(t,o);o+=2}
 fs.writeFileSync(out,Buffer.concat([B.subarray(0,o),Buffer.from(X2)]));console.log('soldier',n,'points',T.length/3,'triangles')}
-if(process.argv[1].endsWith('bake-soldier.mjs')){fs.mkdirSync('gen',{recursive:true});bake('gen/soldier.bin')}
+if(process.argv[1].endsWith('bake-soldier.mjs')){fs.mkdirSync('gen',{recursive:true});bake('gen/soldier.bin');bake('gen/soldier-lo.bin',.0148)}
