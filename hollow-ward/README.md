@@ -18,10 +18,9 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 | `src/weapons.js` | The sword, knife and metal spike: their shapes, and the rust, scratches and wear on them |
 | `src/spiders.js` | The spiders on the ceiling: their shape, how they walk, and the jump onto your face |
 | `src/bigspider.js` | The very big spider that drops down when you turn a corner: its shape, its legs, and the jump at your face |
-| `src/kit.js` | A small kit for building shapes out of balls, limbs and boxes (used by the patient, the trail and the vents) |
+| `src/kit.js` | A small kit for building shapes out of balls, limbs and boxes (used by the patient and the trail) |
 | `src/patient.js` | The patient in the wheelchair: the body, the head that turns |
 | `src/trail.js` | The blood trail on the floor, the pool and the shape under the sheet |
-| `src/vents.js` | The floor grates and the crawl tunnels under the hallways |
 | `src/net.js` | Playing with friends: game codes, who is here, who runs the monster |
 | `src/friend.js` | How a friend looks in the game |
 | `src/floors.js` | The three floors: room layout, names, colours, quests, pages, and how each monster sees, hears and runs |

@@ -73,8 +73,6 @@ const G={
  crack(){const d=.55,o=buf(d);let t=.01;for(let k=0,n=3+(R()*4|0);k<n;k++){mix(o,fade(bp(white(.012),rr(900,2200),3),.0003,.008),t,rr(.5,1));t+=rr(.03,.12)}return norm(o,.7)},
  // something eating: wet, with small bones in it
  chew(){const d=rr(.22,.34),w=rr(60,90),o=lp(white(d),t=>Math.max(300,2600-4000*t),2);env(o,(t,u)=>Math.sqrt(Math.sin(Math.PI*Math.min(1,u*1.3)))*(.5+.5*Math.sin(t*w)**2));for(let k=0;k<3;k++)mix(o,fade(bp(white(.02),rr(500,1400),4),.001,.015),rr(0,d-.03),rr(.6,1.2));return norm(o,.6)},
- // a knee or a foot on thin sheet metal: a dull boom that rings
- duct(){const d=.5,o=modal(d,[[rr(92,120),.22,1],[rr(180,240),.16,.7],[rr(330,420),.12,.5],[rr(700,900),.06,.25],[rr(1500,1900),.04,.12]]);mix(o,fade(lp(white(.03),900),.001,.02),0,.5);return norm(o,.7)},
  hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
  // someone whispering right behind your ear: breath shaped by a moving mouth, never real words
  whisper(){const d=rr(1.3,1.9),x=white(d),o=buf(d);let t=.03;for(let i=0;i<9&&t<d-.3;i++){const l=rr(.11,.26),f1=rr(600,1300),f2=rr(1700,3100),s=x.slice(t*SR|0,(t+l)*SR|0),a=bp(s,tt=>f1+300*Math.sin(tt*14),4);mix(a,bp(s,tt=>f2-500*tt/l,5),0,.8);env(a,(tt,u)=>Math.sin(Math.PI*u)**.7);if(R()<.5)mix(a,env(hp(white(.03),4500),(tt,u)=>(1-u)**2),0,.5);mix(o,a,t,rr(.6,1));t+=l+rr(.02,.12)}return norm(fade(hp(o,400),.01,.05),.55)},
@@ -128,5 +126,5 @@ const G={
 const THROAT=[[340,7,1],[860,9,.8],[1650,10,.5],[2600,10,.3]];
 function thump(f,d){const o=buf(.28);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t*60))/SR;o[i]=Math.sin(ph)*Math.exp(-t/d)*Math.min(1,t*800)}return norm(fade(mix(o,env(lp(white(.05),180,2),t=>Math.exp(-t*60)),0,.6)),.9)}
 // how many different takes of each sound
-const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,whisper:3,squelch:3,duct:4,chew:4,crack:3,cloth:2,swing:3,hit:3};
+const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,whisper:3,squelch:3,chew:4,crack:3,cloth:2,swing:3,hit:3};
 export async function makeSfx(tick){const out={},names=Object.keys(G);let i=0;for(const n of names){const k=TAKES[n]||1;out[n]=[];for(let j=0;j<k;j++)out[n].push(G[n](n=='creak'&&j==2));if(tick&&!(++i%4))await tick(i/names.length)}out.creakClose=[out.creak.pop()];return out}
