@@ -88,3 +88,5 @@ claude-share{display:flex;flex:1}claude-share .soft{width:100%}
 @media (max-width:400px){#feed{left:16px;transform:none;max-width:calc(100% - 130px);white-space:normal}}
 @media (max-height:520px) and (orientation:landscape){#end .big svg{width:30px;height:30px}#end .card h2{font-size:22px}#end dl{display:none}#e-board li:nth-child(n+5):not(.me){display:none}}
 .tag.orb{background:#16304d;color:#ffe37a;font-size:13px;padding:5px 9px 2px}
+
+@media (max-aspect-ratio:1/1){body[data-mode=looks] #menu h1{visibility:hidden}}

@@ -8,16 +8,16 @@ export function prof(h) { if (h < SPLIT) { const u = h / SPLIT; return 0.13 + (W
 // the real funnel: how wide it is at height h (0 ground, 1 top), in circle sizes
 export const FH = 2.75; export const funnel = h => 0.13 + 0.6 * Math.pow(h, 1.3);
 export const LOOKS = {
-  classic: { n: 'Twister', s: 0, top: '#cfc6b8', bot: '#5a5148' },
-  toon: { n: 'Cartoon', s: 0, top: '#ffffff', bot: '#6fa3e6', toon: true },
-  santa: { n: 'Blizzard', s: 0, top: '#ffffff', bot: '#8fa9c4' },
-  candy: { n: 'Cotton candy', s: 1, top: '#ffd3ea', bot: '#b0568c' },
-  storm: { n: 'Thunder', s: 3, top: '#8f99ad', bot: '#1f2433', bolt: 1 },
-  cool: { n: 'Water', s: 5, top: '#cfeef2', bot: '#1d6a80' },
-  rainbow: { n: 'Rainbow', s: 7, top: '#ffffff', bot: '#7d74a8', rain: 1 },
-  king: { n: 'Gold', s: 9, top: '#ffe79a', bot: '#a86a14', glow: 0.25 },
+  classic: { n: 'Classic', s: 0, top: '#ffffff', bot: '#6fa3e6' },
+  santa: { n: 'Santa', s: 0, top: '#ffffff', bot: '#7f9fe0', hat: 'santa' },
+  real: { n: 'Real wind', s: 0, top: '#cfc6b8', bot: '#5a5148', real: true },
+  candy: { n: 'Cotton candy', s: 1, top: '#ffd9ee', bot: '#e06fb4', hat: 'bow' },
+  storm: { n: 'Storm', s: 3, top: '#99a5c4', bot: '#333b5c', brows: true, bolt: 1 },
+  cool: { n: 'Cool', s: 5, top: '#d8fff0', bot: '#35b39a', hat: 'shades' },
+  rainbow: { n: 'Rainbow', s: 7, top: '#ffffff', bot: '#9d86e6', rain: 1 },
+  king: { n: 'King', s: 9, top: '#fff0b0', bot: '#dd8f1f', hat: 'crown' },
   // rivals only
-  sand: { n: 'Sand', s: 99, top: '#ecd3a0', bot: '#94672f' }, lava: { n: 'Fire', s: 99, top: '#ffb04a', bot: '#a32512', glow: 0.7 }, lime: { n: 'Toxic', s: 99, top: '#d3e88a', bot: '#4f7a25', glow: 0.15 }, grape: { n: 'Night', s: 99, top: '#b9a3e0', bot: '#3d2a6b', bolt: 1 }, ice: { n: 'Ice', s: 99, top: '#e4fbff', bot: '#3f93b5', glow: 0.1 },
+  sand: { n: 'Sand', s: 99, top: '#ffe2ac', bot: '#c98a3f' }, lava: { n: 'Lava', s: 99, top: '#ffc08a', bot: '#d63a2c', brows: true }, lime: { n: 'Lime', s: 99, top: '#e4ffb0', bot: '#5da832' }, grape: { n: 'Grape', s: 99, top: '#e2ccff', bot: '#7a48c9', hat: 'bow' }, ice: { n: 'Ice', s: 99, top: '#e6fbff', bot: '#2ba9d6', hat: 'shades' },
 };
 export const LOOK_KEYS = Object.keys(LOOKS);
 
@@ -32,7 +32,7 @@ const SHAPE = `uniform float uTime,uSpin,uWob;
   float fmask(vec2 t){ float a=mod(t.x+3.14159,6.28318)-3.14159; return smoothstep(1.05,.55,length(vec2(a,(t.y-.8)*4.8))); }
   float lobe(vec2 t){ return abs(sin(t.x*1.5+t.y*17.-uSpin)); }`;
 function mat() {
-  return new THREE.ShaderMaterial({
+  return new THREE.ShaderMaterial({ transparent: true,
     uniforms: { uTime: U.uTime, uSun: U.uSun, uSunC: U.uSunC, uSpin: { value: 0 }, uWob: { value: 0 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uRain: { value: 0 }, uFlash: { value: 0 }, uGhost: { value: 0 } },
     vertexShader: `attribute vec2 aT; varying vec2 vT; varying vec3 vN,vW; ${SHAPE}
       vec3 P(vec2 t){ float r=prf(t.y); float m=fmask(t); float lo=lobe(t); r+=(.03+.13*r)*(lo-.72)*(1.-.88*m)*smoothstep(1.,.93,t.y); r*=1.+uWob*.05*sin(t.y*14.-uTime*18.);
@@ -46,7 +46,7 @@ function mat() {
       float fine=.5+.5*sin(vT.x*6.+vT.y*52.-uSpin*2.6); float cr=mix(smoothstep(0.,.62,lo),1.,m*.92); float hi=mix(smoothstep(.55,1.,lo)*(.75+.25*fine),.86,m);
       vec3 top=uTop; if(uRain>.5) top=mix(vec3(1.),hsv(fract(vT.y*1.15+vT.x*.159-uTime*.08)),.55);
       vec3 c=mix(uBot*.72,uBot,cr); c=mix(c,top,clamp(hi*(.42+.62*d)+.18*smoothstep(.4,1.,vT.y)*cr,0.,1.)); c*=mix(vec3(1.),uSunC,.2*d); c*=.86+.2*d; c*=mix(.72,1.,smoothstep(0.,.3,vT.y));
-      c+=pow(1.-max(dot(N,V),0.),2.8)*.28*(.35+d)+uFlash*vec3(.9,.95,1.); gl_FragColor=vec4(c,1.);
+      c+=pow(1.-max(dot(N,V),0.),2.8)*.28*(.35+d)+uFlash*vec3(.9,.95,1.); gl_FragColor=vec4(c,mix(.42,1.,smoothstep(.28,.62,vT.y)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -111,7 +111,7 @@ export class Tornado {
   }
   flash() { this.u.uFlash.value = 1; if (this.mat) this.mat.uniforms.uFlash.value = 1; }
   toonBody() {
-    const scene = this.scene; this.g = new THREE.Group(); this.mat = mat(); const b = this.body = new THREE.Mesh(geo, this.mat); b.castShadow = true; b.frustumCulled = false; this.g.add(b);
+    const scene = this.scene; this.g = new THREE.Group(); this.mat = mat(); const b = this.body = new THREE.Mesh(geo, this.mat); b.castShadow = true; b.frustumCulled = false; b.renderOrder = 5; this.g.add(b);
     scene.add(this.g);
     this.face = new THREE.Group(); this.g.add(this.face); this.eyes = []; this.hats = {}; this.spin = Math.random() * 9; this.blink = 1 + Math.random() * 3;
     for (const s of [-1, 1]) { const e = new THREE.Group(); add(e, ball, M.dk, 0, 0, 0, [0.105, 0.15, 0.055]); add(e, ball, M.wh, 0.03, 0.06, 0.047, [0.04, 0.05, 0.016]); add(e, ball, M.wh, -0.03, -0.055, 0.047, [0.018, 0.022, 0.011]); this.face.add(on(e, s * 0.3, 0.56, 0.0)); this.eyes.push(e); this.face.add(on(add(this.face, cheekG, M.pk, 0, 0, 0, [1.1, 0.75, 1]), s * 0.56, 0.3, 0.025)); }
@@ -123,15 +123,15 @@ export class Tornado {
     this.bits = []; for (let i = 0; i < 7; i++) this.bits.push(add(this.g, bitG, i % 3 ? M.bit : M.bit2, 0, 0, 0));
   }
   look(k, color) {
-    const L = LOOKS[k] || LOOKS.classic, D = this.disc.material.uniforms; this.L = L; this.toon = !!L.toon; D.uC.value.set(color); D.uMe.value = color === '#ffd23f' ? 1 : 0; this.r.visible = !this.toon;
+    const L = LOOKS[k] || LOOKS.classic, D = this.disc.material.uniforms; this.L = L; this.toon = !L.real; this.top = this.toon ? 1.62 : FH; D.uC.value.set(color); D.uMe.value = color === '#ffd23f' ? 1 : 0; this.r.visible = !this.toon;
     const u = this.u; u.uTop.value.set(L.top); u.uBot.value.set(L.bot); u.uRain.value = L.rain || 0; u.uGlow.value = L.glow || 0;
-    if (this.toon) { if (!this.g) this.toonBody(); const m = this.mat.uniforms; m.uTop.value.set(L.top); m.uBot.value.set(L.bot); for (const h in this.hats) this.hats[h].visible = false; this.brows.visible = false; } if (this.g) this.g.visible = this.toon;
+    if (this.toon) { if (!this.g) this.toonBody(); const m = this.mat.uniforms; m.uTop.value.set(L.top); m.uBot.value.set(L.bot); m.uRain.value = L.rain || 0; for (const h in this.hats) this.hats[h].visible = h === L.hat; this.brows.visible = !!L.brows; } if (this.g) this.g.visible = this.toon;
   }
   // s: {x,y,z,R,vx,vz,p growth 0..1, eating, happy, scared, menu, yaw, ghost, hide, k, S circle, gy ground height, a how solid}
   update(dt, s) {
     const { R } = s, t = U.uTime.value; const body = this.toon ? this.g : this.r; body.visible = !s.hide; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
     this.sv += (-this.sq * 190 - this.sv * 13) * dt; this.sq = clamp(this.sq + this.sv * dt, -0.3, 0.36); this.kick *= Math.exp(-dt * 6);
-    const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8), sq = this.sq * (this.toon ? 1 : 0.5), k = R * (this.toon ? (s.menu ? 0.95 : 0.62) : 1) * (s.k ?? 1); body.position.set(s.x, s.y, s.z); body.scale.set(k * (1 - sq * 0.45), k * (1 + sq * 0.8), k * (1 - sq * 0.45));
+    const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8), sq = this.sq * (this.toon ? 1 : 0.5), k = R * (this.toon ? (s.menu ? 0.95 : 0.64) : 1) * (s.k ?? 1); body.position.set(s.x, s.y, s.z); body.scale.set(k * (1 - sq * 0.45), k * (1 + sq * 0.8), k * (1 - sq * 0.45));
     body.rotation.x = lerp(body.rotation.x, s.menu ? 0 : -0.15 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); body.rotation.z = lerp(body.rotation.z, s.menu ? 0 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f);
     const fl = this.u.uFlash; fl.value *= Math.exp(-dt * 7); if (this.L.bolt && Math.random() < dt * 0.9) fl.value = 0.6; this.u.uGhost.value = s.ghost ? 1 : 0; this.u.uA.value = s.a ?? 0.85;
     if (this.toon) { const u = this.mat.uniforms, sp = Math.hypot(s.vx, s.vz) / Math.max(1, R * 0.4); this.spin += dt * (5.2 + Math.min(4, sp * 0.25) + (s.eating ? 2.5 : 0)); u.uSpin.value = this.spin; u.uWob.value = Math.min(1, Math.abs(this.sv) * 0.12); u.uFlash.value *= Math.exp(-dt * 7); u.uGhost.value = s.ghost ? 1 : 0; body.rotation.y = s.menu ? s.yaw : lerp(body.rotation.y, clamp(s.vx * 0.05 / L, -0.45, 0.45), f);
