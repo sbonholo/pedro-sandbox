@@ -55,6 +55,14 @@ const G={
  skit(){const d=rr(.22,.42),o=buf(d);let t=.005;while(t<d-.02){mix(o,fade(hp(white(.004),3000),.0002,.003),t,rr(.3,1));t+=rr(.012,.036)}return norm(bp(o,rr(3800,5200),1.2),.5)},
  // an angry spider right in your face
  hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
+ // someone whispering right behind your ear: breath shaped by a moving mouth, never real words
+ whisper(){const d=rr(1.3,1.9),x=white(d),o=buf(d);let t=.03;for(let i=0;i<9&&t<d-.3;i++){const l=rr(.11,.26),f1=rr(600,1300),f2=rr(1700,3100),s=x.slice(t*SR|0,(t+l)*SR|0),a=bp(s,tt=>f1+300*Math.sin(tt*14),4);mix(a,bp(s,tt=>f2-500*tt/l,5),0,.8);env(a,(tt,u)=>Math.sin(Math.PI*u)**.7);if(R()<.5)mix(a,env(hp(white(.03),4500),(tt,u)=>(1-u)**2),0,.5);mix(o,a,t,rr(.6,1));t+=l+rr(.02,.12)}return norm(fade(hp(o,400),.01,.05),.55)},
+ // a woman humming a slow tune somewhere down the hall
+ hum(){const N=[392,349.2,311.1,349.2,392,466.2,392],L=.62,d=N.length*L,o=voice(d,t=>{const i=Math.min(N.length-1,t/L|0),a=N[i],b=N[Math.min(N.length-1,i+1)],k=Math.max(0,(t/L-i-.8)/.2);return(a+(b-a)*k*k)*(1+.012*Math.sin(t*31))},[[310,5,1],[900,6,.25],[2500,8,.07]],{breath:.12,jit:.01,tilt:1600});return norm(fade(env(o,(t,u)=>(.75+.25*Math.sin(t/L*TAU-1.2))*Math.min(1,u*8)*Math.min(1,(1-u)*5)),.1,.3),.6)},
+ // a child's laugh where no child should be
+ giggle(){const d=1.15,o=buf(d);let t=.02,f=rr(540,620);for(let i=0;i<6;i++){const l=rr(.07,.1),s=voice(l,(tt,u)=>f*(1+.25*(1-u)),[[900,4,1],[1900,5,.6],[3300,6,.3]],{breath:.2,jit:.02,tilt:4200});env(s,(tt,u)=>Math.sin(Math.PI*u)**.6);mix(o,s,t,1-i*.1);t+=l+rr(.05,.08);f*=.93}return norm(fade(o,.005,.05),.55)},
+ // something heavy and metal being dragged over the floor
+ scrape(){const d=rr(2,2.8),x=white(d),o=bp(x,t=>700+250*Math.sin(t*3.1)+120*Math.sin(t*17),7);mix(o,bp(x,t=>1900+500*Math.sin(t*2.3),9),0,.6);mix(o,lp(x,160),0,.8);env(o,(t,u)=>Math.sin(Math.PI*u)**.5*(.55+.45*Math.abs(Math.sin(t*9+Math.sin(t*2.7)*2))));return norm(sat(o,2.5),.6)},
  wind(){const d=8.5,p=R()*9,q=R()*9,f=t=>390+150*Math.sin(t*.74+p)+80*Math.sin(t*2.2+q),x=white(d),o=bp(x,f,5);mix(o,bp(x,t=>f(t)*2.07,7),0,.3);mix(o,lp(x,200),0,.25);env(o,t=>.55+.45*Math.sin(t*.74+p+1)**2);return norm(loopify(o,.5),.6)},
  tone(){const d=4.4,o=lp(brown(d),150);mix(o,hp(white(d),5000),0,.006);return norm(loopify(o,.4),.7)},
  drone(){const d=9,o=buf(d),p=[R()*9,R()*9,R()*9,R()*9];for(let i=0;i<o.length;i++){const t=i/SR;o[i]=Math.sin(TAU*41*t)*(.6+.4*Math.sin(t*.35+p[0]))+.5*Math.sin(TAU*61.7*t+p[1])*(.5+.5*Math.sin(t*.52+p[2]))+.3*Math.sin(TAU*87.1*t)*(.5+.5*Math.sin(t*.27+p[3]))+.015*(Math.sin(TAU*1244.5*t)+Math.sin(TAU*1318.5*t))*Math.max(0,Math.sin(t*.7+p[1]))**4}
@@ -99,5 +107,5 @@ const G={
 const THROAT=[[340,7,1],[860,9,.8],[1650,10,.5],[2600,10,.3]];
 function thump(f,d){const o=buf(.28);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t*60))/SR;o[i]=Math.sin(ph)*Math.exp(-t/d)*Math.min(1,t*800)}return norm(fade(mix(o,env(lp(white(.05),180,2),t=>Math.exp(-t*60)),0,.6)),.9)}
 // how many different takes of each sound
-const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,cloth:2,swing:3,hit:3};
+const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,whisper:3,cloth:2,swing:3,hit:3};
 export async function makeSfx(tick){const out={},names=Object.keys(G);let i=0;for(const n of names){const k=TAKES[n]||1;out[n]=[];for(let j=0;j<k;j++)out[n].push(G[n](n=='creak'&&j==2));if(tick&&!(++i%4))await tick(i/names.length)}out.creakClose=[out.creak.pop()];return out}
