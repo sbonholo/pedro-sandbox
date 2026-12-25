@@ -1,0 +1,40 @@
+<canvas id="c" aria-label="Hungry Cloud game"></canvas>
+<div id="pops"></div>
+<div id="flash"></div>
+<section id="menu" class="layer">
+  <h1>Hungry<br>Cloud</h1>
+  <div class="dock">
+    <div class="maps" role="group" aria-label="Pick a map">
+      <button id="m-city"><b>City</b><span class="st"></span><span class="bt"></span></button>
+      <button id="m-beach"><b>Beach</b><span class="st"></span><span class="bt"></span></button>
+      <button id="m-ocean"><b>Ocean</b><span class="st"></span><span class="bt"></span></button>
+    </div>
+    <button id="cont" class="go" hidden>Continue</button>
+    <button id="play" class="go">Eat the city</button>
+    <div class="row">
+      <button id="open-looks" class="soft">Cloud looks</button>
+      <button id="snd" class="soft" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/><path class="x" d="M17 9.5l5 5m0-5l-5 5"/></svg></button>
+    </div>
+  </div>
+</section>
+<section id="hud" class="layer" hidden>
+  <div class="top">
+    <div class="lv"><small>Size</small><b id="lv">1</b></div>
+    <div class="track"><div id="bar"></div></div>
+    <div class="chip"><span id="pct">0%</span><small>eaten</small></div>
+    <div class="chip"><span id="time">0:00</span><small>time</small></div>
+    <button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button>
+  </div>
+  <div class="acts">
+    <button id="gust" class="ready" aria-label="Gust: fly fast (Shift key)"><svg viewBox="0 0 24 24" fill="none" stroke="#16304d" stroke-width="2.6" stroke-linecap="round"><path d="M2 9h12a3 3 0 10-3-3M2 13h17a3 3 0 11-3 3M2 17h8a2.5 2.5 0 11-2.500 2.500"/></svg></button>
+    <button id="zap" aria-label="Lightning: eat bigger things (Space key)"><svg viewBox="0 0 24 24" fill="#16304d"><path d="M14 1L4 14h6l-2 9 11-14h-7z"/></svg></button>
+  </div>
+</section>
+<div id="banner" role="status"><div id="b1"></div><div id="b2"></div></div>
+<div id="stick" hidden><i></i></div>
+<section id="pause" class="layer panel" hidden><div class="card"><h2>Paused</h2><p id="p-info"></p><button id="resume" class="go">Keep eating</button><button id="p-snd" class="soft">Sound: on</button><div class="row"><button id="p-again" class="soft">Restart</button><button id="p-menu" class="soft">Maps</button></div></div></section>
+<section id="end" class="layer panel" hidden><div class="card"><h2 id="e-title"></h2><div id="e-stars" class="big"></div><dl><div><dt>Time</dt><dd id="e-time"></dd><span id="e-rec">New best!</span></div><div><dt>Things eaten</dt><dd id="e-n"></dd></div><div><dt>Best combo</dt><dd id="e-c"></dd></div></dl><p id="e-tip"></p><button id="next" class="go"></button><div class="row"><button id="again" class="soft">Again</button><button id="e-menu" class="soft">Maps</button></div></div></section>
+<section id="looks" class="layer panel" hidden><div class="card"><h2>Cloud looks</h2><p id="l-stars"></p><div id="l-list"></div><button id="l-close" class="go">Done</button></div></section>
+<div id="toast" role="alert"></div>
+<div id="nogl" hidden>This game needs 3D graphics.<br>Try another browser or device.</div>
+<div id="loading">Fluffing the cloud...</div>
