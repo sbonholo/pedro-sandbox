@@ -1,1 +1,1 @@
-{"name":"cloud-cheddar","version": "3.3.0","private":true,"dependencies":{"three":"0.170.0","esbuild":"*","@fontsource/chango":"*","@fontsource/lexend":"*"}}
+{"name":"cloud-cheddar","version": "3.4.0","private":true,"dependencies":{"three":"0.170.0","esbuild":"*","@fontsource/chango":"*","@fontsource/lexend":"*"}}

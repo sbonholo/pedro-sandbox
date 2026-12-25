@@ -62,3 +62,23 @@ export function giantCat(){
   for(let i=0;i<4;i++){const q=(i-1.5)*.74,z=-1.45+Math.abs(i-1.5)*.24;furry(tint(new T.SphereGeometry(.62,18,14).scale(.72,.72,1),()=>[0,1]),paw,q,-.25,z,.16);const n=mesh(new T.ConeGeometry(.09,.55,10),m.china,paw,q,-.42,z-.78);n.rotation.x=-Math.PI/2-.45}
   paw.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)o.castShadow=true});g.visible=paw.visible=false;
   return{g,paw,head,jaw,mouth,eyes,furs,ears:g.userData.ears}}
+
+// ---------- cheese mountains on the horizon, with little mouse villages
+export function mountains(){const vc=new T.MeshStandardMaterial({vertexColors:true,roughness:.78}),lit=new T.MeshStandardMaterial({color:'#ffd98a',emissive:'#ffb84a',emissiveIntensity:1.5}),L=[];
+  const P=[['#f6b93c','#c93a2e'],['#ffdc86','#e2932a'],['#f3a63a','#8c3b22'],['#fff0c0','#3f78b4'],['#f8c04a','#c93a2e'],['#ffd36b','#b8322c']];
+  P.forEach(([c,wx],n)=>{const g=new T.Group(),a=.95+n%3*.2,H=11+n%2*4,Rr=24,s=new T.Shape();s.moveTo(0,0);for(let i=0;i<=22;i++){const t=-a/2+a*i/22;s.lineTo(Math.sin(t)*Rr,Math.cos(t)*Rr)}s.closePath();
+    const b=new T.ExtrudeGeometry(s,{depth:H,bevelThickness:.5,bevelSize:.5,bevelSegments:3,curveSegments:1});b.rotateX(-Math.PI/2);b.translate(0,0,Rr*.55);const parts=[paint(b,c)];
+    const w=new T.CylinderGeometry(Rr+.75,Rr+.75,H+.7,30,1,true,Math.PI-a/2-.02,a+.04);w.translate(0,H/2,Rr*.55);const wi=w.clone();parts.push(paint(w,wx),paint(new T.RingGeometry(Rr-.2,Rr+.75,30,1,Math.PI/2-a/2-.02,a+.04).rotateX(-Math.PI/2).translate(0,H+.62,Rr*.55),wx));
+    const hole=(x,y,z,r,ry)=>parts.push(paint(new T.SphereGeometry(r,18,12).scale(1,1,.16).rotateY(ry).translate(x,y,z),'#b9741b'));
+    for(const q of[1,-1])for(let i=0;i<7;i++){const u=.2+rnd(.7),r=rnd(.7,2),t=q*a/2,d=u*Rr;hole(Math.sin(t)*d+q*Math.cos(t)*.45,rnd(2,H-2),-Math.cos(t)*d+Rr*.55+Math.sin(Math.abs(t))*.45,r,q*(Math.PI/2-a/2))}
+    const li=[];for(let i=0;i<5+n%3;i++){const d=Rr*(.42+rnd(.46)),t=(rnd()-.5)*a*.7,x=Math.sin(t)*d,z=-Math.cos(t)*d+Rr*.55,k=rnd(.8,1.3),h=2.2*k,y=H+.5,B=(o)=>o.rotateY(t+rnd(-.4,.4)*0).translate(x,y,z);
+      parts.push(paint(B(new T.BoxGeometry(2*k,h,1.8*k).translate(0,h/2,0)),['#fff3df','#f7dfc0','#e9f0f4'][i%3]),paint(B(new T.ConeGeometry(1.85*k,1.7*k,4).rotateY(Math.PI/4).translate(0,h+.8*k,0)),['#c8402f','#3f78b4','#6f9a45'][(i+n)%3]),paint(B(new T.BoxGeometry(.4*k,1.2*k,.4*k).translate(.5*k,h+1.1*k,0)),'#8a5236'));
+      for(const e of[-1,1])li.push(B(new T.BoxGeometry(.42*k,.55*k,.1).translate(e*.48*k,h*.55,.93*k)))}
+    for(let i=0;i<6;i++){const d=Rr*(.3+rnd(.62)),t=(rnd()-.5)*a*.8,x=Math.sin(t)*d,z=-Math.cos(t)*d+Rr*.55,k=rnd(.7,1.2);parts.push(paint(new T.CylinderGeometry(.16*k,.2*k,1.2*k,7).translate(x,H+1*k,z),'#7a4a2c'),paint(new T.SphereGeometry(1*k,12,9).scale(1,1.15,1).translate(x,H+2.3*k,z),['#6fa348','#8bb84f','#558a3f'][i%3]))}
+    const m=new T.Mesh(merged(parts,vc).geometry,vc);const l=merged(li,lit);l.castShadow=l.receiveShadow=false;g.add(m,l);
+    if(n%2===0){const y=H+.5,z=Rr*.55-Rr*.7,tw=merged([paint(new T.CylinderGeometry(1.1,1.7,6,14).translate(0,y+3,z),'#fff3df'),paint(new T.ConeGeometry(1.5,1.7,14).translate(0,y+6.8,z),'#c8402f')],vc);const f=new T.Group();f.position.set(0,y+5.6,z+1.6);for(let i=0;i<4;i++){const v=new T.Mesh(paint(new T.BoxGeometry(.85,4.4,.12).translate(.3,2.5,0),'#fff8ea'),vc);v.rotation.z=i*Math.PI/2;f.add(v)}tw.castShadow=false;g.add(tw,f);g.userData.fan=f}
+    g.userData.n=n;L.push(g)});return L}
+// a warm ribbon that follows the cheese when it goes fast
+export function trail(N=26){const g=new T.BufferGeometry(),p=new Float32Array(N*6),c=new Float32Array(N*8),ix=[];for(let i=0;i<N-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,4));g.setIndex(ix);
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:2,toneMapped:true}));m.frustumCulled=false;m.renderOrder=2;const H=[],C=new T.Color();let last=0;
+  return{o:m,clear(){H.length=0},step(h,x,y,z,yaw,k,col){last+=h;if(last>.018||!H.length){last=0;H.unshift({x,y,z,a:yaw,k});if(H.length>N)H.pop()}else Object.assign(H[0],{x,y,z,a:yaw,k});C.set(col);for(let i=0;i<N;i++){const q=H[Math.min(i,H.length-1)],u=1-i/(N-1),w=.24*(.25+u*.75),s=Math.cos(q.a)*w,t=-Math.sin(q.a)*w;p.set([q.x-s,q.y,q.z-t,q.x+s,q.y,q.z+t],i*6);const A=u*u*q.k*.75;c.set([C.r,C.g,C.b,A,C.r,C.g,C.b,A],i*8)}g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true}}}

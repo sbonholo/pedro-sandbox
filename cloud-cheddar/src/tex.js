@@ -23,11 +23,11 @@ export function wood(cracks){
         if(kn){const du=(u-ku)*.75,dv=(v-kv)*3*.62;dk=Math.sqrt(du*du+dv*dv)/.045;r+=2.4*Math.exp(-dk*dk*.12)}
         let ring=.5+.5*Math.sin(r*6.283+vn(gx*7,gy*2)*2.4);ring=ring*ring*(3-2*ring);
         const f=vn(gx*52,gy*2.6),f2=vn(gx*118,gy*7),we=fbm(gx*1.6,gy*.7,3);
-        let t=ring*.13+f*.4+f2*.2+vn(gx*14,gy*1.3)*.16;t=t*.68+tone*.34+.06;
+        let t=ring*.12+f*.26+f2*.1+vn(gx*14,gy*1.3)*.22;t=t*.8+tone*.36+.06;
         t=.2+t*.7;let R=mix(104,218,t),G=mix(66,166,t),B=mix(40,115,t);const gr=cl(we*1.5-.45)*(.2+grey*.5);R=mix(R,150*(.55+t*.6),gr);G=mix(G,137*(.55+t*.6),gr);B=mix(B,120*(.55+t*.6),gr);
         let H=t*.5+f2*.12,rough=.6+.28*(1-ring)+gr*.15;
         if(dk<9){const q=Math.exp(-dk*dk*1.1);R=mix(R,58,q*.85);G=mix(G,31,q*.85);B=mix(B,17,q*.85);H-=q*.25;if(dk<1.6){const z=.5+.5*Math.sin(dk*13);R*=.8+z*.2;G*=.8+z*.2;B*=.8+z*.2}}
-        const ck=vn(gx*30,gy*1.1+50);if(ck<.09&&we>.5){const q=sm(.13,.05,ck);R*=1-q*.55;G*=1-q*.55;B*=1-q*.55;H-=q*.5}
+        const ck=vn(gx*30,gy*1.1+50);if(ck<.05&&we>.55){const q=sm(.13,.05,ck);R*=1-q*.55;G*=1-q*.55;B*=1-q*.55;H-=q*.5}
         const ex=Math.min(xx,127-xx),ey=Math.min(yy,511-yy),e=Math.min(ex,ey);
         const wob=1.3+vn(yy*.05+sd*5,xx*.05)*1.2;
         if(e<8){H-=Math.pow(1-e/8,2)*1.5;const q=1-Math.pow(1-e/8,2)*.35;R*=q;G*=q;B*=q}if(e<wob){R*=.16;G*=.13;B*=.11;H-=1;rough=1}
