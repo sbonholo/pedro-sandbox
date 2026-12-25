@@ -1,0 +1,40 @@
+# Ward Warfare
+
+Play: https://claude.ai/artifact/NajytSUYZzrsFei1Bnpc4N
+
+A first-person shooter on Three.js 0.170, set in the clinic from Hollow Ward. Team Deathmatch (4 against 4) or
+Free-for-all against computer players. Every kill pays money; the Armory sells guns, armor and finishes.
+
+This game was called Imposter Ward before (one knife, one gun, find the imposter). That version is in the git
+history: commit `cbee917`, folder `imposter-ward/`.
+
+Open `index.html` to play. It is one file, with nothing loaded from other sites.
+
+## Change it
+
+1. `npm install`
+2. Edit the files in `src/`
+3. `npm run build` makes `index.html` and `dist/artifact.html` (the one to publish)
+
+| File | What it does |
+|---|---|
+| `src/main.js` | The match, teams, computer players, your movement and shooting, money, the armory, menus, saving |
+| `src/soldier.js` | The soldier: paints the sculpted body and moves it (walk, run, strafe, crouch, slide, jump, aim, fall) |
+| `src/srig.js` | The soldier's skeleton |
+| `bake-soldier.mjs` | Sculpts the soldier (helmet, goggles, vest, pouches, pads, boots) into `gen/soldier.bin`. Delete that file to sculpt again |
+| `src/arms.js` | The guns and the knife: shapes, metal, wood, and the finishes (`FIN`) |
+| `src/floors.js` | The map: where each room is and what it is called |
+| `src/level.js` | Builds walls, doors, furniture, lamps and lighting from the map |
+| `src/nav.js` | Walls, line of sight and path finding |
+| `src/textures.js` | Walls, floors and other surfaces, painted in code |
+| `src/sfx.js` | Builds every sound (steps, doors, gunshots, coins) |
+| `src/audio.js` | Plays the sounds in 3D with echo |
+| `src/post.js` | Glow, film grain, smooth edges |
+
+Easy things to change, all at the top of `src/main.js`:
+
+- `WPN`: every gun's damage, speed, magazine, reload time, spread, recoil and price
+- `PAY`: money for a kill, a headshot, a knife kill, a win
+- `LEN`, `LIMIT`, `RESPAWN`: match length, kills to win, seconds before you are back
+- `DIFF`: how well the bots shoot and how fast they react on Easy, Normal and Hard
+- Team colours are `TEAMS` in `src/soldier.js`

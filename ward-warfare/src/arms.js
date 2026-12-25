@@ -1,18 +1,18 @@
-// The two weapons, modelled piece by piece: a fighting knife (ground blade with a groove, brass guard, stacked
-// leather handle, steel pommel) and a six-shot revolver (fluted cylinder that turns, ribbed barrel, hammer,
-// trigger and guard, wooden grip with checkering and a brass medallion).
-// Every weapon lies along +x. Sizes in metres. userData.grip = where the hand closes around it.
+// The weapons, modelled piece by piece: a fighting knife, a six-shot revolver (fluted cylinder that turns, wooden grip),
+// an SMG, an assault rifle (rails, red dot sight, curved magazine, stock) and a pump shotgun (wooden stock, sliding pump).
+// Every weapon lies along +x. Sizes in metres. userData: grip = right hand, fore = left hand, muzzle, sight = the
+// point you look through when aiming, eject = where empty cases fly out, mag / pump = the part that moves.
 import * as THREE from 'three';
 import {lit,U} from './level.js';
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // Finishes you can buy with coins. c = blade colour, g = gun metal colour.
 export const FIN=[{n:'Steel',c:[.66,.68,.72],g:[.1,.105,.12],cost:0},{n:'Gold',c:[1,.76,.28],g:[.9,.64,.2],cost:40},{n:'Crimson',c:[.9,.1,.12],g:[.5,.05,.07],cost:80},{n:'Midnight',c:[.22,.38,1],g:[.07,.12,.36],cost:120},{n:'Chroma',c:[1,1,1],g:[.8,.8,.8],cost:200,chroma:1}];
-// what each part is made of: 1 blade, 2 gun metal, 3 wood, 4 brass, 5 black, 6 leather, 7 bright steel, 8 skin, 9 sleeve
-const BASE={3:[.36,.18,.085],4:[.95,.68,.28],5:[.012,.012,.014],6:[.21,.115,.06],7:[.72,.74,.77]},METAL={1:1,2:1,4:1,7:1};
+// what each part is made of: 1 blade, 2 gun metal, 3 wood, 4 brass, 5 black, 6 leather, 7 bright steel, 8 skin, 9 sleeve, 10 polymer, 11 the red dot
+const BASE={3:[.36,.18,.085],4:[.95,.68,.28],5:[.012,.012,.014],6:[.21,.115,.06],7:[.72,.74,.77],10:[.05,.052,.056]},METAL={1:1,2:1,4:1,7:1};
 const colorOf=(k,fin,col)=>col||(k==1?fin.c:k==2?fin.g:BASE[k]);
-const cache={};
+const cache={},dot=new THREE.MeshBasicMaterial({color:new THREE.Color(7,.35,.2)});
 // The weapon in your own hand. It mirrors a made-up studio around it, so the metal looks polished. light = {value}: how bright it is where you stand.
-export function viewMat(k,fin,light,col){const key='v'+k+fin.n+(col||'');if(cache[key])return cache[key];const rough=k==1?.1:k==2?.3:.2,ch=fin.chroma&&k<3;
+export function viewMat(k,fin,light,col){if(k==11)return dot;const key='v'+k+fin.n+(col||'');if(cache[key])return cache[key];const rough=k==1?.1:k==2?.3:.2,ch=fin.chroma&&k<3;
  return cache[key]=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(...colorOf(k,fin,col))},l:light,uNoise:U.uNoise,uTime:U.uTime},
  vertexShader:'varying vec3 n,p,vO;void main(){vO=position;n=normalMatrix*normal;vec4 v=modelViewMatrix*vec4(position,1.);p=v.xyz;gl_Position=projectionMatrix*v;}',
  fragmentShader:`uniform vec3 c;uniform float l,uTime;uniform sampler2D uNoise;varying vec3 n,p,vO;
@@ -25,10 +25,10 @@ export function viewMat(k,fin,light,col){const key='v'+k+fin.n+(col||'');if(cach
   col=base*env*(.5+.8*l)+base*d*.3*l+vec3(1.)*pow(sp,${(lerp(170,40,rough*3)).toFixed(0)}.)*l*.9+base*pow(1.-e,4.)*.3*l;`
   :k==3?`float g=texture2D(uNoise,vec2(vO.x*1.3+vO.z,vO.y*13.+vO.z*9.)).g,cut=step(.5,fract((vO.x+vO.y)*150.))*step(.5,fract((vO.x-vO.y)*150.))*smoothstep(-.012,-.02,vO.y)*smoothstep(-.064,-.056,vO.y);
   vec3 w=base*(.45+1.1*g)*(1.-.4*cut);col=w*(.32+d*1.3)*l+vec3(.9)*pow(sp,45.)*l*.4*(1.-cut)+w*pow(1.-e,3.)*.3*l;`
-  :`col=base*(.75+.5*fine)*(.3+d*.95)*l+base*pow(1.-e,3.)*l*.25;`}
+  :`col=base*(.75+.5*fine)*(.3+d*.95)*l+base*pow(1.-e,3.)*l*.25${k==5||k==10?'+vec3(.55)*pow(sp,26.)*l*.3+vec3(.12,.13,.15)*pow(1.-e,2.)*l*.35':''};`}
   gl_FragColor=vec4(col,1.);}`})}
 // The same weapon lying in the world or in somebody else's hand: lit by the room lamps.
-export function worldMat(k,fin){const key='w'+k+fin.n;if(cache[key])return cache[key];const c=fin.chroma&&k<3?(k==1?[.95,.6,1]:[.45,.3,.6]):colorOf(k,fin);
+export function worldMat(k,fin){if(k==11)return dot;const key='w'+k+fin.n;if(cache[key])return cache[key];const c=fin.chroma&&k<3?(k==1?[.95,.6,1]:[.45,.3,.6]):colorOf(k,fin);
  return cache[key]=lit(new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:METAL[k]?(k==2?.38:.24):.7,metalness:METAL[k]?.75:0,side:THREE.DoubleSide}),{grime:0,ao:0})}
 
 /* ---------- shapes ---------- */
@@ -41,7 +41,31 @@ function tube(x0,x1,nx,na,r){const g=new THREE.CylinderGeometry(1,1,1,na,nx,true
 const rod=(r,len,n=16)=>new THREE.CylinderGeometry(r,r,len,n).rotateZ(-Math.PI/2); // a round bar along x
 
 // t: 'knife' or 'gun'. mk(k) gives the material for part kind k.
-export function weaponModel(t,mk){const g=new THREE.Group(),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m};
+export function weaponModel(t,mk){const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m},box=(w,h,d,k,x,y,z,par)=>add(new THREE.BoxGeometry(w,h,d),k,x,y,z,par);
+ // a small red dot sight on a rail
+ const optic=(x,y)=>{box(.05,.012,.03,5,x,y);box(.03,.004,.032,5,x,y+.008);for(const s of[-1,1])box(.005,.03,.004,5,x+.015,y+.021,s*.014);box(.005,.004,.032,5,x+.015,y+.038);add(new THREE.SphereGeometry(.0022,8,6),11,x+.015,y+.022);g.userData.sight=V(x+.015,y+.022,0)};
+ if(t=='ar'){const BY=.058; // receiver (lower and upper), ejection port, charging handle, top rail
+  box(.16,.04,.032,10,.05,.02);box(.18,.045,.034,2,.05,.0625);box(.045,.014,.002,5,.06,.062,.0175);box(.02,.008,.03,5,-.045,.078);box(.17,.006,.02,5,.05,.088);for(let i=0;i<12;i++)box(.005,.004,.021,2,-.027+i*.014,.092);
+  // handguard with slots and its own rail, barrel, gas block, muzzle brake
+  add(rod(.025,.2,8),10,.245,BY);box(.2,.006,.02,5,.245,.086);for(let i=0;i<13;i++)box(.005,.004,.021,2,.155+i*.015,.09);for(const x of[.185,.245,.305])for(const s of[-1,1])box(.034,.009,.002,5,x,BY,s*.0236);
+  add(rod(.0085,.17,14),2,.43,BY);box(.024,.03,.022,2,.375,BY+.006);add(rod(.0118,.045,12),5,.5,BY);add(new THREE.CircleGeometry(.005,12).rotateY(Math.PI/2),5,.5228,BY);optic(.03,.094);
+  // grip, trigger and guard, magazine, stock, front grip
+  box(.03,.088,.026,10,-.012,-.042).rotation.z=.3;box(.052,.004,.012,2,.046,-.03);box(.004,.03,.012,2,.071,-.015);box(.004,.02,.006,7,.04,-.012).rotation.z=-.25;
+  const mg=new THREE.Group();g.add(mg);box(.048,.13,.022,2,.088,-.062,0,mg).rotation.z=-.13;box(.05,.01,.024,5,.096,-.127,0,mg).rotation.z=-.13;
+  add(rod(.0125,.17,12),5,-.125,BY);box(.11,.05,.03,10,-.2,.05);box(.02,.1,.034,5,-.262,.03);box(.1,.012,.02,10,-.2,.008).rotation.z=.16;add(new THREE.CylinderGeometry(.013,.011,.07,10),10,.25,-.005);
+  Object.assign(g.userData,{grip:V(-.014,-.045,0),fore:V(.25,0,0),muzzle:V(.525,BY,0),mag:mg,eject:V(.06,.065,.03)})}
+ if(t=='smg'){const BY=.045;box(.24,.06,.036,2,.07,.04);box(.2,.006,.02,5,.07,.073);for(let i=0;i<13;i++)box(.005,.004,.021,2,-.02+i*.015,.077);box(.04,.014,.002,5,.08,.05,.0185);
+  add(rod(.019,.09,10),10,.235,BY);add(rod(.008,.03,12),7,.295,BY);add(new THREE.CircleGeometry(.0045,10).rotateY(Math.PI/2),5,.3103,BY);optic(.03,.079);
+  box(.03,.082,.026,10,-.012,-.04).rotation.z=.26;box(.05,.004,.012,2,.04,-.022);box(.004,.024,.012,2,.064,-.01);box(.004,.018,.006,7,.035,-.006).rotation.z=-.25;
+  const mg=new THREE.Group();g.add(mg);box(.03,.15,.02,2,.1,-.066,0,mg).rotation.z=-.06;box(.032,.01,.022,5,.104,-.142,0,mg).rotation.z=-.06;
+  for(const s of[-1,1])add(rod(.005,.15,8),5,-.125,.058,s*.014);box(.012,.09,.034,5,-.205,.03);box(.022,.05,.024,10,.19,-.012);
+  Object.assign(g.userData,{grip:V(-.014,-.04,0),fore:V(.19,-.005,0),muzzle:V(.31,BY,0),mag:mg,eject:V(.08,.05,.03)})}
+ if(t=='shotgun'){const BY=.055;add(rod(.0105,.52,14),2,.34,BY);add(rod(.0115,.4,14),2,.3,.028);box(.012,.05,.028,2,.48,.042);add(new THREE.CircleGeometry(.0085,12).rotateY(Math.PI/2),5,.6003,BY);add(new THREE.SphereGeometry(.003,8,6),4,.59,BY+.013);
+  box(.2,.064,.036,2,0,.036);box(.06,.016,.002,5,.02,.05,.0185);box(.19,.005,.012,5,0,.0705);
+  const pm=new THREE.Group();g.add(pm);add(tube(.25,.39,20,16,u=>{const r=.021*(1+.05*Math.sin(u*Math.PI*14));return[r,r]}),3,0,.028,0,pm);                         // the pump slides on the tube
+  const st=new THREE.Shape();[[-.1,.062],[-.1,0],[-.2,-.012],[-.37,-.052],[-.38,.04],[-.2,.05]].forEach((p,i)=>i?st.lineTo(p[0],p[1]):st.moveTo(p[0],p[1]));st.closePath();add(new THREE.ExtrudeGeometry(st,{depth:.022,bevelEnabled:true,bevelThickness:.005,bevelSize:.004,bevelSegments:3}).translate(0,0,-.011),3);box(.012,.1,.034,5,-.386,-.004);
+  box(.06,.004,.012,2,-.04,-.012);box(.004,.016,.012,2,-.012,-.004);box(.004,.016,.006,7,-.045,0).rotation.z=-.25;
+  Object.assign(g.userData,{grip:V(-.14,.012,0),fore:V(.32,.02,0),muzzle:V(.6,BY,0),pump:pm,sight:V(-.05,BY+.022,0),eject:V(.02,.05,.03)})}
  if(t=='knife'){const L=.178,yt=-.004,sp=u=>u<.62?.0145:.0145-(.0145-yt)*Math.pow((u-.62)/.38,1.7),ed=u=>u<.5?-.0165:-.0165+(.0165+yt)*Math.pow((u-.5)/.5,2.6);
   // the blade: flat near the back, ground down to the edge, a groove along it, the back dropping to the point
   add(skin(96,16,(u,v,s)=>{const h=.00215*(1-.45*u)*(1-ss(.9,1,u)),pr=(v<.42?v/.42:1)-(u>.06&&u<.6?.32*Math.exp(-(((v-.78)/.07)**2))*ss(.06,.12,u)*ss(.6,.5,u):0);return[.014+u*L,lerp(ed(u),sp(u),v),v==0||v==1?0:s*h*pr]}),1);
@@ -51,7 +75,7 @@ export function weaponModel(t,mk){const g=new THREE.Group(),add=(geo,k,x=0,y=0,z
   for(const x of[-.004,-.105])add(rod(.0132,.003,22).scale(1,1,.78),4,x);
   add(new THREE.SphereGeometry(.013,18,12).scale(.8,1.15,.85),7,-.115);add(new THREE.TorusGeometry(.0045,.0012,6,14),7,-.127,-.002);     // pommel and lanyard ring
   g.userData.grip=new THREE.Vector3(-.055,0,0);g.userData.tip=new THREE.Vector3(.19,0,0)}
- if(t=='gun'){const AX=.058,BY=AX+.0115,R=.0188; // height of the cylinder's axle, height of the bore, cylinder radius
+ if(t=='revolver'){const AX=.058,BY=AX+.0115,R=.0188; // height of the cylinder's axle, height of the bore, cylinder radius
   // frame, with the window the cylinder sits in
   const fs=new THREE.Shape(),hole=new THREE.Path();[[.074,.083],[.074,.034],[.02,.034],[.012,.022],[-.004,.012],[-.02,.03],[-.016,.056],[-.004,.07],[.006,.083]].forEach((p,i)=>i?fs.lineTo(p[0],p[1]):fs.moveTo(p[0],p[1]));fs.closePath();
   [[.0265,.0385],[.0695,.0385],[.0695,.0775],[.0265,.0775]].forEach((p,i)=>i?hole.lineTo(p[0],p[1]):hole.moveTo(p[0],p[1]));hole.closePath();fs.holes.push(hole);
@@ -73,5 +97,5 @@ export function weaponModel(t,mk){const g=new THREE.Group(),add=(geo,k,x=0,y=0,z
   const gs=new THREE.Shape();gs.moveTo(.013,.02);gs.lineTo(-.002,-.05);gs.quadraticCurveTo(-.01,-.076,-.036,-.07);gs.quadraticCurveTo(-.054,-.066,-.047,-.04);gs.quadraticCurveTo(-.03,.004,-.021,.036);gs.lineTo(-.004,.022);gs.closePath();
   add(new THREE.ExtrudeGeometry(gs,{depth:.019,bevelEnabled:true,bevelThickness:.004,bevelSize:.0035,bevelSegments:4,curveSegments:18}).translate(0,0,-.0095),3);
   add(new THREE.CylinderGeometry(.0048,.0048,.0285,16).rotateX(Math.PI/2),4,-.021,-.012);add(new THREE.CylinderGeometry(.0026,.0026,.0282,8).rotateX(Math.PI/2),7,-.031,-.042);
-  g.userData.grip=new THREE.Vector3(-.022,-.02,0);g.userData.muzzle=new THREE.Vector3(.212,BY,0);g.userData.cyl=cy}
+  g.userData.grip=new THREE.Vector3(-.022,-.02,0);g.userData.muzzle=new THREE.Vector3(.212,BY,0);g.userData.cyl=cy;g.userData.sight=V(.012,.0895,0)}
  return g}
