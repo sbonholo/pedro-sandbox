@@ -1,0 +1,77 @@
+// The two weapons, modelled piece by piece: a fighting knife (ground blade with a groove, brass guard, stacked
+// leather handle, steel pommel) and a six-shot revolver (fluted cylinder that turns, ribbed barrel, hammer,
+// trigger and guard, wooden grip with checkering and a brass medallion).
+// Every weapon lies along +x. Sizes in metres. userData.grip = where the hand closes around it.
+import * as THREE from 'three';
+import {lit,U} from './level.js';
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+// Finishes you can buy with coins. c = blade colour, g = gun metal colour.
+export const FIN=[{n:'Steel',c:[.66,.68,.72],g:[.1,.105,.12],cost:0},{n:'Gold',c:[1,.76,.28],g:[.9,.64,.2],cost:40},{n:'Crimson',c:[.9,.1,.12],g:[.5,.05,.07],cost:80},{n:'Midnight',c:[.22,.38,1],g:[.07,.12,.36],cost:120},{n:'Chroma',c:[1,1,1],g:[.8,.8,.8],cost:200,chroma:1}];
+// what each part is made of: 1 blade, 2 gun metal, 3 wood, 4 brass, 5 black, 6 leather, 7 bright steel, 8 skin, 9 sleeve
+const BASE={3:[.36,.18,.085],4:[.95,.68,.28],5:[.012,.012,.014],6:[.21,.115,.06],7:[.72,.74,.77]},METAL={1:1,2:1,4:1,7:1};
+const colorOf=(k,fin,col)=>col||(k==1?fin.c:k==2?fin.g:BASE[k]);
+const cache={};
+// The weapon in your own hand. It mirrors a made-up studio around it, so the metal looks polished. light = {value}: how bright it is where you stand.
+export function viewMat(k,fin,light,col){const key='v'+k+fin.n+(col||'');if(cache[key])return cache[key];const rough=k==1?.1:k==2?.3:.2,ch=fin.chroma&&k<3;
+ return cache[key]=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{c:{value:new THREE.Color(...colorOf(k,fin,col))},l:light,uNoise:U.uNoise,uTime:U.uTime},
+ vertexShader:'varying vec3 n,p,vO;void main(){vO=position;n=normalMatrix*normal;vec4 v=modelViewMatrix*vec4(position,1.);p=v.xyz;gl_Position=projectionMatrix*v;}',
+ fragmentShader:`uniform vec3 c;uniform float l,uTime;uniform sampler2D uNoise;varying vec3 n,p,vO;
+ vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
+ void main(){vec3 m=normalize(n);if(!gl_FrontFacing)m=-m;vec3 v=normalize(-p),r=reflect(-v,m),base=c;float d=max(dot(m,normalize(vec3(-.35,.8,.45))),0.),e=max(dot(m,v),0.),sp=max(dot(m,normalize(v+normalize(vec3(-.3,.9,.2)))),0.);
+  float fine=texture2D(uNoise,vO.xy*9.+vO.z*5.).b,br=texture2D(uNoise,vec2(vO.x*.7+vO.z*.3,vO.y*55.+vO.z*41.)).g;vec3 col;
+  ${ch?`base=mix(vec3(1.),hue(uTime*.16+vO.x*2.6+vO.y*5.),.86)*${k==2?'.6':'1.'};`:''}
+  ${METAL[k]?`float sky=.55*smoothstep(-.12,.2,r.y)+.45*smoothstep(.1,.9,r.y),strip=pow(max(0.,sin(r.x*7.+r.y*2.+1.)),10.)+.6*pow(max(0.,sin(r.z*5.-r.y*3.)),14.);
+  vec3 env=(mix(vec3(.035,.038,.045),vec3(.8,.83,.88),sky)+strip*${(1-rough*2).toFixed(2)})*(.8+.4*br);
+  col=base*env*(.5+.8*l)+base*d*.3*l+vec3(1.)*pow(sp,${(lerp(170,40,rough*3)).toFixed(0)}.)*l*.9+base*pow(1.-e,4.)*.3*l;`
+  :k==3?`float g=texture2D(uNoise,vec2(vO.x*1.3+vO.z,vO.y*13.+vO.z*9.)).g,cut=step(.5,fract((vO.x+vO.y)*150.))*step(.5,fract((vO.x-vO.y)*150.))*smoothstep(-.012,-.02,vO.y)*smoothstep(-.064,-.056,vO.y);
+  vec3 w=base*(.45+1.1*g)*(1.-.4*cut);col=w*(.32+d*1.3)*l+vec3(.9)*pow(sp,45.)*l*.4*(1.-cut)+w*pow(1.-e,3.)*.3*l;`
+  :`col=base*(.75+.5*fine)*(.3+d*.95)*l+base*pow(1.-e,3.)*l*.25;`}
+  gl_FragColor=vec4(col,1.);}`})}
+// The same weapon lying in the world or in somebody else's hand: lit by the room lamps.
+export function worldMat(k,fin){const key='w'+k+fin.n;if(cache[key])return cache[key];const c=fin.chroma&&k<3?(k==1?[.95,.6,1]:[.45,.3,.6]):colorOf(k,fin);
+ return cache[key]=lit(new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:METAL[k]?(k==2?.38:.24):.7,metalness:METAL[k]?.75:0,side:THREE.DoubleSide}),{grime:0,ao:0})}
+
+/* ---------- shapes ---------- */
+// two skins (facing +z and -z) stretched over a grid. f(u,v,side) gives the point.
+function skin(nx,ny,f){const pos=[],idx=[];for(const s of[1,-1]){const o=pos.length/3;for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)pos.push(...f(i/nx,j/ny,s));
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=o+i*(ny+1)+j,b=a+ny+1;s>0?idx.push(a,b,a+1,b,b+1,a+1):idx.push(a,a+1,b,b,a+1,b+1)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+// a tube along x (from x0 to x1). r(u,angle) -> [radius in y, radius in z]
+function tube(x0,x1,nx,na,r){const g=new THREE.CylinderGeometry(1,1,1,na,nx,true).rotateZ(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)+.5,a=Math.atan2(p.getZ(i),p.getY(i)),q=r(u,a);p.setXYZ(i,lerp(x0,x1,u),Math.cos(a)*q[0],Math.sin(a)*q[1])}g.computeVertexNormals();return g}
+const rod=(r,len,n=16)=>new THREE.CylinderGeometry(r,r,len,n).rotateZ(-Math.PI/2); // a round bar along x
+
+// t: 'knife' or 'gun'. mk(k) gives the material for part kind k.
+export function weaponModel(t,mk){const g=new THREE.Group(),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m};
+ if(t=='knife'){const L=.178,yt=-.004,sp=u=>u<.62?.0145:.0145-(.0145-yt)*Math.pow((u-.62)/.38,1.7),ed=u=>u<.5?-.0165:-.0165+(.0165+yt)*Math.pow((u-.5)/.5,2.6);
+  // the blade: flat near the back, ground down to the edge, a groove along it, the back dropping to the point
+  add(skin(96,16,(u,v,s)=>{const h=.00215*(1-.45*u)*(1-ss(.9,1,u)),pr=(v<.42?v/.42:1)-(u>.06&&u<.6?.32*Math.exp(-(((v-.78)/.07)**2))*ss(.06,.12,u)*ss(.6,.5,u):0);return[.014+u*L,lerp(ed(u),sp(u),v),v==0||v==1?0:s*h*pr]}),1);
+  add(new THREE.BoxGeometry(.016,.031,.0043),1,.012,-.001);
+  add(new THREE.CapsuleGeometry(.0058,.044,4,12).scale(1.15,1,1.5),4,.004,-.002);                                                    // guard
+  add(tube(-.108,-.001,48,22,(u,a)=>{const k=(1+.13*Math.sin(u*Math.PI)-.05*Math.sin(u*Math.PI*2))*(1+.035*Math.sin(u*Math.PI*22));return[.0128*k,.0098*k]}),6); // stacked leather rings
+  for(const x of[-.004,-.105])add(rod(.0132,.003,22).scale(1,1,.78),4,x);
+  add(new THREE.SphereGeometry(.013,18,12).scale(.8,1.15,.85),7,-.115);add(new THREE.TorusGeometry(.0045,.0012,6,14),7,-.127,-.002);     // pommel and lanyard ring
+  g.userData.grip=new THREE.Vector3(-.055,0,0);g.userData.tip=new THREE.Vector3(.19,0,0)}
+ if(t=='gun'){const AX=.058,BY=AX+.0115,R=.0188; // height of the cylinder's axle, height of the bore, cylinder radius
+  // frame, with the window the cylinder sits in
+  const fs=new THREE.Shape(),hole=new THREE.Path();[[.074,.083],[.074,.034],[.02,.034],[.012,.022],[-.004,.012],[-.02,.03],[-.016,.056],[-.004,.07],[.006,.083]].forEach((p,i)=>i?fs.lineTo(p[0],p[1]):fs.moveTo(p[0],p[1]));fs.closePath();
+  [[.0265,.0385],[.0695,.0385],[.0695,.0775],[.0265,.0775]].forEach((p,i)=>i?hole.lineTo(p[0],p[1]):hole.moveTo(p[0],p[1]));hole.closePath();fs.holes.push(hole);
+  add(new THREE.ExtrudeGeometry(fs,{depth:.014,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0015,bevelSegments:2}).translate(0,0,-.007),2);
+  // barrel: tube, rib on top with the sights, lug underneath holding the ejector rod
+  add(rod(.0086,.13,24),2,.139,BY);add(new THREE.CircleGeometry(.0046,16).rotateY(Math.PI/2),5,.2043,BY);add(new THREE.TorusGeometry(.0068,.0018,6,20).rotateY(Math.PI/2),7,.2035,BY);
+  add(new THREE.BoxGeometry(.128,.0045,.0075),2,.138,BY+.0098);for(let i=0;i<9;i++)add(new THREE.BoxGeometry(.0018,.0012,.0076),5,.092+i*.0105,BY+.0124);
+  add(new THREE.BoxGeometry(.02,.0085,.0028),2,.19,BY+.0155).rotation.z=-.12;add(new THREE.BoxGeometry(.004,.005,.003),4,.1815,BY+.0172);add(new THREE.BoxGeometry(.01,.005,.012),2,.012,.0855);add(new THREE.BoxGeometry(.0102,.0035,.004),5,.012,.0868);
+  add(rod(.0062,.11,16),2,.129,BY-.0158);add(new THREE.BoxGeometry(.11,.012,.0062),2,.129,BY-.008);add(rod(.0034,.012,10),7,.19,BY-.0158);
+  // cylinder: six flutes on the outside, six chambers in front, six brass cartridge rims behind
+  const cy=new THREE.Group();cy.position.set(.048,AX,0);g.add(cy);
+  add(tube(-.0205,.0205,26,72,(u,a)=>{const r=R*(1-.17*Math.pow(Math.abs(Math.sin(3*a)),10)*ss(.3,.48,u)*ss(1.02,.9,u));return[r,r]}),2,0,0,0,cy);
+  add(new THREE.CircleGeometry(R,44).rotateY(Math.PI/2),2,.0205,0,0,cy);add(new THREE.CircleGeometry(R,44).rotateY(-Math.PI/2),2,-.0205,0,0,cy);add(rod(.0036,.047,10),7,0,0,0,cy);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3,y=.0115*Math.cos(a),z=.0115*Math.sin(a);add(new THREE.CircleGeometry(.0049,14).rotateY(Math.PI/2),5,.0208,y,z,cy);add(new THREE.CircleGeometry(.0054,14).rotateY(-Math.PI/2),4,-.0208,y,z,cy);add(new THREE.CircleGeometry(.0016,8).rotateY(-Math.PI/2),7,-.021,y,z,cy)}
+  // hammer, trigger, trigger guard
+  add(new THREE.BoxGeometry(.007,.022,.0065),7,-.0055,.079).rotation.z=.45;add(new THREE.BoxGeometry(.013,.0045,.009),7,-.017,.0885).rotation.z=.25;
+  add(new THREE.BoxGeometry(.0042,.019,.005),7,.03,.022).rotation.z=-.3;add(new THREE.TorusGeometry(.0175,.0023,8,24,Math.PI*1.12).rotateZ(Math.PI*.96),2,.031,.031);
+  // grip
+  const gs=new THREE.Shape();gs.moveTo(.013,.02);gs.lineTo(-.002,-.05);gs.quadraticCurveTo(-.01,-.076,-.036,-.07);gs.quadraticCurveTo(-.054,-.066,-.047,-.04);gs.quadraticCurveTo(-.03,.004,-.021,.036);gs.lineTo(-.004,.022);gs.closePath();
+  add(new THREE.ExtrudeGeometry(gs,{depth:.019,bevelEnabled:true,bevelThickness:.004,bevelSize:.0035,bevelSegments:4,curveSegments:18}).translate(0,0,-.0095),3);
+  add(new THREE.CylinderGeometry(.0048,.0048,.0285,16).rotateX(Math.PI/2),4,-.021,-.012);add(new THREE.CylinderGeometry(.0026,.0026,.0282,8).rotateX(Math.PI/2),7,-.031,-.042);
+  g.userData.grip=new THREE.Vector3(-.022,-.02,0);g.userData.muzzle=new THREE.Vector3(.212,BY,0);g.userData.cyl=cy}
+ return g}
