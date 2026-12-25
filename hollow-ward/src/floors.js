@@ -1,19 +1,20 @@
 // The three floors: where the rooms are, how it looks, which monster lives there, and what you have to do.
+// patient = where the wheelchair with the patient stands (x, z, which way it faces). vents = pairs of rooms joined by a crawl tunnel.
 // Rooms keep their letter on every floor (A = where you wake up, C = the way up, E = first thing to find, R = the machine room).
 export const FLOORS=[null,
-{name:'The Ward',mon:0,seed:4242,exit:'stairs',locked:true,need:3,code:true,hold:22,start:0,
+{name:'The Ward',mon:0,seed:4242,exit:'stairs',locked:true,need:3,code:true,hold:22,start:0,patient:[43.4,6.85,Math.PI],vents:[['A','F'],['K','O']],
  map:['AAABBBCCCDDDEEE','.FFFGGG.HHHIII.','.JJJKKK.LLLMMM.','NNNOOOPPPQQQRRR'],
  names:{A:'Room 101',B:'Room 102',C:'Reception',D:'Room 103',E:'Security',F:'Nurses',G:'Room 104',H:'Pharmacy',I:'Washroom',J:'Surgery',K:'Room 105',L:'Kitchen',M:'Room 106',N:'Storage',O:'Cold Room',P:'Playroom',Q:'Workshop',R:'Generator'},
  look:{wall:'#ffffff',floor:'#ffffff',ceil:'#ffffff',lamp:'#dff0e4',fog:'#05080a',amb:[.010,.013,.017],glow:[.9,1.05,1.2]},
  q:[['Find the flashlight','It is on the bedside table.','A'],['Get the key card','It is on the desk in Security.','E'],['Open the Generator room','Use the key card on the yellow door.','R'],['Find 3 fuses','',null],['Start the generator','Put the fuses in, then hold the switch.','R'],['Get the stairs code','The Security computer has power now.','E'],['Type the code at the stairs','','C'],['Stay alive','','C'],['Climb the stairs!','Go through the doors in Reception.','C']],
  pages:['<b>Night nurse, page 1</b><br><br>The lights went out at nine. Something is walking in the hallways. It is tall. It does not belong to anyone here.','<b>Page 2</b><br><br>It does not see well in the dark. When I turned off my light it walked right past me.','<b>Page 3</b><br><br>It hears running from far away. Walk. Even when you want to run, walk.','<b>Page 4</b><br><br>I hid under a bed and it stood next to me for a long time. It did not look down, because it did not see me go in.','<b>Page 5</b><br><br>The lamps flicker when it comes close. That is how you know. The only way out is up.']},
-{name:'The Burned Floor',mon:1,seed:977,exit:'ladder',need:4,hold:26,start:1,
+{name:'The Burned Floor',mon:1,seed:977,exit:'ladder',need:4,hold:26,start:1,patient:[.9,15.3,-Math.PI/2],vents:[['A','K'],['H','Q']],
  map:['EEEDDDAAABBBCCC','.LLLJJJ.KKKMMM.','.GGGHHH.FFFIII.','RRRQQQPPPNNNOOO'],
  names:{A:'Room 201',B:'Room 202',C:'Ladder Room',D:'Room 203',E:'Fire Post',F:'Burn Unit',G:'Room 204',H:'Medicine',I:'Showers',J:'Theatre',K:'Room 205',L:'Canteen',M:'Room 206',N:'Linen',O:'Morgue',P:'Nursery',Q:'Repairs',R:'Boiler'},
  look:{wall:'#b06a4e',floor:'#a5705a',ceil:'#7d5748',lamp:'#ffb27a',fog:'#0b0503',amb:[.017,.009,.007],glow:[1.5,.62,.25]},
  q:[['','','A'],['Get the iron handle','It is on the desk in the Fire Post.','E'],['','','R'],['Turn the 4 valves','',null],['Light the boiler','Hold the switch in the Boiler room.','R'],['','','E'],['','','C'],['Stay alive','','C'],['Climb the ladder!','It is in the Ladder Room.','C']],
  pages:['<b>Fireman, page 1</b><br><br>There was a fire up here. We put it out. Then something came out of the ashes, and it had too many arms.','<b>Page 2</b><br><br>It has no eyes. I held my light right at its face and it did nothing.','<b>Page 3</b><br><br>But it HEARS. It heard me open a door from the other side of the floor.','<b>Page 4</b><br><br>The valves scream when you turn them. Turn one, then get away from it. Do not stay to look.','<b>Page 5</b><br><br>Its chest opens. I will not write about its chest.']},
-{name:'The Top Floor',mon:2,seed:31337,exit:'roof',need:4,hold:30,start:1,
+{name:'The Top Floor',mon:2,seed:31337,exit:'roof',need:4,hold:30,start:1,patient:[44.1,25.5,Math.PI/2],vents:[['A','G'],['L','N']],
  map:['CCCAAAEEEBBBDDD','.KKKGGG.FFFMMM.','.JJJHHH.LLLIII.','PPPOOORRRNNNQQQ'],
  names:{A:'Room 301',B:'Room 302',C:'Roof Door',D:'Room 303',E:'Chapel Desk',F:'Isolation',G:'Room 304',H:'Poisons',I:'Bathhouse',J:'Old Surgery',K:'Room 305',L:'Pantry',M:'Room 306',N:'Archive',O:'Tombs',P:'Music Room',Q:'Coffin Shop',R:'Lift Motor'},
  look:{wall:'#7f8cae',floor:'#77809c',ceil:'#5c6480',lamp:'#a9c4ff',fog:'#04050c',amb:[.008,.010,.021],glow:[1.5,1.9,2.6]},

@@ -199,6 +199,9 @@ export function buildLevel(scene,T,hi){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(const[dx,dy,b]of[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]])if(masks[y*W+x]&b){const nb=zoneAt(x+dx,y+dy);if(nb!=' '&&dy&&isDoor(x,y,x+dx,y+dy))continue;const z=zoneAt(x,y);if(rnd()<.35)edge(z,x,y,dx,dy,rnd()*4|0,J(.5,2.4),J(.35,.8),J(-.6,.6));if(rnd()<.13)edge(z,x,y,dx,dy,4+(rnd()*2|0),J(1.1,1.7),J(.3,.5),J(-.7,.7));if(rnd()<.08)edge(z,x,y,dx,dy,6+(rnd()*2|0),J(1.2,1.6),.17,J(-.8,.8));if(rnd()<.16)edge(z,x,y,dx,dy,14,J(1.6,2.3),J(.5,.9),J(-.5,.5))}
   edge('.',3,2,0,-1,8,1.65,.62);edge('.',8,2,0,1,10,1.7,.6);edge('.',0,4,-1,0,12,1.7,.6);edge('.',14,6,1,0,9,1.65,.6);edge('.',6,5,0,1,8,1.7,.6);edge('.',9,8,0,-1,13,1.7,.7);edge('.',2,8,0,-1,10,1.7,.6);edge('A',2,0,1,0,9,1.7,.55,.6);edge('P',8,10,1,0,15,1.3,.7);edge('P',6,10,-1,0,15,1.9,.6);edge('P',8,9,1,0,15,1.7,.55)}
 
+ // the patient's wheelchair, facing the wall, with a drip stand next to it. The game puts the patient in it.
+ if(FLOOR.patient){const[x,z,a]=FLOOR.patient;wheelchair(hall,x,z,a);solid(.72,1,1.3,0,.08);L.patient={x,z,ry:a};iv(hall,x+Math.cos(a)*.62,z-Math.sin(a)*.62)}
+
  // ---- turn everything into meshes ----
  function toGeo(a){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));if(a.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));if(a.c)g.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));return g}
  L.toGeo=toGeo;

@@ -12,7 +12,7 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
   const rv=(dur,decay,bright,g)=>{const cv=c.createConvolver();cv.buffer=ir(dur,decay,bright);const w=c.createGain();w.gain.value=g;send.connect(cv);cv.connect(w);w.connect(m);return w};this.wetH=rv(3.2,2.7,.45,.5);this.wetR=rv(1.1,.75,.7,0);
   const loop=(name,g,dst=m,rate=1)=>{const s=c.createBufferSource();s.buffer=this.b[name][0];s.loop=true;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=g;s.connect(gn);gn.connect(dst);s.start(0,R()*s.buffer.duration);return gn};
   loop('tone',.5);loop('drone',.22);this.windG=loop('wind',.05);this.rainF=c.createBiquadFilter();this.rainF.type='lowpass';this.rainF.frequency.value=700;this.rainF.connect(m);this.rainG=loop('rain',.05,this.rainF);
-  this.buzz=loop('buzz',0);this.pad=loop('pad',0);this.crankG=loop('crank',0);
+  this.rdF=c.createBiquadFilter();this.rdF.type='bandpass';this.rdF.frequency.value=1700;this.rdF.Q.value=.6;this.rdF.connect(m);this.rdG=loop('static',0,this.rdF);this.buzz=loop('buzz',0);this.pad=loop('pad',0);this.crankG=loop('crank',0);
   this.gp=this.pan(0,1,0,2,1.4);this.gG=loop('gen',0,this.gp);this.wp=this.pan(0,1,0,1.3,1.5,.5);this.wG=loop('spray',0,this.wp);
   // the monster's own voice: a slow rattling breath, and a snarl when it runs
   this.mp=this.pan(0,0,0,2.4,1.2);this.mocc=c.createBiquadFilter();this.mocc.type='lowpass';this.mocc.frequency.value=16000;this.mocc.connect(this.mp);this.mgI=loop('growl',0,this.mocc);this.mgC=loop('snarl',0,this.mocc);this.mgI2=loop('growl',0,this.mocc,1.37);this.mgC2=loop('snarl',0,this.mocc,.74)} // two heads, two throats
@@ -46,6 +46,8 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
  hurt(p){this.play('hit',{pos:p,g:1.4,ref:2,wet:.3});this.play('scream',{pos:p,g:.9,rate:1.3,ref:3,wet:.5,at:.03});this.play('roar',{pos:p,g:.8,rate:1.6,ref:3,wet:.5,at:.1})}
  chasing(k,t=.3){this.set(this.pad?.gain,k*.42,t)}
  power(on,x,z){if(!this.c)return;this.mv(this.gp,x,1,z);this.set(this.gG.gain,on?1.1:0,1.2)}
+ // the radio on your belt: how loud the static is
+ radio(g){this.set(this.rdG?.gain,g,.07)}
  crank(on){this.set(this.crankG?.gain,on?.5:0,.04)}
  // hall: 1 in a hallway, 0 in a room. win: 0..1 how close a window is.
  room(hall,win){if(!this.c)return;this.set(this.wetH.gain,hall?.55:.12,.4);this.set(this.wetR.gain,hall?.1:.5,.4);this.set(this.rainG.gain,.035+.2*win,.5);this.set(this.rainF.frequency,600+5200*win*win,.5);this.set(this.windG.gain,.03+.09*win,.8)}
