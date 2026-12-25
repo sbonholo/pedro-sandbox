@@ -29,14 +29,17 @@ button.pri{background:var(--bone);color:var(--ink);border-color:var(--bone)}
 .eb.boss+.eb.boss{top:calc(96px + env(safe-area-inset-top,0px))}
 #banner{position:fixed;left:0;right:0;top:24%;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;text-shadow:0 2px 18px rgba(0,0,0,.8);padding-inline:16px}
 #banner.on{opacity:1;transform:none}#banner b{display:block;font-size:clamp(40px,8vw,84px);line-height:1}#banner span{font-size:clamp(18px,3vw,26px)}
-#pad{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,66px);gap:8px;pointer-events:auto}
-#pad button{height:60px;padding:0;font-size:17px;border-radius:50%;background:rgba(13,18,16,.5)}
-#pad button[data-a=punch]{background:rgba(236,230,214,.9);color:var(--ink);font-size:20px}
-#pad button.cd{opacity:.35}#pad button.dn{background:var(--bone);color:var(--ink)}
-#pad [data-a=roar]{opacity:.3}#pad [data-a=roar].rdy{opacity:1;border-color:var(--ember);color:#ffd9bf;box-shadow:0 0 18px rgba(255,106,42,.6)}
+#pad{position:absolute;right:calc(58px + env(safe-area-inset-right,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px));width:0;height:0;pointer-events:auto}
+#pad button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:62px;height:62px;min-width:0;padding:0;font-size:16px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(60,70,64,.55),rgba(13,18,16,.62));border:1.5px solid rgba(236,230,214,.5);text-shadow:0 1px 3px #000}
+#pad button[data-a=punch]{width:88px;height:88px;font-size:23px;background:radial-gradient(circle at 50% 35%,#fffaf0,#cfc8b6);color:var(--ink);border-color:#fff;text-shadow:none;box-shadow:0 2px 14px rgba(0,0,0,.45)}
+#pad button:active{transform:translate(-50%,-50%) scale(.93)}
+#pad button.cd{opacity:.35}#pad button.dn{background:var(--bone);color:var(--ink);text-shadow:none}
+#pad [data-a=roar]{opacity:.3}#pad [data-a=roar].rdy{opacity:1;border-color:var(--ember);color:#ffd9bf;box-shadow:0 0 18px rgba(255,106,42,.7);animation:pl2 .7s infinite alternate}
+@keyframes pl2{to{box-shadow:0 0 30px rgba(255,140,60,.95)}}
+#mv{position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;border:1.5px dashed rgba(236,230,214,.38);display:grid;place-items:center;font-size:16px;opacity:.75;text-shadow:0 1px 4px #000}
 #keys{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:16px;opacity:.78;text-shadow:0 1px 5px #000;padding-inline:16px}
 #keys kbd{font:inherit;font-weight:800;border:1px solid rgba(236,230,214,.45);padding:0 6px;margin:0 3px 0 10px;background:rgba(13,18,16,.5)}
-@media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad{display:none}}
+@media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad,#mv{display:none}}
 #joy{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border:1px solid rgba(236,230,214,.35);border-radius:50%;pointer-events:none;background:rgba(13,18,16,.25)}
 #joy i{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:rgba(236,230,214,.6)}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(5vh,20px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(max(6vh,24px) + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px));background:linear-gradient(to top,rgba(8,11,10,.78),rgba(8,11,10,0) 62%)}
@@ -50,7 +53,7 @@ button.pri{background:var(--bone);color:var(--ink);border-color:var(--bone)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800;background:#0d1210}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--bone);color:var(--ink);padding:10px 16px;font-size:18px;max-width:calc(100% - 32px)}
 @media(max-width:600px){#top{flex-wrap:wrap}#me{flex:1 1 0}#ph{order:3;flex:1 0 100%;text-align:left;font-size:15px;padding:0}.eb.boss{top:calc(112px + env(safe-area-inset-top,0px))}.eb.boss+.eb.boss{top:calc(148px + env(safe-area-inset-top,0px))}#banner{top:30%}}
-@media(prefers-reduced-motion:reduce){#banner,.bar i{transition:none}#rg.full i{animation:none}}
+@media(prefers-reduced-motion:reduce){#banner,.bar i{transition:none}#rg.full i{animation:none}#pad [data-a=roar].rdy{animation:none}}
 </style>
 <canvas id="c"></canvas><div id="vig"></div><div id="hurt"></div>
 <div id="load">Waking the canyon…</div>
@@ -58,7 +61,8 @@ button.pri{background:var(--bone);color:var(--ink);border-color:var(--bone)}
 <div id="hud">
  <div id="top"><div id="me"><b>Stonefist</b><div class="bar" id="hp"><i></i></div><div class="bar" id="rg"><i></i></div></div><div id="ph"></div><button id="pz" aria-label="Pause">II</button></div>
  <div id="keys"><kbd>WASD</kbd>move<kbd>J</kbd>punch<kbd>K</kbd>uppercut<kbd>Space</kbd>leap slam<kbd>Shift</kbd>charge<kbd>E</kbd>rock<kbd>F</kbd>guard<kbd>R</kbd>roar</div>
- <div id="pad"><button data-a="roar">Roar</button><button data-a="rock">Rock</button><button data-a="block">Guard</button><button data-a="dash">Charge</button><button data-a="leap">Slam</button><button data-a="heavy">Upper</button><span></span><span></span><button data-a="punch">Punch</button></div>
+ <div id="mv">Move</div>
+ <div id="pad"><button data-a="punch" style="--x:0px;--y:0px">Punch</button><button data-a="dash" style="--x:-100px;--y:-9px">Charge</button><button data-a="leap" style="--x:-64px;--y:-77px">Slam</button><button data-a="heavy" style="--x:9px;--y:-100px">Upper</button><button data-a="block" style="--x:-150px;--y:-80px">Guard</button><button data-a="rock" style="--x:-85px;--y:-147px">Rock</button><button data-a="roar" style="--x:6px;--y:-170px">Roar</button></div>
 </div>
 <div id="joy" hidden><i></i></div>
 <div id="banner"><b></b><span></span></div>

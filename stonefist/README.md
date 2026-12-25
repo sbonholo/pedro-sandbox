@@ -11,6 +11,7 @@ Play: https://claude.ai/artifact/DoieNbTbHYEXkCajJdGmNJ (artifact name: Pedro ·
 - Six phases, each with its own weather: dawn mist, humid noon, rain, red dusk, moon night, thunder storm.
 - Canyon: cliffs, waterfalls, pool, boulders, breakable palms, ferns, drifting mist.
 - Saves the phase you reached, pauses when the tab is hidden, touch buttons on phones.
+- 1.1: sharper picture on phones, fur tufts that stay visible at any distance with a soft sheen, sky-based lighting and reflections (wet rock, pool), colour grading, grass, closer portrait camera, arc touch pad.
 
 ## Files
 - `index.html` is the finished game (one file, Three.js 0.170 bundled inside, no CDNs).

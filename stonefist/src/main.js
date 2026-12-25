@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {Ape} from './ape.js';
 import {World,ground,R,MOODS} from './world.js';
 const V3=THREE.Vector3,T=THREE.MathUtils,$=s=>document.querySelector(s),KEY='pedro-stonefist-v1';
-const coarse=matchMedia('(pointer:coarse)').matches,Q=coarse||Math.min(innerWidth,innerHeight)<520?1:2;
+const G0={},coarse=matchMedia('(pointer:coarse)').matches,Q=coarse||Math.min(innerWidth,innerHeight)<520?1:2;
 let save={phase:0,won:0,mute:0};try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // ---------- sound ----------
@@ -24,11 +24,14 @@ const A={ctx:null,on:!save.mute,init(){if(this.ctx)return;try{const C=window.Aud
  grunt(p=1){this.roar(p*1.5,.35,.3)},bird(){const f=1800+Math.random()*2200;for(let i=0;i<3;i++)setTimeout(()=>this.tone(f,f*(1.1+Math.random()*.4),.09,.03),i*130)},
  set(on){this.on=on;save.mute=on?0:1;store();if(this.ctx)this.out.gain.value=on?.9:0}};
 // ---------- scene ----------
-const canvas=$('#c'),rend=new THREE.WebGLRenderer({canvas,antialias:Q>1,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,Q>1?1.5:1.25);rend.setPixelRatio(PR);
-rend.toneMapping=THREE.ACESFilmicToneMapping;rend.shadowMap.enabled=true;rend.shadowMap.type=THREE.PCFSoftShadowMap;
+{const k='tonemapping_pars_fragment',c=THREE.ShaderChunk[k],g='vec3 CustomToneMapping( vec3 color ) { vec3 c=ACESFilmicToneMapping(color);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.13);c=mix(c,c*c*(3.-2.*c),.28);c+=vec3(-.006,.0,.008)*(1.-l)*(1.-l);return clamp(c,0.,1.); }';
+ THREE.ShaderChunk[k]=c.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/,g);G0.grade=THREE.ShaderChunk[k]!==c}
+const DPR=devicePixelRatio||1,PRmax=Q>1?Math.min(DPR,1.75):Math.min(DPR,2),PRmin=Math.min(PRmax,Q>1?1:1.25);
+const canvas=$('#c'),rend=new THREE.WebGLRenderer({canvas,antialias:PRmax<1.9,powerPreference:'high-performance'});let PR=PRmax;rend.setPixelRatio(PR);
+rend.toneMapping=G0.grade?THREE.CustomToneMapping:THREE.ACESFilmicToneMapping;rend.shadowMap.enabled=true;rend.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene,cam=new THREE.PerspectiveCamera(48,1,.5,1400);
-World.build(scene,Q);
-const resize=()=>{const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;rend.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:48;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
+World.build(scene,Q,rend);
+const resize=()=>{const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;rend.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?57:48;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
 // ---------- fx ----------
 const FX={dust:[],chips:[],rings:[],shake:0,freeze:0,slow:0,
  init(){for(let i=0;i<(Q>1?80:44);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:World.soft,transparent:true,opacity:0,depthWrite:false}));s.visible=false;scene.add(s);this.dust.push({s,l:0,v:new V3})}
@@ -71,11 +74,11 @@ const PHASES=[
 const G={state:'title',t:0,phase:0,wave:0,foes:[],rocks:[],hero:null,camYaw:0,camPit:.3,camD:17,manual:0,paused:false,waveT:0,stats:{t:0,hits:0}};
 const tmp=new V3,tmp2=new V3;
 class Fighter{
- constructor(k,hero){const d=hero?{n:'Stonefist',scale:3.2,hp:200,spd:9.5,dmg:1}:KIND[k];this.d=d;this.hero=hero;this.k=k;const sh=hero?(Q>1?10:6):Math.round((d.sh||7)*(Q>1?1:.6));
+ constructor(k,hero){const d=hero?{n:'Stonefist',scale:3.2,hp:200,spd:9.5,dmg:1}:KIND[k];this.d=d;this.hero=hero;this.k=k;const sh=hero?(Q>1?11:8):Math.round((d.sh||7)*(Q>1?1:.72));
   this.ape=new Ape(hero?'hero':'rival',{scale:d.scale,shells:sh,furA:d.furA,furB:d.furB,mane:d.mane,skin:d.skin,eye:d.eye,len:hero?.11:.1,dens:hero?2.6:2.2});this.s=d.scale;this.rad=.62*d.scale;
   this.pos=new V3;this.vel=new V3;this.kv=new V3;this.yaw=0;this.hp=this.max=d.hp;this.pow=1;this.act=null;this.at=0;this.inv=0;this.air=0;this.cd=1+Math.random()*2;this.state='in';this.stun=0;this.hitBy=new Set;this.bar=null;this.rage=0;this.fury=0;this.blocking=false;this.strafe=Math.random()<.5?1:-1;this.orb=7+Math.random()*3;
   scene.add(this.ape.root);this.ape.gy=p=>{const c=Math.cos(this.yaw),s=Math.sin(this.yaw),wx=this.pos.x+(p.x*c+p.z*s)*this.s,wz=this.pos.z+(-p.x*s+p.z*c)*this.s;return T.clamp((Math.max(ground(wx,wz),World.waterY-.6)-this.gy0)/this.s,-.3,.4)};
-  this.ape.onStep=(i,p)=>{const c=Math.cos(this.yaw),s=Math.sin(this.yaw);tmp.set(this.pos.x+(p.x*c+p.z*s)*this.s,0,this.pos.z+(-p.x*s+p.z*c)*this.s);tmp.y=ground(tmp.x,tmp.z);const run=this.ape.speed>3.5,wet=tmp.y<World.waterY;if(tmp.y<World.waterY){tmp.y=World.waterY;FX.puff(tmp,2,this.s*.5,.6,0xdfe8e8,3,.6)}else FX.puff(tmp,run?2:1,this.s*(run?.55:.3),.5,0,1,1);
+  this.ape.onStep=(i,p)=>{const c=Math.cos(this.yaw),s=Math.sin(this.yaw);tmp.set(this.pos.x+(p.x*c+p.z*s)*this.s,0,this.pos.z+(-p.x*s+p.z*c)*this.s);tmp.y=ground(tmp.x,tmp.z);const run=this.ape.speed>3.5,wet=tmp.y<World.waterY;if(tmp.y<World.waterY){tmp.y=World.waterY;FX.puff(tmp,1,this.s*.22,.5,0xdfe8e8,2.2,.45)}else FX.puff(tmp,run?2:1,this.s*(run?.55:.3),.5,0,1,1);
    const dd=this.pos.distanceTo(G.hero?G.hero.pos:this.pos),v=(this.hero?1:Math.max(0,1-dd/40))*(run?.5:.28)*(this.s/3.2);if(v>.03){wet?A.splash():A.thud(v)}if(this.hero&&run)FX.shake=Math.max(FX.shake,.12)}}
  get fx(){return Math.sin(this.yaw)}get fz(){return Math.cos(this.yaw)}
  face(x,z,rate,dt){const ty=Math.atan2(x-this.pos.x,z-this.pos.z);let d=ty-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=T.clamp(d,-rate*dt,rate*dt);return Math.abs(d)}
@@ -197,10 +200,10 @@ addEventListener('keyup',e=>{IN.keys[e.code]=0;keyMove();if(e.code==='KeyF'||e.c
 addEventListener('blur',()=>{IN.keys={};IN.held={};keyMove()});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 const ptr={};canvas.addEventListener('pointerdown',e=>{if(G.state!=='play'||G.paused)return;if(e.pointerType==='mouse'){if(document.pointerLockElement!==canvas){try{const p=canvas.requestPointerLock&&canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(_){}}heroDo(e.button===2?'heavy':'punch');return}
- const left=e.clientX<innerWidth*.45;ptr[e.pointerId]={left,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY};if(left){IN.joy=1;const j=$('#joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstElementChild.style.transform=''}try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+ const left=e.clientX<innerWidth*.45;ptr[e.pointerId]={left,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY};if(left){IN.joy=1;$('#mv').style.visibility='hidden';const j=$('#joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstElementChild.style.transform=''}try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(document.pointerLockElement===canvas){G.camYaw-=e.movementX*.0032;G.camPit=T.clamp(G.camPit+e.movementY*.0022,.02,.85);G.manual=2.5}return}const p=ptr[e.pointerId];if(!p)return;
  if(p.left){let dx=e.clientX-p.ox,dy=e.clientY-p.oy;const l=Math.hypot(dx,dy),m=56;if(l>m){dx*=m/l;dy*=m/l}IN.x=-dx/m;IN.z=-dy/m;$('#joy').firstElementChild.style.transform=`translate(${dx}px,${dy}px)`}else{G.camYaw-=(e.clientX-p.x)*.006;G.camPit=T.clamp(G.camPit+(e.clientY-p.y)*.004,.02,.85);G.manual=2.5;p.x=e.clientX;p.y=e.clientY}});
-const pup=e=>{const p=ptr[e.pointerId];if(!p)return;delete ptr[e.pointerId];if(p.left){IN.joy=0;IN.x=IN.z=0;$('#joy').hidden=true;keyMove()}};canvas.addEventListener('pointerup',pup);canvas.addEventListener('pointercancel',pup);
+const pup=e=>{const p=ptr[e.pointerId];if(!p)return;delete ptr[e.pointerId];if(p.left){IN.joy=0;IN.x=IN.z=0;$('#joy').hidden=true;$('#mv').style.visibility='';keyMove()}};canvas.addEventListener('pointerup',pup);canvas.addEventListener('pointercancel',pup);
 document.querySelectorAll('#pad button').forEach(b=>{const a=b.dataset.a;b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='block'){IN.held.block=1;b.classList.add('dn')}else heroDo(a)});const up=()=>{if(a==='block'){IN.held.block=0;b.classList.remove('dn')}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())});
 function togglePause(f){if(G.state!=='play'&&G.state!=='clear')return;if(!$('#help').hidden){$('#help').hidden=true;G.paused=false;document.body.dataset.s='play';return}G.paused=f!==undefined?f:!G.paused;if(G.paused){show('#pausebox');if(document.exitPointerLock)try{document.exitPointerLock()}catch(_){}}else show(null)}
 $('#pz').onclick=()=>togglePause();$('#resume').onclick=()=>togglePause(false);$('#quit').onclick=()=>{G.paused=false;G.state='title';G.clear();title()};$('#howp').onclick=()=>{$('#pausebox').hidden=true;$('#help').hidden=false};
@@ -212,10 +215,10 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.state==='play'&&!G.paused)togglePause(true);if(A.ctx){document.hidden?A.ctx.suspend():A.ctx.resume()}});
 // ---------- loop ----------
 G.hero=new Fighter(null,true);G.hero.state='idle';
-let last=performance.now(),acc=0,frames=0,slowT=0;const proj=new V3;
+let last=performance.now(),acc=0,frames=0,slowT=0;const proj=new V3,shc=new THREE.Color(0x93a3bd);
 function frame(now){if(!G.skip)requestAnimationFrame(frame);let rdt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden&&!G.skip)return;
  // adaptive quality
- acc+=rdt;frames++;if(acc>2.5){const ft=acc/frames;if(ft>.036&&PR>.7){PR=Math.max(.7,PR-.2);rend.setPixelRatio(PR);resize()}else if(ft>.045&&!G.lowFur){G.lowFur=1;for(const f of[G.hero,...G.foes])f.ape.shells.forEach((s,i)=>{if(i%2&&i<f.ape.shells.length-1)s.visible=false})}acc=0;frames=0}
+ acc+=rdt;frames++;if(acc>2.5){const ft=acc/frames;slowT=ft>.031&&!G.paused&&!window.__lockQ?slowT+1:0;if(slowT>=2){slowT=0;if(PR>PRmin){PR=Math.max(PRmin,PR-.25);rend.setPixelRatio(PR);resize()}else if(!G.lowFur){G.lowFur=1;for(const f of[G.hero,...G.foes])f.ape.shells.forEach((s,i)=>{if(i%2&&i<f.ape.shells.length-1)s.visible=false})}else if(PR>1){PR=1;rend.setPixelRatio(PR);resize()}}acc=0;frames=0}
  const hero=G.hero;let dt=rdt;if(G.paused)dt=0;if(FX.freeze>0){FX.freeze-=rdt;dt*=.04}if(FX.slow>0){FX.slow-=rdt;dt*=.3}
  G.t+=dt;const ui=G.state==='title'||G.state==='won';
  if(dt>0){
@@ -237,26 +240,26 @@ function frame(now){if(!G.skip)requestAnimationFrame(frame);let rdt=Math.min(.05
  // camera
  const tg=hero.tgt,hs=hero.s;G.manual=Math.max(0,G.manual-rdt);
  if(ui){G.camYaw=hero.yaw+Math.PI+.15+Math.sin(now*.00012)*.5;G.camPit=.1;G.camD=T.lerp(G.camD,cam.aspect<1?13:10.5,.05)}
- else{if(G.manual<=0&&dt>0){let want=null;if(tg&&tg.pos.distanceTo(hero.pos)<40)want=Math.atan2(tg.pos.x-hero.pos.x,tg.pos.z-hero.pos.z);else if(hero.vel.length()>3)want=Math.atan2(hero.vel.x,hero.vel.z);if(want!==null){let d=want-G.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));G.camYaw+=d*Math.min(1,rdt*(tg?(Math.abs(d)>1.6?2.6:1.4):.7))}G.camPit=T.lerp(G.camPit,.21,rdt*.8)}
-  const far=tg?T.clamp(tg.pos.distanceTo(hero.pos),0,30):0;G.camD=T.lerp(G.camD,(cam.aspect<1?20:15)+far*.24+(tg&&tg.d.boss?3:0),rdt*2)}
+ else{if(G.manual<=0&&dt>0){let want=null;if(tg&&tg.pos.distanceTo(hero.pos)<40)want=Math.atan2(tg.pos.x-hero.pos.x,tg.pos.z-hero.pos.z);else if(hero.vel.length()>3)want=Math.atan2(hero.vel.x,hero.vel.z);if(want!==null){let d=want-G.camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));G.camYaw+=d*Math.min(1,rdt*(tg?(Math.abs(d)>1.6?2.6:1.4):.7))}G.camPit=T.lerp(G.camPit,cam.aspect<1?.27:.21,rdt*.8)}
+  const far=tg?T.clamp(tg.pos.distanceTo(hero.pos),0,30):0;G.camD=T.lerp(G.camD,(cam.aspect<1?15.5:15)+far*.24+(tg&&tg.d.boss?3:0),rdt*2)}
  let cd=G.camD;const cp=G.camPit,fx=Math.sin(G.camYaw),fz=Math.cos(G.camYaw);
  if(!ui&&G.focus)for(const s of World.solid){const ox=s.x-G.focus.x,oz=s.z-G.focus.z,al=-(ox*fx+oz*fz),pd=Math.abs(ox*fz-oz*fx),rr=s.r*1.05;if(al>0&&pd<rr){const en=al-Math.sqrt(rr*rr-pd*pd);if(en<cd*Math.cos(cp)&&en>0&&G.focus.y+en*Math.tan(cp)<ground(s.x,s.z)+s.r*1.5)cd=Math.max(4.5,Math.min(cd,en/Math.cos(cp)-.6))}}
  G.cdS=T.lerp(G.cdS||cd,cd,Math.min(1,rdt*(cd<(G.cdS||cd)?14:2.5)));cd=G.cdS;G.focus=G.focus||new V3;tmp.set(hero.pos.x,hero.pos.y+hs*(ui?1.0:1.5)+hero.air*.6,hero.pos.z);if(tg&&!ui)tmp.lerp(tmp2.set(tg.pos.x,tg.pos.y+tg.s*1.3,tg.pos.z),.22);G.focus.lerp(tmp,ui?1:Math.min(1,rdt*7));
- const sx=ui?(cam.aspect<1?0:3):0,ly=ui?(cam.aspect<1?-2.6:.6):0;cam.position.set(G.focus.x-fx*cd*Math.cos(cp)+fz*sx,G.focus.y+cd*Math.sin(cp)+(ui?-1.5:.5),G.focus.z-fz*cd*Math.cos(cp)-fx*sx);
+ const sx=ui?(cam.aspect<1?0:3):0,ly=ui?(cam.aspect<1?-2.6:.6):(cam.aspect<1?-1.7:0);cam.position.set(G.focus.x-fx*cd*Math.cos(cp)+fz*sx,G.focus.y+cd*Math.sin(cp)+(ui?-1.5:.5),G.focus.z-fz*cd*Math.cos(cp)-fx*sx);
  const cr=Math.hypot(cam.position.x,cam.position.z);if(cr>R+2){cam.position.x*=(R+2)/cr;cam.position.z*=(R+2)/cr}cam.position.y=Math.max(cam.position.y,ground(cam.position.x,cam.position.z)+1.2);
  cam.lookAt(G.focus.x+fz*sx,G.focus.y+ly,G.focus.z-fx*sx);
  if(FX.shake>0){const s=FX.shake*FX.shake*.5;cam.position.x+=(Math.random()-.5)*s;cam.position.y+=(Math.random()-.5)*s;cam.rotation.z+=(Math.random()-.5)*s*.03}
  const bolt=World.update(dt,G.t,hero.pos,cam,rend);if(bolt){setTimeout(()=>A.thunder(),300+Math.random()*900)}
- if(A.ctx&&dt>0){A.rainG.gain.value=World.live.rain*.06;if(!World.live.rain&&World.live.exp<1.1&&Math.random()<rdt*.25)A.bird();if(World.live.exp>=1.1&&!World.live.storm&&Math.random()<rdt*3)A.tone(4300,4200,.03,.012)}
- hero.ape.U.uRim.value.set(hero.fury>0?0xff7a1a:0x000000).lerp(scene.fog.color,hero.fury>0?.35:1).multiplyScalar(hero.fury>0?.3:.1);hero.ape.U.uWet.value=World.live.rain;
- for(const f of G.foes){f.ape.U.uRim.value.copy(scene.fog.color).multiplyScalar(.1);f.ape.U.uWet.value=World.live.rain}
+ if(A.ctx&&dt>0){A.rainG.gain.value=World.live.rain*.06;const nite=World.live.sunI<2.45&&World.live.rain<.5;if(World.live.rain<.5&&!nite&&Math.random()<rdt*.25)A.bird();if(nite&&Math.random()<rdt*3)A.tone(4300,4200,.03,.012)}
+ hero.ape.U.uRim.value.set(hero.fury>0?0xff7a1a:0x000000).lerp(scene.fog.color,hero.fury>0?.35:1).multiplyScalar(hero.fury>0?.3:.1);hero.ape.U.uWet.value=World.live.rain;hero.ape.U.uSheen.value.copy(World.sun.color).lerp(shc,.65);
+ for(const f of G.foes){f.ape.U.uRim.value.copy(scene.fog.color).multiplyScalar(.1);f.ape.U.uWet.value=World.live.rain;f.ape.U.uSheen.value.copy(hero.ape.U.uSheen.value)}
  if(!G.skip)rend.render(scene,cam);
  // hud
  if(!ui){$('#hp i').style.transform=`scaleX(${hero.hp/hero.max})`;const rg=$('#rg');rg.firstElementChild.style.transform=`scaleX(${hero.fury>0?hero.fury/9:hero.rage/100})`;rg.classList.toggle('full',hero.rage>=100);rg.classList.toggle('fury',hero.fury>0);$('#pad [data-a=roar]').classList.toggle('rdy',hero.rage>=100);
   const cdn={rock:hero.cdRock,leap:hero.cdLeap,dash:hero.cdDash};for(const k in cdn)$('#pad [data-a='+k+']').classList.toggle('cd',cdn[k]>0);
   const W=canvas.clientWidth,H=canvas.clientHeight;for(const f of G.foes){if(!f.bar)continue;const b=f.bar;if(f.d.boss){b.style.display='block';b.firstElementChild.style.transform=`scaleX(${f.hp/f.max})`;b.dataset.n=f.d.n;continue}
    if(f.showBar>0){f.ape.headWorld(proj);proj.y+=f.s*.45;proj.project(cam);if(proj.z<1){b.style.display='block';b.style.transform=`translate(${(proj.x*.5+.5)*W-30}px,${(-proj.y*.5+.5)*H}px)`;b.firstElementChild.style.transform=`scaleX(${f.hp/f.max})`}else b.style.display='none'}else b.style.display='none'}}}
-G.ff=s=>{G.skip=1;let t=performance.now();for(let i=0;i<s*30;i++){last=t;t+=33.4;frame(t)}G.skip=0;last=performance.now();acc=0;frames=0};G.rend=rend;G.FX=FX;G.World=World;G.heroDo=heroDo;G.IN=IN;G.spawn=spawn;window.__G=G;
+G.G0=G0;G.pr=()=>[PR,PRmin,PRmax];G.ff=s=>{G.skip=1;let t=performance.now();for(let i=0;i<s*30;i++){last=t;t+=33.4;frame(t)}G.skip=0;last=performance.now();acc=0;frames=0};G.rend=rend;G.FX=FX;G.World=World;G.heroDo=heroDo;G.IN=IN;G.spawn=spawn;window.__G=G;
 window.addEventListener('error',e=>toast('Something went wrong. Reload the page to wake the canyon again.'));
 const boot=d=>{if(d&&d.phase!==undefined&&d.phase>save.phase){save.phase=d.phase}title();$('#load').hidden=true;requestAnimationFrame(frame)};
 try{window.claude?.hot?.snapshot?.(()=>({phase:save.phase}))}catch(e){}

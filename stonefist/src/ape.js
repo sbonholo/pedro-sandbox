@@ -16,21 +16,34 @@ function noiseTex(){if(furTex)return furTex;const S=256,d=new Uint8Array(S*S*4),
  furTex=new THREE.DataTexture(d,S,S);furTex.wrapS=furTex.wrapT=THREE.RepeatWrapping;furTex.magFilter=THREE.LinearFilter;furTex.minFilter=THREE.LinearMipmapLinearFilter;furTex.generateMipmaps=true;furTex.needsUpdate=true;return furTex}
 function furMat(U,h){const m=new THREE.MeshStandardMaterial({roughness:.7,metalness:0});const u={...U,uShell:{value:h}};m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-  s.vertexShader='attribute vec4 am;attribute vec3 flo;uniform float uShell,uLen;uniform vec3 uSway;varying vec4 vAm;varying vec2 vFu;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   vAm=am;vFu=uv;float L=uLen*am.x*(.55+am.y*.7),h=uShell;transformed+=(normal*(1.-.4*h)+flo*h*.85+uSway*h*h)*L*h;`);
-  s.fragmentShader='uniform float uShell,uDens,uWet;uniform sampler2D uFur;uniform vec3 uFurA,uFurB,uMane,uSkin,uRim;varying vec4 vAm;varying vec2 vFu;\n'+s.fragmentShader
-  .replace('#include <color_fragment>',`float h=uShell,fur=vAm.x,fm=smoothstep(.05,.4,fur);vec2 fu=vFu*uDens;float n=mix(texture2D(uFur,fu,-1.3).r,texture2D(uFur,fu*.23,-1.).r,.38),cl=texture2D(uFur,fu*.07).g,c2=texture2D(uFur,vFu*.9).g;
-   if(h>0.){if(fur<.07)discard;if(n<h*(1.08-.3*cl)+(1.-smoothstep(.07,.55,fur))*.55)discard;}
+  s.vertexShader='attribute vec4 am;attribute vec3 flo;uniform float uShell,uLen;uniform vec3 uSway;varying vec4 vAm;varying vec2 vFu;varying vec3 vFlow;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vAm=am;vFu=uv;float L=uLen*am.x*(.55+am.y*.7),h=uShell;transformed+=(normal*(1.-.4*h)+flo*h*.85+uSway*h*h)*L*h;
+   vec3 fls=flo;
+   #ifdef USE_SKINNING
+   fls=(skinMatrix*vec4(flo,0.)).xyz;
+   #endif
+   vFlow=normalMatrix*normalize(objectNormal*.45+fls*.9);`);
+  s.fragmentShader='uniform float uShell,uDens,uWet,uTuft;uniform sampler2D uFur;uniform vec3 uFurA,uFurB,uMane,uSkin,uRim,uSheen;varying vec4 vAm;varying vec2 vFu;varying vec3 vFlow;\n'+s.fragmentShader
+  .replace('#include <color_fragment>',`float h=uShell,fur=vAm.x,fm=smoothstep(.05,.4,fur);vec2 fu=vFu*uDens;
+   float ppx=max(length(dFdx(fu)),length(dFdy(fu)))*256.,lod=max(log2(ppx)+uTuft,0.),l0=floor(lod);
+   float n=mix(textureLod(uFur,fu*exp2(-l0),0.).r,textureLod(uFur,fu*exp2(-l0-1.),0.).r,lod-l0),cl=texture2D(uFur,fu*.07).g,c2=texture2D(uFur,vFu*.9).g;
+   if(h>0.){if(fur<.07)discard;if(n<h*(1.1-.32*cl)+(1.-smoothstep(.07,.55,fur))*.55)discard;}
    vec3 fc=mix(uFurA,uFurB,pow(h,1.3)*.9+c2*.35)*(.6+.8*cl);fc=mix(fc*.62,uMane*(.3+.55*h),vAm.y*(.6+.4*cl));
    vec3 sk=uSkin*(.7+.6*c2);sk=mix(sk,vec3(.30,.045,.045),vAm.w);
-   diffuseColor.rgb=(h>0.?fc*(.42+.58*h):mix(sk,fc*.4,fm))*(.25+.75*vAm.z);`)
+   diffuseColor.rgb=(h>0.?fc*(.28+.72*h*h):mix(sk,fc*.3,fm))*(.25+.75*vAm.z);`)
   .replace('#include <normal_fragment_maps>',`{float bh=(texture2D(uFur,vFu*4.).g*.6+texture2D(uFur,vFu*13.).g*.4)*(1.-fm)*(1.-vAm.w);vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);float hx=dFdx(bh),hy=dFdy(bh);vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*.0035);}`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.56,.22,vAm.w),.78,smoothstep(.05,.4,vAm.x))*(1.-.45*uWet);')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.5,.2,vAm.w),.8,smoothstep(.05,.4,vAm.x))*(1.-.45*uWet);')
+  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   #if NUM_DIR_LIGHTS>0
+   {vec3 Tn=normalize(vFlow),Vv=normalize(vViewPosition),Ld=directionalLights[0].direction,Hh=normalize(Ld+Vv);float th=dot(Tn,Hh),sh=sqrt(max(1.-th*th,0.));
+   float lit=min(1.,reflectedLight.directDiffuse.g*3.1416/max(material.diffuseColor.g*directionalLights[0].color.g,1e-4)*2.5+.06);
+   reflectedLight.directSpecular+=directionalLights[0].color*uSheen*(pow(sh,64.)*.07+pow(sh,12.)*.01)*lit*fm*(.15+.85*h)*vAm.z*(.45+n)*(1.+uWet*1.6);}
+   #endif`)
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uRim*pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.6)*(.12+.88*uShell)*smoothstep(.05,.4,vAm.x)*vAm.z;')};
  return m}
 let eyeTex;function eyeMat(col){if(!eyeTex){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#1a0f0a';x.fillRect(0,0,128,128);
   const g=x.createRadialGradient(64,64,6,64,64,30);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ddd');g.addColorStop(1,'#555');x.fillStyle=g;x.beginPath();x.arc(64,64,30,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(64,64,12,0,7);x.fill();eyeTex=new THREE.CanvasTexture(c);eyeTex.colorSpace=THREE.SRGBColorSpace}
- return new THREE.MeshStandardMaterial({map:eyeTex,color:col,roughness:.06,emissive:col,emissiveMap:eyeTex,emissiveIntensity:.1})}
+ return new THREE.MeshStandardMaterial({map:eyeTex,color:col,roughness:.06,emissive:col,emissiveMap:eyeTex,emissiveIntensity:.24})}
 const toothMat=new THREE.MeshStandardMaterial({color:0xd9cfae,roughness:.35});
 function teeth(H,up){const gs=[],n=13;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*3.3,can=i===3||i===n-4,front=Math.abs(i-(n-1)/2)<2.5,len=(can?(up?.04:.034):front?.016:.014)*H,g=new THREE.ConeGeometry((can?.011:.009)*H,len,5);
   g.scale(1,1,front?.6:1);g.translate(0,-len/2,0);if(!up)g.rotateX(Math.PI);g.translate(.043*H*Math.sin(a),0,(.128+.052*Math.cos(a))*H);gs.push(g)}
@@ -70,7 +83,7 @@ export class Ape{
  constructor(kind,o={}){this.kind=kind;this.o=o;const D=DATA[kind],H=D.head,sh=o.shells||10;this.root=new THREE.Group;this.scale=o.scale||1;
   this.bones=N.map((n,i)=>{const b=new THREE.Bone;b.name=n;b.position.copy(OFF[i]);return b});PA.forEach((p,i)=>p>=0&&this.bones[p].add(this.bones[i]));this.root.add(this.bones[0]);this.root.updateMatrixWorld(true);
   this.skel=new THREE.Skeleton(this.bones);const c=h=>new THREE.Color(h);
-  this.U={uLen:{value:o.len||.11},uDens:{value:o.dens||2.6},uWet:{value:0},uSway:{value:new V3},uFur:{value:noiseTex()},uFurA:{value:c(o.furA||0x0b0a09)},uFurB:{value:c(o.furB||0x40382f)},uMane:{value:c(o.mane||0x77746b)},uSkin:{value:c(o.skin||0x2a2623)},uRim:{value:c(0x334455)}};
+  this.U={uLen:{value:o.len||.11},uDens:{value:o.dens||2.6},uTuft:{value:o.tuft||.55},uSheen:{value:c(o.sheen||0x8f9bb0)},uWet:{value:0},uSway:{value:new V3},uFur:{value:noiseTex()},uFurA:{value:c(o.furA||0x0b0a09)},uFurB:{value:c(o.furB||0x232120)},uMane:{value:c(o.mane||0x77746b)},uSkin:{value:c(o.skin||0x2a2623)},uRim:{value:c(0x334455)}};
   this.shells=[];for(let i=0;i<=sh;i++){const me=new THREE.SkinnedMesh(geo(kind),furMat(this.U,i/sh));me.bind(this.skel,new THREE.Matrix4);me.frustumCulled=false;me.castShadow=i===0;me.receiveShadow=true;me.renderOrder=i;this.root.add(me);this.shells.push(me)}
   const hb=this.bones[BI.head],jb=this.bones[BI.jaw],HC=new V3(...D.HC),hl=(x,y,z,b)=>new V3(x,y,z).multiplyScalar(H).add(HC).sub(JO[b]);
   this.eyes=[1,-1].map(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.0185*H,14,10),eyeMat(o.eye||0xa85a1a));e.position.copy(hl(s*.047,.019,.157,BI.head));e.rotation.set(-1.45,0,-s*.14);hb.add(e);return e});
