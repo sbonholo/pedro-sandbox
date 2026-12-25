@@ -8,6 +8,7 @@ function noiseLayer(freq,oct){const o=new Float32Array(N*N);let amp=.5,tot=0;for
  for(let y=0;y<N;y++){const a=xi[y]*freq,b=((xi[y]+1)%freq)*freq,v=xf[y];for(let x=0;x<N;x++){const i=xi[x],j=(i+1)%freq,u=xf[x];const p=L[a+i]+(L[a+j]-L[a+i])*u,q=L[b+i]+(L[b+j]-L[b+i])*u;o[y*N+x]+=(p+(q-p)*v)*amp}}}
  for(let i=0;i<o.length;i++)o[i]/=tot;return o}
 const S=(l,x,y)=>{const L=layers[l];return L[((y&511)<<9)|(x&511)]};
+const Sb=(l,x,y)=>{const L=layers[l],x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,r0=(y0&511)<<9,r1=((y0+1)&511)<<9,c0=x0&511,c1=(x0+1)&511,a=L[r0|c0],b=L[r0|c1],c=L[r1|c0],d=L[r1|c1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
 const ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
 const mix=(a,b,t)=>a+(b-a)*t;
 let aniso=4;
@@ -20,15 +21,15 @@ export async function makeTextures(hi,an,step){aniso=an;setSeed(7);
  for(const[f,o]of[[4,5],[8,5],[32,4],[3,3],[128,2]])layers.push(noiseLayer(f,o));await step(.12);
  const T={},Q=hi?2:1;
  // wall: 6 m wide, 2.9 m tall. Tiles below, peeling plaster above. y=0 is the floor.
- {const W=1024*Q,HH=512*Q,k=Q;T.wall=pbr(W,HH,(x,y,o)=>{const u=x/W*6,v=y/HH*2.9,X=x/k|0,Y=y/k|0,big=S(0,X,Y),mid=S(1,X+90,Y),fine=S(4,x,y),drip=S(1,X*3+40,(Y/9)|0);
+ {const W=1024*Q,HH=512*Q,k=Q;T.wall=pbr(W,HH,(x,y,o)=>{const u=x/W*6,v=y/HH*2.9,X=x/k,Y=y/k,big=Sb(0,X,Y),mid=Sb(1,X+90,Y),fine=S(4,x,y),drip=Sb(1,X*3+40,Y/9);
   if(v<1.36){const tx=u/.15,ty=v/.1511,fx=tx-Math.floor(tx),fy=ty-Math.floor(ty),e=Math.min(fx,1-fx,fy,1-fy),g=ss(.02,.05,e),id=S(2,Math.floor(tx)*37+11,Math.floor(ty)*53+5),broken=id>.71?1:0;
    let b=mix(.42,1,g)*(.86+id*.24)*(1-.3*ss(.55,.8,big))*(1-.55*ss(.5,.0,v)*ss(.3,.7,mid));b*=.95+fine*.1;if(broken&&g>.5)b*=.62+fine*.3;
    if(v>1.21&&v<1.36){o[0]=66*b;o[1]=92*b;o[2]=88*b}else{o[0]=(196-20*mid)*b;o[1]=(204-10*mid)*b;o[2]=(186-34*mid)*b}
    o[3]=g*.9-broken*.5+fine*.05+(id-.5)*.12;o[4]=broken?.85:mix(.85,.2+mid*.3+(1-ss(.0,.5,v))*.2,g)}
-  else{const pe=big*.62+mid*.38,p=ss(.585,.6,pe),edge=ss(.56,.585,pe)*(1-p),cr=Math.abs(S(1,X+200,Y+77)-.5)<.008&&big>.44?1:0;
-   const st=ss(.5,.72,drip)*ss(1.3,2.8,v)*.45;let b=(.9+fine*.14)*(1-st)*(1-.28*ss(2.5,2.9,v));
-   if(p>.5){b*=.62+S(2,X,Y)*.36;o[0]=142*b;o[1]=136*b;o[2]=124*b}else{b*=1-edge*.12;o[0]=(205-24*mid)*b;o[1]=(203-20*mid)*b;o[2]=(182-28*mid)*b}
-   if(cr)o[0]*=.45,o[1]*=.45,o[2]*=.45;o[3]=(1-p)*.7+edge*.3+S(2,X,Y)*.22+fine*.12-cr*.6+.5;o[4]=p>.5?.95:.72-st*.3}},2.2)}await step(.34);
+  else{const th=.6-.07*ss(2.15,2.9,v)-.035*ss(1.75,1.36,v),pe=big*.42+mid*.36+Sb(2,X,Y)*.22,p=ss(th,th+.012,pe),edge=ss(th-.03,th,pe)*(1-p),cr=Math.abs(Sb(1,X+200,Y+77)-.5)<.0045&&big>.5?1:0;
+   const st=ss(.5,.72,drip)*ss(1.3,2.8,v)*.45,mold=ss(.6,.75,Sb(2,X+70,Y+20)*.5+mid*.5)*ss(1.9,2.9,v)*.4;let b=(.9+fine*.14)*(1-st)*(1-mold)*(1-.28*ss(2.5,2.9,v));
+   if(p>.5){b*=.62+Sb(2,X,Y)*.36;o[0]=142*b;o[1]=136*b;o[2]=124*b}else{b*=1-edge*.12;o[0]=(205-24*mid)*b;o[1]=(203-20*mid)*b;o[2]=(182-28*mid)*b}
+   if(cr)o[0]*=.45,o[1]*=.45,o[2]*=.45;o[3]=(1-p)*.7+edge*.3+Sb(2,X,Y)*.22+fine*.12-cr*.6+.5;o[4]=p>.5?.95:.72-st*.3}},2.2)}await step(.34);
  // floor: 3 m of old checked vinyl
  {const W=512*Q;T.floor=pbr(W,W,(x,y,o)=>{const k=Q,u=x/W*3/.375,v=y/W*3/.375,iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv,e=Math.min(fu,1-fu,fv,1-fv),g=ss(.004,.018,e),X=x/k|0,Y=y/k|0,big=S(0,X+130,Y+30),mid=S(1,X,Y+200),fine=S(4,x,y),id=S(2,iu*61+9,iv*47+3),c=(iu+iv)&1;
   const wear=ss(.5,.72,big),dirt=ss(.45,.75,mid);let b=(.82+id*.26)*mix(.5,1,g)*(1-dirt*.42)*(.92+fine*.16);const scr=Math.abs(S(1,X*2+Y,Y*2)-.5)<.006?.8:1;b*=scr;
@@ -40,7 +41,9 @@ export async function makeTextures(hi,an,step){aniso=an;setSeed(7);
   if(ch>.45){const r=.5+S(2,x,y)*.6;o[0]=104*r;o[1]=74*r;o[2]=54*r;o[3]=.25+S(2,x,y)*.3;o[4]=.92}else{o[0]=o[1]=o[2]=222*b;o[3]=.7+fine*.05;o[4]=.34+mid*.28}},1.6)}
  {const W=512;T.wood=pbr(W,W,(x,y,o)=>{const g=S(1,(x/14)|0,y),r=S(2,(x/5)|0,y*2),mid=S(0,x,y),fine=S(4,x,y),b=.62+g*.42+(r-.5)*.4;o[0]=214*b;o[1]=206*b;o[2]=196*b;const d=ss(.62,.7,mid)*.35;o[0]*=1-d;o[1]*=1-d;o[2]*=1-d;o[3]=g*.4+r*.4;o[4]=.55+fine*.3},1.5)}await step(.72);
  {const W=512;T.cloth=pbr(W,W,(x,y,o)=>{const wv=((x>>1)+(y>>1)&1)*.1,f=S(0,x,y),m=S(1,x,y),fold=Math.sin((f*9+m*2)*3.1),b=.8+wv+fold*.06,st=ss(.58,.66,S(1,x+40,y+310))*.32;o[0]=220*b*(1-st*.8);o[1]=216*b*(1-st);o[2]=204*b*(1-st*1.25);o[3]=fold*.8+wv;o[4]=.96},1.6)}
- {const W=512;T.skin=pbr(W,W,(x,y,o)=>{const f=S(1,x,y),m=S(2,x,y),fine=S(4,x,y),v=Math.abs(S(0,x+19,y+7)-.5),ve=1-ss(.0,.022,v),b=.8+f*.3+(fine-.5)*.14;o[0]=(206-ve*70)*b;o[1]=(198-ve*52)*b;o[2]=(186-ve*18)*b;o[3]=m*.7+fine*.3+ve*.35;o[4]=.3+f*.35},2.4)}await step(.8);
+ {const W=1024;T.skin=pbr(W,W,(x,y,o)=>{const X=x>>1,Y=y>>1,big=S(0,X,Y),mid=S(1,X+31,Y+77),sm=S(2,x,y),fine=S(4,x,y),vein=Math.max(1-ss(0,.016,Math.abs(S(0,X+19,Y+7)-.5)),(1-ss(0,.011,Math.abs(S(1,X+140,Y+60)-.5)))*.65),blotch=ss(.5,.68,big*.6+mid*.4),wr=1-ss(0,.07,Math.abs(S(2,x,y*3)-.5)),pore=fine>.72?1:0,wet=ss(.55,.7,S(1,X+300,Y+210)),sore=ss(.7,.76,S(1,X+90,Y+400)*.6+S(2,x+50,y)*.4);
+  let r=mix(216,150,blotch*.7),g=mix(205,126,blotch*.7),b=mix(196,146,blotch*.7);r=mix(r,70,vein*.62);g=mix(g,88,vein*.62);b=mix(b,104,vein*.62);r=mix(r,96,sore);g=mix(g,34,sore);b=mix(b,30,sore);const k=(.86+sm*.2+(fine-.5)*.1)*(1-wr*.09)*(1-pore*.14);
+  o[0]=r*k;o[1]=g*k;o[2]=b*k;o[3]=sm*.45+fine*.25-wr*.2-pore*.3+vein*.25-sore*.3;o[4]=mix(.6,.17,Math.max(wet,sore))+fine*.12+wr*.15},3)}await step(.8);
  const nd=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){nd[i*4]=layers[0][i]*255;nd[i*4+1]=layers[1][i]*255;nd[i*4+2]=layers[4][i]*255;nd[i*4+3]=255}
  T.noise=new THREE.DataTexture(nd,N,N);T.noise.wrapS=T.noise.wrapT=THREE.RepeatWrapping;T.noise.magFilter=THREE.LinearFilter;T.noise.minFilter=THREE.LinearMipmapLinearFilter;T.noise.generateMipmaps=true;T.noise.needsUpdate=true;
  return T}

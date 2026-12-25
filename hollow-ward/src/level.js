@@ -18,7 +18,7 @@ const GL=`uniform sampler2D uCells,uFix,uNoise;uniform vec3 uAmb;varying vec3 vW
 export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL).replace('#include <color_fragment>',`#include <color_fragment>
- {vec3 gn=texture2D(uNoise,vWP.xz*.045+vWP.y*.07).rgb;vec3 g2=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.11).rgb;float gr=smoothstep(.42,.66,gn.r*.6+g2.g*.4);diffuseColor.rgb*=mix(1.,mix(1.08,.6,gr),${grime.toFixed(2)});}`)
+ {vec3 gn=texture2D(uNoise,vWP.xz*.045+vWP.y*.07).rgb;vec3 g2=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.11).rgb;float gr=smoothstep(.42,.66,gn.r*.6+g2.g*.4);diffuseColor.rgb*=mix(1.,mix(1.08,.6,gr),${grime.toFixed(2)})${grime>0?'*(.9+.2*texture2D(uNoise,vWP.xz*1.9+vWP.y*2.3).b)':''};}`)
  .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
  {vec3 Nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec3 P=vWP;vec3 Q=P+Nw*.12;ivec2 c=ivec2(floor(Q.xz/3.));
  if(c.x>=0&&c.y>=0&&c.x<${W}&&c.y<${H}){vec4 a=texelFetch(uCells,ivec2(c.x,c.y*3),0),b=texelFetch(uCells,ivec2(c.x,c.y*3+1),0),w=texelFetch(uCells,ivec2(c.x,c.y*3+2),0);
@@ -102,7 +102,7 @@ export function buildLevel(scene,T,hi){
   L.signs.push(d);const si=Object.keys(ROOMS).indexOf(room),u=(si%2)/2,vv=1-((si>>1)+1)*80/1024;quad('si',[x,2.46,z-into*.1],[-into*.5,0,0],[0,.078,0],[u,vv,u+.5,vv+80/1024],[0,0,-into]);return d};
  L.signs=[];
  for(const id in ROOMS)for(const s of ROOMS[id].doors)addDoor(id,s);
- L.setDoor=(d,o)=>{d.open=o;d.g.rotation.y=(d.into>0?-1:1)*o*1.72;fixTex.image.data.set([d.x,d.z,0,Math.min(1,o*1.15)],(NF*2+d.id)*4);fixTex.needsUpdate=true};
+ L.setDoor=(d,o)=>{d.open=o;d.g.rotation.y=(d.into>0?-1:1)*o*o*(3-2*o)*1.72;fixTex.image.data.set([d.x,d.z,0,Math.min(1,o*1.15)],(NF*2+d.id)*4);fixTex.needsUpdate=true};
 
  // ---- lights ----
  const lamps={p:[],n:[],f:[],k:[]};

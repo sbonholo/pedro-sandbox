@@ -12,12 +12,13 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 
 | File | What it does |
 |---|---|
-| `src/main.js` | Quests, player, stamina, hiding, monster brain, jump scares, menus, saving |
+| `src/main.js` | Quests, player, stamina, hiding, monster brain, guide arrow, jump scares, menus, saving |
 | `src/level.js` | Map, rooms, furniture, doors, lamps and lighting |
-| `src/monster.js` | Monster skeleton and movement |
+| `src/monster.js` | Monster skin, skeleton and walking (feet plant on the floor) |
 | `bake-monster.mjs` | Sculpts the monster into `gen/monster.bin` (delete that file to sculpt again) |
 | `src/textures.js` | Walls, floors and other surfaces, painted in code |
-| `src/audio.js` | All sounds, made in code |
-| `src/post.js` | Glow, film grain and fear effects |
+| `src/sfx.js` | Builds every sound from models of the real thing (steps, creaks, the monster's voice, rain) |
+| `src/audio.js` | Plays the sounds in 3D with echo and muffling through walls |
+| `src/post.js` | Glow, film grain, fear effects, smooth edges |
 
 Easy things to change: speeds and difficulty are in `DIFF`, and quest text is in `Q`, both in `src/main.js`. The map is the `MAP` letters in `src/level.js`.

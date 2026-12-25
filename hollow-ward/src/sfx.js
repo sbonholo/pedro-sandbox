@@ -1,0 +1,93 @@
+// Every sound is built here, sample by sample, from models of the real thing:
+// shoes hitting a floor, a hinge sticking and slipping, a throat with a rattle in it, rain on glass.
+export const SR=44100;
+const R=Math.random,rr=(a,b)=>a+R()*(b-a),TAU=Math.PI*2,isF=f=>typeof f=='function';
+const buf=s=>new Float32Array(Math.max(1,Math.round(s*SR)));
+const white=s=>{const o=buf(s);for(let i=0;i<o.length;i++)o[i]=R()*2-1;return o};
+const brown=s=>{const o=buf(s);let l=0;for(let i=0;i<o.length;i++){l=(l+(R()*2-1)*.02)/1.02;o[i]=l*3.5}return o};
+// one-pole low and high pass; f can change over time
+function lp(x,f,n=1){let o=x;for(let k=0;k<n;k++){const y=new Float32Array(o.length),fn=isF(f);let s=0,a=fn?0:1-Math.exp(-TAU*f/SR);for(let i=0;i<o.length;i++){if(fn&&!(i&31))a=1-Math.exp(-TAU*Math.max(10,f(i/SR))/SR);s+=a*(o[i]-s);y[i]=s}o=y}return o}
+function hp(x,f,n=1){let o=x;for(let k=0;k<n;k++){const l=lp(o,f),y=new Float32Array(o.length);for(let i=0;i<y.length;i++)y[i]=o[i]-l[i];o=y}return o}
+// resonant band-pass (a ringing resonator), peak gain 1
+function bp(x,f,q){const o=new Float32Array(x.length),fn=isF(f),d=1/q;let l=0,b=0,g=fn?0:2*Math.sin(Math.PI*Math.min(f,6800)/SR);for(let i=0;i<x.length;i++){if(fn&&!(i&15))g=2*Math.sin(Math.PI*Math.min(Math.max(20,f(i/SR)),6800)/SR);l+=g*b;const h=x[i]-l-d*b;b+=g*h;o[i]=b*d}return o}
+const env=(x,fn)=>{const n=x.length;for(let i=0;i<n;i++)x[i]*=fn(i/SR,i/n);return x};
+const mix=(d,s,at=0,g=1)=>{const o=Math.round(at*SR);for(let i=0;i<s.length&&i+o<d.length;i++)d[i+o]+=s[i]*g;return d};
+const norm=(x,p=.9)=>{let m=0;for(let i=0;i<x.length;i++){const v=Math.abs(x[i]);if(v>m)m=v}if(m>0){const k=p/m;for(let i=0;i<x.length;i++)x[i]*=k}return x};
+const sat=(x,k)=>{for(let i=0;i<x.length;i++)x[i]=Math.tanh(x[i]*k);return x};
+const fade=(x,a=.002,r=.012)=>{const n=x.length,A=Math.min(n,a*SR|0),B=Math.min(n,r*SR|0);for(let i=0;i<A;i++)x[i]*=i/A;for(let i=0;i<B;i++)x[n-1-i]*=i/B;return x};
+const loopify=(x,f=.25)=>{const F=f*SR|0,n=x.length-F,o=x.slice(0,n);for(let i=0;i<F;i++){const w=i/F;o[i]=x[i]*Math.sqrt(w)+x[n+i]*Math.sqrt(1-w)}return o};
+// struck object: a set of ringing modes [freq, decay seconds, level]
+const modal=(dur,modes)=>{const o=buf(dur);for(const[f,d,a]of modes){if(f>SR*.45)continue;const w=TAU*f/SR,ph=R()*TAU,k=Math.exp(-1/(d*SR));let e=a;for(let i=0;i<o.length&&e>1e-4;i++){o[i]+=e*Math.sin(w*i+ph);e*=k}}return fade(o,.0004,.004)};
+// a throat: pulses from vocal folds (with roughness) pushed through resonances
+function voice(dur,f0,fm,{breath=.1,fry=0,jit=.02,tilt=2500,sub=0}={}){const n=Math.round(dur*SR),src=new Float32Array(n);let ph=R(),cyc=0,j=1,am=1,dr=0;
+ for(let i=0;i<n;i++){dr=(dr+(R()-.5)*.003)*.9995;ph+=f0(i/SR,i/n)*(1+dr)*j/SR;if(ph>=1){ph-=1;cyc++;j=1+(R()-.5)*2*jit;am=(sub&&cyc&1?1-sub:1)*(1-R()*fry)}const g=ph<.7?(ph/.7)**2:1-(ph-.7)/.3;src[i]=(g-.38)*am+(R()*2-1)*breath*(.35+g)}
+ const s=lp(src,tilt),o=new Float32Array(n);for(const[f,q,g]of fm)mix(o,bp(s,f,q),0,g);return o}
+// dry clicks through a throat: the death rattle
+function rattle(dur,rate,fm,irr=.3){const n=Math.round(dur*SR),src=new Float32Array(n);let t=0;while(t<dur){const i=t*SR|0,a=.45+R()*.55;for(let k=0;k<22&&i+k<n;k++)src[i+k]+=a*(1-k/22)*(R()*.7+.3)*(k&1?-1:1);t+=1/(rate(t,t/dur)*(1+(R()-.5)*irr))}
+ const o=new Float32Array(n);for(const[f,q,g]of fm)mix(o,bp(src,f,q),0,g);return o}
+const bumps=(n,d,w0,w1)=>{const b=[];for(let i=0;i<n;i++)b.push([rr(0,d),rr(w0,w1),rr(.4,1)]);return t=>{let e=0;for(const[c,w,a]of b)e+=a*Math.exp(-(((t-c)/w)**2));return e}};
+
+const G={
+ step(){const o=buf(.34);mix(o,env(lp(white(.07),rr(700,1100)),t=>Math.exp(-t*85)),0,.9);mix(o,modal(.14,[[rr(84,108),.038,.9],[rr(160,205),.026,.5]]),0,.8);mix(o,env(bp(white(.03),rr(2200,3200),1.2),t=>Math.exp(-t*260)),.002,.22);
+  const d=rr(.085,.12);mix(o,env(lp(white(.08),rr(1200,1800)),t=>Math.exp(-t*65)*Math.min(1,t*400)),d,.34);mix(o,env(bp(white(.06),rr(3000,4400),1),t=>Math.exp(-t*110)*Math.min(1,t*300)),d+.004,.09);return norm(fade(o),.8)},
+ scuff(){const o=env(bp(white(.16),rr(1800,2600),.9),(t,u)=>Math.sin(Math.PI*u)**2);return norm(fade(mix(o,lp(white(.16),500),0,.3)),.5)},
+ mstep(){const o=buf(.55);mix(o,modal(.34,[[rr(46,56),.1,1.2],[rr(88,118),.055,.6],[rr(150,190),.03,.3]]),0,1);mix(o,env(lp(white(.14),rr(480,760),2),t=>Math.exp(-t*42)),0,1.5);mix(o,env(bp(white(.06),rr(1300,2100),.8),t=>Math.exp(-t*100)),.004,.3);
+  for(let k=0;k<4;k++)mix(o,env(bp(white(.014),rr(3200,5200),3),t=>Math.exp(-t*480)),rr(.012,.075),rr(.1,.22));return norm(fade(o),.9)},
+ creak(close){const dur=rr(.95,1.4),src=buf(dur),r0=rr(20,32),w=rr(8,13),ph=R()*9;let t=0;while(t<dur){const u=t/dur,i=t*SR|0,a=(.35+.65*Math.sin(Math.PI*u))*(.6+R()*.4);for(let k=0;k<9&&i+k<src.length;k++)src[i+k]+=a*(1-k/9);t+=1/(r0*(1+2.6*Math.sin(Math.PI*u)**2*(.6+.4*Math.sin(u*w+ph)))*(1+(R()-.5)*.14))}
+  const b=rr(.85,1.2),o=buf(dur+.45),at=close?0:.07;for(const[f,q,g]of[[430,14,1],[790,18,.8],[1180,22,.7],[1900,20,.45],[2750,16,.25]])mix(o,bp(src,f*b,q),at,g);mix(o,lp(src,280),at,.12);norm(o,.5);
+  const latch=norm(mix(modal(.1,[[rr(1700,2100),.013,.6],[rr(2900,3400),.008,.4],[rr(560,680),.022,.5]]),env(hp(white(.01),2000),t=>Math.exp(-t*500)),0,.4),.45);
+  if(close){mix(o,modal(.3,[[rr(70,84),.07,1],[rr(140,170),.05,.6],[rr(300,360),.03,.3]]),dur-.02,.55);mix(o,env(lp(white(.06),1400),t=>Math.exp(-t*80)),dur-.02,.4);mix(o,latch,dur+.03,.8)}else mix(o,latch,0,1);return fade(o)},
+ slam(){const o=buf(1.3);mix(o,modal(.7,[[rr(56,68),.17,1.3],[rr(102,122),.12,.9],[rr(178,212),.09,.6],[rr(320,380),.06,.35],[rr(610,700),.04,.2]]),0,1);mix(o,env(lp(white(.14),2600),t=>Math.exp(-t*50)),0,1.2);mix(o,env(bp(white(.03),3800,1),t=>Math.exp(-t*240)),0,.5);
+  for(let k=0;k<6;k++)mix(o,modal(.1,[[rr(1500,2600),.02,.2],[rr(3000,4200),.012,.12]]),.07+k*rr(.03,.06),.6*Math.exp(-k*.5));return norm(sat(o,1.3),.95)},
+ clang(){const base=rr(330,470),rt=[1,1.59,2.14,2.65,3.16,3.5,4.24,5.4,6.3,7.9,9.6],o=buf(2.7);let t=0,gap=rr(.2,.3),g=1;for(let b=0;b<11&&t<2.3;b++){mix(o,modal(1.2,rt.map((r,i)=>[base*r*(1+rr(-.004,.004)),rr(.25,.9)/(1+i*.25),R()*(i<3?1:.6)/(1+i*.15)])),t,g);mix(o,env(hp(white(.012),3000),t=>Math.exp(-t*600)),t,g*.5);t+=gap;gap*=rr(.5,.68);g*=.74}return norm(fade(o),.9)},
+ knock(){const o=buf(1.1),b=rr(.8,1.2);for(let k=0;k<3;k++){mix(o,modal(.3,[[170*b,.05,1],[410*b,.035,.6],[760*b,.025,.35],[1500*b,.012,.15]]),k*rr(.24,.3),1-k*.12);mix(o,env(lp(white(.02),1800),t=>Math.exp(-t*200)),k*.27,.3)}return norm(fade(o),.8)},
+ groan(){const d=rr(2.8,3.6),f=rr(58,74),o=voice(d,(t,u)=>f*(1-.1*u+.02*Math.sin(t*2.1)),[[f*3,9,1],[f*6.1,12,.6],[f*12.4,14,.25]],{breath:.03,jit:.006,tilt:1800});return norm(fade(env(o,(t,u)=>Math.sin(Math.PI*u)**1.5),.2,.4),.7)},
+ drip(){const o=buf(.3),f=rr(800,1300);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.1*Math.min(1,t*28))/SR;o[i]=Math.sin(ph)*Math.exp(-t*75)*Math.min(1,t*900)}mix(o,env(lp(white(.02),900),t=>Math.exp(-t*240)),0,.25);return norm(fade(o),.6)},
+ lub(){return thump(47,.075)},dub(){return thump(63,.05)},
+ inh(){const d=rr(.42,.58),x=white(d),o=bp(x,t=>1500+900*t/d,1.4),k=rr(48,62);mix(o,bp(x,t=>2900+500*t/d,2),0,.5);mix(o,bp(x,650,1.5),0,.22);return norm(fade(env(lp(o,4200,2),(t,u)=>Math.sin(Math.PI*u)**1.3*(1-.3*Math.max(0,Math.sin(t*k)))),.02,.05),.6)},
+ exh(){const d=rr(.5,.72),x=white(d),o=bp(x,t=>1100-400*t/d,1.2);mix(o,bp(x,480,1.5),0,.5);mix(o,bp(x,2400,2),0,.18);return norm(fade(env(lp(o,3400,2),(t,u)=>Math.min(1,u*7)*(1-u)**1.2),.01,.05),.6)},
+ gasp(){const d=.34,x=white(d),o=bp(x,t=>1900+1500*t/d,1.6);mix(o,bp(x,t=>3300+700*t/d,2.4),0,.6);mix(o,voice(d,(t,u)=>190+120*u,[[700,3,1],[1500,4,.5]],{breath:.2,jit:.03}),0,.12);return norm(fade(env(lp(o,5200,2),(t,u)=>Math.min(1,u*9)*(1-u)**.6),.005,.04),.7)},
+ thunder(){const d=rr(5,6.4),b=bumps(6,d*.6,.15,.5),o=lp(brown(d),t=>60+520*Math.exp(-t*1.2),2);env(o,(t,u)=>(b(t)+.25)*Math.min(1,t*30)*(1-u)**1.3);mix(o,env(lp(white(.6),t=>3000*Math.exp(-t*8)+200),t=>Math.exp(-t*6)),.03,.25);return norm(fade(o,.01,.3),.95)},
+ rain(){const d=4.4,g=bumps(9,d,.3,.9),o=env(lp(hp(white(d),900),5200,2),t=>.75+.12*g(t));for(let k=0;k<520;k++)mix(o,env(bp(white(.008),rr(1800,5000),2),t=>Math.exp(-t*520)),rr(0,d-.02),rr(.5,2));return norm(loopify(o,.35),.6)},
+ wind(){const d=8.5,p=R()*9,q=R()*9,f=t=>390+150*Math.sin(t*.74+p)+80*Math.sin(t*2.2+q),x=white(d),o=bp(x,f,5);mix(o,bp(x,t=>f(t)*2.07,7),0,.3);mix(o,lp(x,200),0,.25);env(o,t=>.55+.45*Math.sin(t*.74+p+1)**2);return norm(loopify(o,.5),.6)},
+ tone(){const d=4.4,o=lp(brown(d),150);mix(o,hp(white(d),5000),0,.006);return norm(loopify(o,.4),.7)},
+ drone(){const d=9,o=buf(d),p=[R()*9,R()*9,R()*9,R()*9];for(let i=0;i<o.length;i++){const t=i/SR;o[i]=Math.sin(TAU*41*t)*(.6+.4*Math.sin(t*.35+p[0]))+.5*Math.sin(TAU*61.7*t+p[1])*(.5+.5*Math.sin(t*.52+p[2]))+.3*Math.sin(TAU*87.1*t)*(.5+.5*Math.sin(t*.27+p[3]))+.015*(Math.sin(TAU*1244.5*t)+Math.sin(TAU*1318.5*t))*Math.max(0,Math.sin(t*.7+p[1]))**4}
+  mix(o,bp(white(d),t=>300+80*Math.sin(t*.4),3),0,.05);return norm(loopify(o,.6),.7)},
+ pad(){const d=4.5,o=buf(d),fs=[55,58.27,82.4,87.3,110.3,116.5];for(let i=0;i<o.length;i++){let s=0;const t=i/SR;for(const f of fs)s+=((t*f)%1)*2-1;o[i]=s*(.7+.3*Math.sin(TAU*4.44*t)**2)}return norm(loopify(lp(o,520,2),.4),.7)},
+ drum(){const o=thump(rr(52,60),.16);mix(o,env(lp(white(.08),900),t=>Math.exp(-t*60)),0,.5);return norm(sat(o,1.5),.9)},
+ buzz(){const o=buf(2);for(let i=0;i<o.length;i++){const t=i/SR;let s=0;for(let k=1;k<=26;k++)s+=Math.sin(TAU*120*k*t+k*k)*(k==1?.7:k>12&&k<22?.5:.16)/Math.sqrt(k);o[i]=s}return norm(o,.5)},
+ tink(){const o=modal(.16,[[rr(3000,3600),.03,.5],[rr(5000,5800),.02,.4],[rr(7400,8200),.012,.2]]);return norm(mix(o,env(hp(white(.004),4000),t=>Math.exp(-t*900)),0,.3),.5)},
+ gen(){const n=2*SR,src=new Float32Array(n*2);for(let p=0;p<96;p++){const i=Math.round(p*SR/24),a=[1,.7,.9,.6][p%4];for(let k=0;k<220;k++)src[i+k]+=a*Math.exp(-k/42)*(R()*.5+.5)}
+  const o=lp(src,160,2);for(let i=0;i<o.length;i++)o[i]*=2;mix(o,bp(src,95,4),0,1);mix(o,bp(src,240,5),0,.6);mix(o,bp(src,620,4),0,.3);const out=o.slice(n);mix(out,loopify(lp(bp(white(2.2),1300,1.5),2400,2),.2),0,.1);mix(out,loopify(lp(brown(2.2),90),.2),0,.8);return norm(hp(out,25),.8)},
+ crank(){const d=1,o=voice(d,t=>104+16*Math.sin(TAU*7*t),[[300,3,1],[760,4,.6],[1400,4,.3]],{breath:.1,jit:.012});return norm(loopify(env(o,t=>.5+.5*Math.sin(TAU*7*t)**2),.04),.6)},
+ genstart(){const d=2,fm=[[95,4,1],[240,5,.6],[620,4,.3]],o=rattle(d,(t,u)=>5+19*u*u,fm,.1);mix(o,lp(rattle(d,(t,u)=>5+19*u*u,[[160,1,1]],.1),200),0,1.5);env(o,(t,u)=>.4+.6*u);mix(o,voice(.9,(t,u)=>70+60*u,[[300,3,1],[760,4,.5]],{breath:.08}),0,.25);return norm(fade(o,.01,.2),.85)},
+ breaker(){const o=modal(.6,[[rr(74,86),.13,1.2],[rr(180,200),.085,.7],[rr(420,460),.05,.4],[rr(2000,2300),.015,.3]]);return norm(mix(o,env(lp(white(.05),3000),t=>Math.exp(-t*120)),0,.7),.95)},
+ click(){const c=()=>modal(.05,[[rr(2200,2600),.006,.6],[rr(3900,4300),.004,.4],[rr(850,950),.01,.4]]);return norm(mix(mix(buf(.12),c()),c(),.055,.6),.5)},
+ card(){const o=buf(.2),f=()=>env(hp(white(.02),2500),t=>Math.exp(-t*300));mix(o,f());mix(o,f(),.07,.7);mix(o,modal(.06,[[1300,.012,.3],[2900,.006,.2]]));return norm(o,.5)},
+ glass(){const h=()=>modal(.32,[[rr(2200,2400),.09,.5],[rr(3800,4100),.06,.4],[rr(5500,5900),.04,.25],[rr(1050,1150),.03,.2]]);return norm(mix(mix(buf(.45),h()),h(),.09,.5),.55)},
+ paper(){const d=.5,b=bumps(7,d,.02,.06);return norm(fade(env(lp(hp(white(d),2200),6000),t=>b(t)),.005,.05),.45)},
+ clack(){const o=modal(.14,[[rr(650,750),.02,.6],[rr(1400,1600),.015,.4],[rr(2500,2700),.01,.3]]);return norm(mix(o,env(lp(white(.05),1500),t=>Math.exp(-t*90)),0,.4),.55)},
+ cloth(){const d=.6,b=bumps(4,d,.05,.12),o=env(bp(white(d),rr(700,1100),.7),t=>b(t));mix(o,modal(.2,[[90,.05,.5],[150,.03,.3]]),rr(.1,.2),.5);mix(o,modal(.2,[[80,.05,.4]]),rr(.35,.45),.4);return norm(fade(o,.01,.06),.5)},
+ locker(){const o=buf(.9),src=buf(.3);let t=0;while(t<.3){const i=t*SR|0;for(let k=0;k<8&&i+k<src.length;k++)src[i+k]+=(1-k/8)*(.5+R()*.5);t+=1/(rr(60,75)*(1+2*Math.sin(Math.PI*t/.3)))}for(const[f,q,g]of[[900,16,1],[1600,20,.7],[2700,18,.4]])mix(o,bp(src,f,q),0,g*.5);
+  mix(o,modal(.6,[[rr(220,260),.16,.8],[rr(480,540),.12,.6],[rr(800,860),.09,.5],[rr(1380,1460),.06,.3],[rr(2300,2500),.03,.2]]),.3,.8);mix(o,env(lp(white(.03),2500),t=>Math.exp(-t*150)),.3,.5);return norm(fade(o),.6)},
+ lock(){const o=modal(.22,[[rr(120,140),.05,1],[rr(290,330),.03,.5],[rr(1600,1800),.01,.3]]);return norm(mix(o,env(hp(white(.01),1500),t=>Math.exp(-t*400)),0,.5),.7)},
+ mbox(){const f=880,o=modal(1.6,[[f,.55,.6],[f*2.76,.25,.22],[f*5.4,.1,.1],[f*8.93,.04,.05]]);return norm(mix(o,env(hp(white(.004),3000),t=>Math.exp(-t*900)),0,.15),.5)},
+ stinger(){const o=buf(2.9);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*(62*Math.exp(-t*1.2)+24)/SR;o[i]=Math.sin(ph)*Math.exp(-t*1.6)}
+  mix(o,modal(2.7,[[55,1.6,.5],[58.3,1.5,.45],[110.4,1.1,.3],[116.9,1,.28],[165.6,.8,.15],[233.8,.6,.12]]),0,.9);
+  const s=buf(2.2),ps=[311,330,349,370,740,784,831].map(()=>R());for(let i=0;i<s.length;i++){const t=i/SR;let v=0;[311,330,349,370,740,784,831].forEach((f,k)=>{ps[k]=(ps[k]+f*(1+.006*Math.sin(TAU*5.5*t+k))/SR)%1;v+=(ps[k]*2-1)*(k>3?.5:1)});s[i]=v}mix(o,env(lp(s,2600,2),t=>Math.min(1,t*50)*Math.exp(-t*2.2)),0,.16);
+  mix(o,env(bp(voice(1,(t,u)=>1900+700*u+60*Math.sin(t*40),[[2400,3,1]],{jit:.03,tilt:6000}),2600,2),t=>Math.min(1,t*100)*Math.exp(-t*4)),0,.4);mix(o,env(bp(white(.5),t=>500+4000*t,1),t=>Math.min(1,t*20)*Math.exp(-t*7)),0,.5);return norm(sat(o,1.2),.95)},
+ scream(){const d=rr(1.3,1.55),k=rr(.9,1.12),hi=voice(d,(t,u)=>k*(680+520*Math.sin(Math.PI*Math.min(1,u*1.6))**.7-250*u)*(1+.08*Math.sin(t*61)+.05*Math.sin(t*97)),[[t=>950+250*Math.sin(t*9),4,1],[1750,5,.9],[2900,6,.7],[4100,6,.35]],{breath:.09,fry:.22,jit:.022,sub:.5,tilt:5200});
+  const lo=voice(d,(t,u)=>105+70*Math.sin(Math.PI*u)-30*u,[[420,3,1],[t=>980+200*Math.sin(t*7),4,.8],[2300,5,.4]],{breath:.08,fry:.35,jit:.035,sub:.6,tilt:2200}),o=buf(d);mix(o,hi,0,.9);mix(o,lo,0,.9);mix(o,lp(bp(white(d),1800,1),3500),0,.08);
+  env(o,(t,u)=>Math.min(1,t*70)*(u<.7?1:((1-u)/.3)**1.5));return norm(sat(norm(o,1),2.4),.95)},
+ roar(){const d=rr(1.6,2),k=rr(.85,1.15),o=voice(d,(t,u)=>k*(68+66*Math.sin(Math.PI*u)**1.5)*(1+.05*Math.sin(t*23)),[[t=>380+300*Math.sin(Math.PI*Math.min(1,t/d*1.3)),3,1],[t=>900+350*Math.sin(Math.PI*Math.min(1,t/d*1.3)),4,.8],[2200,5,.45],[3300,6,.2]],{breath:.1,fry:.4,jit:.035,sub:.55,tilt:2600});
+  env(o,(t,u)=>Math.min(1,t*14)*(1-u)**.7);mix(o,env(rattle(.7,(t,u)=>30-18*u,THROAT),(t,u)=>Math.sin(Math.PI*u)),d-.72,.5);return norm(sat(norm(o,1),1.7),.9)},
+ ratl(){const d=rr(.8,1.1);return norm(fade(env(rattle(d,(t,u)=>9+30*u*u,THROAT),(t,u)=>Math.sin(Math.PI*u)**.6),.01,.05),.6)},
+ growl(){const d=5.2,o=buf(d),x=white(1.3),a=bp(x,t=>900+600*t/1.3,2);mix(a,bp(x,2800,8),0,.2);mix(o,env(lp(a,2600,2),(t,u)=>Math.sin(Math.PI*u)**1.4),.1,.5);
+  mix(o,env(rattle(2.2,(t,u)=>13+16*Math.sin(Math.PI*u)**.8,THROAT),(t,u)=>Math.sin(Math.PI*u)**.6),1.6,1);mix(o,env(voice(2.2,t=>46+6*Math.sin(t*3),[[300,3,1],[700,4,.5]],{fry:.5,sub:.5,breath:.06,jit:.04}),(t,u)=>Math.sin(Math.PI*u)),1.6,.5);return norm(loopify(o,.2),.75)},
+ snarl(){const d=1.75,o=buf(d);for(let k=0;k<3;k++){const f=rr(70,95),v=voice(.4,(t,u)=>f+50*Math.sin(Math.PI*u),[[520,3,1],[1150,4,.8],[2400,5,.4]],{breath:.14,fry:.45,jit:.04,sub:.55,tilt:3000});mix(o,env(v,(t,u)=>Math.min(1,u*8)*(1-u)**.6),k*.55+.02,1);mix(o,env(lp(bp(white(.14),rr(1500,2100),2),3200,2),(t,u)=>Math.sin(Math.PI*u)),k*.55+.41,.3)}return norm(loopify(sat(norm(o,1),1.6),.1),.8)}
+};
+const THROAT=[[340,7,1],[860,9,.8],[1650,10,.5],[2600,10,.3]];
+function thump(f,d){const o=buf(.28);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t*60))/SR;o[i]=Math.sin(ph)*Math.exp(-t/d)*Math.min(1,t*800)}return norm(fade(mix(o,env(lp(white(.05),180,2),t=>Math.exp(-t*60)),0,.6)),.9)}
+// how many different takes of each sound
+const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,cloth:2};
+export async function makeSfx(tick){const out={},names=Object.keys(G);let i=0;for(const n of names){const k=TAKES[n]||1;out[n]=[];for(let j=0;j<k;j++)out[n].push(G[n](n=='creak'&&j==2));if(tick&&!(++i%4))await tick(i/names.length)}out.creakClose=[out.creak.pop()];return out}
