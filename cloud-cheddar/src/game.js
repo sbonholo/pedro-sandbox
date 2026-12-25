@@ -37,7 +37,7 @@ light(0,1);
 const bal=[['#cf2b33','#fff1dc'],['#2f6cab','#f7b52c'],['#f7b52c','#fff1dc']].map((c,i)=>{const b=balloon(...c);b.scale.setScalar(1.5);scene.add(b);b.userData={x:[-34,38,-52][i],z:[-70,-105,-150][i],y:[9,17,24][i]};return b});
 
 const rig=new T.Group(),lean=new T.Group(),sq=new T.Group(),spin=wheel(),mo=mouse();
-rig.add(lean);const wface=new T.Group();lean.add(sq,mo.g);sq.add(wface);wface.add(spin);scene.add(rig);spin.position.y=R;mo.g.scale.setScalar(.98);
+rig.add(lean);const wface=new T.Group();const hang=new T.Group();lean.add(sq,hang);hang.add(mo.g);sq.add(wface);wface.add(spin);scene.add(rig);spin.position.y=R;mo.g.scale.setScalar(.98);
 const skin=()=>spin.userData.skin(SKINS.find(s=>s.id===save.skin)||SKINS[0]);
 const HM=hats(mo.head,mo.gog),wear=()=>{for(const k in HM)HM[k].visible=k===save.hat};
 const deb=debris(),flock=birds(),flakes=snow(),kitty=giantCat();scene.add(deb.o,flock,flakes,kitty.g,kitty.paw);
@@ -142,12 +142,12 @@ function catStep(h){const i=P.last?.i||0,play=state==='play'||state==='fall',hun
     if(t>S+1.05){cat.att=null;cat.t=rnd(1.5,2.4)-Math.min(.8,i/160)}}}
 // ---------- player
 const V=()=>({v:0,s:0}),spr=(o,t,k,d,h)=>{o.s+=((t-o.v)*k-o.s*d)*h;o.v+=o.s*h;return o.v};
-const A={sq:V(),roll:V(),pitch:V(),hop:V(),ear:V(),earS:V(),bodyR:V(),bodyP:V(),tx:V(),ty:V(),over:V(),rock:V(),lead:V(),tn:{a:0,v:0,t:9},still:0,wob:0,ph:0,blink:2,stretch:V()};
+const A={sq:V(),roll:V(),pitch:V(),hop:V(),ear:V(),earS:V(),bodyR:V(),bodyP:V(),tx:V(),ty:V(),over:V(),rock:V(),lead:V(),tn:{a:0,v:0,t:9},still:0,sd:1,sdv:V(),sy:V(),cw:9,wob:0,ph:0,blink:2,stretch:V()};
 const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,on:null,coy:0,buf:0,held:false,free:false,stun:0,cp:null,top:0,ax:0,yr:0,rail:null,air:1,flip:0,chili:0,mag:0,bal:false,fever:0,fev:0,chain:0,chT:0};
 let state='menu',lives=3,dist=0,got=0,deadT=0,time=0,camYaw=0,fx=0,fy=0,fz=0,shake=0,newBest=false,stage=0,last=null;
 const loose={};
-function place(p){Object.assign(P,{x:p.x0,y:p.y0+(p.i?5:0),z:p.z0+(p.i?0:2.6),vx:0,vy:0,vz:0,yaw:p.yaw,on:null,coy:0,buf:0,free:false,stun:0,inv:.5,wx:0,wz:0,rail:null,air:1,flip:0,moved:false,act:false,lead:0,pv:0,last:p});Object.assign(A.tn,{a:0,v:0,t:9});A.over.v=A.over.s=A.rock.v=A.rock.s=0;if(!p.i){P.z=p.z0+2.6;P.y=p.y0;P.on=p}
-  if(mo.g.parent!==lean){lean.add(mo.g);mo.g.rotation.set(0,0,0)}mo.g.position.set(0,2*R,0);loose.on=false;for(const k of['sq','hop','roll','pitch'])A[k].v=A[k].s=0;rig.visible=true;fx=P.x;fy=p.y0;fz=P.z}
+function place(p){Object.assign(P,{x:p.x0,y:p.y0+(p.i?5:0),z:p.z0+(p.i?0:2.6),vx:0,vy:0,vz:0,yaw:p.yaw,on:null,coy:0,buf:0,free:false,stun:0,inv:.5,wx:0,wz:0,rail:null,air:1,flip:0,moved:false,act:false,lead:0,pv:0,last:p});Object.assign(A.tn,{a:0,v:0,t:9});A.sy.v=A.sy.s=A.over.v=A.over.s=A.rock.v=A.rock.s=0;if(!p.i){P.z=p.z0+2.6;P.y=p.y0;P.on=p}
+  if(mo.g.parent!==hang){hang.add(mo.g);mo.g.rotation.set(0,0,0)}mo.g.position.set(0,2*R,0);loose.on=false;for(const k of['sq','hop','roll','pitch'])A[k].v=A[k].s=0;rig.visible=true;fx=P.x;fy=p.y0;fz=P.z}
 function start(){reset();Object.assign(P,{chili:0,mag:0,bal:false,fever:0,fev:0,chain:0,chT:0});setFast(false);goldOn(false);cat.on=false;cat.k=0;cat.att=null;if(gNow().run)save.goal.n=0;goalUI();lives=3;dist=got=0;newBest=false;stage=0;P.cp=plats[0];place(plats[0]);state='play';show();hud();$('tip').hidden=true;hint(true)}
 let hinted=0;function hint(v){$('hint').hidden=!v;hinted=v?1:0}
 function tip(t){hint(false);const e=$('tip');e.textContent=t;e.hidden=false;clearTimeout(tip.t);tip.t=setTimeout(()=>e.hidden=true,3600)}
@@ -178,10 +178,12 @@ function step(h){
   P.buf=Math.max(0,P.buf-h);P.offT=Math.max(0,(P.offT||0)-h);if(P.rail){railStep(P.rail,h);return}let oy=P.yaw;const ovx=P.vx,ovz=P.vz;
   if(P.on){const p=P.on;P.x+=p.dx;P.z+=p.dz;if(p.dyaw){const c=Math.cos(p.dyaw),q=Math.sin(p.dyaw),X=P.x-p.x,Z=P.z-p.z;P.x=p.x+X*c+Z*q;P.z=p.z-X*q+Z*c;P.yaw+=p.dyaw}P.coy=.12;
     const slip=p.type==='butter';let f=fw(P.yaw),s=P.vx*f[0]+P.vz*f[1],tgt=0,rate=slip?1.6:7.5;
-    if(act){let df=wrap(Math.atan2(-wx,-wz)-P.yaw);if(Math.abs(df)>1.95){if(Math.abs(s)>4)A.bodyP.s+=5;about(df);oy+=Math.PI;s=-s;df=wrap(df+Math.PI)}P.lead=df;
+    if(act){P.lx=inp.x;let df=wrap(Math.atan2(-wx,-wz)-P.yaw);if(Math.abs(df)>1.95){if(Math.abs(s)>4)A.bodyP.s+=5;about(df);oy+=Math.PI;s=-s;df=wrap(df+Math.PI)}P.lead=df;
       P.yaw+=clamp(df,-1,1)*(slip?4:lerp(10,6.4,clamp(Math.abs(s)/MAX,0,1)))*h*1.15;tgt=MAX*m*clamp(Math.cos(df),.2,1);rate=s<-.2?(slip?10:44):slip?9:s<tgt?21:14;
       if(s<-2.5&&Math.random()<h*75)puff(P.x,P.y+.08,P.z,1,{s:.2,v:1.6,vx:P.vx*.35,vz:P.vz*.35})}
-    else{P.lead=0;if(!P.stun&&Math.abs(s)<4.5){const q=wrap(P.yaw-camYaw),t=Math.abs(q)<1.8?0:Math.PI;P.yaw-=wrap(q-t)*ease(7*(1-Math.abs(s)/4.5)+1,h)} // straighten up, so he always leans over the front
+    else{P.lead=0;if(P.act&&P.moved&&A.over.v<.25){const[lx]=loc(p,P.x,P.z),fl=Math.cos(P.yaw-p.yaw)>0?1:-1;A.sd=Math.abs(lx)>p.hw-1.3?-Math.sign(lx)*fl:Math.abs(P.lx||0)>.3?Math.sign(P.lx)*(Math.cos(P.yaw-camYaw)>0?1:-1):-A.sd;A.sdv.v=A.sd;A.sdv.s=0;if(Math.abs(s)>4)sfx('skid')}
+      if(Math.abs(s)>1.5&&P.moved&&Math.random()<h*110){const q=fw(P.yaw);puff(P.x+q[0]*.5,P.y+.08,P.z+q[1]*.5,1,{s:.26,v:1.8,up:2,vx:P.vx*.7,vz:P.vz*.7})}
+      if(!P.stun&&Math.abs(s)<4.5){const q=wrap(P.yaw-camYaw),t=Math.abs(q)<1.8?0:Math.PI;P.yaw-=wrap(q-t)*ease(7*(1-Math.abs(s)/4.5)+1,h)} // straighten up, so he always leans over the front
       if(!slip)rate=lerp(17,11,clamp(Math.abs(s)/MAX,0,1))}
     const v=Math.hypot(P.vx,P.vz)*Math.sign(s||1);f=fw(P.yaw);const r=rt(P.yaw);let s2=P.vx*f[0]+P.vz*f[1],l=P.vx*r[0]+P.vz*r[1];if(!slip)s2=lerp(s2,v,.85);l*=Math.exp(-(slip?1.2:12)*h);
     s2+=clamp(tgt-s2,-rate*h,rate*h);P.vx=f[0]*s2+r[0]*l;P.vz=f[1]*s2+r[1]*l;P.vy=0;P.y=p.y}
@@ -204,7 +206,7 @@ function step(h){
       P.x+=nx*e;P.z+=nz*e;const d=P.vx*nx+P.vz*nz;if(d<0){P.vx-=nx*d*1.25;P.vz-=nz*d*1.25;if(d<-4)sfx('land')}}}
   for(const p of plats)if(p.pin&&P.y>p.y-.6&&P.y<p.y+1.2&&!P.inv){const a=p.pin.rotation.y,ux=Math.cos(a),uz=-Math.sin(a),[dx,dz]=loc(p,P.x,P.z),t=clamp(dx*ux+dz*uz,-p.pinL,p.pinL),qx=dx-ux*t,qz=dz-uz*t,d=Math.hypot(qx,qz);if(d<.74)env.hit(p,qx/(d||1)*4.6,qz/(d||1)*4.6,5.5,.24)}
   for(const p of plats)if(p.ob&&Math.abs(p.i-(P.last?.i||0))<2){const[x,z]=loc(p,P.x,P.z);if(Math.abs(x)<p.hw+1.4&&Math.abs(z)<p.hd+1)p.ob.touch(x,z,P.y-p.y,P.vy)}
-  const f=fw(P.yaw);P.spd=P.vx*f[0]+P.vz*f[1];roll(P.spd*(P.on?1:1.05)*h/R);{const v=Math.abs(P.spd);if(v>2.5)P.moved=true;if(P.on&&!act&&P.moved&&v<.12&&P.pv>=.12){A.rock.s+=1.5;sfx('stop')}P.pv=v;P.act=act}P.yr=lerp(P.yr,wrap(P.yaw-oy)/h,ease(14,h));P.ax=lerp(P.ax,((P.vx-ovx)*f[0]+(P.vz-ovz)*f[1])/h,ease(10,h));
+  const f=fw(P.yaw);P.spd=P.vx*f[0]+P.vz*f[1];roll(P.spd*(P.on?1-.8*clamp(A.over.v,0,1):1.05)*h/R);{const v=Math.abs(P.spd);if(v>2.5)P.moved=true;if(P.on&&!act&&P.moved&&v<.12&&P.pv>=.12){A.cw=0;sfx('stop');shake=Math.max(shake,.12);puff(P.x,P.y+.08,P.z,12,{s:.26,v:4.5,up:.8})}P.pv=v;P.act=act}P.yr=lerp(P.yr,wrap(P.yaw-oy)/h,ease(14,h));P.ax=lerp(P.ax,((P.vx-ovx)*f[0]+(P.vz-ovz)*f[1])/h,ease(10,h));
   if(P.on){const p=P.on,lz=(P.x-p.x)*Math.sin(p.yaw0)+(P.z-p.z)*Math.cos(p.yaw0),q=Math.floor(p.s-lz-6);score(q)}
   if(state==='play'&&P.y<(P.last?.y0??0)-5.5||P.y<-7){if(P.fever>0)rescue('fev');else if(P.bal)rescue('bal');else fall()}
 }
@@ -221,31 +223,36 @@ function animate(h){
   spr(A.roll,g?clamp(-P.yr*s*.11,-.5,.5)*-1:0,90,13,h);spr(A.pitch,g?clamp(-P.ax*.006,-.16,.16):clamp(P.vy*.012,-.2,.16),80,13,h);
   {const u=P.flip>0?P.flip*P.flip*(3-2*P.flip)*6.283:0,c=1.7;lean.position.set(0,0,0);if(P.fk===0){lean.rotation.set(-u,0,A.roll.v);lean.position.set(0,c-c*Math.cos(u),c*Math.sin(u))}else if(P.fk===1)lean.rotation.set(0,-u*P.fs*1,A.roll.v);else{lean.rotation.set(0,0,A.roll.v+u*(P.fs||1));lean.position.set(c*Math.sin(u*(P.fs||1)),c-c*Math.cos(u),0)}
   A.big=lerp(A.big||1,P.fever>0?1.38:1,ease(6,h));rig.scale.setScalar(A.big);lift.visible=P.bal&&state!=='menu';if(P.bal){lift.rotation.set(clamp(-(P.spd||0)*.045,-.5,.3)+Math.sin(time*2)*.06,0,Math.sin(time*1.6)*.08+A.roll.v*.6)}const pr0=HM.prop.userData.spin;if(pr0)pr0.rotation.y+=h*(4+as*30)}
-  mo.nose.position.y=.23+Math.sin(time*17)*.006*(Math.sin(time*1.3)>.2?1:0);mo.mouth.scale.y=lerp(mo.mouth.scale.y,state==='fall'?.12:P.flip>0||P.chili>0||P.fever>0?.075:.001,ease(18,h));
+  mo.nose.position.y=.23+Math.sin(time*17)*.006*(Math.sin(time*1.3)>.2?1:0);mo.mouth.scale.y=lerp(mo.mouth.scale.y,state==='fall'?.12:P.flip>0||P.chili>0||P.fever>0||A.over.v>.5?.075:.001,ease(18,h));
   A.tn.t+=h;{const u=clamp(A.tn.t/.34,0,1);A.tn.v=A.tn.a*(1-u*u*(3-2*u))}const tn=A.tn.v,tw=clamp(Math.abs(tn)/1.6,0,1);
   spr(A.lead,g?clamp((P.lead||0)*.5,-.6,.6):0,120,16,h);spr(A.rock,0,70,5.5,h);
   // stopping tips him over the front of the cheese, and he hangs there until you roll again
-  const want=state==='play'&&P.on&&!P.act&&!P.stun&&P.moved?1-.7*clamp(as*1.15,0,1):0;if(want)spr(A.over,want,58,7.6,h);else spr(A.over,0,190,24,h);A.still=want>.95&&as<.02?A.still+h:0;
-  const O=clamp(A.over.v,0,1.16),O1=Math.min(1,O);
+  const want=state==='play'&&P.on&&!P.act&&!P.stun&&P.moved?1:0;if(want)spr(A.over,1,85,11.5,h);else spr(A.over,0,230,27,h);A.cw+=h;
+  {const w=want&&as<.02;const b=A.still;A.still=w?A.still+h:0;if(w&&Math.floor(A.still/3.4)>Math.floor(b/3.4)){A.sd*=-1;A.hop.s+=3.4;A.sq.s-=3;sfx('turn');A.cw=.12}}spr(A.sdv,A.sd,62,9,h);
+  const O=clamp(A.over.v,0,1.25),O1=Math.min(1,O),D=A.sdv.v,cw=.2*Math.exp(-2.6*A.cw)*O1;spr(A.sy,want?-D*lerp(.62,1.3,clamp(as*1.6,0,1)):0,130,15,h);
   {const k=A.rock.v,f=fw(P.yaw);rig.position.set(P.x+f[0]*k*R,P.y,P.z+f[1]*k*R);spin.rotation.x-=(k-(A.rk||0))*(P.wf?-1:1);A.rk=k}rig.rotation.y=P.yaw;
+  if(O>.004&&!P.flip){ // the wheel tips onto its edge and rattles like a coin, the mouse swings out with it
+    const ph=A.cw*(15+A.cw*9),fi=-D*(.43+Math.sin(time*1.7)*.035)*O+Math.sin(ph)*cw,ps=A.sy.v+Math.cos(ph)*cw*1.3,al=D*(.02+Math.sin(time*1.7+.8)*.06-clamp(as,0,1)*.28)*O,y=W/2*Math.abs(Math.sin(fi)),x=-Math.sign(fi)*W/2*(1-Math.cos(fi));
+    lean.rotation.set(0,ps,A.roll.v+fi);lean.position.set(x*Math.cos(ps),y,-x*Math.sin(ps));hang.rotation.z=al;hang.position.set(2*R*Math.sin(al)+D*.12*O1,2*R*(1-Math.cos(al)),0)}
+  else{hang.rotation.z=0;hang.position.set(0,0,0)}
   if(!loose.on){
     spr(A.hop,g?0:P.vy<0?.26:.03,130,13,h);if(A.hop.v<0){A.hop.v=0;A.hop.s*=-.2}
     mo.g.position.y=2*R*(1+q)-.02+A.hop.v;const w=A.wob,t=time;
     spr(A.bodyR,-A.roll.v*.75+Math.sin(t*9)*.16*w+Math.sin(t*2.1)*.035,110,11,h);spr(A.bodyP,g?clamp(-P.ax*.012-s*.2,-.5,.42)+Math.sin(t*7.3)*.12*w:clamp(-.15+P.vy*.014,-.42,.2),100,11,h);
-    const sl=.4*O1;mo.g.rotation.y=tn+A.lead.v;mo.tilt.position.set(0,R*(Math.cos(sl)-1),R*Math.sin(sl));mo.tilt.rotation.set(A.bodyP.v*(1-O1)-1.36*O,0,A.bodyR.v*(1-O1*.85));
+    mo.g.rotation.y=tn+A.lead.v-D*1.35*O1;mo.tilt.rotation.set(A.bodyP.v*(1-O1)-.12*O1,0,A.bodyR.v*(1-O1*.7));
     A.ph+=h*clamp(as*31,0,27)*Math.sign(s||1);if(tw>.05)A.ph+=h*19*tw;const run=g?Math.max(clamp(as*3,0,1),tw*.85):0;
     mo.feet.forEach((f,i)=>{const a=A.ph+i*Math.PI,z=-Math.sin(a)*.24*run,l=Math.max(0,-Math.cos(a))*.17*run;if(g){f.position.set((i?-1:1)*.17,l-z*z*.5,z);f.rotation.x=z*1.1+l*1.5}else{f.position.set((i?-1:1)*.2,.03,.05+Math.sin(t*22+i*3)*.09);f.rotation.x=.5+Math.sin(t*22+i*3)*.4}
-      if(O>.01){const kick=i?clamp(A.over.s*.05+Math.max(0,O-1)*1.6,0,.5)+(A.still>1?Math.max(0,Math.sin(A.still*2.4))*.16:0):Math.max(0,O-1)*.7;f.rotation.x+=1.36*O+sl-kick*2.2;f.position.y+=kick*.35;f.position.z+=kick*.55}});
-    mo.body.position.z=.4*O1;mo.body.position.y=g?Math.abs(Math.sin(A.ph))*.06*run+Math.min(0,q*.4):.05;mo.body.scale.set(1-q*.25,1+q*.35,1-q*.25);
-    mo.body.rotation.y=Math.sin(A.ph)*.1*run;const peek=A.still<1.1?-.5:-.5+1.15*ease3(clamp((A.still-1.1)/.5,0,1))*(A.still%7<5?1:.0),gaze=A.still>1.5?Math.sin((A.still-1.5)*1.25)*.13:0;A.pk=lerp(A.pk||0,peek,ease(7,h));mo.head.rotation.set(-A.bodyP.v*.6*(1-O1)+(g?0:P.vy*-.016)+A.pk*O1,clamp(P.yr*.09,-.5,.5)-mo.body.rotation.y+(state==='menu'?Math.sin(t*.7)*.25:0)+clamp(-tn*.45,-.85,.85)+A.lead.v*.6,-A.bodyR.v*.6+gaze*O1);
-    mo.arms.forEach((a,i)=>{const k=i?-1:1,up=g?1.15+w*.5:P.vy>0?1.9:2.5,sw=Math.sin(A.ph+i*Math.PI)*.35*run,wm=w*(Math.sin(t*15+i*2.4))*.8;let z=k*(up+wm*.6+Math.sin(t*3+i)*.06+(g?0:Math.sin(t*26+i)*.25))+A.bodyR.v*1.2,x=sw+w*Math.cos(t*15+i*2.4)*.7;z+=k*tw*.55;if(O>.01){const fl=clamp(Math.abs(A.over.s)*.3-as,0,1);z=lerp(z,k*(.42+fl*1.5),O1);x=lerp(x,1.25+Math.sin(t*2.2+i*2)*.07+fl*Math.sin(t*24+i*2.6)*.9,O1)}if(state==='menu'&&!i){z=2.5+Math.sin(t*8)*.35;x=-.2}a.rotation.z=lerp(a.rotation.z,z,ease(16,h));a.rotation.x=lerp(a.rotation.x,x,ease(16,h))});
+      if(O>.01){const out=(D>0)===(i===1),kick=out?O1*(.42+Math.sin(time*3.4)*.12+clamp(as,0,1)*.2):0;f.position.x*=1+.55*O1;f.position.y+=kick*.42;f.position.x+=(i?-1:1)*kick*.55;f.rotation.z=(i?-1:1)*kick*1.3}else f.rotation.z=0});
+    mo.body.position.y=g?Math.abs(Math.sin(A.ph))*.06*run+Math.min(0,q*.4):.05;mo.body.scale.set(1-q*.25,1+q*.35,1-q*.25);
+    mo.body.rotation.y=Math.sin(A.ph)*.1*run;mo.head.rotation.set(-A.bodyP.v*.6*(1-O1)+(g?0:P.vy*-.016)+O1*(.34+Math.sin(time*2.3)*.05),clamp(P.yr*.09,-.5,.5)*(1-O1)-mo.body.rotation.y+(state==='menu'?Math.sin(t*.7)*.25:0)+clamp(-tn*.45,-.85,.85)+A.lead.v*.6-D*.95*O1,-A.bodyR.v*.6+D*.3*O1);
+    mo.arms.forEach((a,i)=>{const k=i?-1:1,up=g?1.15+w*.5:P.vy>0?1.9:2.5,sw=Math.sin(A.ph+i*Math.PI)*.35*run,wm=w*(Math.sin(t*15+i*2.4))*.8;let z=k*(up+wm*.6+Math.sin(t*3+i)*.06+(g?0:Math.sin(t*26+i)*.25))+A.bodyR.v*1.2,x=sw+w*Math.cos(t*15+i*2.4)*.7;z+=k*tw*.55;if(O>.01){const out=(D>0)===(i===1),wv=A.still>.25&&A.still%3.4<1.9;z=lerp(z,k*(out?1.55+Math.sin(t*2.6)*.12:wv?.45:.6+Math.sin(t*2.1)*.1)+clamp(as,0,1)*k*Math.sin(t*21+i)*.35,O1);x=lerp(x,out?-.5:wv?2.15+Math.sin(t*12)*.5:1.35+Math.sin(t*2.1)*.12,O1)}if(state==='menu'&&!i){z=2.5+Math.sin(t*8)*.35;x=-.2}a.rotation.z=lerp(a.rotation.z,z,ease(16,h));a.rotation.x=lerp(a.rotation.x,x,ease(16,h))});
   }else{loose.vy-=24*h;const p=mo.g.position;p.x+=loose.vx*h;p.y+=loose.vy*h;p.z+=loose.vz*h;mo.g.rotation.x+=loose.rx*h;mo.g.rotation.z+=loose.rz*h;mo.arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(2.2+Math.sin(time*30+i)*.7)});mo.feet.forEach((f,i)=>f.position.z=Math.sin(time*28+i*3)*.2)}
-  spr(A.ear,g?-O1*.55+as*.35+Math.sin(A.ph*2)*.05*as:clamp(-P.vy*.05,-.5,.75),150,9,h);spr(A.earS,clamp(P.yr*.07,-.4,.4),120,9,h);
+  spr(A.ear,g?O1*.12+as*.35+Math.sin(A.ph*2)*.05*as:clamp(-P.vy*.05,-.5,.75),150,9,h);spr(A.earS,clamp(P.yr*.07,-.4,.4),120,9,h);
   mo.ears.forEach((e,i)=>{const k=i?-1:1;e.rotation.x=A.ear.v*.8;e.rotation.z=-k*(.55+clamp(A.ear.v,-.3,.5)*.5)+A.earS.v});
   A.blink-=h;if(A.blink<0)A.blink=rnd(1.6,4);mo.eyes.scale.y=A.blink<.1?.12:g?1:1.18;
   spr(A.tx,g?.32-as*.3:clamp(P.vy*.05,-.5,.5),60,7,h);spr(A.ty,clamp(-P.yr*.14,-.55,.55),50,6,h);
   mo.tail.forEach((e,i)=>{e.rotation.x=(i?-A.tx.v*.45+Math.sin(time*(3+as*7)-i*.7)*(.07+as*.06):-.35);e.rotation.y=A.ty.v*.5+Math.sin(time*(2.4+as*5)-i*.6)*.09});
-  const wind=g?as:clamp(Math.abs(P.vy)*.08+as*.7,0,1.2);mo.scarf.forEach((c,k)=>c.forEach((e,i)=>{e.rotation.x=(i?0:-(.22+wind*1.05)+(g?0:clamp(P.vy*.04,-.9,.5)))+Math.sin(time*(5+wind*10)-i*1.1+k)*(.06+wind*.17);e.rotation.z=A.ty.v*.3+(k?-1:1)*(.06+(i<1?.12:.03)*O1)}));
+  const wind=g?as:clamp(Math.abs(P.vy)*.08+as*.7,0,1.2);mo.scarf.forEach((c,k)=>c.forEach((e,i)=>{e.rotation.x=(i?0:-(.22+wind*1.05)+(g?0:clamp(P.vy*.04,-.9,.5)))+Math.sin(time*(5+wind*10)-i*1.1+k)*(.06+wind*.17);e.rotation.z=A.ty.v*.3+(k?-1:1)*.06}));
 }
 function camera(h){
   const n=plats.find(p=>p.i===(P.last?.i||0)+1),n2=plats.find(p=>p.i===(P.last?.i||0)+2);let ty=P.last?.yaw0||0;if(n){const dx=(n2||n).x0-P.x,dz=(n2||n).z0-P.z;if(Math.hypot(dx,dz)>3)ty=lerp(ty,ty+wrap(Math.atan2(-dx,-dz)-ty),.8)}
@@ -253,10 +260,10 @@ function camera(h){
   if(state==='menu'){const a=P.yaw+Math.PI-.55+Math.sin(time*.25)*.25,d=port?7:6.4;camYaw=P.yaw;fx=P.x;fy=P.y;fz=P.z;const f=fw(a);cam.position.set(P.x-f[0]*(d+(port?1:0)),P.y+2.6,P.z-f[1]*(d+(port?1:0)));const sh=port?-.35:-1.5,r=rt(a);cam.lookAt(P.x+r[0]*sh,P.y+(port?1.12:2),P.z+r[1]*sh);setFov(port?56:46,h,1);return}
   camYaw+=wrap(ty-camYaw)*ease(2.1,h);
   const e=ease(11,h);fx=lerp(fx,P.x,e);fz=lerp(fz,P.z,e);if(state==='play')fy=lerp(fy,P.on||P.rail?P.y:Math.max((P.last?.y0??P.y)-1,P.vy>12||P.free?P.y-.8:lerp(P.last?.y0??P.y,P.y,.3)),ease(P.on||P.rail?6:5,h));
-  const f=fw(camYaw);cback=lerp(cback,state==='play'&&!P.rail?clamp(-(P.vx*f[0]+P.vz*f[1])/5,0,1):0,ease(3.2,h));const zo=(A.big-1)*4+cat.k*1.6+cback*2.6,d=(port?7.9:7.4)+zo,ht=(port?5.3:4.7)+zo*.55;cx=lerp(cx,fx-f[0]*d,camSnap);cy=lerp(cy,fy+ht,camSnap);cz=lerp(cz,fz-f[1]*d,camSnap);camSnap=Math.min(1,camSnap+h*.9);
+  const f=fw(camYaw);cback=lerp(cback,state==='play'&&!P.rail?clamp(-(P.vx*f[0]+P.vz*f[1])/5,0,1):0,ease(3.2,h));pz=lerp(pz,A.over.v>.6&&A.still>.05?1:0,ease(A.over.v>.6?2.4:6,h));const zo=(A.big-1)*4+cat.k*1.6+cback*2.6-pz*.9,d=(port?7.9:7.4)+zo,ht=(port?5.3:4.7)+zo*.55;cx=lerp(cx,fx-f[0]*d,camSnap);cy=lerp(cy,fy+ht,camSnap);cz=lerp(cz,fz-f[1]*d,camSnap);camSnap=Math.min(1,camSnap+h*.9);
   shake*=Math.exp(-9*h);const k=calm?0:shake;cam.position.set(cx+Math.sin(time*71)*k,cy+Math.sin(time*83)*k,cz);
-  const la=5.4-cback*3.6;look.set(fx+f[0]*la,fy+(port?1.35:1.5)-cback*.5,fz+f[1]*la);if(state!=='play')look.lerp(mo.g.getWorldPosition(tv),.45);cam.lookAt(look);cam.rotateZ(calm?0:-P.yr*.006);setFov((port?64:56)+clamp((P.spd||0)/MAX,0,1)*6+(P.chili>0?9:P.rail?6:P.fever>0?4:0),h,4)}
-let cback=0,cx=0,cy=0,cz=0,camSnap=1,fov=60;const look=new T.Vector3(),tv=new T.Vector3();
+  const la=5.4-cback*3.6;const rr=rt(camYaw),po=A.sdv.v*pz*.95*(Math.cos(P.yaw-camYaw)>0?1:-1);look.set(fx+f[0]*la+rr[0]*po,fy+(port?1.35:1.5)-cback*.5,fz+f[1]*la+rr[1]*po);if(state!=='play')look.lerp(mo.g.getWorldPosition(tv),.45);cam.lookAt(look);cam.rotateZ(calm?0:-P.yr*.006);setFov((port?64:56)+clamp((P.spd||0)/MAX,0,1)*6+(P.chili>0?9:P.rail?6:P.fever>0?4:0),h,4)}
+let pz=0,cback=0,cx=0,cy=0,cz=0,camSnap=1,fov=60;const look=new T.Vector3(),tv=new T.Vector3();
 function setFov(v,h,k){fov=lerp(fov,v,ease(k+1,h));cam.fov=fov;cam.updateProjectionMatrix()}
 function world(h){
   while(plats.length&&plats[plats.length-1].i<(P.last?.i||0)+13)add();
