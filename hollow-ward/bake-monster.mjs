@@ -1,23 +1,22 @@
 // Sculpts the monster from soft shapes (bones, ribs, tendons, knuckles), turns it into one smooth
 // skin and works out which bone moves each point. Output: gen/monster.bin
 import fs from 'fs';
-export const BONES=[ // name,parent,x,y,z
-['hips',-1,0,1.14,0],['spine',0,0,1.3,-.01],['chest',1,0,1.58,-.03],['neck',2,0,1.9,.0],['head',3,0,2.03,.06],['jaw',4,0,2.06,.07],
-['armL',2,.21,1.82,-.02],['foreL',6,.44,1.36,-.04],['handL',7,.6,.88,.02],['armR',2,-.21,1.82,-.02],['foreR',9,-.44,1.36,-.04],['handR',10,-.6,.88,.02],
-['legL',0,.11,1.1,0],['shinL',12,.15,.6,.03],['footL',13,.16,.09,-.02],['legR',0,-.11,1.1,0],['shinR',15,-.15,.6,.03],['footR',16,-.16,.09,-.02]];
+import {BONES,HEADS,TH,TI} from './src/rig.js';export {BONES};const NB=BONES.length,bi=n=>BONES.findIndex(b=>b[0]==n);
 const P=[];const cap=(b,a,c,r1,r2=r1,k=.05)=>P.push({b,a,c,r1,r2,k}),ball=(b,a,r,k=.03)=>cap(b,a,a,r,r,k);
 // pelvis, waist, ribcage, shoulders
 cap(0,[0,1.1,0],[0,1.2,-.01],.1,.08);cap(0,[-.09,1.12,0],[.09,1.12,0],.074);
 cap(1,[0,1.2,-.01],[0,1.42,-.02],.068,.092);cap(2,[0,1.45,-.02],[0,1.72,-.045],.118,.138,.07);cap(2,[-.07,1.6,-.01],[.07,1.6,-.01],.112,.112,.07);
 cap(2,[-.19,1.83,-.03],[.19,1.83,-.03],.054,.054,.06);cap(2,[0,1.8,-.08],[0,1.45,-.12],.045,.03,.04);
-// neck with tendons and throat
-cap(3,[0,1.84,-.03],[0,2.04,.04],.05,.044,.05);cap(3,[.05,1.84,0],[.02,2.02,.06],.016,.014,.02);cap(3,[-.05,1.84,0],[-.02,2.02,.06],.016,.014,.02);ball(3,[0,1.935,.046],.018,.02);
-// skull: long cranium, brow, cheekbones, nose, upper jaw
-cap(4,[0,2.12,.05],[0,2.27,-.01],.1,.116,.04);ball(4,[0,2.265,-.045],.108,.05);cap(4,[0,2.17,.09],[0,2.09,.12],.08,.06,.04);
-cap(4,[-.055,2.207,.127],[.055,2.207,.127],.024,.024,.03);cap(4,[0,2.19,.143],[0,2.137,.169],.013,.016,.02);cap(4,[-.045,2.087,.128],[.045,2.087,.128],.03,.03,.03);
-cap(5,[.068,2.07,.065],[.046,1.93,.12],.025,.024,.025);cap(5,[-.068,2.07,.065],[-.046,1.93,.12],.025,.024,.025);cap(5,[-.04,1.915,.136],[.04,1.915,.136],.028,.028,.025);
+cap(2,[-.11,1.85,-.02],[.11,1.85,-.02],.052,.052,.05); // wider top of the chest, to carry two necks
+for(const H of HEADS){const N=bi(H.n),K=bi(H.h),J=bi(H.j),hc=(b,a,c,r1,r2=r1,k=.05)=>cap(b,TH(H,a),TH(H,c),r1*H.s,r2*H.s,k*H.s),hb=(b,a,r,k=.03)=>hc(b,a,a,r,r,k);
+ hc(N,[0,1.8,-.035],[0,2.04,.04],.05,.044,.05);hc(N,[.05,1.84,0],[.02,2.02,.06],.016,.014,.02);hc(N,[-.05,1.84,0],[-.02,2.02,.06],.016,.014,.02);hb(N,[0,1.935,.046],.018,.02);
+ hc(K,[0,2.12,.05],[0,2.27,-.01],.1,.116,.04);hb(K,[0,2.265,-.045],.108,.05);hc(K,[0,2.17,.09],[0,2.09,.12],.08,.06,.04);
+ hc(K,[-.055,2.207,.127],[.055,2.207,.127],.024,.024,.03);hc(K,[0,2.19,.143],[0,2.137,.169],.013,.016,.02);hc(K,[-.045,2.087,.128],[.045,2.087,.128],.03,.03,.03);
+ for(const s of[1,-1]){hb(K,[s*.067,2.136,.104],.03);hc(J,[s*.068,2.07,.065],[s*.046*H.m,1.93-(H.m-1)*.2,.12],.025,.024,.025)}hc(J,[-.04*H.m,1.915-(H.m-1)*.2,.136],[.04*H.m,1.915-(H.m-1)*.2,.136],.028,.028,.025)}
+// bone spikes down the back
+for(let i=0;i<7;i++){const y=1.27+i*.085,l=.075+.05*Math.sin(i*1.3+1)**2;cap(i<3?1:2,[0,y,-.085-(i>2?.03:0)],[0,y+.035,-.1-(i>2?.03:0)-l],.02,.0035,.018)}
 for(const s of[1,-1]){const A=s>0?6:9,L=s>0?12:15;
- ball(4,[s*.067,2.136,.104],.03);cap(0,[s*.135,1.17,-.01],[s*.07,1.238,.046],.028,.021,.03); // cheekbone, hip crest
+ cap(0,[s*.135,1.17,-.01],[s*.07,1.238,.046],.028,.021,.03); // cheekbone, hip crest
  cap(2,[s*.025,1.846,.056],[s*.2,1.866,.0],.016,.014,.02);cap(2,[s*.07,1.77,-.125],[s*.15,1.62,-.135],.032,.022,.035); // collar bone, shoulder blade
  ball(A,[s*.216,1.815,-.02],.058,.04);cap(A,[s*.21,1.82,-.02],[s*.33,1.6,-.03],.046,.039);cap(A,[s*.33,1.6,-.03],[s*.44,1.36,-.04],.039,.03);
  ball(A+1,[s*.442,1.357,-.047],.037);cap(A+1,[s*.44,1.36,-.04],[s*.5,1.18,-.02],.032,.037);cap(A+1,[s*.5,1.18,-.02],[s*.6,.88,.02],.037,.021);cap(A+1,[s*.47,1.3,-.01],[s*.59,.92,.035],.012,.01,.02);
@@ -33,7 +32,7 @@ const N=P.length,D=new Float64Array(N);
 const seg=(p,x,y,z)=>{const bx=p.c[0]-p.a[0],by=p.c[1]-p.a[1],bz=p.c[2]-p.a[2],ax=x-p.a[0],ay=y-p.a[1],az=z-p.a[2],bb=bx*bx+by*by+bz*bz;let h=bb?(ax*bx+ay*by+az*bz)/bb:0;h=h<0?0:h>1?1:h;return Math.hypot(ax-bx*h,ay-by*h,az-bz*h)-(p.r1+(p.r2-p.r1)*h)};
 const ell=(x,y,z,cx,cy,cz,rx,ry,rz)=>(Math.hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz)-1)*Math.min(rx,ry,rz);
 const smax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25},ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
-const HOLES=(x,y,z)=>{const ax=Math.abs(x);return Math.min(ell(x,y,z,0,2.015,.165,.05,.078,.085),ell(ax,y,z,.047,2.168,.16,.034,.029,.04))};
+const HOLES=(x,y,z)=>{let d=9;for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),m=H.m;d=Math.min(d,H.s*Math.min(ell(a,b,c,0,2.015-(m-1)*.1,.165,.05*m,.078*m,.085),ell(Math.abs(a),b,c,.047,2.168,.16,.034,.029,.04)))}return d};
 function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=seg(P[i],x,y,z);if(fill)D[i]=e;const k=P[i].k,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}
  const ax=Math.abs(x);
  if(y>1.28&&y<1.8&&z>-.1){const m=Math.min(1,(y-1.28)*9,(1.8-y)*9)*Math.min(1,ax*16),r=Math.sin((y+ax*.5)*112);d-=m*(r>0?.0085*r**1.5:.004*r)}          // ribs
@@ -41,8 +40,8 @@ function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=seg(P[i],x,y,z);if
  if(z<-.06&&y>1.15&&y<1.97&&ax<.05)d-=.014*Math.max(0,Math.sin(y*82))*(1-ax/.05);                                                                 // backbone
  d+=.0026*Math.sin(x*61+y*23)*Math.sin(y*47+z*30)*Math.sin(z*71-x*19)+.0011*Math.sin(x*173+z*91)*Math.sin(y*151-x*37)*Math.sin(z*197+y*61);        // uneven skin
  d=smax(d,-ell(x,y,z,0,1.335,.115,.085,.13,.07),.05);                                                                                              // hollow belly
- d=smax(d,-ell(ax,y,z,.108,2.2,.07,.03,.05,.05),.03);d=smax(d,-ell(ax,y,z,.078,2.058,.118,.024,.038,.034),.025);                                    // temples, cheeks
- d=smax(d,-ell(x,y,z,0,2.015,.165,.05,.078,.085),.012);d=smax(d,-ell(ax,y,z,.047,2.168,.16,.034,.029,.04),.012);d=smax(d,-ell(ax,y,z,.012,2.118,.168,.007,.013,.02),.006); // mouth, eyes, nose
+ if(y>1.8)for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),aa=Math.abs(a),m=H.m,S=H.s;d=smax(d,-S*ell(aa,b,c,.108,2.2,.07,.03,.05,.05),.03);d=smax(d,-S*ell(aa,b,c,.078,2.058,.118,.024,.038,.034),.025);          // temples, cheeks
+  d=smax(d,-S*ell(a,b,c,0,2.015-(m-1)*.1,.165,.05*m,.078*m,.085),.012);d=smax(d,-S*ell(aa,b,c,.047,2.168,.16,.034,.029,.04),.012);d=smax(d,-S*ell(aa,b,c,.012,2.118,.168,.007,.013,.02),.006)} // mouth, eyes, nose
  return d}
 const dark=(x,y,z)=>Math.min(1,Math.max(0,1-HOLES(x,y,z)/.02));
 export function bake(out){const X2=[],h=.0115,x0=-.81,y0=-.03,z0=-.25,nx=142,ny=222,nz=46,C=4;const G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
@@ -66,8 +65,8 @@ export function bake(out){const X2=[],h=.0115,x0=-.81,y0=-.03,z0=-.25,nx=142,ny=
  for(const[x,y,z]of V){const e=.003;let a=sdf(x+e,y,z)-sdf(x-e,y,z),b=sdf(x,y+e,z)-sdf(x,y-e,z),c=sdf(x,y,z+e)-sdf(x,y,z-e);const l=Math.hypot(a,b,c)||1;a/=l;b/=l;c/=l;
   let ao=0;for(const s of[.015,.04,.09])ao+=Math.max(0,s-sdf(x+a*s,y+b*s,z+c*s))/s;ao=1-Math.min(1,ao/2.1);
   B.writeInt8(Math.round(a*127),o);B.writeInt8(Math.round(b*127),o+1);B.writeInt8(Math.round(c*127),o+2);B[o+3]=Math.round(255*ao);B[o+4]=Math.round(255*dark(x,y,z));
-  sdf(x,y,z,1);const W=new Float64Array(18);for(let i=0;i<N;i++)W[P[i].b]=Math.max(W[P[i].b],Math.exp(-Math.max(0,D[i])*46));
-  let i1=0;for(let i=1;i<18;i++)if(W[i]>W[i1])i1=i;let i2=i1?0:1;for(let i=0;i<18;i++)if(i!==i1&&W[i]>W[i2])i2=i;
+  sdf(x,y,z,1);const W=new Float64Array(NB);for(let i=0;i<N;i++)W[P[i].b]=Math.max(W[P[i].b],Math.exp(-Math.max(0,D[i])*46));
+  let i1=0;for(let i=1;i<NB;i++)if(W[i]>W[i1])i1=i;let i2=i1?0:1;for(let i=0;i<NB;i++)if(i!==i1&&W[i]>W[i2])i2=i;
   let w=W[i1]/(W[i1]+W[i2]);w=Math.min(1,.5+(w-.5)*1.15);B[o+5]=i1;B[o+6]=Math.min(254,Math.round(w*255));X2.push(i2);o+=7}
  if(o&1)o++;for(const t of T){B.writeUInt16LE(t,o);o+=2}
  fs.writeFileSync(out,Buffer.concat([B.subarray(0,o),Buffer.from(X2)]));console.log('monster',n,'points',T.length/3,'triangles',(fine/G.length*100).toFixed(0)+'% fine')}
