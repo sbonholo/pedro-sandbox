@@ -1,0 +1,10 @@
+import {build} from 'esbuild';import fs from 'fs';
+const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:'es2020',legalComments:'none'});
+const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script');
+const f=w=>fs.readFileSync(`node_modules/@fontsource/saira-extra-condensed/files/saira-extra-condensed-latin-${w}-normal.woff2`).toString('base64');
+const fonts=[500,800].map(w=>`@font-face{font-family:"Saira Extra Condensed";font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${f(w)}) format("woff2")}`).join('\n');
+let page=fs.readFileSync('page.html','utf8').replace('/*FONTS*/',()=>fonts).replace('/*GAME*/',()=>js);
+fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/stonefist.html',page);
+const head=page.slice(0,page.indexOf('<canvas')),body=page.slice(page.indexOf('<canvas'));
+fs.writeFileSync('dist/index.html',`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n${head}</head>\n<body>\n${body}\n</body>\n</html>\n`);
+console.log('built',(page.length/1024|0)+'KB');
