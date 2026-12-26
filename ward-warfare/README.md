@@ -2,7 +2,7 @@
 
 Play: https://claude.ai/artifact/NajytSUYZzrsFei1Bnpc4N
 
-A shooter on Three.js 0.170, set in the clinic from Hollow Ward. You see your soldier from behind, or through your own eyes (View button or T). Team Deathmatch (4 against 4) or
+A first-person shooter on Three.js 0.170, set in the clinic from Hollow Ward. Team Deathmatch (4 against 4) or
 Free-for-all against computer players. Every kill pays money, and so do the money boxes that turn up around the map.
 The Armory sells nine guns (two sidearms, an SMG, a shotgun, a marksman rifle, an assault rifle, a sniper rifle, a machine gun
 and a rocket launcher), armor, bombs and finishes. You can sprint, slide, dive, vault, throw bombs and hide behind crates
@@ -47,4 +47,4 @@ Easy things to change, all at the top of `src/main.js`:
 - Where the crates go: the `cover` part of `src/level.js` (search for "crates to take cover behind")
 - Blood and aim assist can be switched off in Settings
 - The two looks (your side: rust jacket, sand hood, orange bands; the other side: dark with red bands) are `TEAMS` in `src/soldier.js`
-- The camera behind you: search for "The camera behind you" in `src/main.js` (how far back, how far to the side, how high)
+- The game is always first person. The camera-behind-you view from version 1.4 is switched off: `third()` in `src/main.js` returns false
