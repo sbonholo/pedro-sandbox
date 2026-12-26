@@ -18,7 +18,7 @@ export const OPS=[
 // outfits recolour an operator: f(pal) -> pal
 const tint=(pal,k,add=[0,0,0])=>{const o={};for(const i in pal)o[i]=i==8||i==5||i==10?pal[i]:[pal[i][0]*k+add[0],pal[i][1]*k+add[1],pal[i][2]*k+add[2]];return o};
 export const OUTFITS=[{id:'std',n:'Standard issue',cost:0,f:p=>p},{id:'night',n:'Night shift',cost:900,f:p=>tint(p,.4,[.004,.006,.012])},{id:'storm',n:'Stormcloud',cost:1400,f:p=>{const o=tint(p,.25,[.11,.12,.135]);o[8]=[.9,.9,.95];return o}},{id:'gilt',n:'Gilded',cost:2600,f:p=>{const o=tint(p,.55);o[8]=[1,.72,.2];o[3]=[.5,.36,.1];o[2]=[.07,.055,.03];return o}}];
-export const FINISHES=[{id:'steel',n:'Service steel',cost:0,metal:[.085,.09,.1],poly:[.04,.042,.046],wood:[.3,.16,.08]},
+export const FINISHES=[{id:'steel',n:'Service steel',cost:0,metal:[.2,.21,.235],poly:[.062,.065,.072],wood:[.3,.16,.08]},
  {id:'desert',n:'Dune',cost:600,metal:[.16,.14,.11],poly:[.42,.33,.2],wood:[.36,.24,.12],camo:[.27,.2,.12]},
  {id:'verdant',n:'Old growth',cost:600,metal:[.07,.09,.06],poly:[.13,.19,.1],wood:[.25,.2,.1],camo:[.05,.075,.04]},
  {id:'arctic',n:'Frostline',cost:900,metal:[.45,.47,.5],poly:[.72,.74,.76],wood:[.6,.6,.58],camo:[.42,.48,.56]},

@@ -14,14 +14,14 @@ export const EYE=1.62,EYE_C=1.08,TALL=1.8,TALL_C=1.25,RAD=.32;
 // kick = recoil [up, sideways], range = [full damage up to, weakest from, weakest strength], mob = how fast you move with it,
 // zoom = how much aiming magnifies, pel = pellets, scope = 1 small scope, 2 big scope.
 export const WEAPONS={
- kestrel:{n:'KESTREL AR-7',cls:'Assault rifle',slot:0,model:'ar',dmg:30,head:4,leg:.75,rpm:620,mag:30,res:90,rel:2.3,auto:1,hip:.014,ads:.0032,bloom:.0062,kick:[.0105,.0042],range:[30,70,.72],mob:.95,zoom:1.35,snd:'ar'},
- wasp:{n:'WASP-9',cls:'Submachine gun',slot:0,model:'smg',dmg:23,head:3,leg:.8,rpm:880,mag:30,res:120,rel:1.9,auto:1,hip:.012,ads:.0058,bloom:.005,kick:[.0078,.0048],range:[14,40,.55],mob:1.04,zoom:1.2,snd:'smg'},
- bulwark:{n:'BULWARK 12',cls:'Shotgun',slot:0,model:'shotgun',dmg:14,head:1.5,leg:.8,rpm:68,mag:6,res:24,rel:2.6,auto:0,hip:.05,ads:.042,bloom:0,kick:[.045,.012],range:[7,22,.2],mob:.97,zoom:1.15,pel:9,snd:'sg'},
- longbow:{n:'LONGBOW DMR',cls:'Marksman rifle',slot:0,model:'dmr',dmg:52,head:2.2,leg:.8,rpm:240,mag:12,res:48,rel:2.6,auto:0,hip:.022,ads:.001,bloom:.011,kick:[.022,.006],range:[60,110,.85],mob:.92,zoom:2.6,scope:1,snd:'dmr'},
- halcyon:{n:'HALCYON .338',cls:'Sniper rifle',slot:0,model:'sniper',dmg:120,head:2,leg:.75,rpm:42,mag:5,res:20,rel:3.3,auto:0,hip:.05,ads:.0004,bloom:0,kick:[.05,.012],range:[200,300,.9],mob:.86,zoom:5,scope:2,snd:'snp'},
- anvil:{n:'ANVIL LMG',cls:'Machine gun',slot:0,model:'lmg',dmg:29,head:3.5,leg:.75,rpm:700,mag:60,res:120,rel:4.2,auto:1,hip:.02,ads:.0068,bloom:.0045,kick:[.0092,.0056],range:[32,75,.75],mob:.84,zoom:1.3,snd:'lmg'},
- fang:{n:'FANG 9',cls:'Pistol',slot:1,model:'pistol',dmg:27,head:3,leg:.8,rpm:420,mag:13,res:52,rel:1.6,auto:0,hip:.009,ads:.0045,bloom:.011,kick:[.014,.005],range:[16,45,.6],mob:1.06,zoom:1.15,snd:'pst'},
- regent:{n:'REGENT .357',cls:'Revolver',slot:1,model:'revolver',dmg:58,head:2.2,leg:.8,rpm:150,mag:6,res:30,rel:2.7,auto:0,hip:.012,ads:.003,bloom:.03,kick:[.04,.01],range:[24,60,.7],mob:1.04,zoom:1.2,snd:'rev'},
+ kestrel:{n:'KESTREL AR-7',cls:'Assault rifle',slot:0,model:'ar',dmg:30,head:4,leg:.75,rpm:620,mag:30,res:90,rel:2.3,auto:1,hip:.0035,ads:0,bloom:.0004,kick:[.0028,0],range:[30,70,.72],mob:.95,zoom:1.35,snd:'ar'},
+ wasp:{n:'WASP-9',cls:'Submachine gun',slot:0,model:'smg',dmg:23,head:3,leg:.8,rpm:880,mag:30,res:120,rel:1.9,auto:1,hip:.0045,ads:.0006,bloom:.0004,kick:[.0022,0],range:[14,40,.55],mob:1.04,zoom:1.2,snd:'smg'},
+ bulwark:{n:'BULWARK 12',cls:'Shotgun',slot:0,model:'shotgun',dmg:14,head:1.5,leg:.8,rpm:68,mag:6,res:24,rel:2.6,auto:0,hip:.045,ads:.038,bloom:0,kick:[.014,0],range:[7,22,.2],mob:.97,zoom:1.15,pel:9,snd:'sg'},
+ longbow:{n:'LONGBOW DMR',cls:'Marksman rifle',slot:0,model:'dmr',dmg:52,head:2.2,leg:.8,rpm:240,mag:12,res:48,rel:2.6,auto:0,hip:.004,ads:0,bloom:.0006,kick:[.006,0],range:[60,110,.85],mob:.92,zoom:2.6,scope:1,snd:'dmr'},
+ halcyon:{n:'HALCYON .338',cls:'Sniper rifle',slot:0,model:'sniper',dmg:120,head:2,leg:.75,rpm:42,mag:5,res:20,rel:3.3,auto:0,hip:.022,ads:0,bloom:0,kick:[.014,0],range:[200,300,.9],mob:.86,zoom:5,scope:2,snd:'snp'},
+ anvil:{n:'ANVIL LMG',cls:'Machine gun',slot:0,model:'lmg',dmg:29,head:3.5,leg:.75,rpm:700,mag:60,res:120,rel:4.2,auto:1,hip:.0055,ads:.0008,bloom:.0004,kick:[.003,0],range:[32,75,.75],mob:.84,zoom:1.3,snd:'lmg'},
+ fang:{n:'FANG 9',cls:'Pistol',slot:1,model:'pistol',dmg:27,head:3,leg:.8,rpm:420,mag:13,res:52,rel:1.6,auto:0,hip:.003,ads:0,bloom:.0006,kick:[.0045,0],range:[16,45,.6],mob:1.06,zoom:1.15,snd:'pst'},
+ regent:{n:'REGENT .357',cls:'Revolver',slot:1,model:'revolver',dmg:58,head:2.2,leg:.8,rpm:150,mag:6,res:30,rel:2.7,auto:0,hip:.003,ads:0,bloom:.001,kick:[.01,0],range:[24,60,.7],mob:1.04,zoom:1.2,snd:'rev'},
  talon:{n:'TALON',cls:'Knife',slot:2,model:'knife',melee:1,dmg:55,rpm:105,mob:1.1,zoom:1,snd:'knife'}};
 export const GEAR={frag:{n:'FRAG GRENADE',d:'Explodes 2.4 seconds after the throw.',fuse:2.4},smoke:{n:'SMOKE GRENADE',d:'A cloud nobody can see through, for 15 seconds.',fuse:1.6},flash:{n:'FLASHBANG',d:'Blinds anyone looking at it.',fuse:1.5}};
 export const MODES={
@@ -51,8 +51,8 @@ export class Sim{
  eye(p){return p.y+lerp(EYE,EYE_C,p.cr)}
  give(p){const lo=p.lo,mk=id=>({id,mag:WEAPONS[id].mag||0,res:WEAPONS[id].res||0});if(this.R.gun){const id=LADDER[Math.min(p.lvl,LADDER.length-1)];p.w=[WEAPONS[id].melee?null:mk(id),null,mk('talon')];p.cur=p.w[0]?0:2;p.gearN=0}
   else{p.w=[mk(WEAPONS[lo.pri]?.slot===0?lo.pri:'kestrel'),mk(WEAPONS[lo.sec]?.slot===1?lo.sec:'fang'),mk('talon')];p.cur=0;p.gear=GEAR[lo.gear]?lo.gear:'frag';p.gearN=this.R.train?99:1}p.rel=null;p.swT=.3;p.fireT=0}
- spawn(p,i=0){const M=this.M;let pt;if(p.home)pt=p.home;else if(this.R.obj){const side=this.sideOf(p),n=this.P.filter(q=>q.team==p.team&&q.id<p.id).length;pt=(side==ATK?M.spawn.atk:M.spawn.def)[n%5];p.yaw=side==ATK?0:Math.PI}
-  else if(this.R.train){pt=M.range;p.yaw=M.range[2]}else if(!this.R.ffa&&this.t<1){const n=this.P.filter(q=>q.team==p.team&&q.id<p.id).length;pt=(p.team?M.spawn.def:M.spawn.atk)[n%5];p.yaw=p.team?Math.PI:0}else{ // as far as possible from anyone who would shoot you
+ spawn(p,i=0){const M=this.M;let pt;if(p.home)pt=p.home;else if(this.R.obj){const side=this.sideOf(p),n=this.P.filter(q=>q.team==p.team&&q.id<p.id).length;pt=(side==ATK?M.spawn.atk:M.spawn.def)[n%5];p.yaw=Math.atan2(-(50-pt[0]),-((side==ATK?66:18)-pt[1]))}   // face the way into town, not the wall across the street
+  else if(this.R.train){pt=M.range;p.yaw=M.range[2]}else if(!this.R.ffa&&this.t<1){const n=this.P.filter(q=>q.team==p.team&&q.id<p.id).length;pt=(p.team?M.spawn.def:M.spawn.atk)[n%5];p.yaw=Math.atan2(-(50-pt[0]),-((p.team?18:66)-pt[1]))}else{ // as far as possible from anyone who would shoot you
    let best=[];for(const s of M.spawn.any){let d=1e9;for(const q of this.P)if(q.alive&&this.foes(p,q))d=Math.min(d,Math.hypot(q.x-s[0],q.z-s[1]));best.push([d+this.rnd()*6,s])}best.sort((a,b)=>b[0]-a[0]);pt=best[this.t<1?(p.id*3)%best.length:Math.floor(this.rnd()*3)][1];p.yaw=Math.atan2(-(50-pt[0]),-(42-pt[1]))}
   p.x=pt[0];p.z=pt[1];p.y=this.L.ground(p.x,p.z,.3);p.vx=p.vy=p.vz=0;p.hp=100;p.alive=true;p.dead=null;p.cr=0;p.ads=0;p.act=null;p.blind=0;p.rcP=p.rcY=p.bloom=0;p.prot=this.R.respawn?1.5:0;p.from={};p.ground=true;p.cmd={mx:0,mz:0,yaw:p.yaw,pitch:0};p.pitch=0;this.give(p);
   if(p.ai)this.bots.reset(p);this.emit({t:'spawn',id:p.id})}
@@ -90,7 +90,7 @@ export class Sim{
  stepPlayer(p,dt){if(!p.alive){p.deadT+=dt;if(this.R.respawn&&this.phase=='live'||p.dummy){p.respT-=dt;if(p.respT<=0)this.spawn(p)}return}
   const c=p.cmd,L=this.L,frozen=this.phase=='freeze'||this.phase=='half'||this.phase=='over'||this.phase=='wait';let w=p.w[p.cur],W=WEAPONS[w.id];
   p.yaw=c.yaw;p.pitch=clamp(c.pitch||0,-1.45,1.45);p.fireT-=dt;p.swT-=dt;p.hurtT+=dt;p.prot-=dt;p.blind=Math.max(0,p.blind-dt);p.sinceShot+=dt;
-  const k=Math.exp(-dt*(p.sinceShot>.14?8:1.2));p.rcP*=k;p.rcY*=k;p.bloom=Math.max(0,p.bloom-dt*(p.sinceShot>.1?.11:.02));
+  const k=Math.exp(-dt*14);p.rcP*=k;p.rcY=0;p.bloom=Math.max(0,p.bloom-dt*.03);   // the sights settle straight back on the target
   p.cr+=((c.crouch?1:0)-p.cr)*Math.min(1,dt*10);
   if(this.R.regen&&p.hurtT>5&&p.hp<100)p.hp=Math.min(100,p.hp+dt*30);
   // planting and defusing: stand still and hold the Use key
@@ -132,7 +132,7 @@ export class Sim{
    for(const q of this.P){if(!q.alive||!this.foes(p,q))continue;const h=this.hitPlayer(q,p.x,oy,p.z,dx,dy,dz,t);if(h){t=h.t;vic=q;zone=h.zone}}
    if(vic){const[r0,r1,m]=W.range,f=t<=r0?1:t>=r1?m:lerp(1,m,(t-r0)/(r1-r0)),d=Math.round(W.dmg*f*(zone=='head'?W.head:zone=='legs'?W.leg:1));if(!any){p.hits++;any=true}this.damage(vic,p,d,zone,w.id,dx,dz)}
    this.emit({t:'shot',id:p.id,w:w.id,first:!i,ox:p.x,oy,oz:p.z,dx,dy,dz,d:t,hit:vic?'p':hw.m,vic:vic?.id,nx:hw.nx,ny:hw.ny,nz:hw.nz})}
-  this.bots.hear(p,48,true);p.rcP=Math.min(.075,p.rcP+W.kick[0]*(.75+.5*this.rnd())*lerp(1,.7,p.ads)*lerp(1,.85,p.cr));p.rcY+=(this.rnd()-.5)*2*W.kick[1];p.bloom=Math.min(.06,p.bloom+W.bloom)}
+  this.bots.hear(p,48,true);p.rcP=Math.min(W.kick[0]*2.2,p.rcP+W.kick[0]*lerp(1,.7,p.ads)*lerp(1,.85,p.cr));p.bloom=Math.min(.004,p.bloom+W.bloom)}
  melee(p,W){p.fireT=60/W.rpm;p.sinceShot=0;const[fx,,fz]=this.aim(p,0);let vic=null,bd=2;for(const q of this.P){if(!q.alive||!this.foes(p,q))continue;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(q.y-p.y)<1.4&&(dx*fx+dz*fz)/(d||1)>.55){bd=d;vic=q}}
   this.emit({t:'knife',id:p.id,hit:!!vic});if(vic){const back=-Math.sin(vic.yaw)*fx-Math.cos(vic.yaw)*fz>.4;this.damage(vic,p,back?150:W.dmg,'body','talon',fx,fz)}}
  damage(q,by,dmg,zone,wid,dx=0,dz=0){if(!q.alive||q.prot>0||this.phase=='over')return;q.hp-=dmg;q.hurtT=0;if(by){by.dmg+=Math.min(dmg,q.hp+dmg);q.from[by.id]=(q.from[by.id]||0)+dmg;q.fromT=this.t}

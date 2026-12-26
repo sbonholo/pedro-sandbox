@@ -1,5 +1,5 @@
-// The soldier's skeleton: name, parent, and where each joint is when standing with the arms held a little away
-// from the body. The soldier faces -z. R is +x.
-export const BONES=[['hips',-1,0,.98,0],['spine',0,0,1.1,0],['chest',1,0,1.27,0],['neck',2,0,1.5,0],['head',3,0,1.58,0],
- ['armL',2,-.185,1.45,0],['foreL',5,-.33,1.2,0],['handL',6,-.47,.97,0],['armR',2,.185,1.45,0],['foreR',8,.33,1.2,0],['handR',9,.47,.97,0],
- ['legL',0,-.095,.94,0],['shinL',11,-.105,.5,0],['footL',12,-.11,.085,0],['legR',0,.095,.94,0],['shinR',14,.105,.5,0],['footR',15,.11,.085,0]];
+// The operator's skeleton: name, parent, and where each joint is when standing at rest (arms a little away from
+// the body, forearms forward). Faces -z, R is +x. Written by tools/bake.mjs from the body it bakes.
+export const BONES=[["hips",-1,0,1.0188,0.0078],["spine",0,0,1.0724,0.0295],["chest",1,0,1.1973,0.0292],["neck",2,0,1.548,-0.0118],["head",3,0,1.6469,-0.0487],["armL",2,-0.2057,1.442,-0.0184],["foreL",5,-0.3768,1.2483,-0.016],["handL",6,-0.5146,1.1167,-0.2124],["armR",2,0.2057,1.442,-0.0184],["foreR",8,0.3768,1.2483,-0.016],["handR",9,0.5146,1.1167,-0.2124],["legL",0,-0.111,0.9788,0.0078],["shinL",11,-0.1508,0.5526,-0.0275],["footL",12,-0.2023,0.1031,-0.0156],["legR",0,0.111,0.9788,0.0078],["shinR",14,0.1508,0.5526,-0.0275],["footR",15,0.2023,0.1031,-0.0156]];
+// each hand at rest: f = from the wrist toward the knuckles, n = out of the palm
+export const HANDS={"L":{"f":[-0.4279,-0.4752,-0.7688],"n":[0.7486,-0.663,-0.0068]},"R":{"f":[0.4279,-0.4752,-0.7688],"n":[-0.7486,-0.663,-0.0068]}};

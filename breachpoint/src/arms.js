@@ -7,13 +7,15 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {U} from './world.js';
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // what each part is made of: 1 blade, 2 gun metal, 3 wood, 4 brass, 5 black, 6 leather, 7 bright steel, 10 polymer, 11 the red dot
-const BASE={1:[.62,.64,.68],4:[.95,.68,.28],5:[.012,.012,.014],6:[.21,.115,.06],7:[.72,.74,.77]},METAL={1:1,2:1,4:1,7:1},ROUGH={1:.16,2:.44,3:.5,4:.3,5:.5,6:.7,7:.25,10:.62};
+const BASE={1:[.62,.64,.68],4:[.95,.68,.28],5:[.012,.012,.014],6:[.21,.115,.06],7:[.72,.74,.77]},METAL={1:1,2:1,4:1,7:1},ROUGH={1:.16,2:.4,3:.5,4:.3,5:.5,6:.7,7:.25,10:.58};
 const cache={},dot=new THREE.MeshBasicMaterial({color:new THREE.Color(7,.35,.2)});
 // fin: a finish from shared/catalog.js: {metal, poly, wood, camo}. A camouflage finish breaks the colour up into patches.
 export function gunMat(k,fin){if(k==11)return dot;const key=k+fin.id;if(cache[key])return cache[key];const c=k==2?fin.metal:k==10?fin.poly:k==3?fin.wood:BASE[k]||[.1,.1,.1];
- const m=new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:ROUGH[k]??.5,metalness:METAL[k]?.85:0,side:THREE.DoubleSide,envMapIntensity:1});
- if(fin.camo&&(k==2||k==10)){const cc=fin.camo;m.onBeforeCompile=s=>{s.uniforms.uNoise=U.uNoise;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRP=position;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNoise;varying vec3 vRP;').replace('#include <color_fragment>',`#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(${cc.map(v=>v.toFixed(3)).join(',')}),smoothstep(.48,.52,texture2D(uNoise,vRP.xy*6.+vRP.z*4.).r));`)};m.customProgramCacheKey=()=>'camo'+fin.id}
+ const m=new THREE.MeshStandardMaterial({color:new THREE.Color(...c),roughness:ROUGH[k]??.5,metalness:METAL[k]?(k==2?.62:.85):0,side:THREE.DoubleSide,envMapIntensity:k==2||k==10?1.35:1});
+ // gun metal and polymer are never perfectly even: a little wear in the colour and in how shiny it is; a camouflage finish also breaks the colour into patches
+ if(k==2||k==10||k==7){const cc=fin.camo&&k!=7?fin.camo:null;m.onBeforeCompile=s=>{s.uniforms.uNoise=U.uNoise;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRP=position;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNoise;varying vec3 vRP;float bpW=0.;').replace('#include <color_fragment>',`#include <color_fragment>\n${cc?`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${cc.map(v=>v.toFixed(3)).join(',')}),smoothstep(.48,.52,texture2D(uNoise,vRP.xy*6.+vRP.z*4.).r));`:''}bpW=texture2D(uNoise,vRP.xy*9.+vRP.z*7.).r*.6+texture2D(uNoise,vRP.xy*41.+vRP.z*33.).b*.4;diffuseColor.rgb*=.86+.3*bpW;`)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.72+.6*bpW),.08,1.);')};m.customProgramCacheKey=()=>'gun'+k+(cc?fin.id:'')}
  return cache[key]=m}
 
 /* ---------- shapes ---------- */

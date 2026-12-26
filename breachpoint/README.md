@@ -16,6 +16,7 @@ Phone or tablet: left thumb moves (push the stick all the way up to sprint), rig
 - Modes: Competitive (first to 7, sides swap after round 6, changes your rank), Casual (first to 4), Team Deathmatch, Free For All, Gun Game, Training Arena, Custom Match.
 - Breach rounds: attackers carry a charge and plant it at A or B, defenders stop them or defuse it. Rounds end by elimination, detonation, defusal or the clock.
 - 8 weapons you can pick, a knife, 3 grenades (frag, smoke, flash). Every weapon is unlocked from the start.
+- Operators with real human bodies: the body is the MakeHuman base body (free to use, CC0), dressed and equipped by this game's own tools. They walk, run, strafe, crouch, aim, reload and fall with feet that plant on the ground.
 - 8 operators (4 attack, 4 defence), outfits, weapon finishes, gloves and charms. All of these only change looks. They are bought with credits you earn by playing. No real money anywhere.
 - 9 ranks from Rookie to Global Champion, rank points, a 12-step season track, career statistics, match history.
 - Sound made in code: guns, steps, impacts, 3D direction, echo indoors and outdoors, music.
@@ -28,7 +29,7 @@ Phone or tablet: left thumb moves (push the stick all the way up to sprint), rig
 - One map. BLACK HARBOR, ZERO LAB, FROSTLINE and SKYLINE are shown as "in development" and cannot be picked.
 - No screen-space reflections. Lighting is one sun with soft shadows, sky light, fog, glow and light shafts.
 - You cannot go inside the buildings. No gamepad support yet.
-- Graphics are made in code (shapes sculpted and textures painted by the program). It looks like a stylised real town, not like a photo.
+- The town, weapons and gear are made in code (shapes sculpted and textures painted by the program). It looks like a stylised real town, not like a photo.
 
 ## How it is built (for the next session)
 
@@ -49,12 +50,17 @@ node build.mjs        # writes index.html (standalone) and dist/artifact.html (f
 | `src/net.js` | `Server` (checks every command), `LocalTransport` (runs the server on the device), `buildLobby`. To go online, replace `LocalTransport` with one that talks to a real server running `Server`. |
 | `src/main.js` | The client: drawing, camera, weapon in your hands, effects, the game loop. |
 | `src/world.js`, `src/props.js`, `src/textures.js` | Builds the town. |
-| `src/soldier.js`, `src/arms.js`, `tools/bake.mjs` | Operators, weapons, and the sculpting step that makes `gen/*.bin`. |
+| `src/soldier.js`, `src/arms.js` | Operators (skin, clothes, movement) and weapons. |
+| `tools/bake.mjs`, `tools/human.mjs`, `tools/sculpt.mjs`, `tools/mh/` | Makes `gen/*.bin` and `src/srig.js`: loads the MakeHuman body, gives it a build, clothes, boots and gear, and bakes your own hands for each weapon grip. `tools/mh/` holds the MakeHuman files used (base body, rig, weights, male shape targets), all CC0, see `tools/mh/LICENSE.ASSETS.md`. |
 | `src/post.js` | Glow, light shafts, colour, sharpening. |
 | `src/audio.js` | All sound. |
 | `src/input.js` | Keyboard, mouse and touch. |
 | `src/ui.js`, `src/page.html` | Menus, HUD, styles. |
 | `src/profile.js` | Saved progress (`localStorage` key `breachpoint.v1`). |
+
+## Credits
+
+Body shape, skeleton and skin weights: MakeHuman (makehumancommunity.org), released under CC0. Everything else in this folder was made for this game.
 
 ## Tests
 
@@ -64,6 +70,7 @@ node test/play.mjs test/t8.js                        # opens the built game in h
 node test/play.mjs test/t5.js 844 390 touch          # phone on its side
 node test/play.mjs test/t6.js 390 844 touch          # phone upright
 node test/play.mjs test/t7.js                        # menus, store, settings, saving, hidden-tab pause
+node test/char.mjs walk:rook:walk:side idle:halberd:idle:q:4   # picture strips of an operator moving (test/out/*.png)
 ```
 
 `test/play.mjs` needs Chrome at `/usr/bin/google-chrome`.

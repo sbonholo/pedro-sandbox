@@ -1,0 +1,7 @@
+universal-male-young-averagemuscle-averageweight
+universal-male-young-maxmuscle-averageweight
+caucasian-male-young
+african-male-young
+asian-male-young
+proportions/male-young-averagemuscle-averageweight-idealproportions
+proportions/male-young-maxmuscle-averageweight-idealproportions

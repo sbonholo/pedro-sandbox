@@ -24,13 +24,18 @@ const PF=loadProfile(),S=PF.set,save=()=>saveProfile(PF),coarse=matchMedia('(poi
 
 /* ---------- picture quality ---------- */
 // px: how many pixels are drawn, sh: size of the shadow picture, rng: how far shadows reach, every: redraw shadows every n frames
-const QUAL=[{n:'Low',px:.7e6,sh:1024,rng:36,msaa:0,bloom:0,rays:0,every:3},{n:'Medium',px:1.3e6,sh:2048,rng:46,msaa:0,bloom:1,rays:0,every:2},{n:'High',px:2.4e6,sh:4096,rng:58,msaa:1,bloom:1,rays:1,every:1},{n:'Ultra',px:5.2e6,sh:4096,rng:70,msaa:1,bloom:1,rays:1,every:1}];
+const QUAL=[{n:'Low',px:1.3e6,sh:1024,rng:34,msaa:0,bloom:1,rays:0,every:3},{n:'Medium',px:2.3e6,sh:2048,rng:44,msaa:1,bloom:1,rays:0,every:2},{n:'High',px:4.2e6,sh:4096,rng:56,msaa:1,bloom:1,rays:1,every:1},{n:'Ultra',px:8.4e6,sh:4096,rng:68,msaa:1,bloom:1,rays:1,every:1}];
 const autoQ=()=>coarse?((navigator.deviceMemory||4)<4?0:1):2;let qi=S.q<0?autoQ():S.q,Q=QUAL[qi],dyn=1,slowT=0,fastT=0;
+// When frames come slowly the game first gives up extras (light shafts, smooth edges, fresh shadows) and only last, and only a little, sharpness.
+// shed: how many of those steps have been taken. A screen that is simply limited to 30 pictures a second gains nothing from them, so they are undone.
+const SHED=[{},{rays:0,every:2},{rays:0,every:2,msaa:0},{rays:0,every:3,msaa:0,sh:.5,dyn:.88},{rays:0,every:3,msaa:0,sh:.5,bloom:0,dyn:.78}];let shed=0,adapt=true,shedFps=0,shedT=0;
+const eff=()=>{const s=SHED[shed];return{...Q,...s,sh:Math.max(1024,Q.sh*(s.sh||1)),msaa:s.msaa??Q.msaa,rays:s.rays??Q.rays,bloom:s.bloom??Q.bloom,every:Math.max(Q.every,s.every||1)}};let E=eff();
 const canvas=$('gl');let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false})}catch{toast('This browser cannot show 3D graphics (WebGL). Try another browser.',60000);throw 0}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(S.fov,1,.035,1500);cam.rotation.order='YXZ';scene.add(cam);const post=new Post(renderer);let ENV=null;
-function resize(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,Math.sqrt(Q.px*dyn/(w*h)))*S.scale;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);post.size(Math.max(2,w*pr|0),Math.max(2,h*pr|0));cam.aspect=w/h;cam.updateProjectionMatrix()}
-function applyQuality(){qi=S.q<0?autoQ():S.q;Q=QUAL[qi];post.setMSAA(!!Q.msaa);post.bloom=!!Q.bloom&&S.bloom;post.rays=!!Q.rays&&S.rays;if(ENV)ENV.setShadow(Q.sh,Q.rng);resize()}
+function resize(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,3,Math.sqrt(Q.px/(w*h)))*dyn*S.scale;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);post.size(Math.max(2,w*pr|0),Math.max(2,h*pr|0));cam.aspect=w/h;cam.updateProjectionMatrix()}
+function applyEff(){E=eff();dyn=SHED[shed].dyn||1;post.setMSAA(!!E.msaa);post.bloom=!!E.bloom&&S.bloom;post.rays=!!E.rays&&S.rays;if(ENV)ENV.setShadow(E.sh,E.rng);needResize=true}
+function applyQuality(){qi=S.q<0?autoQ():S.q;Q=QUAL[qi];shed=0;adapt=true;applyEff();resize()}
 let needResize=false;addEventListener('resize',()=>needResize=true);   // the picture is resized at the start of a frame, never after drawing (that would show one black frame)
 
 /* ---------- match state ---------- */
@@ -66,19 +71,19 @@ function charm(id){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({c
 function vmBuild(id){const Wp=WEAPONS[id],g=new THREE.Group(),fin=finOf(PF.eq.finish),mod=weaponModel(Wp.model,k=>gunMat(k,fin)),u=mod.userData;mod.rotation.y=Math.PI/2;mod.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.frustumCulled=false}});g.add(mod);
  const h=pt(u.grip);if(Wp.melee){const k=handFor('K');k.position.copy(h);g.add(k)}else{const r=handFor('R');r.position.copy(h);g.add(r);if(u.fore){const l=handFor('L');l.position.copy(pt(u.fore));g.add(l)}else{const l=handFor('S');l.position.copy(h);g.add(l)}}
  if(PF.eq.charm!='none'&&!Wp.melee){const c=charm(PF.eq.charm);c.position.copy(pt(V(u.grip.x+.07,u.grip.y+.05,.02)));g.add(c);g.userData.charm=c}
- const sight=u.sight?pt(u.sight):pt(V(u.grip.x,u.grip.y+.1,0));g.userData={...g.userData,mod,u,hip:Wp.melee?[.1,-.09,-.3]:Wp.slot==1?[.09,-.112,-.42]:[.105,-.152,-.43],ads:[-sight.x,-sight.y-.002,-sight.z-(Wp.slot==1?.36:Wp.scope?.1:.19)],muzzle:u.muzzle?pt(u.muzzle):V(0,0,-.3)};
+ const sight=u.sight?pt(u.sight):pt(V(u.grip.x,u.grip.y+.1,0));g.userData={...g.userData,mod,u,hip:Wp.melee?[.1,-.09,-.3]:Wp.slot==1?[.09,-.118,-.44]:[.118,-.166,-.475],ads:[-sight.x,-sight.y-.002,-sight.z-(Wp.slot==1?.36:Wp.scope?.1:.19)],muzzle:u.muzzle?pt(u.muzzle):V(0,0,-.3)};
  if(Wp.melee){mod.rotation.set(0,Math.PI/2,0);g.userData.hip=[.12,-.1,-.34];g.rotation.set(.5,.25,0)}g.visible=false;VM.root.add(g);return g}
 function vmSet(id){if(VM.id===id)return;VM.id=id;if(VM.cur)VM.cur.visible=false;VM.cur=VM.models[id]||(VM.models[id]=vmBuild(id));VM.cur.visible=true;VM.low=1}
 function vmClear(){for(const k in VM.models)VM.root.remove(VM.models[k]);VM.models={};VM.cur=null;VM.id=null}
 function vmInit(){const t=flashTexture();VM.flash=new THREE.Sprite(new THREE.SpriteMaterial({map:t,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false,color:new THREE.Color(3,2.2,1.2)}));VM.flash.visible=false;VM.flash.renderOrder=8;VM.root.add(VM.flash);VM.light=new THREE.PointLight(new THREE.Color(1,.75,.4),0,14,1.6);scene.add(VM.light)}
 function vmUpdate(dt,inp){const p=me,w=p.w[p.cur],Wp=WEAPONS[w.id];vmSet(w.id);const g=VM.cur,d=g.userData,a=VM.ads=p.ads,hs=Math.hypot(p.vx,p.vz),mv=clamp(hs/4.7,0,1.4)*(p.ground?1:.2);
- VM.bob+=dt*hs*1.55;VM.kick=Math.max(0,VM.kick-dt*(Wp.auto?13:8));VM.land=Math.max(0,VM.land-dt*4);VM.sx+=(clamp(-inp.dyaw*2.4,-.03,.03)-VM.sx)*Math.min(1,dt*9);VM.sy+=(clamp(inp.dpitch*2.4,-.03,.03)-VM.sy)*Math.min(1,dt*9);
+ VM.bob+=dt*hs*1.55;VM.kick=Math.max(0,VM.kick-dt*(Wp.auto?13:8));VM.land=Math.max(0,VM.land-dt*4);VM.sx+=(clamp(-inp.dyaw*1.1,-.011,.011)-VM.sx)*Math.min(1,dt*10);VM.sy+=(clamp(inp.dpitch*1.1,-.011,.011)-VM.sy)*Math.min(1,dt*10);
  // close to a wall: the weapon comes up and back so it does not poke through
  const f=sim.aim(p,0);sim.L.ray(p.x,sim.eye(p),p.z,f[0],f[1],f[2],1.2,hw);VM.block+=((hw.m?clamp((1-hw.t)/.5,0,1):0)-VM.block)*Math.min(1,dt*10);
  const down=p.swT>0?clamp(p.swT/.42,0,1):p.act||p.throwT>0?1:0;VM.low+=(down-VM.low)*Math.min(1,dt*(down>VM.low?16:9));const spr=p.spr?1:0;VM.spr=(VM.spr||0)+(spr-(VM.spr||0))*Math.min(1,dt*8);
  const rel=p.rel?p.rel.t/p.rel.dur:0,rk=rel?Math.sin(Math.PI*clamp(rel*1.15,0,1)):0,bk=S.bob?1:.3,bx=Math.sin(VM.bob)*.0065*mv*(1-a*.85)*bk,by=-Math.abs(Math.cos(VM.bob))*.0055*mv*(1-a*.85)*bk,B=VM.block*(1-a*.5),sp=VM.spr*(1-a),breath=Math.sin(tMatch*1.3)*.0012*(1-a*.6);
- g.position.set(lerp(d.hip[0],d.ads[0],a)+bx+VM.sx-sp*.05,lerp(d.hip[1],d.ads[1],a)+by+VM.sy+breath-VM.land*.02-VM.low*.2-rk*.07-sp*.03-B*.03,lerp(d.hip[2],d.ads[2],a)+VM.kick*(Wp.melee?-.12:.045)*(1-a*.4)+B*.13);
- const br=Wp.melee?[.5,.25,0]:[0,0,0];g.rotation.set(br[0]+VM.kick*(Wp.melee?-.9:.05)*(1-a*.5)+VM.sy*1.2-VM.low*.7-rk*.35+B*.75-sp*.22,br[1]+VM.sx*1.6+sp*.6+rk*.12,-VM.sx*2+rk*.5+bx*2);
+ g.position.set(lerp(d.hip[0],d.ads[0],a)+bx+VM.sx-sp*.05,lerp(d.hip[1],d.ads[1],a)+by+VM.sy+breath-VM.land*.02-VM.low*.2-rk*.07-sp*.03-B*.03,lerp(d.hip[2],d.ads[2],a)+VM.kick*(Wp.melee?-.12:Wp.auto?.011:.034)*(1-a*.5)+B*.13);
+ const br=Wp.melee?[.5,.25,0]:[0,0,0];g.rotation.set(br[0]+VM.kick*(Wp.melee?-.9:Wp.auto?.006:.035)*(1-a*.6)+VM.sy*1.2-VM.low*.7-rk*.35+B*.75-sp*.22,br[1]+VM.sx*1.6+sp*.6+rk*.12,-VM.sx*2+rk*.5+bx*2);
  // moving parts: the magazine comes out during a reload, the slide and the pump work with each shot
  const u=d.u;if(u.mag)u.mag.position.y=-clamp(Math.sin(Math.PI*clamp((rel-.15)/.5,0,1)),0,1)*.16;if(u.slide)u.slide.position.x=-VM.kick*.03;if(u.pump)u.pump.position.x=-Math.sin(Math.PI*clamp((p.sinceShot-.18)/.5,0,1))*.07;if(u.bolt)u.bolt.rotation.x=-Math.sin(Math.PI*clamp((p.sinceShot-.25)/.9,0,1))*.9;if(u.cyl)u.cyl.rotation.x+=VM.kick>0.9?Math.PI/3:0;
  if(d.charm)d.charm.rotation.z=Math.sin(tMatch*3)*.15+VM.sx*8;
@@ -128,7 +133,7 @@ function handle(evs){for(const e of evs){const p=e.id!=null?sim.P[e.id]:null,v=p
    if(e.hit=='p'){parts.burst(5,{p:[ex,ey,ez],d:[-e.dx,-e.dy,-e.dz],sp:[1,4],cone:.7,life:[.12,.3],s:[.02,.006],col:[2.4,1.7,.8],grav:5});parts.burst(3,{p:[ex,ey,ez],d:[-e.dx,.2,-e.dz],sp:[.4,1.4],cone:.8,life:[.3,.6],s:[.06,.3],col:[.5,.46,.4],al:.45,drag:2});if(e.first)snd.play('thud',{pos:[ex,ey,ez],g:.7,ref:3})}
    else if(e.hit){impact(ex,ey,ez,e.nx,e.ny,e.nz,e.hit,dm<25);if(e.first&&Math.hypot(ex-me.x,ez-me.z)<45)snd.play(e.hit=='metal'?'metal':e.hit=='wood'?'wood':'stone',{pos:[ex,ey,ez],g:.7,ref:4});if(e.hit=='metal'&&Math.random()<.3)snd.play('ric',{pos:[ex,ey,ez],g:.5,ref:4})}
    if(!mine&&e.first&&sim.foes(me,p)&&me.alive){const t=clamp((me.x-e.ox)*e.dx+(camY.v-e.oy)*e.dy+(me.z-e.oz)*e.dz,0,e.d),d=Math.hypot(e.ox+e.dx*t-me.x,e.oy+e.dy*t-camY.v,e.oz+e.dz*t-me.z);if(d<1.6&&t>3)snd.play('whiz',{g:.5,pan:rand(-.6,.6),wet:.1})}}
-  else if(e.t=='hurt'){if(v){v.fl=1;v.fs=Math.random()<.5?1:-1}if(mine){hurtK.v=Math.min(1,hurtK.v+e.dmg/60);shake.v=Math.max(shake.v,.25);if(e.by!=null&&e.by!==me.id)UI.dmgFrom(Math.atan2(-e.dx,-e.dz)+Math.PI-look.yaw)}
+  else if(e.t=='hurt'){if(v){v.fl=1;v.fs=Math.random()<.5?1:-1}if(mine){hurtK.v=Math.min(1,hurtK.v+e.dmg/60);shake.v=Math.max(shake.v,.1);if(e.by!=null&&e.by!==me.id)UI.dmgFrom(Math.atan2(-e.dx,-e.dz)+Math.PI-look.yaw)}
    if(e.by===me.id&&!mine){UI.hit(e.kill,e.zone=='head');snd.play(e.zone=='head'?'ding':'tick',{g:e.zone=='head'?.6:.8,wet:0,vary:.02});if(sim.R.train)UI.dmgNum?.(e.dmg)}}
   else if(e.t=='kill'){const by=e.by!=null?sim.P[e.by]:null;if(v){const d=p.dead||{};v.dead={t:0,back:d.back,tw:rand(-.7,.7),dx:d.dx||0,dz:d.dz||0,push:e.w=='frag'?2.2:.35,spin:rand(-.5,.5),hz:rand(-.4,.4),arm:[rand(-.2,1),rand(.3,1.2),rand(-.2,1),rand(.3,1.2)],el:[rand(-1.4,-.2),rand(-1.4,-.2)]};v.setMine()}
    UI.feed(by,p,WSHORT(e.w||''),e.hs);if(by===me&&!mine){stats.kills++;if(e.hs)stats.hs++;UI.killed(p.name,e.hs);snd.play('ding',{g:.35,rate:.75,wet:0,at:.06})}
@@ -161,7 +166,7 @@ const vmClearIfLook=()=>{if(VM.kindKey!==PF.eq.finish+PF.eq.glove+PF.eq.charm+PF
 function matchFrame(dt){tMatch+=dt;const inp=input.read();
  // help for thumbs: near an enemy the aim slows down and is drawn a little toward them
  let target=null;if(me.alive&&(coarse||input.touch)&&S.assist){let best=.11;const f=sim.aim(me,0),ey=sim.eye(me);for(const q of sim.P){if(!q.alive||!sim.foes(me,q))continue;const dx=q.x-me.x,dy=q.y+1.2-ey,dz=q.z-me.z,d=Math.hypot(dx,dy,dz);if(d>45)continue;const an=Math.acos(clamp((dx*f[0]+dy*f[1]+dz*f[2])/d,-1,1));if(an<best&&sim.sees(me,q)){best=an;target={q,dx,dy,dz,d,an}}}
-  if(target){const slow=lerp(.45,1,target.an/.11);inp.dyaw*=slow;inp.dpitch*=slow;if(inp.fire||inp.ads||Math.abs(inp.mx)+Math.abs(inp.mz)>.2){const k=Math.min(1,dt*2.4);look.yaw+=wrap(Math.atan2(-target.dx,-target.dz)-look.yaw)*k;look.pitch+=(Math.atan2(target.dy,Math.hypot(target.dx,target.dz))-look.pitch)*k*.8}}}
+  if(target){const slow=lerp(.45,1,target.an/.11);inp.dyaw*=slow;inp.dpitch*=slow;if(inp.fire||inp.ads||Math.abs(inp.mx)+Math.abs(inp.mz)>.2){const k=Math.min(1,dt*1.5);look.yaw+=wrap(Math.atan2(-target.dx,-target.dz)-look.yaw)*k;look.pitch+=(Math.atan2(target.dy,Math.hypot(target.dx,target.dz))-look.pitch)*k*.8}}}
  look.yaw=wrap(look.yaw+inp.dyaw);look.pitch=clamp(look.pitch+inp.dpitch,-1.45,1.45);
  let slot=inp.slot;if(inp.swap&&me.alive){const n=[0,1,2].filter(i=>me.w[i]);slot=n[(n.indexOf(me.cur)+1)%n.length];if(slot==2&&n.length>2&&!sim.R.gun)slot=0}
  let fire=inp.fire;if(S.autofire&&coarse&&target&&target.an<clamp(.5/target.d,.012,.05))fire=true;
@@ -171,7 +176,7 @@ function matchFrame(dt){tMatch+=dt;const inp=input.read();
  // everyone's body
  for(const v of views){const foot=v.update(dt)}
  // camera: your own eyes, or after you are down, a team-mate's shoulder
- const sh=shake.v=Math.max(0,shake.v-dt*2.2),sx=(Math.random()-.5)*sh*.04,sy=(Math.random()-.5)*sh*.04;
+ const sh=shake.v=Math.max(0,shake.v-dt*2.2),sx=Math.sin(tMatch*31)*sh*.012,sy=Math.cos(tMatch*27)*sh*.012;
  if(me.alive){const ty=me.y+lerp(EYE,EYE_C,me.cr);camY.v=Math.abs(ty-camY.v)>.6||!me.ground?ty:camY.v+(ty-camY.v)*Math.min(1,dt*16);cam.position.set(me.x,camY.v-VM.land*.05,me.z);cam.rotation.set(me.pitch+me.rcP+sy,me.yaw+me.rcY+sx,0);
   const Wp=WEAPONS[me.w[me.cur].id];cam.fov=lerp(S.fov,2*Math.atan(Math.tan(S.fov*Math.PI/360)/Wp.zoom)*180/Math.PI,me.ads);cam.updateProjectionMatrix();cam.updateMatrixWorld();vmUpdate(dt,inp);VM.light.position.copy(cam.position).addScaledVector(tmp.set(0,0,-1).applyQuaternion(cam.quaternion),.8);UI.spectate(null)}
  else{spec.t+=dt;cam.fov=S.fov;cam.updateProjectionMatrix();let t=spec.id>=0?sim.P[spec.id]:null;if(spec.t>1.6&&sim.R.obj){if(!t||!t.alive){const al=sim.P.filter(q=>q.alive&&q.team==me.team);t=al[0]||null;spec.id=t?t.id:-1}if(inp.fire&&!spec.held){const al=sim.P.filter(q=>q.alive&&q.team==me.team);if(al.length){t=al[(al.indexOf(t)+1)%al.length];spec.id=t.id}}spec.held=inp.fire}
@@ -206,19 +211,21 @@ function frame(now){requestAnimationFrame(frame);if(S.cap&&now<nextAt-1)return;n
  if(state=='match'&&!paused)matchFrame(dt);else if(state=='match'||state=='result'){/* frozen picture behind the pause or result screen */}else menuFrame(dt);
  if(state=='result'&&sim)for(const v of views)v.update(dt*.3);
  parts.tick(dt);marks.tick(dt);tracers.tick(dt);
- ENV.follow(cam.position.x,cam.position.z);if(frameN++%Q.every==0)renderer.shadowMap.needsUpdate=true;
+ ENV.follow(cam.position.x,cam.position.z);if(frameN++%E.every==0)renderer.shadowMap.needsUpdate=true;
  tmp2.copy(cam.position).addScaledVector(SUN,400).project(cam);const front=tmp.copy(SUN).dot(tmp2.set(0,0,-1).applyQuaternion(cam.quaternion))>0;tmp2.copy(cam.position).addScaledVector(SUN,400).project(cam);
  post.u.time.value=U.uTime.value;post.render(scene,cam,{x:tmp2.x,y:tmp2.y,z:front?1:-1});
  // if frames come slowly, draw fewer pixels; if they come fast again, draw more
  fpsT+=raw;fpsN++;if(fpsT>.5){const fps=fpsN/fpsT;if(S.fps){$('fpsc').hidden=state!='match';$('fpsc').textContent=Math.round(fps)+' FPS'}else $('fpsc').hidden=true;
-  if(fps<40){slowT+=fpsT;fastT=0;if(slowT>1.5&&dyn>.45){dyn*=.82;slowT=0;needResize=true}else if(slowT>4&&S.q<0&&qi>0&&dyn<=.5){qi--;Q=QUAL[qi];dyn=.8;post.setMSAA(!!Q.msaa);post.bloom=!!Q.bloom&&S.bloom;post.rays=!!Q.rays&&S.rays;ENV.setShadow(Q.sh,Q.rng);needResize=true;slowT=0}}else if(fps>57){fastT+=fpsT;slowT=0;if(fastT>4&&dyn<1){dyn=Math.min(1,dyn*1.12);fastT=0;needResize=true}}else slowT=fastT=0;fpsT=fpsN=0}}
+  if(adapt&&(state=='menu'||state=='match'&&!paused)){if(shedT>0)shedT-=fpsT;else if(fps<41){slowT+=fpsT;if(slowT>2.5){slowT=0;if(shed<SHED.length-1){if(!shed)shedFps=fps;shed++;shedT=2.5;applyEff()}
+     else{adapt=false;if(fps<shedFps*1.15){shed=0;applyEff()}}}}else slowT=0}   // every step taken and nothing gained: this screen is limited to that speed, so give it the full picture back
+  fpsT=fpsN=0}}
 
 /* ---------- loading ---------- */
 (async()=>{const bar=$('lbar').firstElementChild,ltxt=$('ltxt'),step=async(p,t)=>{bar.style.width=Math.round(p*100)+'%';if(t)ltxt.textContent=t;await new Promise(r=>setTimeout(r,0))};
  await document.fonts?.ready;applyQuality();await step(.03,'Painting stone, plaster and wood');
- T=await makeTextures(qi>=2,Math.min(qi>=2?8:4,renderer.capabilities.getMaxAnisotropy()),p=>step(.03+p*.37));await step(.42,'Building Old District');
- W=buildWorld(scene,T,MAP,qi>=2);await step(.62,'Lighting the streets');ENV=buildSky(scene,renderer,T,qi>=2);ENV.setShadow(Q.sh,Q.rng);
- parts=new Parts(scene,.0052);marks=new Marks(scene,4);tracers=new Tracers(scene);vmInit();initProps();await step(.7,'Tuning the radio');
+ T=await makeTextures(qi>=1,Math.min(qi>=1?8:4,renderer.capabilities.getMaxAnisotropy()),p=>step(.03+p*.37));await step(.42,'Building Old District');
+ W=buildWorld(scene,T,MAP,qi>=2);await step(.62,'Lighting the streets');ENV=buildSky(scene,renderer,T,qi>=2);ENV.setShadow(E.sh,E.rng);
+ parts=new Parts(scene,.0034);marks=new Marks(scene,4);tracers=new Tracers(scene);vmInit();initProps();await step(.7,'Tuning the radio');
  await snd.prep(p=>step(.7+p*.26));snd.volume(S.vol,S.fx,S.mus,S.amb);
  UI=makeUI({PF,S,save,toast,snd,input,MAP,startMatch,beginMatch,leaveMatch,setPause,applyQuality,resize,preview,QUAL,qi:()=>qi,get sim(){return sim},get me(){return me},get paused(){return paused},get over(){return over},get lastOpt(){return lastOpt},look,cam,stats,
   setVolume:()=>snd.volume(S.vol,S.fx,S.mus,S.amb),setFov:()=>{cam.fov=S.fov},loadoutChanged:()=>{if(sim&&net){net.send({t:'loadout',pri:PF.eq.pri,sec:PF.eq.sec,gear:PF.eq.gear});vmClear()}},looksChanged:()=>{MENU.key='';if(sim){vmClear();views[0]?.build()}}});
@@ -226,5 +233,5 @@ function frame(now){requestAnimationFrame(frame);if(S.cap&&now<nextAt-1)return;n
  // sound may only start after a first tap or key press
  const wake=()=>{snd.start();if(state=='menu')snd.music(true)};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
  let dragX=null;canvas.addEventListener('pointerdown',e=>{if(state=='menu')dragX=e.clientX});addEventListener('pointermove',e=>{if(dragX!=null&&state=='menu'){MENU.drag+=(e.clientX-dragX)*.008;dragX=e.clientX}});addEventListener('pointerup',()=>dragX=null);
- window.BP={step:n=>{for(let i=0;i<n&&state=='match';i++)matchFrame(1/30)},preview,get sim(){return sim},get me(){return me},look,cam,PF,UI,input,startMatch,beginMatch,get state(){return state},set fast(v){BP._f=v},views,post,MENU,parts,marks};   // for the test scripts
+ window.BP={step:n=>{for(let i=0;i<n&&state=='match';i++)matchFrame(1/30)},preview,get sim(){return sim},get me(){return me},look,cam,PF,UI,input,startMatch,beginMatch,get state(){return state},set fast(v){BP._f=v},views,post,MENU,parts,marks,set adapt(v){adapt=v},get shed(){return shed}};   // for the test scripts
  requestAnimationFrame(frame)})();

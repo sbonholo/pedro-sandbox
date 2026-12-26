@@ -16,7 +16,7 @@ export class Post{constructor(r){this.r=r;this.msaa=false;this.bloom=true;this.r
  if(bl>0.){vec3 b=texture2D(b0,u).rgb*.3+texture2D(b1,u).rgb*.35+texture2D(b2,u).rgb*.5;k+=ok(b)*.42*bl;}if(ray>0.)k+=ok(texture2D(sh,u).rgb)*ray;k*=gain;
  k=aces(k);float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.08-grey);k=mix(k*vec3(.9,.98,1.08),k*vec3(1.05,1.,.93),smoothstep(.05,.6,l));
  k=pow(max(k,0.),vec3(1./2.2));
- float vg=smoothstep(.95,.1,r*1.9);k*=mix(.72,1.,vg);k=mix(k,vec3(.55,.04,.02),clamp(hurt*smoothstep(.06,.42,r),0.,.85));
+ float vg=smoothstep(.95,.1,r*1.9);k*=mix(.86,1.,vg);k=mix(k,vec3(.55,.04,.02),clamp(hurt*smoothstep(.06,.42,r),0.,.85));
  if(scope>.01){float a=res.x/res.y,d=length(vec2(c.x*a,c.y));k*=1.-scope*smoothstep(.36,.37,d);}
  k=mix(k,vec3(1.),flash);k*=fade;gl_FragColor=vec4(k,1.);}`,this.u);
  // smooths jagged edges, then sharpens fine detail a little

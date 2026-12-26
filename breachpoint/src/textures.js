@@ -22,22 +22,21 @@ const canvasTex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');
 export async function makeTextures(hi,an,step){aniso=an;setSeed(11);
  for(const[f,o]of[[4,5],[8,5],[32,4],[3,3],[128,2]])layers.push(noiseLayer(f,o));await step(.1);
  const T={},Q=hi?1024:512,k=1024/Q,P=(x)=>(x*k)|0;   // P: pixel -> noise coordinate, so both sizes look the same
- // plaster: 4 m. Pale, so each house can tint it. Trowel marks, hairline cracks, patches where it has fallen off.
+ // plaster: 4 m. Pale, so each house can tint it. Smooth lime render with soft trowel marks and a few shallow worn places.
  T.plaster=pbr(Q,Q,(x,y,o)=>{const X=P(x)>>1,Y=P(y)>>1,big=S(0,X,Y),mid=S(1,X+90,Y),fine=S(4,P(x),P(y)),sm=S(2,X,Y);
-  const pe=big*.5+mid*.3+sm*.2,p=ss(.635,.65,pe),edge=ss(.6,.635,pe)*(1-p),cr=Math.abs(S(1,X+200,Y+77)-.5)<.005&&big>.5?1:0,st=ss(.5,.75,S(1,(X*3+40)&511,(Y/7)|0))*.07;
-  let b=(.9+fine*.13)*(1-st)*(1-.12*ss(.35,.6,mid));if(p>.5)b*=.66+sm*.3;else b*=1-edge*.15;if(cr)b*=.55;
-  o[0]=(p>.5?214:238)*b;o[1]=(p>.5?200:234)*b;o[2]=(p>.5?182:226)*b;o[3]=(1-p)*.8+edge*.25+sm*.18+fine*.1-cr*.5;o[4]=p>.5?.97:.86},hi?2.4:1.8);await step(.2);
+  const pe=big*.5+mid*.3+sm*.2,p=ss(.64,.74,pe),b=(.95+fine*.07)*(1-.06*ss(.35,.65,mid))*(1-p*.13);
+  o[0]=mix(238,226,p)*b;o[1]=mix(234,216,p)*b;o[2]=mix(227,202,p)*b;o[3]=sm*.3+fine*.14+mid*.22-p*.35;o[4]=.84+p*.1},hi?1.5:1.2);await step(.2);
  // dressed stone blocks: 2.4 m, courses 30 cm high
  T.stone=pbr(Q,Q,(x,y,o)=>{const u=x/Q*4,v=y/Q*8,row=Math.floor(v),uu=u+(row&1)*.5,bx=Math.floor(uu),fx=uu-bx,fy=v-row,e=Math.min(fx*2,(1-fx)*2,fy,1-fy),g=ss(.015,.06,e),id=S(2,bx*37+row*11,row*53+bx*7),X=P(x),Y=P(y),mid=S(1,X,Y),fine=S(4,X,Y),chis=S(2,X*2,Y*2);
-  const b=mix(.68,1,g)*(.88+id*.18)*(.9+fine*.14)*(1-.18*ss(.5,.75,mid));o[0]=214*b;o[1]=206*b;o[2]=192*b;o[3]=g*.9+chis*.25+(id-.5)*.2;o[4]=mix(.95,.72+fine*.15,g)},2.6);await step(.3);
+  const b=mix(.72,1,g)*(.9+id*.15)*(.93+fine*.1)*(1-.07*ss(.5,.75,mid));o[0]=214*b;o[1]=206*b;o[2]=192*b;o[3]=g*.9+chis*.25+(id-.5)*.2;o[4]=mix(.95,.72+fine*.15,g)},2.6);await step(.3);
  // cobblestones: 3 m, stones about 12 cm, laid a little unevenly
  {const C=24,px=new Float32Array(C*C),pz=new Float32Array(C*C),pid=new Float32Array(C*C);for(let i=0;i<C*C;i++){px[i]=.2+rnd()*.6;pz[i]=.2+rnd()*.6;pid[i]=rnd()}
  T.cobble=pbr(Q,Q,(x,y,o)=>{const u=x/Q*C,v=y/Q*C,cx=Math.floor(u),cy=Math.floor(v);let f1=9,f2=9,idn=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=(cx+i+C)%C,b=(cy+j+C)%C,q=b*C+a,dx=cx+i+px[q]-u,dy=cy+j+pz[q]-v,d=Math.max(Math.abs(dx),Math.abs(dy))*.6+Math.hypot(dx,dy)*.4;if(d<f1){f2=f1;f1=d;idn=pid[q]}else if(d<f2)f2=d}
   const e=f2-f1,g=ss(.03,.16,e),dome=ss(.0,.5,e),X=P(x),Y=P(y),fine=S(4,X,Y),mid=S(1,X,Y),big=S(0,X>>1,Y>>1),moss=ss(.6,.75,big)*(1-g);
-  const b=mix(.5,1,g)*(.72+idn*.36)*(.9+fine*.16)*(1-.2*ss(.45,.7,mid)),warm=idn>.5?1:0;o[0]=mix((warm?158:140)*b,60,moss*.5);o[1]=mix((warm?142:132)*b,64,moss*.5);o[2]=mix((warm?120:122)*b,40,moss*.5);o[3]=g*.5+dome*.6+fine*.06;o[4]=mix(.96,.5+fine*.25+idn*.12,g)},hi?3.4:2.6)}await step(.45);
+  const b=mix(.52,1,g)*(.78+idn*.3)*(.93+fine*.1)*(1-.08*ss(.45,.7,mid)),warm=idn>.5?1:0;o[0]=mix((warm?162:146)*b,70,moss*.22);o[1]=mix((warm?147:138)*b,74,moss*.22);o[2]=mix((warm?126:128)*b,52,moss*.22);o[3]=g*.5+dome*.6+fine*.06;o[4]=mix(.96,.5+fine*.25+idn*.12,g)},hi?3.4:2.6)}await step(.45);
  // plaza slabs: 3.2 m, slabs 80 by 40 cm, worn smooth
  T.pavers=pbr(Q,Q,(x,y,o)=>{const u=x/Q*4,v=y/Q*8,row=Math.floor(v),uu=u+(row&1)*.5,bx=Math.floor(uu),fx=uu-bx,fy=v-row,e=Math.min(fx*2,(1-fx)*2,fy,1-fy),g=ss(.008,.03,e),id=S(2,bx*41+row*13,row*29+bx*5),X=P(x),Y=P(y),mid=S(1,X,Y),fine=S(4,X,Y),big=S(0,X>>1,Y>>1);
-  const b=mix(.42,1,g)*(.8+id*.3)*(.92+fine*.12)*(1-.22*ss(.5,.72,big));o[0]=186*b;o[1]=176*b;o[2]=160*b;o[3]=g*.7+(id-.5)*.25+fine*.05;o[4]=mix(.95,.42+mid*.25+fine*.1,g)},2.2);await step(.55);
+  const b=mix(.5,1,g)*(.86+id*.2)*(.95+fine*.08)*(1-.08*ss(.5,.72,big));o[0]=186*b;o[1]=176*b;o[2]=160*b;o[3]=g*.7+(id-.5)*.25+fine*.05;o[4]=mix(.95,.42+mid*.25+fine*.1,g)},2.2);await step(.55);
  // roof: 2 m of clay barrel tiles
  {const W=512;T.roof=pbr(W,W,(x,y,o)=>{const u=x/W*8,v=y/W*5,col=Math.floor(u),fu=u-col,row=Math.floor(v+(col&1)*.5),fv=v+(col&1)*.5-row,id=S(2,col*31+row*17,row*43+col*3),fine=S(4,x*2,y*2),mid=S(1,x,y),big=S(0,x,y),moss=ss(.62,.75,big*.6+mid*.4);
   const h=Math.sin(fu*Math.PI)*.7+fv*.5,sh=mix(.55,1,ss(0,.14,fu)*ss(1,.86,fu))*mix(.6,1,ss(.0,.12,fv)),b=sh*(.72+id*.45)*(.9+fine*.16);

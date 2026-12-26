@@ -19,7 +19,10 @@ export function enhance(m,{grime=0,wet=0,wave=0}={}){m.onBeforeCompile=s=>{s.uni
   .replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D uNoise;float bpWet=0.;')
   .replace('#include <color_fragment>',`#include <color_fragment>
- {${grime?`vec4 g1=texture2D(uNoise,vWP.xz*.05+vWP.y*.08),g2=texture2D(uNoise,vec2((vWP.x+vWP.z)*.085,vWP.y*.02));float gr=smoothstep(.4,.7,g1.r*.6+g2.g*.4),st=smoothstep(.45,.75,g2.r);diffuseColor.rgb*=mix(1.,mix(1.05,.78,gr)*(1.-st*.07),${grime.toFixed(2)});`:''}
+ {${grime?`vec4 g1=texture2D(uNoise,vWP.xz*.05+vWP.y*.08),g2=texture2D(uNoise,vec2((vWP.x+vWP.z)*.085,vWP.y*.02));float gr=smoothstep(.4,.7,g1.r*.6+g2.g*.4),st=smoothstep(.45,.75,g2.r);diffuseColor.rgb*=mix(1.,mix(1.04,.8,gr)*(1.-st*.06),${grime.toFixed(2)});`:''}
+ #ifdef USE_MAP
+ {vec4 dt=texture2D(uNoise,vMapUv*6.3);diffuseColor.rgb*=.89+.22*(dt.b*.55+dt.a*.45);}   // fine grain that stays sharp when you stand right next to a wall
+ #endif
  ${wet?`bpWet=smoothstep(.54,.66,texture2D(uNoise,vWP.xz*.031).r*.62+texture2D(uNoise,vWP.xz*.097).g*.38)*${wet.toFixed(2)};diffuseColor.rgb*=mix(1.,.5,bpWet);`:''}}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,bpWet);')
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,bpWet));')};
@@ -49,13 +52,13 @@ export class Builder{constructor(){this.acc={};this.chunk='0';this.v=new THREE.V
 
 /* ---------- materials ---------- */
 export function makeMaterials(T){const S=(t,o={},e)=>{const m=new THREE.MeshStandardMaterial({map:t?.map,normalMap:t?.normalMap,roughnessMap:t?.roughnessMap,vertexColors:true,metalness:0,roughness:1,...o});return e?enhance(m,e):m};
- const M={plaster:S(T.plaster,{normalScale:new THREE.Vector2(.8,.8)},{grime:.9}),stone:S(T.stone,{},{grime:.7}),cobble:S(T.cobble,{normalScale:new THREE.Vector2(1.1,1.1),envMapIntensity:.55},{grime:.5,wet:.6}),pavers:S(T.pavers,{envMapIntensity:.6},{grime:.5,wet:.5}),
-  roof:S(T.roof,{normalScale:new THREE.Vector2(1.6,1.6)}),wood:S(T.wood,{},{grime:.4}),paint:S(T.metal,{metalness:.35,roughness:.9,envMapIntensity:.8}),metal:S(T.metal,{metalness:.6}),
-  iron:S(T.metal,{metalness:.55,roughness:.85,color:new THREE.Color(.5,.5,.5)}),cloth:S(T.cloth,{side:THREE.DoubleSide},{grime:.3}),flag:S(T.cloth,{side:THREE.DoubleSide},{wave:.07}),louver:S(T.louver,{normalScale:new THREE.Vector2(1.5,1.5)},{grime:.3}),
+ const M={plaster:S(T.plaster,{normalScale:new THREE.Vector2(.8,.8)},{grime:.3}),stone:S(T.stone,{},{grime:.3}),cobble:S(T.cobble,{normalScale:new THREE.Vector2(1.1,1.1),envMapIntensity:.55},{grime:.22,wet:.42}),pavers:S(T.pavers,{envMapIntensity:.6},{grime:.2,wet:.35}),
+  roof:S(T.roof,{normalScale:new THREE.Vector2(1.6,1.6)}),wood:S(T.wood,{},{grime:.2}),paint:S(T.metal,{metalness:.35,roughness:.9,envMapIntensity:.8}),metal:S(T.metal,{metalness:.6}),
+  iron:S(T.metal,{metalness:.55,roughness:.85,color:new THREE.Color(.5,.5,.5)}),cloth:S(T.cloth,{side:THREE.DoubleSide},{grime:.12}),flag:S(T.cloth,{side:THREE.DoubleSide},{wave:.07}),louver:S(T.louver,{normalScale:new THREE.Vector2(1.5,1.5)},{grime:.12}),
   rubber:S(null,{roughness:.9,color:new THREE.Color(.5,.5,.5)}),
   glass:S({map:T.glass,roughnessMap:T.glassR},{envMapIntensity:1.5}),carGlass:S(null,{side:THREE.DoubleSide,roughness:.13,color:new THREE.Color(.04,.05,.06),envMapIntensity:1.4}),
   water:S(null,{roughness:.11,metalness:.2,color:new THREE.Color(.05,.07,.07),envMapIntensity:1.6}),
-  leaf:S({map:T.leaf},{alphaTest:.45,side:THREE.DoubleSide,roughness:.85}),
+  leaf:S({map:T.leaf},{alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.85}),
   sign:S({map:T.signs},{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,roughness:.9}),
   ao:new THREE.MeshBasicMaterial({map:T.edge,color:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexColors:false}),
   blob:new THREE.MeshBasicMaterial({map:T.blob,color:0,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
@@ -197,7 +200,7 @@ export function buildSky(scene,renderer,T,hi){const sky=new THREE.Mesh(new THREE
  // what shiny things mirror: a small picture of the sky all round
  const crt=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(1,2000,crt),tmp=new THREE.Scene();tmp.add(sky);cc.position.set(50,3,42);cc.update(renderer,tmp);scene.add(sky);
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromCubemap(crt.texture).texture;scene.environmentIntensity=.5;pm.dispose();crt.dispose();
- scene.fog=new THREE.FogExp2(FOG,.0052);scene.background=null;
+ scene.fog=new THREE.FogExp2(FOG,.0034);scene.background=null;
  const sun=new THREE.DirectionalLight(new THREE.Color(1,.82,.6),3.3);sun.castShadow=true;sun.shadow.bias=-.00035;sun.shadow.normalBias=.035;scene.add(sun,sun.target);
  const hemi=new THREE.HemisphereLight(new THREE.Color(.66,.7,.84),new THREE.Color(.5,.4,.3),.95);scene.add(hemi);
  // the shadow picture follows you, moving in whole steps so the shadows do not shimmer
