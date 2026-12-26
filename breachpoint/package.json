@@ -1,0 +1,1 @@
+{"name":"breachpoint","version":"0.1.0","private":true,"type":"module","scripts":{"bake":"node tools/bake.mjs","build":"node build.mjs"},"dependencies":{"three":"0.170.0","@fontsource/chakra-petch":"5.0.13","@fontsource/barlow-condensed":"5.0.8"},"devDependencies":{"esbuild":"0.24.0","puppeteer-core":"23.9.0"}}

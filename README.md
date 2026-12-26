@@ -43,3 +43,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Mega Factory Tycoon (3D factory builder: belts, robot arms, 24 products, research, land, orders) | `mega-factory-tycoon/` | https://claude.ai/artifact/JAAxCFfNqCpwRTYdkymn35 |
 | Hungry Tornado (formerly Hungry Cloud; suck up a whole city, beach or ocean, swallow rival tornadoes, bots or real people) | `hungry-cloud/` | https://claude.ai/artifact/DLsu1kp64gyCJt2eeSgPNw |
 | Hollow Ward (first-person horror: quests, a hunting monster, stamina, hiding under beds and in lockers) | `hollow-ward/` | https://claude.ai/artifact/99bxJdQqfHzLMPyGJjVZhw |
+| Breachpoint: Global Operations (3D tactical shooter: Old District map, 5v5 breach rounds against computer players, seven modes, ranks, cosmetic unlocks) | `breachpoint/` | https://claude.ai/artifact/H3mnmk2vKkVXzLBCJUtVDd |

@@ -1,0 +1,5 @@
+// phone held upright
+export default async({p,shot,wait})=>{await wait(600);await shot('p_menu');await p.tap('[data-go=play]');await wait(500);await shot('p_play');
+ const vis=await p.evaluate(()=>{const r=document.querySelector('[data-a=start]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight});console.log('start button visible without scrolling',vis);
+ await p.tap('[data-a=start]');await wait(4800);console.log('state',await p.evaluate(()=>BP.state));await p.evaluate(()=>BP.step(200));await wait(800);await shot('p_live');
+ console.log(JSON.stringify(await p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();return{k:e.id,x:r.x|0,y:r.y|0,w:r.width|0,h:r.height|0}};const bs=[...document.querySelectorAll('#touch .tb')].filter(b=>!b.hidden).map(R).concat(['stick','radarbox','top','vit','gun'].map(i=>R(document.getElementById(i))));const bad=bs.filter(b=>b.x<0||b.y<0||b.x+b.w>innerWidth||b.y+b.h>innerHeight).map(b=>b.k),over=[];for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],b=bs[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)over.push(a.k+'/'+b.k)}return{bad,over}})))}
