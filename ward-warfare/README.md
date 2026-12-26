@@ -22,9 +22,10 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 | File | What it does |
 |---|---|
 | `src/main.js` | The match, teams, computer players, your movement and shooting, rockets, money boxes, money, the armory, menus, saving |
-| `src/soldier.js` | The soldier: paints the sculpted body and moves it (walk, run, strafe, crouch, slide, turn on the spot, lean, breathe, aim, reload, flinch, fall) |
-| `src/srig.js` | The soldier's skeleton |
-| `bake-soldier.mjs` | Sculpts the soldier (hood, mask, goggles, jacket, big pack with straps, pads, boots) into `gen/soldier.bin`. Delete that file to sculpt again |
+| `src/soldier.js` | The people: loads them, paints skin, hair and cloth, and moves them (walk, run, strafe, crouch, slide, turn on the spot, lean, breathe, aim, reload, flinch, fall) |
+| `src/srig.js` | Their skeleton |
+| `src/gait.js` | One recorded step cycle of a real person walking and running. Made by `bake-gait.py` |
+| `bake-people.py` | Makes the eight people (`CAST`: face, skin, eyes, hair, build, hat) and their gear into `gen/`. How to run it is at the top of the file |
 | `src/arms.js` | The nine guns and the knife: shapes, scopes, metal, wood, and the finishes (`FIN`) |
 | `src/floors.js` | The map: where each room is and what it is called |
 | `src/level.js` | Builds walls, doors, furniture, the cover crates, lamps and lighting from the map |
@@ -46,5 +47,10 @@ Easy things to change, all at the top of `src/main.js`:
 - `BOMBS`, `BOMB_MAX`, `BOMB_COST`, `BLAST`, `FUSE`: bombs per life, the most you can carry, the price of 2 more, how far a blast reaches, seconds before it goes off
 - Where the crates go: the `cover` part of `src/level.js` (search for "crates to take cover behind")
 - Blood and aim assist can be switched off in Settings
-- The two looks (your side: rust jacket, sand hood, orange bands; the other side: dark with red bands) are `TEAMS` in `src/soldier.js`
+- The two looks (your side: rust shirt, sand gear, orange patches; the other side: dark with red patches) are `TEAMS` in `src/soldier.js`
 - The game is always first person. The camera-behind-you view from version 1.4 is switched off: `third()` in `src/main.js` returns false
+
+## Thanks
+
+- The human bodies, faces, skin, hair, clothes and boots come from MakeHuman (makehumancommunity.org), released as CC0, through the npm package `ara3d-data` 1.4.0. Only heads, necks and hands of the bodies are in the game; under the clothes there is nothing.
+- The walk and the run come from the CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. It is free to use in games; the recordings themselves may not be resold.

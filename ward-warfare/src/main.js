@@ -6,7 +6,7 @@ import {buildLevel,U,ROOMS,zoneXZ,CEIL,lit} from './level.js';
 import {FLOORS} from './floors.js';
 import {Post} from './post.js';
 import {Sound} from './audio.js';
-import {Soldier,TEAMS} from './soldier.js';
+import {Soldier,TEAMS,loadPeople,cast} from './soldier.js';
 import {weaponModel,viewMat,worldMat,FIN} from './arms.js';
 import {makeNav} from './nav.js';
 import {Parts,Marks,flashTexture} from './fx.js';
@@ -43,7 +43,7 @@ SAVE.guns=SAVE.guns.filter(k=>WPN[k]);if(!SAVE.guns.includes('revolver'))SAVE.gu
 const sideOf=()=>SAVE.guns.includes(SAVE.side)&&WPN[SAVE.side].short?SAVE.side:'revolver',priOf=()=>SAVE.guns.includes(SAVE.pri)&&!WPN[SAVE.pri].short?SAVE.pri:null;
 const TAC=2.4;                               // seconds of the fast "tactical" sprint before it runs out
 const BOX_MAX=4,BOX_PAY=[50,50,100,100,100,150,150,250],BOX_GOLD=500;   // money boxes: how many at once, what one can hold, what a gold one holds
-const NAMES=['Mia','Leo','Zoe','Max','Ava','Kai','Noa','Eli','Ivy','Sam','Ben','Lia','Tom','Nia'];
+const NAMES=['Mia','Leo','Zoe','Max','Ava','Kai','Noa','Eli','Ivy','Sam','Ben','Lia','Tom','Nia'],GIRLS=['Mia','Zoe','Ava','Noa','Ivy','Lia','Nia'];
 // acc: how well the bots shoot. react: seconds before their first shot. bomb: how often they throw one when you hide. dodge: how often they run from yours.
 const DIFF=[{acc:.4,react:.85,bomb:0,dodge:.2},{acc:.62,react:.55,bomb:.3,dodge:.5},{acc:.92,react:.32,bomb:.55,dodge:.85}],D=()=>DIFF[S.diff];
 
@@ -74,7 +74,8 @@ function clearMatch(){if(!G)return;for(const c of G.ch){c.soldier.dispose();if(c
 function newMatch(){clearMatch();for(const p of TP)p.root.visible=p.sh.visible=false;const names=NAMES.slice().sort(()=>Math.random()-.5),ch=[P],ffa=S.mode==1;Object.assign(P,{team:0,kills:0,deaths:0,alive:false,fin:SAVE.fin});
  for(let i=1;i<8;i++)ch.push({id:i,nm:names[i],bot:true,team:ffa?i:i<4?0:1,kills:0,deaths:0,alive:false,fin:Math.random()<.6?0:1+(Math.random()*4|0),react:rand(.8,1.25)*D().react});
  G={t:0,len:LEN,limit:LIMIT[S.mode],ch,score:[0,0],over:false,earn:0,box:0,boxT:5,feed:[],hurt:0,nadeT:10,spl:[0,0,0],wf:0};
- for(const c of ch)c.soldier=new Soldier(scene,ffa?(c===P?0:1):c.team,c.nm,L.glow);for(const c of ch)spawn(c);
+ {const free=cast().map((p,i)=>i).sort(()=>Math.random()-.5);for(const c of ch){let k=free.findIndex(i=>(cast()[i].sex=='f')==GIRLS.includes(c.nm));if(k<0)k=0;c.soldier=new Soldier(scene,ffa?(c===P?0:1):c.team,c.nm,L.glow,free.splice(k,1)[0])}}   // everybody in a match has a different face
+ for(const c of ch)spawn(c);
  for(const f of L.fixtures)if(f.type=='tube'){const r=Math.random();f.mode=r<.08?'flick':r<.14?'dim':'on'}for(const d of L.doors){d.hold=0;d.target=0;L.setDoor(d,0)}
  $('feed').innerHTML='';mode='play';ui();fadeV=0;fadeTo=1;say(ffa?'Free-for-all. First to '+G.limit+'.':'Team Deathmatch. First team to '+G.limit+'.',3.5);play('stinger',{g:.4});lock()}
 
@@ -256,7 +257,7 @@ function think(b){if(G.t<b.fleeT)return;const E=G.ch.filter(o=>o.alive&&o.team!=
 function botFire(b,t,d){const W=WPN[b.wpn],f=fwd(b),from=[b.x+f[0]*.7,b.crouch?1:1.42,b.z+f[1]*.7];b.kick=1;if(--b.ammo<=0)b.reload=W.rel;
  let p=clamp(.8-d*.022,.1,.72)*(t.v>3?.7:1)*(t.crouch?.85:1)*(t.slide?.55:1)*((t.h||0)>.1?.6:1);if(b.wpn=='shotgun')p=clamp(1.1-d*.08,.05,.9);if(W.short||b.wpn=='dmr')p*=.82;
  // cover: can the shot reach your chest, only your head, or nothing at all?
- const aim=y=>{const dx=t.x-from[0],dy=y+(t.h||0)-from[1],dz=t.z-from[2],l=Math.hypot(dx,dy,dz)||1,dir=[dx/l,dy/l,dz/l];return{dir,l,cut:rayHit(from,dir,l,2)[0]<l-.35}},ch=aim(t.crouch?.8:1.25),hd=ch.cut?aim(t.crouch?1.2:1.7):ch,blocked=ch.cut&&hd.cut;if(ch.cut)p*=.4;
+ const aim=y=>{const dx=t.x-from[0],dy=y+(t.h||0)-from[1],dz=t.z-from[2],l=Math.hypot(dx,dy,dz)||1,dir=[dx/l,dy/l,dz/l];return{dir,l,cut:rayHit(from,dir,l,2)[0]<l-.35}},ch=aim(t.crouch?.8:1.25),hd=ch.cut?aim(t.crouch?(t===P?1.2:1.4):1.7):ch,blocked=ch.cut&&hd.cut;if(ch.cut)p*=.4;
  const hit=!blocked&&Math.random()<p*D().acc;b.blk=blocked?b.blk+1:0;play(W.snd[0],{pos:from,g:W.snd[2]*1.1,rate:W.snd[1],ref:5,wet:.5});bang(from);PT.add(from[0],from[1],from[2],0,0,0,.06,.1,.32,[9,6.4,3]);
  if(hit){const head=Math.random()<(ch.cut?.45:.1),e=[from[0]+hd.dir[0]*(hd.l-.2),from[1]+hd.dir[1]*(hd.l-.2),from[2]+hd.dir[2]*(hd.l-.2)];tracer(from,e);if(t!==P)bloodFx(e,hd.dir,head?1.3:1);damage(t,b,b.wpn=='shotgun'?W.dmg*W.pel*clamp(1.15-d/11,.15,1):W.dmg*(head?1.6:1),head,'gun')}
  else{let dir=ch.dir;if(!blocked){const q=pick([-1,1])*rand(.5,1.3),dx=t.x-f[1]*q-from[0],dy=rand(.5,2.1)-from[1],dz=t.z+f[0]*q-from[2],l=Math.hypot(dx,dy,dz)||1;dir=[dx/l,dy/l,dz/l]}   // a miss goes past you and hits whatever is there
@@ -308,7 +309,7 @@ function movePlayer(dt){let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys
 
 /* ---------- you: shooting ---------- */
 // does the line hit this soldier? Returns [how far, was it the head]
-function hitAt(o,d,c,r=.3){const q=d[0]*d[0]+d[2]*d[2];if(q<1e-4)return null;const t=((c.x-o[0])*d[0]+(c.z-o[2])*d[2])/q;if(t<0)return null;const y=o[1]+d[1]*t-(c.h||0),top=c.dive?.8:c.crouch?1.3:1.84;return Math.hypot(o[0]+d[0]*t-c.x,o[2]+d[2]*t-c.z)<r&&y>.02&&y<top?[t,y>top-.3]:null}
+function hitAt(o,d,c,r=.3){const q=d[0]*d[0]+d[2]*d[2];if(q<1e-4)return null;const t=((c.x-o[0])*d[0]+(c.z-o[2])*d[2])/q;if(t<0)return null;const y=o[1]+d[1]*t-(c.h||0),top=c.dive?.8:c.crouch?(c===P?1.3:1.52):1.84;return Math.hypot(o[0]+d[0]*t-c.x,o[2]+d[2]*t-c.z)<r&&y>.02&&y<top?[t,y>top-.3]:null}
 function fire(){const W=WPN[P.wpn];if(P.reload>0||P.cool>0||P.swapT>0||P.melee>0||P.vault||P.thr>0||P.dive==1)return;if(P.ammo<=0){P.trig=false;play('click',{g:.6,wet:.05});return reload()}
  P.ammo--;P.cool=W.rate;P.kick=1;P.mf=.05;P.spr=Math.min(P.spr,.3);P.kz=rand(-1,1)*W.kick*.035;const spread=lerp(W.sp,W.ads,P.ads)*(1+(P.v>1.5?.6:0)*(1-P.ads*.5)+(P.h>0?1.5:0)+(P.slideT>0?.4:0))+P.bloom;P.bloom=Math.min(.04,P.bloom+W.sp*.22*(1-P.ads*.6));
  cam.getWorldDirection(tmp);const tp=third(),cd=tp?P.camD:0,b=[tmp.x,tmp.y,tmp.z],o=[cam.position.x+b[0]*cd,cam.position.y+b[1]*cd,cam.position.z+b[2]*cd],r=[Math.cos(P.yaw),-Math.sin(P.yaw)],k=.16*(1-P.ads),f2=fwd(P),
@@ -443,7 +444,7 @@ async function boot(){const bar=async p=>{$('lb').style.width=p*100+'%';await ne
  {const nx=NAV.NX,nz=NAV.NZ,st=[NAV.snap(22.5,16.5)];REACH=new Uint8Array(nx*nz);REACH[st[0]]=1;while(st.length){const i=st.pop(),x=i%nx,z=i/nx|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Z=z+b,j=Z*nx+X;if(X<0||Z<0||X>=nx||Z>=nz||REACH[j]||NAV.blocked[j])continue;REACH[j]=1;st.push(j)}}}
  rkG=new THREE.CapsuleGeometry(.035,.3,4,10).rotateZ(Math.PI/2);rkM=lit(new THREE.MeshStandardMaterial({color:'#4b5a36',roughness:.5,metalness:.4}),{grime:0,ao:0});
  trG=new THREE.BoxGeometry(.012,.012,1);caseG=new THREE.CylinderGeometry(.005,.005,.02,6);caseM=new THREE.MeshBasicMaterial({color:new THREE.Color(1,.7,.25)});
- for(let i=0;i<4;i++)TP.push(new Soldier(scene,i<2?0:1,'',L.glow));dressTitle();
+ await loadPeople(Math.min(coarse?4:8,R.capabilities.getMaxAnisotropy()),coarse);for(let i=0;i<4;i++)TP.push(new Soldier(scene,i<2?0:1,'',L.glow,[0,5,1,2][i]));dressTitle();
  post=new Post(R);applyQ();wire();toTitle();await bar(.95);for(const id in ROOMS)L.chunks[id].visible=true;lamps(.016);R.compile(scene,cam);setCam(.016);render();
  await bar(1);last=performance.now();$('load').hidden=true;requestAnimationFrame(frame);
  window.__iw={get G(){return G},P,S,SAVE,NAV,WPN,get L(){return L},cam,keys,newMatch,sim,damage,kill,fire,reload,swap,melee,jump,crouch,equip,results,toTitle,sees,drawShop,get mode(){return mode},snd,FIN,touch,NADES,get PT(){return PT},get MK(){return MK},get REACH(){return REACH},throwBomb,tossBomb,explode,rayHit,assist,impact,bloodFx,ROCKETS,BOXES,addBox,openBox,launchRocket,setView,sideOf,priOf,buy,movePlayer,setCam}}
