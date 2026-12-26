@@ -44,7 +44,7 @@ function drawMarks(){const c=document.createElement('canvas');c.width=CELL*4;c.h
 const MAX=84,Zp=new THREE.Vector3(0,0,1),nv=new THREE.Vector3();
 export class Marks{
  constructor(scene,lit,aniso){this.scene=scene;const c=this.canvas=drawMarks(),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=aniso;
-  const mk=r=>lit(new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:r,metalness:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{grime:0,ao:0});this.wet=mk(.22);this.dry=mk(.95);
+  const mk=r=>lit(new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:r,metalness:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{grime:0,ao:0});this.wet=mk(.42);this.dry=mk(.95);
   this.geo=[];for(let i=0;i<8;i++){const g=new THREE.PlaneGeometry(1,1),u=g.attributes.uv,x=(i%4)/4,y=1-((i>>2)+1)/2;for(let k=0;k<4;k++)u.setXY(k,x+.004+u.getX(k)*.242,y+.008+u.getY(k)*.484);this.geo.push(g)}this.list=[]}
  // i = which picture, p = where, n = which way the wall or floor faces, size in metres. grow = seconds to spread out (a pool).
  add(i,p,n,size,life=40,grow=0){const m=new THREE.Mesh(this.geo[i],i<4||i==6?this.wet:this.dry);m.position.set(p[0]+n[0]*.012,p[1]+n[1]*.012,p[2]+n[2]*.012);m.quaternion.setFromUnitVectors(Zp,nv.set(n[0],n[1],n[2]));m.rotateZ(R()*6.28);m.scale.setScalar(size*(grow?.2:1));m.renderOrder=3;this.scene.add(m);

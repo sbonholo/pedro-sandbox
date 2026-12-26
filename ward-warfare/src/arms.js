@@ -1,5 +1,7 @@
 // The weapons, modelled piece by piece: a fighting knife, a six-shot revolver (fluted cylinder that turns, wooden grip),
-// an SMG, an assault rifle (rails, red dot sight, curved magazine, stock) and a pump shotgun (wooden stock, sliding pump).
+// an SMG, an assault rifle (rails, red dot sight, curved magazine, stock), a pump shotgun (wooden stock, sliding pump),
+// a pistol (slide that jumps back), a marksman rifle and a sniper rifle (scopes, bolt), a machine gun (ammunition box, bipod)
+// and a rocket launcher (the rocket sits in the front of the tube).
 // Every weapon lies along +x. Sizes in metres. userData: grip = right hand, fore = left hand, muzzle, sight = the
 // point you look through when aiming, eject = where empty cases fly out, mag / pump = the part that moves.
 import * as THREE from 'three';
@@ -41,7 +43,7 @@ function skin(nx,ny,f){const pos=[],idx=[];for(const s of[1,-1]){const o=pos.len
 function tube(x0,x1,nx,na,r){const g=new THREE.CylinderGeometry(1,1,1,na,nx,true).rotateZ(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)+.5,a=Math.atan2(p.getZ(i),p.getY(i)),q=r(u,a);p.setXYZ(i,lerp(x0,x1,u),Math.cos(a)*q[0],Math.sin(a)*q[1])}g.computeVertexNormals();return g}
 const rod=(r,len,n=16)=>new THREE.CylinderGeometry(r,r,len,n).rotateZ(-Math.PI/2); // a round bar along x
 
-// t: 'knife' or 'gun'. mk(k) gives the material for part kind k.
+// t: which weapon. mk(k) gives the material for part kind k.
 export function weaponModel(t,mk){const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),add=(geo,k,x=0,y=0,z=0,par=g)=>{const m=new THREE.Mesh(geo,mk(k));m.position.set(x,y,z);par.add(m);return m},box=(w,h,d,k,x,y,z,par)=>add(Math.min(w,h,d)>=.006?new RoundedBoxGeometry(w,h,d,1,Math.min(w,h,d)*.22):new THREE.BoxGeometry(w,h,d),k,x,y,z,par);
  // a small red dot sight on a rail
  const optic=(x,y)=>{box(.05,.012,.03,5,x,y);box(.03,.004,.032,5,x,y+.008);for(const s of[-1,1])box(.005,.03,.004,5,x+.015,y+.021,s*.014);box(.005,.004,.032,5,x+.015,y+.038);add(new THREE.SphereGeometry(.0022,8,6),11,x+.015,y+.022);g.userData.sight=V(x+.015,y+.022,0)};
@@ -99,4 +101,46 @@ export function weaponModel(t,mk){const g=new THREE.Group(),V=(x,y,z)=>new THREE
   add(new THREE.ExtrudeGeometry(gs,{depth:.019,bevelEnabled:true,bevelThickness:.004,bevelSize:.0035,bevelSegments:4,curveSegments:18}).translate(0,0,-.0095),3);
   add(new THREE.CylinderGeometry(.0048,.0048,.0285,16).rotateX(Math.PI/2),4,-.021,-.012);add(new THREE.CylinderGeometry(.0026,.0026,.0282,8).rotateX(Math.PI/2),7,-.031,-.042);
   g.userData.grip=new THREE.Vector3(-.022,-.02,0);g.userData.muzzle=new THREE.Vector3(.212,BY,0);g.userData.cyl=cy;g.userData.sight=V(.012,.0895,0)}
+ // a telescopic sight: tube, a bell at each end, two turrets, two rings holding it to the gun
+ const scope=(x,y,len,r)=>{add(rod(r,len,18),5,x,y);add(rod(r*1.42,len*.22,18),5,x+len*.56,y);add(rod(r*1.25,len*.2,18),5,x-len*.55,y);add(new THREE.CylinderGeometry(r*.55,r*.55,r*1.2,12),5,x,y+r*1.3);add(new THREE.CylinderGeometry(r*.55,r*.55,r*1.2,12).rotateX(Math.PI/2),5,x,y,r*1.3);
+  for(const s of[-1,1])box(.014,r*2.1+.012,r*2+.008,2,x+s*len*.26,y-.006);add(new THREE.CircleGeometry(r*1.3,18).rotateY(Math.PI/2),7,x+len*.672,y);add(new THREE.CircleGeometry(r*1.1,18).rotateY(-Math.PI/2),5,x-len*.652,y);g.userData.sight=V(x-len*.66,y,0)};
+ if(t=='pistol'){const BY=.064,sl=new THREE.Group();g.add(sl);  // slide (it jumps back when you fire), barrel, frame with a rail, grip, magazine
+  box(.186,.026,.026,2,.066,BY,0,sl);for(let i=0;i<6;i++)box(.003,.02,.0265,5,-.012+i*.007,BY,0,sl);box(.034,.012,.002,5,.075,BY+.004,.0135,sl);box(.006,.007,.014,5,-.02,BY+.016,0,sl);box(.004,.006,.004,5,.15,BY+.016,0,sl);
+  add(rod(.0058,.012,14),7,.162,BY-.001);add(new THREE.CircleGeometry(.0038,12).rotateY(Math.PI/2),5,.1685,BY-.001);
+  box(.16,.018,.025,10,.058,BY-.022);box(.07,.013,.023,10,.115,BY-.034);for(let i=0;i<3;i++)box(.004,.003,.024,5,.095+i*.012,BY-.042);
+  box(.036,.094,.027,10,-.016,-.004).rotation.z=.2;for(const s of[-1,1])box(.026,.06,.002,5,-.018,-.008,s*.0142).rotation.z=.2;box(.012,.014,.02,5,-.036,BY-.006);
+  box(.046,.004,.012,10,.036,.008);box(.004,.024,.012,10,.059,.02);box(.004,.017,.006,7,.03,.02).rotation.z=-.25;
+  const mg=new THREE.Group();g.add(mg);box(.03,.012,.026,5,-.027,-.055,0,mg).rotation.z=.2;box(.024,.07,.018,2,-.02,-.02,0,mg).rotation.z=.2;
+  Object.assign(g.userData,{grip:V(-.016,-.006,0),muzzle:V(.17,BY-.001,0),sight:V(-.02,BY+.021,0),mag:mg,slide:sl,eject:V(.07,BY+.01,.02)})}
+ if(t=='dmr'){const BY=.058; // wooden stock and handguard, steel receiver, straight magazine, a scope
+  box(.21,.05,.034,2,.05,.046);box(.05,.014,.002,5,.07,.056,.0175);box(.2,.006,.02,5,.05,.074);
+  box(.2,.038,.036,3,.255,.044);add(rod(.0085,.34,14),2,.51,BY);box(.022,.026,.022,2,.39,BY+.004);add(rod(.012,.06,12),5,.69,BY);for(let i=0;i<3;i++)box(.006,.026,.004,5,.672+i*.014,BY);add(new THREE.CircleGeometry(.005,12).rotateY(Math.PI/2),5,.7203,BY);
+  const st=new THREE.Shape();[[-.055,.07],[-.055,.018],[-.12,0],[-.3,-.03],[-.31,.062],[-.16,.072]].forEach((p,i)=>i?st.lineTo(p[0],p[1]):st.moveTo(p[0],p[1]));st.closePath();add(new THREE.ExtrudeGeometry(st,{depth:.024,bevelEnabled:true,bevelThickness:.005,bevelSize:.004,bevelSegments:3}).translate(0,0,-.012),3);box(.012,.1,.036,5,-.316,.016);
+  box(.03,.085,.026,3,-.014,-.036).rotation.z=.3;box(.052,.004,.012,2,.044,-.012);box(.004,.03,.012,2,.069,.004);box(.004,.02,.006,7,.038,.006).rotation.z=-.25;
+  const mg=new THREE.Group();g.add(mg);box(.045,.1,.024,2,.1,-.03,0,mg);box(.048,.01,.026,5,.1,-.082,0,mg);scope(.03,.108,.2,.0145);
+  Object.assign(g.userData,{grip:V(-.016,-.04,0),fore:V(.26,.015,0),muzzle:V(.722,BY,0),mag:mg,eject:V(.07,.06,.03)})}
+ if(t=='sniper'){const BY=.058; // heavy barrel with a big brake, bolt, stock with a cheek rest, folded bipod, big scope
+  box(.25,.05,.038,2,.04,.05);box(.06,.016,.002,5,.06,.058,.0195);add(rod(.0118,.52,16),2,.5,BY);box(.07,.034,.03,5,.79,BY);for(const x of[.772,.79,.808])box(.008,.036,.012,2,x,BY);add(new THREE.CircleGeometry(.0058,12).rotateY(Math.PI/2),5,.8256,BY);
+  box(.27,.044,.04,10,.275,.036);for(const s of[-1,1])add(rod(.005,.2,8),5,.31,.006,s*.016).rotation.z=.04;box(.03,.016,.04,5,.4,.012);
+  box(.2,.03,.034,10,-.16,.05);box(.14,.022,.03,10,-.19,.012).rotation.z=.12;box(.11,.022,.032,5,-.19,.078);box(.016,.11,.038,5,-.265,.036);box(.02,.05,.026,10,-.24,-.005);
+  box(.03,.088,.027,10,-.014,-.04).rotation.z=.26;box(.052,.004,.012,2,.046,-.014);box(.004,.03,.012,2,.071,.002);box(.004,.02,.006,7,.04,.004).rotation.z=-.25;
+  const bo=new THREE.Group();bo.position.y=BY;g.add(bo);add(new THREE.CylinderGeometry(.0055,.0055,.05,10).rotateX(Math.PI/2),7,-.03,.002,.036,bo);add(new THREE.SphereGeometry(.0105,12,10),5,-.03,-.001,.064,bo);
+  const mg=new THREE.Group();g.add(mg);box(.06,.05,.026,2,.09,.002,0,mg);box(.062,.008,.028,5,.09,-.026,0,mg);scope(.03,.118,.27,.0185);
+  Object.assign(g.userData,{grip:V(-.016,-.044,0),fore:V(.27,.008,0),muzzle:V(.83,BY,0),mag:mg,bolt:bo,eject:V(.06,.06,.03)})}
+ if(t=='lmg'){const BY=.06; // long receiver with a top cover, ammunition box with a belt, heavy barrel with a shield, carry handle, bipod
+  box(.3,.07,.046,2,.06,.045);box(.22,.014,.042,5,.05,.087);box(.18,.006,.02,5,.05,.097);for(let i=0;i<11;i++)box(.005,.004,.021,2,-.02+i*.015,.101);optic(.02,.103);
+  add(rod(.0115,.34,14),2,.38,BY);box(.2,.034,.038,5,.31,BY+.002);for(const x of[.24,.29,.34,.39])for(const s of[-1,1])box(.03,.01,.002,10,x,BY+.004,s*.0195);add(rod(.015,.06,12),5,.58,BY);add(new THREE.CircleGeometry(.006,12).rotateY(Math.PI/2),5,.6103,BY);
+  for(const x of[.17,.29])box(.008,.04,.008,5,x,.112);box(.13,.008,.012,5,.23,.134);
+  for(const s of[-1,1])add(rod(.0045,.19,8),5,.44,.03,s*.018).rotation.z=.06;box(.02,.02,.05,5,.53,.04);
+  box(.17,.06,.036,10,-.18,.05);box(.016,.11,.04,5,-.27,.04);box(.09,.014,.02,10,-.19,.008).rotation.z=.2;
+  box(.03,.088,.027,10,-.014,-.04).rotation.z=.28;box(.052,.004,.012,2,.046,-.014);box(.004,.03,.012,2,.071,.002);box(.004,.02,.006,7,.04,.004).rotation.z=-.25;
+  const mg=new THREE.Group();g.add(mg);box(.1,.11,.075,10,.1,-.05,-.002,mg);box(.104,.012,.079,5,.1,.004,-.002,mg);for(let i=0;i<5;i++)box(.008,.026,.008,4,.066+i*.012,.016+i*.004,.03,mg);
+  Object.assign(g.userData,{grip:V(-.016,-.044,0),fore:V(.26,0,0),muzzle:V(.612,BY,0),mag:mg,eject:V(.08,.05,.035)})}
+ if(t=='rocket'){const BY=.06; // launch tube with flared ends, two grips, a sight, a shoulder rest, and the rocket sitting in the front
+  add(rod(.046,.86,22),2,.03,BY);add(rod(.052,.07,22),5,.44,BY);add(new THREE.CylinderGeometry(.064,.046,.12,22,1,true).rotateZ(Math.PI/2),5,-.45,BY);add(rod(.05,.03,22),5,-.2,BY);add(rod(.05,.03,22),5,.2,BY);
+  add(new THREE.CircleGeometry(.04,20).rotateY(-Math.PI/2),5,-.398,BY);box(.14,.03,.07,5,-.25,BY-.055);
+  box(.03,.09,.027,10,0,-.03).rotation.z=.25;box(.05,.004,.012,2,.058,-.004);box(.004,.03,.012,2,.083,.012);box(.004,.02,.006,7,.05,.012).rotation.z=-.25;box(.028,.08,.026,10,.2,-.025);
+  box(.06,.012,.03,5,.04,BY+.05);optic(.04,BY+.058);
+  const rk=new THREE.Group();g.add(rk);add(rod(.04,.1,18),10,.47,BY,0,rk);add(new THREE.ConeGeometry(.04,.15,18).rotateZ(-Math.PI/2),4,.595,BY,0,rk);add(rod(.041,.012,18),7,.515,BY,0,rk);
+  Object.assign(g.userData,{grip:V(0,-.03,0),fore:V(.2,-.03,0),muzzle:V(.5,BY,0),rocket:rk,eject:V(0,0,0)})}
  return g}

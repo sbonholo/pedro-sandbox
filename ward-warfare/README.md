@@ -3,8 +3,10 @@
 Play: https://claude.ai/artifact/NajytSUYZzrsFei1Bnpc4N
 
 A first-person shooter on Three.js 0.170, set in the clinic from Hollow Ward. Team Deathmatch (4 against 4) or
-Free-for-all against computer players. Every kill pays money; the Armory sells guns, armor, bombs and finishes.
-You can throw bombs, hide behind crates (bullets do not go through them), and on touch screens aim assist helps your aim.
+Free-for-all against computer players. Every kill pays money, and so do the money boxes that turn up around the map.
+The Armory sells nine guns (two sidearms, an SMG, a shotgun, a marksman rifle, an assault rifle, a sniper rifle, a machine gun
+and a rocket launcher), armor, bombs and finishes. You can sprint, slide, dive, vault, throw bombs and hide behind crates
+(bullets do not go through them). On touch screens aim assist helps your aim.
 
 This game was called Imposter Ward before (one knife, one gun, find the imposter). That version is in the git
 history: commit `cbee917`, folder `imposter-ward/`.
@@ -19,11 +21,11 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 
 | File | What it does |
 |---|---|
-| `src/main.js` | The match, teams, computer players, your movement and shooting, money, the armory, menus, saving |
-| `src/soldier.js` | The soldier: paints the sculpted body and moves it (walk, run, strafe, crouch, slide, jump, aim, fall) |
+| `src/main.js` | The match, teams, computer players, your movement and shooting, rockets, money boxes, money, the armory, menus, saving |
+| `src/soldier.js` | The soldier: paints the sculpted body and moves it (walk, run, strafe, crouch, slide, turn on the spot, lean, breathe, aim, reload, flinch, fall) |
 | `src/srig.js` | The soldier's skeleton |
 | `bake-soldier.mjs` | Sculpts the soldier (helmet, goggles, vest, pouches, pads, boots) into `gen/soldier.bin`. Delete that file to sculpt again |
-| `src/arms.js` | The guns and the knife: shapes, metal, wood, and the finishes (`FIN`) |
+| `src/arms.js` | The nine guns and the knife: shapes, scopes, metal, wood, and the finishes (`FIN`) |
 | `src/floors.js` | The map: where each room is and what it is called |
 | `src/level.js` | Builds walls, doors, furniture, the cover crates, lamps and lighting from the map |
 | `src/nav.js` | Walls, line of sight and path finding |
@@ -35,7 +37,9 @@ Open `index.html` to play. It is one file, with nothing loaded from other sites.
 
 Easy things to change, all at the top of `src/main.js`:
 
-- `WPN`: every gun's damage, speed, magazine, reload time, spread, recoil and price
+- `WPN`: every gun's damage, speed, magazine, reload time, spread, recoil and price. `BOTGUNS`: what the computer players carry
+- `BOX_MAX`, `BOX_PAY`, `BOX_GOLD`: how many money boxes at once, and what they hold
+- `TAC`: how long the fast sprint lasts
 - `PAY`: money for a kill, a headshot, a knife kill, a win
 - `LEN`, `LIMIT`, `RESPAWN`: match length, kills to win, seconds before you are back
 - `DIFF`: how well the bots shoot, how fast they react, how often they throw bombs and dodge yours on Easy, Normal and Hard
