@@ -3,7 +3,7 @@ const KEY = 'pedro.zero-gravity-racing.v1';
 
 export function defaults() {
   return {
-    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 1 },
+    settings: { quality: null, sound: true, music: true, autoGas: null, difficulty: 'normal', track: 'highway', laps: 3, scale: 1, rev: 2 },
     look: { design: 0, paint: 0, engine: 0 },
     // boards: this device's 5 best times per board (keys from boardKey() in board.js).
     // lap: best lap per track. splits: checkpoint times of that best lap, per track.
@@ -51,6 +51,8 @@ export function load() {
     delete ga.up; d.look.design = d.look.design > 0 && d.look.design < 5 ? d.look.design | 0 : 0; ga.parts = five(ga.parts);
     // Version 0.16.0: everyone starts again on Balanced graphics, because Best was too heavy for many devices.
     if (!(s.settings && s.settings.rev)) { if (d.settings.quality === 'high') d.settings.quality = 'medium'; }
+    // Version 0.23.0: the game itself had turned many devices down to a blocky picture and kept it. Start again on Balanced.
+    if (!(s.settings && s.settings.rev >= 2)) { if (d.settings.quality === 'low') d.settings.quality = 'medium'; d.settings.scale = 1; d.settings.rev = 2; }
     if (!Array.isArray(d.custom)) d.custom = [];
     d.custom = d.custom.filter((c) => c && Array.isArray(c.loop) && c.opts && typeof c.opts === 'object').slice(0, 12);
     if (typeof r.trial === 'number') { r.boards.highway_trial_3 = [{ t: r.trial, at: '' }]; delete r.trial; }

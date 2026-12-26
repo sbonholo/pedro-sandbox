@@ -26,12 +26,15 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.22.0';
+const VERSION = '0.23.0';
+// The picture is never drawn with fewer dots than this, however slow the device is: below it everything turns blocky.
+// Only a race under 26 pictures a second on the Fast level goes to the second number.
+const FLOOR = { pr: 1.5, last: 1.25, px: 2.1e6 };
 const QUALITY = {
   // px: the most screen dots to draw, so big screens do not cost more than the device can give. farShip: from this many
   // metres away a rival is drawn as one simple piece.
-  low: { pr: 1, px: 1.3e6, farShip: 35, post: false, blur: false, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
-  medium: { pr: 1.5, px: 2.3e6, farShip: 45, post: true, blur: true, taps: 5, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
+  low: { pr: 1.5, px: 2.1e6, farShip: 45, post: true, blur: false, glow: 3, liteRocks: true, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
+  medium: { pr: 2, px: 3e6, farShip: 60, post: true, blur: true, taps: 7, glow: 2, liteRocks: true, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
   high: { pr: 2, px: 5e6, farShip: 90, post: true, blur: true, taps: 12, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
 };
 // Edge smoothing (FXAA) for when the graphics chip cannot smooth edges itself (most phones): removes the
@@ -54,7 +57,10 @@ const FXAA = {
       vec3 a = 0.5 * (texture2D(tDiffuse, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tDiffuse, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
       vec3 b = a * 0.5 + 0.25 * (texture2D(tDiffuse, vUv - dir * 0.5).rgb + texture2D(tDiffuse, vUv + dir * 0.5).rgb);
       float lb = dot(b, L);
-      gl_FragColor = vec4((lb < lmin || lb > lmax) ? a : b, m4.a);
+      vec3 c = (lb < lmin || lb > lmax) ? a : b;
+      // A little sharpening on fine detail, not on hard edges, so the picture stays crisp when a phone stretches it.
+      vec3 sharp = c + (m - 0.25 * (nw + ne + sw + se)) * 0.6 * (1.0 - smoothstep(0.08, 0.3, lmax - lmin));
+      gl_FragColor = vec4(clamp(sharp, min(m, min(min(nw, ne), min(sw, se))), max(m, max(max(nw, ne), max(sw, se)))), m4.a);
     }`,
 };
 let fxaaPass = null;
@@ -74,7 +80,7 @@ const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less shake and no speed blur for players who ask for it
 const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
 // Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
-const perf = { t: 0, frames: 0, scale: 1, lock: false, lastFps: 0, good: 0, skip: 0, from: null, bad: 9 };
+const perf = { t: 0, frames: 0, scale: 1, deep: false, lock: false, lastFps: 0, good: 0, skip: 0, from: null, bad: 9 };
 let builder;
 let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, tutorial, quality, Q, sun, hemi;
 const board = new Board();
@@ -217,7 +223,7 @@ const mine = () => ({ ship: save.look.design, up: save.garage.parts }); // the s
 function setSetting(key, val, auto) {
   save.settings[key] = val;
   if (key === 'quality' && val !== quality) {
-    quality = val; Q = QUALITY[val]; if (!auto) { perf.scale = 1; perf.lock = false; perf.from = null; perf.bad = 9; save.settings.scale = 1; } buildComposer(); resize(); warm();
+    quality = val; Q = QUALITY[val]; if (!auto) { perf.scale = 1; perf.deep = false; perf.lock = false; perf.from = null; perf.bad = 9; save.settings.scale = 1; } buildComposer(); resize(); warm();
     // Asteroid counts and detail depend on it, so the track is built again: now on the menu, or after the race that is on.
     if (G.state === 'menu') switchTrack(td.id, true); else G.stale = true;
   }
@@ -294,8 +300,10 @@ function sheetChanged(name) {
 
 function pixelRatio() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-  return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr, Math.sqrt(Q.px / Math.max(1, w * h))) * perf.scale);
+  const full = Math.min(devicePixelRatio || 1, Q.pr, Math.sqrt(Q.px / Math.max(1, w * h)));
+  return Math.max(Math.min(full, minRatio(w, h)), full * perf.scale);
 }
+const minRatio = (w, h) => Math.min(devicePixelRatio || 1, perf.deep ? FLOOR.last : FLOOR.pr, Math.sqrt(FLOOR.px / Math.max(1, w * h)));
 // Draws everything once behind the loading screen, seen or not, through the same steps as a race. The graphics chip then
 // has every shader and picture ready, and nothing has to be prepared (a freeze) while racing.
 function warm() {
@@ -331,9 +339,9 @@ function buildComposer() {
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
   if (quality !== 'high') {
-    // The glow is worked out at half the usual size: it looks almost the same and costs a quarter.
+    // The glow is worked out at half the usual size or less: it looks almost the same and costs a quarter.
     const setSize = bloom.setSize.bind(bloom);
-    bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2));
+    bloom.setSize = (w, h) => setSize(Math.max(2, w / Q.glow), Math.max(2, h / Q.glow));
   }
   composer.addPass(bloom);
   blurPass = new ShaderPass(RadialBlur);
@@ -373,7 +381,7 @@ function toMenu() {
   if (G.online) { G.online = false; friends.send({ ph: 'lobby', fin: null }); for (let i = 1; i < ships.length; i++) ships[i].setLook(aiLook(i)); }
   G.onlinePaused = false;
   G.state = 'menu';
-  if (perf.restore) { const f = perf.restore; perf.restore = null; perf.scale = f.scale; if (f.quality !== quality) setSetting('quality', f.quality, true); else resize(); }
+  if (perf.restore) { const f = perf.restore; perf.restore = null; perf.scale = f.scale; perf.deep = false; if (f.quality !== quality) setSetting('quality', f.quality, true); else resize(); }
   else if (perf.good > 25 && perf.scale < 1 && perf.scale + 0.1 < perf.bad) { perf.scale = Math.min(1, perf.scale + 0.1); resize(); }
   if (save.settings.scale !== perf.scale) { save.settings.scale = perf.scale; store(save); }
   sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps, ...mine() });
@@ -837,8 +845,8 @@ function update(dt) {
     if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
   }
 
-  // Keep it smooth: every second of racing, check the frame rate. Below 50 the picture gets clearly softer, then the graphics
-  // level steps down. Each change costs a moment, so nothing goes back up during a race: that happens on the menu (toMenu).
+  // Keep it smooth: every second of racing, check the frame rate. Below 50 the picture gets a little softer (never below
+  // FLOOR), then the graphics level steps down. Each change costs a moment, so nothing goes back up during a race: that happens on the menu (toMenu).
   // A phone in battery saver is held at 30 whatever we do. If nothing helped, the picture gets its quality back after the race.
   if ((G.state === 'race' || G.state === 'countdown') && dt > 0 && !G.onlinePaused && !perf.lock && !(window.__zg && window.__zg.noAuto)) {
     perf.t += dt; perf.frames++;
@@ -854,9 +862,10 @@ function tuneSpeed(fps) {
   if (fps >= 50) { if (fps >= 57) perf.good++; return; }
   perf.good = 0;
   if (!perf.from) perf.from = { fps, scale: perf.scale, quality };
-  const min = quality === 'low' ? 0.75 : 0.65;
-  if (perf.scale > min + 0.01) { perf.bad = Math.min(perf.bad, perf.scale); perf.scale = Math.max(min, perf.scale * 0.8); resize(); }
-  else if (quality !== 'low') { setSetting('quality', quality === 'high' ? 'medium' : 'low', true); hud.toast('Graphics set to ' + (quality === 'medium' ? 'Balanced' : 'Fast') + ' to keep the race smooth.'); }
+  const now = pixelRatio(), min = minRatio(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight);
+  if (now > min + 0.02) { perf.bad = Math.min(perf.bad, perf.scale); perf.scale = Math.max(min / (now / perf.scale), perf.scale * 0.85); resize(); }
+  else if (quality !== 'low') setSetting('quality', quality === 'high' ? 'medium' : 'low', true);
+  else if (fps < 26 && !perf.deep) { perf.deep = true; perf.scale = Math.min(perf.scale, FLOOR.last / FLOOR.pr); resize(); }
   else { perf.lock = true; if (fps < perf.from.fps + 4) perf.restore = perf.from; return; }
   perf.skip = 1; // the second with the change in it does not count
 }
