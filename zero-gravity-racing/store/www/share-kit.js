@@ -5,15 +5,17 @@
                                                   'shared' | 'closed' | 'copied' | 'saved' | 'busy' | 'failed'
      ShareKit.card({...})                         draws a 1080x1350 picture of a result (a canvas)
      ShareKit.offer({key, text, button, onShare}) a small pill that never stops play; once per key
+     ShareKit.init({gate: true})                  kids' games: a grown-up answers a sum before the share sheet
+                                                  or any outside web page opens. ShareKit.gate() asks by itself.
    In the apps it uses the Capacitor Share and Filesystem plugins, on the web navigator.share. */
 (function () {
   'use strict';
-  var cfg = { title: document.title, url: '', lang: null };
+  var cfg = { title: document.title, url: '', lang: null, gate: false };
   var busy = false, offered = {}, pill = null, pillT = 0;
   var T = {
-    en: { copied: 'Link copied. Paste it to a friend!', saved: 'Picture saved. Send it to a friend!', failed: 'Could not open sharing here.', close: 'Close', get: 'Free on the App Store and Google Play' },
-    pt: { copied: 'Link copiado. Cole para um amigo!', saved: 'Imagem salva. Mande para um amigo!', failed: 'Não deu para compartilhar aqui.', close: 'Fechar', get: 'Grátis na App Store e no Google Play' },
-    es: { copied: 'Enlace copiado. ¡Pégalo a un amigo!', saved: 'Imagen guardada. ¡Mándala a un amigo!', failed: 'No se pudo compartir aquí.', close: 'Cerrar', get: 'Gratis en App Store y Google Play' }
+    en: { copied: 'Link copied. Paste it to a friend!', saved: 'Picture saved. Send it to a friend!', failed: 'Could not open sharing here.', close: 'Close', get: 'Free on the App Store and Google Play', ask: 'Ask a grown-up', sum: 'To continue, a grown-up answers:', wrong: 'Not quite. Try this one:', back: 'Back to the game' },
+    pt: { copied: 'Link copiado. Cole para um amigo!', saved: 'Imagem salva. Mande para um amigo!', failed: 'Não deu para compartilhar aqui.', close: 'Fechar', get: 'Grátis na App Store e no Google Play', ask: 'Chame um adulto', sum: 'Para continuar, um adulto responde:', wrong: 'Não foi dessa vez. Tente esta:', back: 'Voltar ao jogo' },
+    es: { copied: 'Enlace copiado. ¡Pégalo a un amigo!', saved: 'Imagen guardada. ¡Mándala a un amigo!', failed: 'No se pudo compartir aquí.', close: 'Cerrar', get: 'Gratis en App Store y Google Play', ask: 'Llama a un adulto', sum: 'Para continuar, un adulto responde:', wrong: 'Casi. Prueba esta:', back: 'Volver al juego' }
   };
   function lang() {
     var l = ''; try { l = cfg.lang ? (typeof cfg.lang === 'function' ? cfg.lang() : cfg.lang) : navigator.language; } catch (e) {}
@@ -53,10 +55,42 @@
   async function share(o) {
     if (busy) return 'busy'; /* a double tap opens one sheet, not two */
     busy = true;
-    try { return await open(o || {}); }
+    try { if (cfg.gate && !(await gate())) return 'closed'; return await open(o || {}); }
     catch (e) { if (closed(e)) return 'closed'; try { console.warn('share', e); } catch (x) {} say(tr('failed')); return 'failed'; }
     finally { busy = false; }
   }
+
+  /* ---- the grown-up step (kids' games) ---- */
+  var gateOpen = null;
+  function gate() {
+    if (gateOpen) return gateOpen;
+    gateOpen = new Promise(function (done) {
+      var fam = cfg.family || 'system-ui,-apple-system,Roboto,sans-serif', a, b, typed = '';
+      var before = document.activeElement, box = document.createElement('div'); box.className = 'sharekit-gate'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', tr('ask'));
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:rgba(4,8,20,.72);font-family:' + fam + ';pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none';
+      var wide = window.innerHeight < 480;
+      var card = document.createElement('div'); card.style.cssText = 'box-sizing:border-box;width:100%;max-width:' + (wide ? 600 : 320) + 'px;max-height:100%;overflow:auto;padding:16px;border-radius:20px;background:#101a3a;color:#fff;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);display:' + (wide ? 'flex;gap:16px;align-items:center' : 'block');
+      var left = document.createElement('div'), pad = document.createElement('div'); left.style.cssText = 'flex:1;min-width:0'; pad.style.cssText = 'flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:' + (wide ? 0 : 12) + 'px';
+      function line(size, weight) { var e = document.createElement('div'); e.style.cssText = 'font-size:' + size + 'px;font-weight:' + weight + ';line-height:1.25;margin:0 0 6px'; left.appendChild(e); return e; }
+      var h = line(22, 800), p = line(15, 600), q = line(30, 800); h.textContent = tr('ask'); p.setAttribute('role', 'status'); q.setAttribute('data-sum', '');
+      function draw() { q.textContent = a + ' \u00d7 ' + b + ' = ' + (typed || '?'); }
+      function sum(msg) { a = 6 + Math.floor(Math.random() * 4); b = 3 + Math.floor(Math.random() * 7); typed = ''; p.textContent = msg; draw(); }
+      function end(ok) { document.removeEventListener('keydown', keys, true); box.remove(); gateOpen = null; try { if (before && before.focus) before.focus({ preventScroll: true }); } catch (e) {} done(ok); }
+      function put(d) { typed += d; draw(); if (typed.length >= String(a * b).length) { if (Number(typed) === a * b) end(true); else sum(tr('wrong')); } }
+      function btn(label, fn, css) { var e = document.createElement('button'); e.type = 'button'; e.textContent = label; e.style.cssText = 'min-height:46px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:800 20px/1 ' + fam + ';cursor:pointer;padding:0 10px;' + (css || ''); e.addEventListener('click', function (v) { v.stopPropagation(); fn(); }); return e; }
+      '123456789'.split('').forEach(function (d) { pad.appendChild(btn(d, function () { put(d); })); });
+      pad.appendChild(btn(tr('back'), function () { end(false); }, 'grid-column:span 2;font-size:15px;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)')); pad.appendChild(btn('0', function () { put('0'); }));
+      function keys(e) { e.stopPropagation(); if (/^[0-9]$/.test(e.key)) { e.preventDefault(); put(e.key); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } }
+      document.addEventListener('keydown', keys, true);
+      ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+      card.appendChild(left); card.appendChild(pad); box.appendChild(card); document.body.appendChild(box); sum(tr('sum')); pad.firstChild.focus({ preventScroll: true });
+    });
+    return gateOpen;
+  }
+  document.addEventListener('click', function (e) { /* outside web pages (privacy, support) go through the same step; in the apps the phone's own browser opens them */
+    if (!cfg.gate) return; var l = e.target && e.target.closest && e.target.closest('a[href]'); if (!l || !/^https?:/i.test(l.href) || l.origin === location.origin && l.target !== '_blank') return;
+    e.preventDefault(); e.stopPropagation(); var u = l.href; gate().then(function (ok) { if (!ok) return; if (cap()) location.href = u; else window.open(u, '_blank', 'noopener'); });
+  }, true);
 
   /* ---- the picture ---- */
   function fit(g, text, font, size, max) { do { g.font = font.replace('$', size); if (g.measureText(text).width <= max) break; size -= 2; } while (size > 20); return size; }
@@ -99,5 +133,5 @@
   }
   /* the usual share mark, drawn as SVG so it takes the button's color */
   var ICON = '<svg class="sharekit-ic" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.18em;flex:none"><path d="M12 15V3M7.5 7L12 2.8 16.5 7M5 12v7.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>';
-  window.ShareKit = { init: function (o) { for (var k in o) cfg[k] = o[k]; return this; }, share: share, card: card, offer: offer, hide: hide, ICON: ICON, get busy() { return busy; }, get url() { return cfg.url; }, foot: function () { return tr('get'); } };
+  window.ShareKit = { init: function (o) { for (var k in o) cfg[k] = o[k]; return this; }, share: share, card: card, offer: offer, hide: hide, gate: gate, ICON: ICON, get busy() { return busy; }, get url() { return cfg.url; }, foot: function () { return tr('get'); } };
 })();

@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/zero-gravity-racing-listing.yml b/.github/workflows/zero-gravity-racing-listing.yml
-index 813d986..40145ab 100644
+index 813d986..094f4e9 100644
 --- a/.github/workflows/zero-gravity-racing-listing.yml
 +++ b/.github/workflows/zero-gravity-racing-listing.yml
 @@ -38,7 +38,7 @@ jobs:
@@ -7,7 +7,7 @@ index 813d986..40145ab 100644
          run: |
            fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.arborium.zerogravityracing \
 -            --platform ios --app_version 1.0.0 --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
-+            --platform ios --app_version 1.3.0 --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
++            --platform ios --app_version 1.4.0 --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
              --skip_binary_upload true --overwrite_screenshots true --submit_for_review false \
              --run_precheck_before_submit false --force true
    google:
@@ -39,15 +39,15 @@ index 2e5903d..491dd94 100644
  - Android Back: `MainActivity` asks `window.zgBack()`: closes a panel, pauses or resumes; only on the menu does the app go to the background.
  - Fully offline: fonts are inline, no network requests. Saves in `localStorage` (`pedro.zero-gravity-racing.v1`).
 diff --git a/zero-gravity-racing/android/app/build.gradle b/zero-gravity-racing/android/app/build.gradle
-index 3b914a5..99619dc 100644
+index 99619dc..57c403a 100644
 --- a/zero-gravity-racing/android/app/build.gradle
 +++ b/zero-gravity-racing/android/app/build.gradle
 @@ -8,7 +8,7 @@ android {
          minSdkVersion rootProject.ext.minSdkVersion
          targetSdkVersion rootProject.ext.targetSdkVersion
          versionCode Integer.parseInt(System.getenv("BUILD_NUMBER") ?: "1")
--        versionName "1.2.0"
-+        versionName "1.3.0"
+-        versionName "1.3.0"
++        versionName "1.4.0"
          testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
          aaptOptions {
               // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -114,11 +114,11 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 93e53f6..794620b 100644
+index 905c942..b2c4bdf 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-@@ -1 +1,14 @@
--New here? Your first race now shows you how to steer, boost and grab free speed, in 3 quick steps. Want it again? Help, Show me.
+@@ -1 +1,15 @@
+-Safer for younger pilots: sharing now asks a grown-up first.
 +The biggest update yet!
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
 +- Big drops: dive hundreds of meters into giant curves.
@@ -131,7 +131,8 @@ index 93e53f6..794620b 100644
 +- Much steadier steering and smoother racing.
 +- See your ship live while you design and paint it.
 +- Every screen now fits your phone, with no scrolling.
-+- Harder tracks.
++- Harder tracks and tougher rivals.
++- A sharper picture.
 +Best times start fresh, because every track changed.
 diff --git a/zero-gravity-racing/fastlane/metadata/review_information/notes.txt b/zero-gravity-racing/fastlane/metadata/review_information/notes.txt
 index 95d3b01..40f22d9 100644
@@ -323059,15 +323060,15 @@ z?bh=@)_(Q0HHJ;rg=#4ef$}ud|1Zxr7;5b2=>ELa8e)mWkl-|y#2-kl(C=pd-*5g0
 D;^Ie0
 
 diff --git a/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj b/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
-index f38ef12..6ffbe9e 100644
+index 6ffbe9e..8c723d1 100644
 --- a/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
 +++ b/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
 @@ -307,7 +307,7 @@
  					"$(inherited)",
  					"@executable_path/Frameworks",
  				);
--				MARKETING_VERSION = 1.2.0;
-+				MARKETING_VERSION = 1.3.0;
+-				MARKETING_VERSION = 1.3.0;
++				MARKETING_VERSION = 1.4.0;
  				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
  				PRODUCT_BUNDLE_IDENTIFIER = com.arborium.zerogravityracing;
  				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -323075,39 +323076,39 @@ index f38ef12..6ffbe9e 100644
  					"$(inherited)",
  					"@executable_path/Frameworks",
  				);
--				MARKETING_VERSION = 1.2.0;
-+				MARKETING_VERSION = 1.3.0;
+-				MARKETING_VERSION = 1.3.0;
++				MARKETING_VERSION = 1.4.0;
  				PRODUCT_BUNDLE_IDENTIFIER = com.arborium.zerogravityracing;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 diff --git a/zero-gravity-racing/package-lock.json b/zero-gravity-racing/package-lock.json
-index 7950b9c..583b882 100644
+index 583b882..9bdbf34 100644
 --- a/zero-gravity-racing/package-lock.json
 +++ b/zero-gravity-racing/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "zero-gravity-racing",
--  "version": "1.2.0",
-+  "version": "1.3.0",
+-  "version": "1.3.0",
++  "version": "1.4.0",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "zero-gravity-racing",
--      "version": "1.2.0",
-+      "version": "1.3.0",
+-      "version": "1.3.0",
++      "version": "1.4.0",
        "dependencies": {
          "@capacitor/core": "^8.6.3",
          "@capacitor/filesystem": "^8.1.6",
 diff --git a/zero-gravity-racing/package.json b/zero-gravity-racing/package.json
-index 0da7ccf..76c841e 100644
+index 76c841e..5635506 100644
 --- a/zero-gravity-racing/package.json
 +++ b/zero-gravity-racing/package.json
 @@ -1,6 +1,6 @@
  {
    "name": "zero-gravity-racing",
--  "version": "1.2.0",
-+  "version": "1.3.0",
+-  "version": "1.3.0",
++  "version": "1.4.0",
    "description": "Zero Gravity Racing - archery duels on floating rocks, by Pedro (web, iOS, Android)",
    "private": true,
    "scripts": {

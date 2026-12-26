@@ -7,7 +7,7 @@ const laps = (n) => n + (n === 1 ? ' lap' : ' laps');
 
 export function initShare(toast) {
   if (!window.ShareKit) return false; // the game plays the same without it
-  window.ShareKit.init({ title: NAME, url: 'https://sbonholo.github.io/ArboriumApp/get/zero-gravity-racing/', lang: 'en', toast, family: FONT, accent: '#3ec3ff', accentInk: '#03101f' });
+  window.ShareKit.init({ gate: true, title: NAME, url: 'https://sbonholo.github.io/ArboriumApp/get/zero-gravity-racing/', lang: 'en', toast, family: FONT, accent: '#3ec3ff', accentInk: '#03101f' });
   return true;
 }
 
