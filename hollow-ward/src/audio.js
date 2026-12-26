@@ -12,7 +12,7 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
   const rv=(dur,decay,bright,g)=>{const cv=c.createConvolver();cv.buffer=ir(dur,decay,bright);const w=c.createGain();w.gain.value=g;send.connect(cv);cv.connect(w);w.connect(m);return w};this.wetH=rv(3.2,2.7,.45,.5);this.wetR=rv(1.1,.75,.7,0);
   const loop=(name,g,dst=m,rate=1)=>{const s=c.createBufferSource();s.buffer=this.b[name][0];s.loop=true;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=g;s.connect(gn);gn.connect(dst);s.start(0,R()*s.buffer.duration);return gn};
   loop('tone',.5);loop('drone',.22);this.windG=loop('wind',.05);this.rainF=c.createBiquadFilter();this.rainF.type='lowpass';this.rainF.frequency.value=700;this.rainF.connect(m);this.rainG=loop('rain',.05,this.rainF);
-  this.rdF=c.createBiquadFilter();this.rdF.type='bandpass';this.rdF.frequency.value=1700;this.rdF.Q.value=.6;this.rdF.connect(m);this.rdG=loop('static',0,this.rdF);this.buzz=loop('buzz',0);this.pad=loop('pad',0);this.crankG=loop('crank',0);
+  this.rdF=c.createBiquadFilter();this.rdF.type='bandpass';this.rdF.frequency.value=1700;this.rdF.Q.value=.6;this.rdF.connect(m);this.rdG=loop('static',0,this.rdF);this.buzz=loop('buzz',0);this.pad=loop('pad',0);this.rushG=loop('rush',0);this.crankG=loop('crank',0);
   this.gp=this.pan(0,1,0,2,1.4);this.gG=loop('gen',0,this.gp);this.wp=this.pan(0,1,0,1.3,1.5,.5);this.wG=loop('spray',0,this.wp);
   // the monster's own voice: a slow rattling breath, and a snarl when it runs
   this.mp=this.pan(0,0,0,2.4,1.2);this.mocc=c.createBiquadFilter();this.mocc.type='lowpass';this.mocc.frequency.value=16000;this.mocc.connect(this.mp);this.mgI=loop('growl',0,this.mocc);this.mgC=loop('snarl',0,this.mocc);this.mgI2=loop('growl',0,this.mocc,1.37);this.mgC2=loop('snarl',0,this.mocc,.74)} // two heads, two throats
@@ -27,7 +27,7 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
   s.onended=()=>{for(const n of nodes)try{n.disconnect()}catch{}};s.start(c.currentTime+at)}
  tone({t=.3,f=200,f2=f,g=.2,type='sine',at=0}){if(!this.c)return;const c=this.c,T=c.currentTime+at,s=c.createOscillator();s.type=type;s.frequency.setValueAtTime(f,T);s.frequency.exponentialRampToValueAtTime(Math.max(10,f2),T+t);const gn=c.createGain();gn.gain.setValueAtTime(0,T);gn.gain.linearRampToValueAtTime(g,T+.005);gn.gain.setValueAtTime(g,T+t*.8);gn.gain.linearRampToValueAtTime(0,T+t);s.connect(gn);gn.connect(this.m);s.onended=()=>gn.disconnect();s.start(T);s.stop(T+t+.02)}
  // ---- the game calls these ----
- step(run,out){this.side=!this.side;this.play('step',{g:run?.75:out?.5:.34,rate:run?1.08:1,vary:.07,wet:.22,pan:this.side?.18:-.18});if(run&&R()<.4)this.play('scuff',{g:.12,at:.05,wet:.1})}
+ step(run,out,k=0){this.side=!this.side;const pan=this.side?.18:-.18;this.play('step',{g:run?1+.2*k:out?.5:.34,rate:run?1.02:1,vary:.07,wet:run?.42:.22,pan});if(run){this.tone({t:.1,f:96,f2:44,g:.17+.06*k});this.play('gear',{g:.13+.12*k,at:.02,wet:.12,vary:.12,pan:.2});if(R()<.4)this.play('scuff',{g:.16,at:.05,wet:.15})}else if(out)this.play('scuff',{g:.14,at:.06,wet:.1})}
  mstep(p,run,occ){this.play('mstep',{pos:p,g:run?1.5:1.05,rate:run?1.1:.95,occ,ref:2.2,wet:.4})}
  creak(p,close){this.play(close?'creakClose':'creak',{pos:p,g:.9,wet:.4})}
  slam(p,g=1){this.play('slam',{pos:p||undefined,g:1.1*g,wet:.5,ref:2.5})}
@@ -46,6 +46,8 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
  hurt(p){this.play('hit',{pos:p,g:1.4,ref:2,wet:.3});this.play('scream',{pos:p,g:.9,rate:1.3,ref:3,wet:.5,at:.03});this.play('roar',{pos:p,g:.8,rate:1.6,ref:3,wet:.5,at:.1})}
  chasing(k,t=.3){this.set(this.pad?.gain,k*.42,t)}
  power(on,x,z){if(!this.c)return;this.mv(this.gp,x,1,z);this.set(this.gG.gain,on?1.1:0,1.2)}
+ // air past your ears while you run
+ rush(g){this.set(this.rushG?.gain,g,.18)}
  // the radio on your belt: how loud the static is
  radio(g){this.set(this.rdG?.gain,g,.07)}
  crank(on){this.set(this.crankG?.gain,on?.5:0,.04)}
