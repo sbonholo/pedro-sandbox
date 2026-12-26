@@ -190,6 +190,35 @@ export function buildLevel(scene,T,hi){
  for(const[x,z,rt]of[[19.6,6.38,0],[.38,12.4,1],[44.62,20,3],[25,17.62,2],[22.88,13.4,1+0],[28.6,26.62,2]])locker(hall,x==22.88?21.38:x,z,rt,'#6a7a70');
  for(const[x,z,a]of[[2.6,8.2,2.4],[34.4,8.3,-2.6],[7.6,24.7,.3],[43.7,12.5,-1.2],[23.6,20.6,-1.9]])wheelchair(hall,x,z,a);
  for(const[x,z,r]of[[25.6,8.6,0],[13,15.4,0],[1.0,19.6,1],[33.4,26.5,0]])trolley(hall,x,z,r);
+ // ---- crates to take cover behind: along the hallways, one side then the other, and in the rooms where there is space ----
+ // A crate lower than 1.35 m can be vaulted. Crouch behind a tall one and nobody can hit you. L.cover is the list the computer players use.
+ L.cover=[];
+ const wcrate=(zone,X,Z,y,s,h,ang=0)=>{F={zone,x:X,z:Z,r:ang};const c=pick(['#9a7a52','#8b6c47','#a5855b']),c2=pick(['#6a5133','#77603f']),a=s/2,t=.03,bw=.09;box('wood',c,0,y+h/2,0,s-.02,h-.02,s-.02);
+  for(const[fx,fz]of[[0,1],[0,-1],[1,0],[-1,0]]){const ry=fx?Math.PI/2:0,px=fx*(a-.004),pz=fz*(a-.004),hh=h-(fx?.012:0);   // boards on each side: two uprights, top, bottom and a diagonal
+   for(const e of[-1,1])box('wood',c2,px+(fx?0:e*(a-bw/2)),y+hh/2,pz+(fz?0:e*(a-bw/2)),bw,hh,t,0,ry);
+   for(const yy of[y+bw/2,y+hh-bw/2])box('wood',c2,px,yy,pz,s-.01,bw,t,0,ry);
+   box('wood',c2,px,y+h/2,pz,Math.hypot(s-2*bw,h-2*bw),bw,t,0,ry,(fx+fz>0?1:-1)*Math.atan2(h-2*bw,s-2*bw))}
+  for(const e of[-1,0,1])box('wood',c2,e*(a-bw/2),y+h-.003,0,bw,t,s-.02)};
+ const mcrate=(zone,X,Z,y,w,h,d,ang=0)=>{F={zone,x:X,z:Z,r:ang};const c=pick(['#55633f','#4c5a39','#5d6a45']);box('metal',c,0,y+h/2,0,w,h,d);box('metal','#333c26',0,y+h*.74,0,w+.012,.022,d+.012);
+  for(const f of[-1,1]){for(const e of[-1,1])box('steel','#9aa097',e*w*.3,y+h*.74,f*(d/2+.012),.07,.13,.02);box('plastic','#c9b25a',0,y+h*.36,f*(d/2+.003),w*.46,.05,.004);box('metal','#2b3222',f*(w/2+.012),y+h*.5,0,.022,.05,d*.42)}};
+ // kind 0: tall crate. 1: low crate. 2: two crates, one on the other. 3: a tall and a low one side by side. 4: two long ammunition boxes, stacked.
+ const cover=(zone,X,Z,kind,alongX,room)=>{const half=[[.55,.55],[.5,.5],[.55,.55],[1.06,.55],[.76,.34]][kind],hw=alongX?half[0]:half[1],hd=alongX?half[1]:half[0],m=room?.55:1.15;
+  for(const b of L.boxes)if(X+hw+m>b.x0&&X-hw-m<b.x1&&Z+hd+m>b.z0&&Z-hd-m<b.z1&&zoneXZ((b.x0+b.x1)/2,(b.z0+b.z1)/2)==zone)return false;   // not too close to other things in the same room or hallway
+  for(const w of L.walls)if(X+hw+.02>w.x0&&X-hw-.02<w.x1&&Z+hd+.02>w.z0&&Z-hd-.02<w.z1)return false;
+  for(const d of L.doors)if(Math.abs(d.x-X)<hw+1.25&&Math.abs(d.z-Z)<hd+1.5)return false;
+  const sol=(x,z,w,d,h,k)=>{L.boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h,k});L.cover.push({x,z,hw:w/2,hd:d/2,h})},sh=(w,d)=>{F={zone,x:X,z:Z,r:0};shadow(w*1.15,d*1.15)},ang=alongX?0:Math.PI/2;sh(hw*2,hd*2);
+  if(kind==0){wcrate(zone,X,Z,0,1.1,1.3);sol(X,Z,1.1,1.1,1.3,4)}
+  else if(kind==1){wcrate(zone,X,Z,0,1,.9);sol(X,Z,1,1,.9,4)}
+  else if(kind==2){wcrate(zone,X,Z,0,1.1,1.1);wcrate(zone,X+J(-.06,.06),Z+J(-.06,.06),1.1,.9,.9,J(-.3,.3));sol(X,Z,1.1,1.1,2,4)}
+  else if(kind==3){const s=rnd()<.5?1:-1,ox=alongX?s:0,oz=alongX?0:s;wcrate(zone,X-ox*.51,Z-oz*.51,0,1.1,1.3);wcrate(zone,X+ox*.58,Z+oz*.58,0,.96,.9);sol(X-ox*.51,Z-oz*.51,1.1,1.1,1.3,4);sol(X+ox*.58,Z+oz*.58,.96,.96,.9,4)}
+  else{mcrate(zone,X,Z,0,1.5,.62,.66,ang);mcrate(zone,X,Z,.62,1.5,.62,.66,ang+J(-.05,.05));sol(X,Z,hw*2,hd*2,1.24,5)}
+  return true};
+ {const kinds=[0,3,1,4,0,2,3,1,0,4,3,0,1,2];let n=0;const k=()=>kinds[n++%kinds.length];
+  // walk along a hallway and put a crate against one wall, then the other, wherever there is room and no door
+  const run=(alongX,mid,from,to,first)=>{let last=-9,side=first;for(let u=from;u<=to;u+=.6){if(u-last<4.4)continue;const kd=k(),off=1.42-[.55,.5,.55,.55,.34][kd]-.05;for(const sd of[side,-side])if(alongX?cover('.',u,mid+sd*off,kd,true):cover('.',mid+sd*off,u,kd,false)){last=u;side=-sd;break}}};
+  run(true,7.5,4.4,19.6,-1);run(true,7.5,25.4,40.6,1);run(true,16.5,4.4,18.4,1);run(true,16.5,28,40.6,-1);run(true,25.5,4.4,19.6,-1);run(true,25.5,25.4,40.6,1);
+  [1.5,22.5,43.5].forEach((x,i)=>{run(false,x,10.4,13.8,i%2?1:-1);run(false,x,19.4,22.8,i%2?-1:1)});
+  for(const id in ROOMS){const r=ROOMS[id];let got=0;for(const[lx,lz]of[[4.5,3],[2.7,3.3],[6.3,2.7],[4.5,1.9],[4.5,4.2],[2.4,1.8],[6.6,4.2]]){if(got>=(id=='C'?2:1))break;const kd=[0,1,3,4,0,1][(n+got)%6],al=rnd()<.5;if(r.w>lx+1&&r.d>lz+1&&cover(id,r.X+lx,r.Z+lz,kd,al,true)){got++;n++}}}}
  for(const z of[2,5,8]){F={zone:'.',x:22.5,z:z*3+.42,r:0};cyl('steel','#6d5a48',0,2.72,0,.055,.055,44.6,0,Math.PI/2);cyl('steel','#59605c',0,2.76,.16,.03,.03,44.6,0,Math.PI/2);for(let i=0;i<15;i++)box('metal','#4a4f4c',-21+i*3,2.8,.06,.05,.18,.32)}
  for(const x of[0,7,14]){F={zone:'.',x:x*3+.42,z:16.5,r:0};cyl('steel','#6d5a48',0,2.62,0,.05,.05,20.6,Math.PI/2)}
  // loose papers, fallen ceiling tiles, stains, claw marks
