@@ -1,37 +1,40 @@
-// Sculpts the soldier from soft shapes (body, helmet, goggles, vest with pouches, pads, gloves, boots), turns it
-// into one smooth skin, and works out which bone moves each point and what each point is made of.
-// Output: gen/soldier.bin. Materials: 1 uniform, 2 gear, 3 helmet, 4 gloves and boots, 5 goggle lens, 6 face mask.
+// Sculpts the soldier from soft shapes (jacket, hood, mask and goggles, a big pack with its straps, pads, gloves, boots),
+// turns it into one smooth skin, and works out which bone moves each point and what each point is made of.
+// Output: gen/soldier.bin. Materials: 1 jacket, 2 straps and gear, 3 hood, 4 gloves and boots, 5 goggle lens, 6 face mask,
+// 7 trousers, 8 team colour (hood band, arm bands, patch), 9 pack.
 import fs from 'fs';
 import {BONES} from './src/srig.js';
 export function bake(out,h=.0116){const NB=BONES.length,bi=n=>BONES.findIndex(b=>b[0]==n),P=[];
 const cap=(b,a,c,r1,r2=r1,k=.03,m=1)=>P.push({t:0,b,a,c,r1,r2,k,m}),ell=(b,c,r,k=.02,m=1)=>P.push({t:1,b,c,r,k,m}),box=(b,c,r,rad,k=.01,m=2)=>P.push({t:2,b,c,r,rad,k,m});
-// body
-cap(0,[-.075,.985,.005],[.075,.985,.005],.098,.098,.04);cap(1,[0,1.03,0],[0,1.17,-.005],.118,.112,.05);cap(2,[-.055,1.3,0],[.055,1.3,0],.128,.128,.05);cap(2,[-.12,1.425,.01],[.12,1.425,.01],.07,.07,.05);
-// vest: plates front and back, side band, shoulder straps, three magazine pouches, a flat pouch, radio with antenna, pack
-box(2,[0,1.3,-.122],[.112,.135,.012],.03,.02);box(2,[0,1.3,.12],[.112,.14,.012],.03,.02);ell(2,[0,1.21,0],[.168,.062,.138],.015,2);
-for(const s of[-1,1])cap(2,[s*.085,1.42,-.1],[s*.085,1.475,.02],.026,.026,.012,2),cap(2,[s*.085,1.475,.02],[s*.085,1.42,.11],.026,.026,.012,2);
-for(const x of[-.085,0,.085])box(2,[x,1.17,-.152],[.03,.056,.02],.01,.006);box(2,[0,1.365,-.142],[.062,.034,.01],.008,.006);
-box(2,[-.152,1.31,-.05],[.02,.06,.03],.008,.008);cap(2,[-.152,1.37,-.05],[-.158,1.52,-.03],.006,.004,.004,2);box(2,[0,1.3,.165],[.088,.12,.03],.025,.014);
+// body: trousers at the hips, a thick jacket above
+cap(0,[-.075,.985,.005],[.075,.985,.005],.098,.098,.04,7);cap(1,[0,1.03,0],[0,1.17,-.005],.122,.118,.05);cap(2,[-.055,1.3,0],[.055,1.3,0],.134,.134,.05);cap(2,[-.12,1.425,.01],[.12,1.425,.01],.074,.074,.05);
+cap(2,[-.05,1.5,.005],[.05,1.5,.005],.06,.06,.02);box(2,[0,1.27,-.136],[.007,.17,.005],.004,.004);                                              // collar, zip
+// the pack's harness: shoulder straps down the chest, a strap across it, a pouch and a radio with an antenna on the left strap, a waist strap
+for(const s of[-1,1])cap(2,[s*.09,1.2,-.128],[s*.085,1.42,-.108],.022,.024,.01,2),cap(2,[s*.085,1.42,-.108],[s*.085,1.485,.02],.025,.025,.012,2),cap(2,[s*.085,1.485,.02],[s*.085,1.44,.12],.025,.025,.012,2);
+box(2,[0,1.37,-.14],[.092,.011,.007],.005,.005);box(2,[-.09,1.29,-.148],[.028,.046,.016],.01,.006);box(2,[.092,1.3,-.146],[.02,.03,.012],.008,.006,8);cap(2,[-.11,1.33,-.14],[-.118,1.5,-.11],.006,.004,.004,2);ell(1,[0,1.13,0],[.162,.022,.14],.01,2);
+// the pack: main bag, rounded lid, front pocket, side pouches, a patch, two straps down the back, a rolled mat underneath
+box(2,[0,1.265,.21],[.118,.18,.052],.04,.02,9);ell(2,[0,1.455,.205],[.135,.06,.09],.02,9);box(2,[0,1.19,.292],[.078,.08,.014],.02,.012,9);for(const s of[-1,1])box(2,[s*.172,1.2,.2],[.022,.07,.04],.02,.01,9),box(2,[s*.062,1.27,.3],[.011,.19,.006],.004,.004);
+box(2,[0,1.375,.29],[.05,.034,.008],.006,.004,8);cap(2,[-.12,1.045,.2],[.12,1.045,.2],.05,.05,.012,2);for(const s of[-1,1])box(2,[s*.07,1.045,.2],[.012,.054,.054],.004,.004,8);
 // belt, belt pouches, holster on the right thigh with its strap
 ell(0,[0,1.045,0],[.142,.028,.12],.012,2);for(const s of[-1,1])box(0,[s*.138,1.02,.03],[.018,.04,.034],.01,.008);
 box(14,[.168,.84,-.01],[.02,.072,.045],.012,.01);ell(14,[.1,.8,0],[.094,.014,.092],.006,2);
-// neck and head: mask, jaw, nose, goggles and strap, helmet with a mount, ear cups, microphone
+// neck and head: mask, jaw, nose, goggles. Then the hood: up over the head, loose at the back, a band round it, and its folds lying on the shoulders
 cap(3,[0,1.46,.012],[0,1.6,.004],.054,.05,.03,6);ell(4,[0,1.685,0],[.077,.1,.09],.02,6);ell(4,[0,1.625,-.04],[.052,.045,.058],.02,6);cap(4,[0,1.685,-.082],[0,1.652,-.1],.012,.015,.012,6);
-box(4,[0,1.698,-.08],[.058,.02,.014],.014,.006,5);ell(4,[0,1.698,-.008],[.085,.02,.095],.006,2);ell(4,[0,1.748,.012],[.1,.082,.113],.012,3);box(4,[0,1.798,-.1],[.018,.014,.012],.006,.006);
-for(const s of[-1,1])ell(4,[s*.095,1.685,.012],[.022,.042,.036],.008,2);cap(4,[.095,1.69,-.01],[.05,1.632,-.088],.006,.006,.004,2);
+box(4,[0,1.698,-.082],[.058,.02,.014],.014,.006,5);
+ell(4,[0,1.72,.036],[.108,.122,.116],.03,3);ell(4,[0,1.79,.075],[.082,.07,.09],.04,3);ell(4,[0,1.748,.04],[.114,.015,.122],.006,8);cap(3,[0,1.6,.07],[0,1.53,.085],.088,.1,.04,3);cap(2,[-.07,1.5,.06],[.07,1.5,.06],.07,.07,.04,3);
 for(const s of[-1,1]){const A=bi(s<0?'armL':'armR'),L=bi(s<0?'legL':'legR');
- // arm: shoulder, upper arm, elbow pad, forearm, glove with fingers and thumb
- cap(A,[s*.195,1.44,0],[s*.195,1.44,0],.064,.064,.04);cap(A,[s*.2,1.43,0],[s*.325,1.215,0],.054,.045,.035);cap(A+1,[s*.33,1.2,0],[s*.45,1,0],.044,.036,.02);ell(A+1,[s*.337,1.193,.03],[.04,.05,.03],.01,2);
+ // arm: padded shoulder, upper arm with a band in the team colour, elbow pad, forearm, cuff, glove with fingers and thumb
+ cap(A,[s*.195,1.44,0],[s*.195,1.44,0],.07,.07,.04);cap(A,[s*.2,1.43,0],[s*.325,1.215,0],.058,.05,.035);ell(A,[s*.268,1.318,0],[.068,.02,.064],.006,8);cap(A+1,[s*.33,1.2,0],[s*.45,1,0],.047,.04,.02);ell(A+1,[s*.337,1.193,.03],[.04,.05,.03],.01,2);ell(A+1,[s*.448,1.004,0],[.046,.02,.046],.008,1);
  cap(A+2,[s*.465,.975,0],[s*.505,.905,-.005],.035,.034,.015,4);cap(A+2,[s*.505,.905,-.005],[s*.535,.85,-.012],.03,.02,.012,4);cap(A+2,[s*.48,.94,-.03],[s*.5,.885,-.05],.013,.011,.008,4);
  // leg: thigh with a cargo pocket, knee pad, shin, trouser tucked into the boot, boot with a sole
- cap(L,[s*.095,.94,0],[s*.105,.53,-.005],.084,.062,.02);box(L,[s*.178,.7,0],[.01,.06,.045],.012,.01,1);box(L+1,[s*.105,.5,-.056],[.036,.05,.014],.016,.01);cap(L+1,[s*.105,.5,0],[s*.11,.13,.008],.06,.044,.02);ell(L+1,[s*.11,.2,.005],[.063,.035,.063],.012,1);
+ cap(L,[s*.095,.94,0],[s*.105,.53,-.005],.084,.062,.02,7);box(L,[s*.178,.7,0],[.01,.06,.045],.012,.01,7);box(L+1,[s*.105,.5,-.056],[.036,.05,.014],.016,.01);cap(L+1,[s*.105,.5,0],[s*.11,.13,.008],.06,.044,.02,7);ell(L+1,[s*.11,.2,.005],[.063,.035,.063],.012,7);
  cap(L+2,[s*.11,.16,.008],[s*.11,.06,0],.052,.052,.015,4);cap(L+2,[s*.11,.05,.03],[s*.113,.044,-.14],.046,.04,.015,4);box(L+2,[s*.112,.014,-.05],[.04,.012,.112],.01,.006,4)}
 const N=P.length,D=new Float64Array(N);
 const dist=(p,x,y,z)=>{if(p.t==0){const bx=p.c[0]-p.a[0],by=p.c[1]-p.a[1],bz=p.c[2]-p.a[2],ax=x-p.a[0],ay=y-p.a[1],az=z-p.a[2],bb=bx*bx+by*by+bz*bz;let h=bb?(ax*bx+ay*by+az*bz)/bb:0;h=h<0?0:h>1?1:h;return Math.hypot(ax-bx*h,ay-by*h,az-bz*h)-(p.r1+(p.r2-p.r1)*h)}
  if(p.t==1)return(Math.hypot((x-p.c[0])/p.r[0],(y-p.c[1])/p.r[1],(z-p.c[2])/p.r[2])-1)*Math.min(p.r[0],p.r[1],p.r[2]);
  const qx=Math.abs(x-p.c[0])-p.r[0],qy=Math.abs(y-p.c[1])-p.r[1],qz=Math.abs(z-p.c[2])-p.r[2];return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-p.rad};
 function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=dist(P[i],x,y,z);if(fill)D[i]=e;const k=P[i].k,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}return d}
-const X2=[],x0=-.62,y0=-.03,z0=-.27,nx=Math.ceil(1.24/h),ny=Math.ceil(1.92/h),nz=Math.ceil(.54/h),C=4,G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+const X2=[],x0=-.62,y0=-.03,z0=-.27,nx=Math.ceil(1.24/h),ny=Math.ceil(1.97/h),nz=Math.ceil(.67/h),C=4,G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
 // coarse pass first, so the fine pass only works near the surface
 const cx=Math.ceil((nx-1)/C)+1,cy=Math.ceil((ny-1)/C)+1,cz=Math.ceil((nz-1)/C)+1,Q=new Float32Array(cx*cy*cz),qi=(i,j,k)=>i+cx*(j+cy*k);
 for(let k=0;k<cz;k++)for(let j=0;j<cy;j++)for(let i=0;i<cx;i++)Q[qi(i,j,k)]=sdf(x0+i*C*h,y0+j*C*h,z0+k*C*h);

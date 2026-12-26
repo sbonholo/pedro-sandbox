@@ -1,4 +1,4 @@
-// The soldier: loads the sculpted body (gen/soldier.bin), paints it (camouflage uniform, dark gear, glossy goggles)
+// The soldier: loads the sculpted body (gen/soldier.bin), paints it (jacket and hood, camouflage trousers, pack, glossy goggles)
 // and moves it: feet that plant on the floor and roll from heel to toe, walking, running, strafing, crouching, sliding,
 // stepping round when it turns on the spot, leaning into a start, a stop and a turn, breathing, looking around,
 // both hands on the weapon, reloading from the belt, flinching when hit, and going down in a heap when it is over.
@@ -8,9 +8,11 @@ import {BONES} from './srig.js';
 import fine from '../gen/soldier.bin';import light from '../gen/soldier-lo.bin';
 const bytes=matchMedia('(pointer:coarse)').matches?light:fine; // phones and tablets get the lighter body
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),fr=x=>x-Math.floor(x),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},TAU=Math.PI*2;
-// colours per team, by what the part is made of: 1 uniform, 2 gear, 3 helmet, 4 gloves and boots, 5 lens, 6 face mask
-export const TEAMS=[{n:'Blue',css:'#58a6e6',c:{1:[.085,.115,.17],2:[.035,.038,.046],3:[.065,.085,.12],4:[.02,.02,.024],5:[.02,.08,.14],6:[.032,.035,.042]}},
- {n:'Red',css:'#e2503a',c:{1:[.23,.16,.085],2:[.065,.05,.034],3:[.18,.125,.07],4:[.03,.025,.02],5:[.16,.03,.02],6:[.09,.065,.045]}}];
+// The two looks, by what each part is made of: 1 jacket, 2 straps and gear, 3 hood, 4 gloves and boots, 5 lens, 6 face mask, 7 trousers,
+// 8 bands and patch (they glow a little, so you can tell the sides apart in the dark), 9 pack.
+// Look 0 is you and your side: rust jacket, sand hood, orange bands. Look 1 is the other side: dark, with red bands.
+export const TEAMS=[{n:'Blue',css:'#58a6e6',c:{1:[.3,.125,.045],2:[.04,.036,.03],3:[.25,.215,.17],4:[.03,.025,.02],5:[.16,.09,.02],6:[.05,.045,.04],7:[.085,.075,.06],8:[1,.42,.06],9:[.12,.125,.095]}},
+ {n:'Red',css:'#e2503a',c:{1:[.05,.055,.065],2:[.022,.022,.026],3:[.035,.038,.046],4:[.018,.018,.02],5:[.2,.02,.02],6:[.028,.028,.032],7:[.04,.042,.05],8:[.95,.06,.05],9:[.07,.065,.07]}}];
 let base=null,mat=null;const geos=[];
 function load(){if(base)return base;const dv=new DataView(bytes.buffer,bytes.byteOffset),n=dv.getUint32(0,true),ni=dv.getUint32(4,true),p=new Float32Array(n*3),nr=new Float32Array(n*3),ao=new Float32Array(n),mt=new Float32Array(n),si=new Uint16Array(n*4),sw=new Float32Array(n*4);let o=8;
  for(let i=0;i<n*3;i++,o+=2)p[i]=dv.getInt16(o,true)/8000;const extra=bytes.length-n;
@@ -24,10 +26,11 @@ function material(){if(mat)return mat;mat=lit(new THREE.MeshStandardMaterial({ve
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMt;varying vec3 vRP;')
   .replace('#include <color_fragment>',`#include <color_fragment>
  {float c1=texture2D(uNoise,vRP.xy*1.9+vRP.z*1.4).r,c2=texture2D(uNoise,vRP.zy*2.6+vRP.x*1.1+.37).g,fab=texture2D(uNoise,vRP.xy*36.+vRP.z*29.).b;
-  if(vMt>.5&&vMt<1.5)diffuseColor.rgb*=mix(.5,1.,smoothstep(.47,.5,c1))*mix(1.,1.6,smoothstep(.56,.59,c2));diffuseColor.rgb*=.82+.36*fab;}`)
-  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vMt>4.5&&vMt<5.5)roughnessFactor=.1;else if(vMt>2.5&&vMt<4.5)roughnessFactor=.62;')
+  if(vMt>6.5&&vMt<7.5)diffuseColor.rgb*=mix(.55,1.,smoothstep(.47,.5,c1))*mix(1.,1.5,smoothstep(.56,.59,c2));else if(vMt<1.5||vMt>8.5)diffuseColor.rgb*=mix(.74,1.1,smoothstep(.3,.7,c1));diffuseColor.rgb*=.82+.36*fab;}`)   // camouflage trousers, worn patches on the jacket and the pack
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vMt>7.5&&vMt<8.5)totalEmissiveRadiance+=diffuseColor.rgb*.3;')
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vMt>4.5&&vMt<5.5)roughnessFactor=.1;else if(vMt>3.5&&vMt<4.5)roughnessFactor=.62;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {float h=texture2D(uNoise,vec2(vRP.x*1.3+vRP.z*.9,vRP.y*2.4)).r*.7+texture2D(uNoise,vRP.xy*9.+vRP.z*7.).g*.3;float am=vMt<1.5?.03:.008;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),A=cross(py,normal),B=cross(normal,px);float dt=dot(px,A);vec3 g=sign(dt)*(dFdx(h)*A+dFdy(h)*B)*am;normal=normalize(abs(dt)*normal-g);}`)};
+ {float h=texture2D(uNoise,vec2(vRP.x*1.3+vRP.z*.9,vRP.y*2.4)).r*.7+texture2D(uNoise,vRP.xy*9.+vRP.z*7.).g*.3;float am=(vMt<1.5||(vMt>2.5&&vMt<3.5)||vMt>6.5)?.03:.008;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),A=cross(py,normal),B=cross(normal,px);float dt=dot(px,A);vec3 g=sign(dt)*(dFdx(h)*A+dFdy(h)*B)*am;normal=normalize(abs(dt)*normal-g);}`)};
  mat.customProgramCacheKey=()=>'soldier';return mat}
 function tag(name,color){const c=document.createElement('canvas');c.width=320;c.height=72;const g=c.getContext('2d');g.font='700 46px "Barlow Condensed",sans-serif';g.textBaseline='middle';const w=Math.min(290,g.measureText(name).width),x=160-(w+34)/2;g.shadowColor='#000';g.shadowBlur=10;g.fillStyle=color;g.beginPath();g.arc(x+10,37,10,0,7);g.fill();g.fillStyle=color;g.fillText(name,x+34,38,290);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,opacity:.95}));s.scale.set(.98,.22,1);return s}
@@ -49,7 +52,7 @@ export class Soldier{
   Object.assign(this,{x:null,z:null,yaw:0,pt:0,vf:0,vs:0,ph:0,cr:0,sl:0,am:0,sr:0,tw:0,t:0,seed:Math.random()*6.28,fy:0,ts:0,af:0,as:0,yr:0});scene.add(r,this.sh)}
  // put a weapon in the hands. It lies along +x; userData.grip is where the right hand goes, userData.fore the left.
  hold(w,short){if(w===this.held)return;this.held=w;this.short=!!short;this.wg.clear();if(!w)return;const g=w.userData.grip,f=w.userData.fore;w.rotation.set(0,Math.PI/2,0);w.position.set(-g.z,-g.y,g.x);if(f)this.fore.set(f.z-g.z,f.y-g.y,g.x-f.x);else this.fore.set(-.035,-.015,.0);this.magP.set(-.01,short?-.085:-.1,short?.01:-.1);this.wg.add(w)}
- // q: { x, z, h (height off the floor), yaw, pitch, crouch, slide, sprint, aim, kick (0..1), reload (0..1), fl (flinch 0..1), fs (which side it came from),
+ // q: { x, z, h (height off the floor), yaw, pitch, crouch, slide, sprint, aim, kick (0..1), reload (0..1), sw (a knife swing or a throw, 0..1), fl (flinch 0..1), fs (which side it came from),
  //      dead: {t, back, tw, dx, dz, push, spin, hz, arm, el}, hidden, tag }
  // Returns true when a foot lands.
  update(dt,q,cam){const r=this.root,b=this.b;dt=Math.min(dt,.05);this.t+=dt;if(this.x===null||Math.hypot(q.x-this.x,q.z-this.z)>3){this.x=q.x;this.z=q.z;this.yaw=this.fy=q.yaw;this.vf=this.vs=this.af=this.as=this.yr=0}
@@ -80,11 +83,11 @@ export class Soldier{
    ik(L.up,L.lo,L.l1,L.l2,L.r1,L.r2,v4.set(tx,ty,tz).applyMatrix4(m1),v5.set(L.s*.12,0,-1));
    L.ft.quaternion.copy(q1.copy(hp.quaternion).multiply(L.up.quaternion).multiply(L.lo.quaternion).invert()).multiply(q2.setFromAxisAngle(YA,fo)).multiply(q2.setFromAxisAngle(XA,pt*mv+sl*.5+dd*.6))}
   // back, chest and head: lean into a run, a start and a stop, bend for a crouch, follow the aim up and down, breathe, look around, jerk when hit
-  const pt=this.pt,kick=q.kick||0,lean=-(.03+.13*run*(1-this.am))-.22*cr*(1-sl)-sl*.35,al=clamp(this.af*.011,-.11,.11)*live,sd=clamp(this.as*.011,-.1,.1)*live,rl=q.reload&&live?clamp(q.reload,0,1):0,rk=rl?Math.sin(Math.PI*rl):0,curl=D?(D.back?-.22*buck*(1-dd)+.08*rest:-.5*buck*(1-rest*.75)):0;
-  b.spine.rotation.set(lean+pt*.3-al+curl,this.tw*.5,sway*.01*idle-sd);b.chest.rotation.set(pt*.35+kick*.05+br*.012*live+fl*.2+curl*.5,this.tw*.5-cs*.07*(1-this.am*.6),fl*fs*.12);b.neck.rotation.x=pt*.15-lean*.4-rk*.12;
+  const pt=this.pt,kick=q.kick||0,sw=(q.sw||0)*live,lean=-(.03+.13*run*(1-this.am))-.22*cr*(1-sl)-sl*.35,al=clamp(this.af*.011,-.11,.11)*live,sd=clamp(this.as*.011,-.1,.1)*live,rl=q.reload&&live?clamp(q.reload,0,1):0,rk=rl?Math.sin(Math.PI*rl):0,curl=D?(D.back?-.22*buck*(1-dd)+.08*rest:-.5*buck*(1-rest*.75)):0;
+  b.spine.rotation.set(lean+pt*.3-al+curl,this.tw*.5,sway*.01*idle-sd);b.chest.rotation.set(pt*.35+kick*.05+br*.012*live+fl*.2+curl*.5,this.tw*.5-cs*.07*(1-this.am*.6)+sw*.55,fl*fs*.12);b.neck.rotation.x=pt*.15-lean*.4-rk*.12;
   b.head.rotation.set(pt*.2-lean*.4+fl*.14-rk*.16+buck*.25,(1-this.am)*live*(1-rk)*(Math.sin(this.t*.5+this.seed*3)*.26*(1-run*.6)+this.yr*.05),D?D.hz*dd*1.2:0);
   if(this.held&&!D){const Pz=POSE[this.short?'short':'long'],a=this.am,s=this.sr*(1-a),cw=hp.rotation.x+b.spine.rotation.x+b.chest.rotation.x,wb=Math.cos(2*TAU*ms)*mv*(1-a*.7);for(let i=0;i<6;i++)W[i]=lerp(lerp(Pz.ready[i],Pz.aim[i],a),Pz.sprint[i],s);
-   const g=this.wg;g.visible=true;g.position.set(W[0]+cs*.012*s,W[1]-rk*.06+wb*.008+br*.002,W[2]+kick*.035);g.rotation.set(W[3]+(pt-cw)*(1-s)-rk*.35+kick*.04,W[4]+cs*.08*s,W[5]+rk*.55+cs*.035*(1-a));g.updateMatrix();
+   const g=this.wg;g.visible=true;g.position.set(W[0]+cs*.012*s-sw*.08,W[1]-rk*.06+wb*.008+br*.002,W[2]+kick*.035-sw*.2);g.rotation.set(W[3]+(pt-cw)*(1-s)-rk*.35+kick*.04,W[4]+cs*.08*s,W[5]+rk*.55+cs*.035*(1-a));g.updateMatrix();
    ik(this.aR.up,this.aR.lo,this.aR.l1,this.aR.l2,this.aR.r1,this.aR.r2,v4.set(.015,-.035,.075).applyMatrix4(g.matrix),v5.set(.6,-1,.35));
    // reloading: the left hand lets go, takes the old magazine out, goes down to the belt for a new one and comes back up
    const k1=rl?ss(.06,.2,rl)-ss(.78,.94,rl):0,k2=rl?ss(.24,.4,rl)-ss(.5,.68,rl):0;v4.copy(this.fore).add(v2.set(-.02,-.045,.05));if(k1>0)v4.lerp(this.magP,k1);v4.applyMatrix4(g.matrix);if(k2>0)v4.lerp(v2.set(-.17,-.34,-.1),k2);
