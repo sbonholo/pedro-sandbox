@@ -9,7 +9,7 @@ const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),q1=ne
 const SP={head:[170,22],arm:[46,6.5],fore:[34,5],body:[70,14]};
 const KIND={headX:'head',headY:'head',headZ:'head',jaw:'head',h2X:'head',h2Y:'head',h2Z:'head',jaw2:'head',aLx:'arm',aRx:'arm',aLz:'arm',aRz:'arm',fL:'fore',fR:'fore',hL:'fore',hR:'fore'};
 // blood that ran out of the mouth and down the chest, blood up to the elbows, and black veins under the skin
-const BLOOD=[0,1,2].map(v=>`float gore=0.;{float ax=abs(vRP.x);float wob=texture2D(uNoise,vRP.xy*1.7).g*.05,n=texture2D(uNoise,vec2((vRP.x+wob)*5.3+vRP.z*2.,vRP.y*.45)).r,n2=texture2D(uNoise,vec2((vRP.x-wob)*11.+.4,vRP.y*.8+.2)).g;vec2 q=vRP.xy*2.+vRP.z;float m=texture2D(uNoise,q*2.7+.31).g,w=texture2D(uNoise,vRP.xy*3.1+vRP.z).r;
+const BLOOD=[0,1,2,3].map(v=>`float gore=0.;{float ax=abs(vRP.x);float wob=texture2D(uNoise,vRP.xy*1.7).g*.05,n=texture2D(uNoise,vec2((vRP.x+wob)*5.3+vRP.z*2.,vRP.y*.45)).r,n2=texture2D(uNoise,vec2((vRP.x-wob)*11.+.4,vRP.y*.8+.2)).g;vec2 q=vRP.xy*2.+vRP.z;float m=texture2D(uNoise,q*2.7+.31).g,w=texture2D(uNoise,vRP.xy*3.1+vRP.z).r;
  float front=smoothstep(-.03,.06,vRP.z)*smoothstep(2.09,2.0,vRP.y),drip=front*smoothstep(1.0,1.95,vRP.y)*smoothstep(.3,.12,ax);float hand=smoothstep(.4,.5,ax)*smoothstep(1.16,.82,vRP.y);
  gore=clamp(smoothstep(-.03,.07,drip*.62-(n*.6+n2*.4)*.95+.08)*step(.01,drip)+front*smoothstep(1.86,1.97,vRP.y)*smoothstep(.55,.4,m*.7+.12)+smoothstep(.6,.45,w*.8+(1.-hand)*.5)*step(.01,hand),0.,1.);
  float ve=abs(texture2D(uNoise,vRP.xy*1.3+vRP.z*.5).r-texture2D(uNoise,vRP.zy*1.2+.37).g),vk=smoothstep(.03,.0,ve)*${v==2?'0.':'.75'};diffuseColor.rgb*=mix(vec3(1.),vec3(.2,.19,.28),vk);{float f1=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r,f2=texture2D(uNoise,vRP.zy*2.3+vRP.x).g;diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.31,.25),smoothstep(.42,.68,f1*.6+f2*.4)*.8)*mix(.5,1.,smoothstep(.5,1.9,vRP.y));} // bruises, filth
@@ -20,7 +20,7 @@ export class Monster{constructor(bytes,T,glow,v=0,size=1){const{HEADS,BONES}=rig
  for(let i=0;i<n*3;i++,o+=2)p[i]=dv.getInt16(o,true)/8000;const extra=bytes.length-n;
  for(let i=0;i<n;i++,o+=7){for(let k=0;k<3;k++)nr[i*3+k]=dv.getInt8(o+k)/127;const ao=bytes[o+3]/255,d=bytes[o+4]/255,x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];
   // colour: pale and grey, bruised dark at the hands, feet and back spikes, red-black inside the mouths and eye sockets
-  const dead=Math.max(x>.46?clamp((1.02-y)/.4,0,1):0,clamp((.42-y)/.42,0,1),y<1.9?clamp((-z-.13)/.06,0,1):0),b=(.3+.7*ao)*[.33,.34,.13][v];let r=b,g=b*[.93,.72,.9][v],bl=b*[.9,.66,.9][v];r=lerp(r,b*.34,dead*.85);g=lerp(g,b*.25,dead*.85);bl=lerp(bl,b*.31,dead*.85);
+  const dead=Math.max(x>.46?clamp((1.02-y)/.4,0,1):0,clamp((.42-y)/.42,0,1),y<1.9?clamp((-z-.13)/.06,0,1):0),b=(.3+.7*ao)*[.33,.34,.13,.42][v];let r=b,g=b*[.93,.72,.9,1][v],bl=b*[.9,.66,.9,1.02][v];r=lerp(r,b*.34,dead*.85);g=lerp(g,b*.25,dead*.85);bl=lerp(bl,b*.31,dead*.85);
   c[i*3]=lerp(r,.05,d);c[i*3+1]=lerp(g,.006,d);c[i*3+2]=lerp(bl,.006,d);const w=bytes[o+6]/255;si[i*4]=bytes[o+5];si[i*4+1]=bytes[extra+i];sw[i*4]=w;sw[i*4+1]=1-w}
  if(o&1)o++;const idx=new Uint16Array(ni);for(let i=0;i<ni;i++,o+=2)idx[i]=dv.getUint16(o,true);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(new THREE.BufferAttribute(idx,1));

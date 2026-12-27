@@ -9,14 +9,14 @@ const P=[];const cap=(b,a,c,r1,r2=r1,k=.05)=>P.push({b,a,c,r1,r2,k}),ball=(b,a,r
 cap(0,[0,1.1,0],[0,1.2,-.01],.1,.08);cap(0,[-.09,1.12,0],[.09,1.12,0],.074);
 cap(1,[0,1.2,-.01],[0,1.42,-.02],.068,.092);cap(2,[0,1.45,-.02],[0,1.72,-.045],.118,.138,.07);cap(2,[-.07,1.6,-.01],[.07,1.6,-.01],.112,.112,.07);
 cap(2,[-.19,1.83,-.03],[.19,1.83,-.03],.054,.054,.06);cap(2,[0,1.8,-.08],[0,1.45,-.12],.045,.03,.04);
-{const w=[.11,.08,.17][v];cap(2,[-w,1.85,-.02],[w,1.85,-.02],.052,.052,.05)} // wider top of the chest, to carry two necks
+{const w=[.11,.08,.17,.08][v];cap(2,[-w,1.85,-.02],[w,1.85,-.02],.052,.052,.05)} // wider top of the chest, to carry two necks
 for(const H of HEADS){const N=bi(H.n),K=bi(H.h),J=bi(H.j),hc=(b,a,c,r1,r2=r1,k=.05)=>cap(b,TH(H,a),TH(H,c),r1*H.s,r2*H.s,k*H.s),hb=(b,a,r,k=.03)=>hc(b,a,a,r,r,k);
  hc(N,[0,1.8,-.035],[0,2.04,.04],.05,.044,.05);hc(N,[.05,1.84,0],[.02,2.02,.06],.016,.014,.02);hc(N,[-.05,1.84,0],[-.02,2.02,.06],.016,.014,.02);hb(N,[0,1.935,.046],.018,.02);
  hc(K,[0,2.12,.05],[0,2.27,-.01],.1,.116,.04);hb(K,[0,2.265,-.045],.108,.05);hc(K,[0,2.17,.09],[0,2.09,.12],.08,.06,.04);
  hc(K,[-.055,2.207,.127],[.055,2.207,.127],.024,.024,.03);hc(K,[0,2.19,.143],[0,2.137,.169],.013,.016,.02);hc(K,[-.045,2.087,.128],[.045,2.087,.128],.03,.03,.03);
  for(const s of[1,-1]){hb(K,[s*.067,2.136,.104],.03);hc(J,[s*.068,2.07,.065],[s*.046*H.m,1.93-(H.m-1)*.2,.12],.025,.024,.025)}hc(J,[-.04*H.m,1.915-(H.m-1)*.2,.136],[.04*H.m,1.915-(H.m-1)*.2,.136],.028,.028,.025)}
 // bone spikes down the back
-for(let i=0;i<7;i++){const y=1.27+i*.085,l=(.075+.05*Math.sin(i*1.3+1)**2)*[1,.45,1.25][v];cap(i<3?1:2,[0,y,-.085-(i>2?.03:0)],[0,y+.035,-.1-(i>2?.03:0)-l],.02,.0035,.018)}
+for(let i=0;i<7;i++){const y=1.27+i*.085,l=(.075+.05*Math.sin(i*1.3+1)**2)*[1,.45,1.25,.2][v];cap(i<3?1:2,[0,y,-.085-(i>2?.03:0)],[0,y+.035,-.1-(i>2?.03:0)-l],.02,.0035,.018)}
 for(const s of[1,-1]){const A=s>0?6:9,L=s>0?12:15;
  cap(0,[s*.135,1.17,-.01],[s*.07,1.238,.046],.028,.021,.03); // cheekbone, hip crest
  cap(2,[s*.025,1.846,.056],[s*.2,1.866,.0],.016,.014,.02);cap(2,[s*.07,1.77,-.125],[s*.15,1.62,-.135],.032,.022,.035); // collar bone, shoulder blade
@@ -53,7 +53,7 @@ function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=seg(P[i],x,y,z);if
   d=smax(d,-S*ell(a,b,c,0,2.012-(m-1)*.1,.165,.054*m,.086*m,.09),.012);if(H.eye!='none')d=smax(d,-S*ell(aa,b,c,.047,2.166,.16,.037,.036,.046),.012);d=smax(d,-S*ell(aa,b,c,.012,2.118,.168,.007,.013,.02),.006)} // mouth, eyes, nose
  return d}
 const dark=(x,y,z)=>Math.min(1,Math.max(0,1-HOLES(x,y,z)/.02));
-{const X2=[],h=.0115,x0=-.81,y0=-.03,z0=-.25,nx=142,ny=v==2?236:222,nz=v==1?102:46,C=4;const G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+{const X2=[],h=.0115,x0=-.81,y0=-.03,z0=-.25,nx=142,ny=v>1?236:222,nz=v==1?102:46,C=4;const G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
  // coarse pass first, so the fine pass only works near the skin
  const cx=Math.ceil((nx-1)/C)+1,cy=Math.ceil((ny-1)/C)+1,cz=Math.ceil((nz-1)/C)+1,Q=new Float32Array(cx*cy*cz),qi=(i,j,k)=>i+cx*(j+cy*k);
  for(let k=0;k<cz;k++)for(let j=0;j<cy;j++)for(let i=0;i<cx;i++)Q[qi(i,j,k)]=sdf(x0+i*C*h,y0+j*C*h,z0+k*C*h);
@@ -80,4 +80,4 @@ const dark=(x,y,z)=>Math.min(1,Math.max(0,1-HOLES(x,y,z)/.02));
  if(o&1)o++;for(const t of T){B.writeUInt16LE(t,o);o+=2}
  fs.writeFileSync(out,Buffer.concat([B.subarray(0,o),Buffer.from(X2)]));console.log('monster',v,n,'points',T.length/3,'triangles',(fine/G.length*100).toFixed(0)+'% fine')}
 }
-if(process.argv[1].endsWith('bake-monster.mjs')){fs.mkdirSync('gen',{recursive:true});for(const v of[0,1,2])bake(`gen/monster${v}.bin`,v)}
+if(process.argv[1].endsWith('bake-monster.mjs')){fs.mkdirSync('gen',{recursive:true});for(const v of[0,1,2,3])bake(`gen/monster${v}.bin`,v)}
