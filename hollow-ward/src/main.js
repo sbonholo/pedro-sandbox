@@ -483,6 +483,18 @@ const FEARS={
   start(){this.n=0;this.rt=0;this.got=0},
   tick(dt){const s=this.s,d=Math.hypot(s.x-P.x,s.z-P.z);if(d<2.1&&zoneXZ(P.x,P.z)==s.room){this.got=1;return true}if((this.rt-=dt)<=0){if(this.n++>=7)return true;this.rt=2.3;snd.play('ring',{pos:[s.x,s.y,s.z],g:1.5,wet:.5,ref:2,occ:!los(P.x,P.z,s.x,s.z)});if(this.n==2||this.n==5)did('lure',Math.round(s.x*10),Math.round(s.z*10),13)}return false},
   end(q){if(q||!this.got)return;snd.play('click',{pos:[this.s.x,this.s.y,this.s.z],g:1});after(.5,()=>snd.play('exh',{g:1.1,wet:.05}));after(1.4,whisper);after(1.6,()=>say('Nobody on the line. Only breathing.',3.5));G.fear=Math.min(1,G.fear+.25)}},
+ // only during the key card quest: you walk into a room and it is already in there, with its back to you.
+ room:{w:0,ph:1,can(){return 0},
+  start(){this.st=0;this.t=0;this.look=0;this.ck=.5;this.yw=Math.atan2(this.x-P.x,this.z-P.z);phShow(this.x,this.z);PH.root.scale.setScalar(PH.size*1.12);PH.root.rotation.y=this.yw;G.fd=.45;G.fear=Math.min(1,G.fear+.3);
+   for(const f of L.fixtures)if(f.zone==this.id){f.k0=time;f.k1=time+7}snd.play('clack',{pos:[this.x,2.6,this.z],g:1.1,wet:.4});snd.play('ratl',{pos:[this.x,1.7,this.z],g:1.1,ref:2,wet:.4,at:.35})},
+  tick(dt,T){const dx=this.x-P.x,dz=this.z-P.z,d=Math.hypot(dx,dz)||1,[fx,fz]=fwd(),p=[this.x,1.9,this.z],g=S.soft?.4:1,r=PH.root;this.t+=dt;const face=Math.atan2(-dx,-dz);let a=face-this.yw;a=Math.atan2(Math.sin(a),Math.cos(a));
+   if(this.st==0){PH.animate(dt,'stand',0,0,0);if((this.ck-=dt)<=0){this.ck=rand(.35,.7);snd.play('crack',{pos:p,g:1.1,wet:.3,ref:1.3})}if((dx*fx+dz*fz)/d>.86&&!(G.fd>0))this.look+=dt;
+    if(this.look>.8||T>4.5||d<1.6){this.st=1;this.t=0;snd.play('crack',{pos:p,g:1.8,wet:.3,ref:1.6});snd.play('gasp',{g:.5,wet:.05,at:.15})}r.rotation.y=this.yw;return zoneXZ(P.x,P.z)!=this.id&&d>5}
+   if(this.st<3){let b=Math.atan2(-dx,-dz)-P.yaw;b=Math.atan2(Math.sin(b),Math.cos(b));P.yaw+=b*Math.min(1,dt*5);P.pitch+=(.06-P.pitch)*Math.min(1,dt*5)} // you can not look away
+   if(this.st==1){this.yw+=clamp(a,-dt*9,dt*9);r.rotation.y=this.yw;PH.animate(dt,'stand',0,0,0);if(this.t>.5){this.st=2;this.t=0;snd.shriek(p,g,.9);snd.stinger(.5*g);after(.2,()=>jolt(1))}return false}
+   if(this.st==2){this.yw=face;r.rotation.y=face;PH.animate(dt,'howl',0,0,clamp(Math.atan2(P.y-2.1,d)*.8,-.7,.3));if(this.t>.2)P.shake=Math.max(P.shake,.6*g);if(this.t>1.15){this.st=3;this.t=0;snd.scream(.7*g,p)}return false}
+   const nd=Math.max(1.02,d-dt*12);this.x=P.x+dx/d*nd;this.z=P.z+dz/d*nd;r.position.set(this.x,-.5*clamp((2.4-nd)/1.3,0,1),this.z);r.rotation.y=face;PH.animate(dt,'grab',0,0,0);P.pitch*=1-Math.min(1,dt*12);P.shake=Math.max(P.shake,.95*g);return this.t>.75},
+  end(q){phHide();PH.root.rotation.set(0,0,0);PH.root.scale.setScalar(PH.size);if(q)return;if(this.st==3){G.black=Math.max(G.black,1.5);snd.slam(null,S.soft?.3:.8);after(1.9,()=>say(G.rmN>1?'It was waiting for me again.':'It was standing in here. Waiting for me.',3.5))}}},
  // at the end of the blood trail: it is bent over the thing under the sheet, eating. Then it knows you are there.
  feast:{w:0,ph:1,can(){return 0},
   start(){const t=TRL;this.x=t.x;this.z=t.z;this.yw=t.ang;this.st=0;this.t=0;this.lit=0;this.ck=.2;phShow(this.x,this.z);PH.root.rotation.y=this.yw;G.tr.st=1;G.fear=Math.min(1,G.fear+.2)},
@@ -510,6 +522,11 @@ function trailNew(){if(TRL){TRL.dispose();TRL=null}G.tr=null;const ids=Object.ke
   const s=snap(clamp(d.x+pick([-1,1])*rand(6,12),1.5,43.5),d.z-d.into*rand(1,2));if(s<0)continue;const sx=s%NX*.5,sz=(s/NX|0)*.5,p=findPath(sx,sz,tx,tz);if(!p||p.length<18||p.length>70)continue;
   const a=p[p.length-1],b=p[p.length-4],l=Math.hypot(a[0]-b[0],a[1]-b[1])||1,bx=tx+(a[0]-b[0])/l*.9,bz=tz+(a[1]-b[1])/l*.9;if(zoneXZ(bx,bz)!=id||!clear(tx,tz,bx,bz))continue; // room for the body
   TRL=buildTrail([[sx,sz],...p],L.mats.cloth,L.group);G.tr={st:0,room:id}}}
+function roomTick(){const zn=zoneXZ(P.x,P.z),card=F===FLOORS[1]&&(G.stage==1||G.stage==2);if(zn!=G.rz){const from=G.rz;G.rz=zn;G.rp=null;
+  if(card&&from=='.'&&zn!='.'&&zn!='A'&&ROOMS[zn]&&!(G.rmT>time)){if(Math.random()<.4+.2*(G.rmM||0)){G.rp=zn;G.slamT=time+20}else G.rmM=(G.rmM||0)+1}}
+ if(!G.rp||!card||FD.ev||!calm()||L.doors.some(q=>q.room==zn&&Math.hypot(q.x-P.x,q.z-P.z)<1))return false;const y0=P.yaw; // it stands in front of you, where there is room for it
+ for(let k=0;k<26;k++){const a=y0+(k%2?1:-1)*(k>>1)*.07,r=[3.4,2.8,4.2][k%3],x=P.x-Math.sin(a)*r,z=P.z-Math.cos(a)*r,n=snap(x,z);if(n<0||zoneXZ(x,z)!=zn||Math.hypot(n%NX*.5-x,(n/NX|0)*.5-z)>.4||!clear(P.x,P.z,x,z))continue;
+  const e=FEARS.room;e.x=x;e.z=z;e.id=zn;G.rp=null;G.rmM=0;G.rmN=(G.rmN||0)+1;G.rmT=time+45;fearGo('room');return true}return false}
 function trailTick(){const t=G.tr;if(!TRL||!t)return false;if(!t.seen&&Math.hypot(TRL.sx-P.x,TRL.sz-P.z)<3.2&&!P.hid){t.seen=1;say('Blood. Something was dragged along here.',4)}
  if(t.st||FD.ev||!calm()||Math.hypot(TRL.x-P.x,TRL.z-P.z)>6.5||!los(P.x,P.z,TRL.x,TRL.z,true))return false;fearGo('feast');return true}
 // The big spider waits for you to turn a corner. HIS = where you stood and which way you looked, over the last two seconds.
@@ -522,7 +539,7 @@ function corner(dt){if((hisT-=dt)<=0){hisT=.1;const[fx,fz]=fwd();HIS.push([P.x,P
   // a corner: a moment ago you were in the other hallway (or a room), looking another way
   for(const i of[13,9,5,1]){const h=HIS[i];if(Math.hypot(x-h[0],z-h[1])<9&&fx*h[2]+fz*h[3]<.55&&(h[4]!='.'||!(axisAt(h[0],h[1])&ax))){const e=FEARS.spider;e.x=x;e.z=z;G.amb=rand(140,230);fearGo('spider');return true}}}
  return false}
-function fearTick(dt){if(!G||G.over)return;if(trailTick()||corner(dt))return;const ev=FD.ev;if(ev){FD.t+=dt;if(!live()||(ev.ph&&(P.hid||(AI.state=='chase'&&AI.onMe())))||ev.tick(dt,FD.t))fearStop();return}
+function fearTick(dt){if(!G||G.over)return;if(roomTick()||trailTick()||corner(dt))return;const ev=FD.ev;if(ev){FD.t+=dt;if(!live()||(ev.ph&&(P.hid||(AI.state=='chase'&&AI.onMe())))||ev.tick(dt,FD.t))fearStop();return}
  if(!calm()||(FD.next-=dt)>0)return;const pool=Object.entries(FEARS).filter(([k,e])=>k!=FD.last&&e.can());if(!pool.length){FD.next=4;return}let tot=0;for(const[,e]of pool)tot+=e.w;let r=Math.random()*tot;for(const[k,e]of pool)if((r-=e.w)<=0){fearGo(k);break}}
 function fearGo(k){const e=FEARS[k];FD.ev=e;FD.last=k;FD.t=0;e.start()}
 // quiet = true: just put everything away (a new game, or the real monster got you)
