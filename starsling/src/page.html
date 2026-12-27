@@ -1,0 +1,190 @@
+<title>Pedro · Starsling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Starsling is a one-tap 3D space arcade game. You orbit a planet, tap to let go, and sling to the next planet before the pink rift catches you. It has glowing planets, nebula skies, gold star shards, perfect-catch combos, missions and ships to unlock. It plays like an orbit jump or slingshot game.">
+<style>
+/*FONT*/
+/* Layout: full-bleed WebGL playfield; score pinned top centre; menus rise from the bottom edge as a notched flight console. */
+:root{
+  color-scheme:dark;
+  --void:#060918; --panel:#0a1030; --panel-2:#131b47; --ink:#eef4ff; --mute:#9db0dc;
+  --star:#ffd36b; --ion:#5ee6ff; --rift:#ff4d8d; --line:#3c4d8c;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --notch:16px;
+}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--body);font-weight:500;font-size:16px;line-height:1.35;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;background:var(--void)}
+#danger{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(255,77,141,.42),rgba(255,77,141,0) 34%)}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;
+  padding-block:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 14px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---- in-run readouts */
+#hud{display:grid;grid-template-columns:52px 1fr auto;align-items:start;gap:8px}
+#scoreWrap{text-align:center;min-width:0}
+#score{font-family:var(--display);font-weight:900;font-size:clamp(44px,13vw,76px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(94,230,255,.6),0 2px 0 rgba(6,9,24,.6)}
+#score.bump{animation:bump .28s ease-out}
+#zone{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-shadow:0 1px 6px var(--void)}
+#zone i{display:block;width:64px;height:5px;background:rgba(10,16,48,.8);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+#zone b{display:block;height:100%;width:0;background:var(--ion);transition:width .3s}
+#combo{height:22px;margin-top:6px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.14em;color:var(--star);text-shadow:0 0 16px rgba(255,211,107,.7);opacity:0}
+#combo.go{animation:combo 1.3s ease-out}
+#shardPill{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;background:rgba(10,16,48,.72);border:1px solid var(--line);border-radius:22px;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.gem{display:inline-block;width:12px;height:12px;background:var(--star);transform:rotate(45deg);box-shadow:0 0 12px var(--star);flex:none}
+.ic{pointer-events:auto;width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:rgba(10,16,48,.72);display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
+.ic i{display:block;width:16px;height:18px;border-left:5px solid currentColor;border-right:5px solid currentColor}
+#banner{position:absolute;left:0;right:0;top:27%;text-align:center;animation:banner 2.6s ease-out both}
+#banner small{display:block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.34em;color:var(--mute)}
+#banner b{display:block;margin-top:6px;font-family:var(--display);font-weight:900;font-size:clamp(26px,8.4vw,52px);letter-spacing:.02em;text-shadow:0 0 30px currentColor}
+#notice{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 16px;background:var(--star);color:#1c1403;font-weight:700;font-size:14px;text-align:center;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);animation:notice 3s ease-out both}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9%);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 18px;background:rgba(10,16,48,.82);border:1px solid var(--line);border-radius:26px;font-weight:700;font-size:16px;text-align:center}
+#pops{position:absolute;inset:0;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--display);font-weight:900;font-size:20px;white-space:nowrap;text-shadow:0 0 14px currentColor;animation:pop .9s ease-out both}
+
+/* ---- title */
+#menu,#over,#pause,#shop{display:flex;flex-direction:column;flex:1;min-height:0}
+#title{margin-top:min(7vh,56px);text-align:center;position:relative}
+#title::before{content:"";position:absolute;inset:-40vh -50vw -34px;background:linear-gradient(180deg,rgba(6,9,24,.82) 55%,rgba(6,9,24,0));z-index:-1}
+#title .orb{display:inline-block;position:relative;width:34px;height:34px;border:2px solid rgba(94,230,255,.55);border-radius:50%;margin-bottom:10px}
+#title .orb::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--ion) 55%,#1f5fae)}
+#title .orb::after{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--star);box-shadow:0 0 10px var(--star);transform-origin:4px 21px;animation:orbit 2.4s linear infinite}
+#title h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(34px,11.5vw,68px);line-height:1;letter-spacing:.01em;background:linear-gradient(100deg,var(--ion) 0%,#fff 46%,var(--star) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(94,230,255,.45))}
+#title p{margin:10px auto 0;max-width:30ch;color:var(--ink);font-size:16px;text-shadow:0 1px 8px var(--void)}
+
+/* ---- flight console (menus) */
+.sheet{pointer-events:auto;margin-top:auto;align-self:center;width:min(100%,440px);max-height:100%;padding:1px;background:linear-gradient(180deg,var(--ion),var(--line) 28%,rgba(60,77,140,.4));clip-path:polygon(var(--notch) 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,0 100%,0 var(--notch));display:flex;min-height:0}
+.sheet>.in{flex:1;min-width:0;overflow:auto;padding:18px 16px 16px;background:linear-gradient(180deg,rgba(19,27,71,.93),rgba(8,12,36,.96));clip-path:polygon(var(--notch) 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,0 100%,0 var(--notch));display:flex;flex-direction:column;gap:12px}
+.lab{font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.mission{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;background:rgba(6,9,24,.55);border-left:3px solid var(--star)}
+.mission .lab{grid-column:1/-1}
+.mission b{font-weight:700;font-size:15px;min-width:0}
+.mission span{display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--star)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:10px 14px;background:rgba(6,9,24,.55)}
+.stat b{display:flex;align-items:center;gap:8px;margin-top:2px;font-family:var(--display);font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.btn{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 16px;border:1px solid var(--line);background:rgba(6,9,24,.5);color:var(--ink);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{min-height:62px;border:0;background:linear-gradient(180deg,#ffe49a,var(--star) 55%,#f0a92a);color:#1c1403;font-weight:900;font-size:18px;letter-spacing:.12em}
+.btn.buy{border:0;background:var(--ion);color:#041a22}
+.btn:focus-visible,.ic:focus-visible,.ship:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kbd{text-align:center;color:var(--mute);font-size:13px}
+@media (hover:none){.kbd{display:none}}
+
+/* ---- game over */
+#overWhy{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rift);text-align:center}
+#overScore{font-family:var(--display);font-weight:900;font-size:clamp(54px,17vw,84px);line-height:1;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(94,230,255,.5)}
+#overBest{text-align:center;color:var(--mute);font-weight:700}
+#overNew{align-self:center;padding:4px 12px;background:var(--star);color:#1c1403;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.bar{height:8px;background:rgba(6,9,24,.7);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ion),var(--star));transition:width .6s ease-out}
+.next{display:grid;gap:7px;padding:12px 14px;background:rgba(6,9,24,.55)}
+.next div{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
+.next div span{color:var(--star);font-variant-numeric:tabular-nums}
+
+/* ---- ships */
+.shopHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shopHead h2{margin:0;font-family:var(--display);font-weight:900;font-size:22px}
+.ships{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ship{pointer-events:auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;min-height:66px;padding:10px 12px;background:rgba(6,9,24,.55);border:1px solid var(--line);color:var(--ink);font-family:var(--body);text-align:left;cursor:pointer}
+.ship.on{border-color:var(--star);background:rgba(255,211,107,.1)}
+.ship.locked{opacity:.78}
+.ship.no{animation:no .3s}
+.ship b{font-weight:700;font-size:15px}
+.ship small{grid-column:2;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--mute)}
+.ship.on small{color:var(--star)}
+.sw{grid-row:1/3;position:relative;width:40px;height:10px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--c))}
+.sw::after{content:"";position:absolute;right:-4px;top:-5px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff 18%,var(--c) 62%);box-shadow:0 0 14px var(--c)}
+.sw.rb{background:linear-gradient(90deg,transparent,#ff4d8d,#ffd36b,#5dffa6,#5ee6ff)}
+.sw.rb::after{background:radial-gradient(circle,#fff 30%,#b9a1ff 70%);box-shadow:0 0 14px #b9a1ff}
+
+#toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;background:#fff;color:#10142c;font-weight:700;font-size:15px;border-radius:26px;text-align:center;z-index:9}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--void);font-size:18px;font-weight:700}
+
+@keyframes bump{0%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes combo{0%{opacity:0;transform:translateY(8px) scale(.8)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
+@keyframes banner{0%{opacity:0;transform:scale(.9)}14%{opacity:1;transform:none}74%{opacity:1}100%{opacity:0}}
+@keyframes notice{0%{opacity:0;margin-top:-14px}10%{opacity:1;margin-top:0}82%{opacity:1}100%{opacity:0}}
+@keyframes pop{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-56px}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (max-height:560px){#title .orb{display:none}#title{margin-top:0}#title p{display:none}#title h1{font-size:30px}.sheet>.in{gap:8px;padding:12px}.btn.primary{min-height:52px}}
+@media (prefers-reduced-motion:reduce){#title .orb::after,.pop,#score.bump{animation:none}}
+</style>
+<!--BODY-->
+<canvas id="game" tabindex="0" aria-label="Starsling playfield"></canvas>
+<div id="danger"></div>
+<div id="ui">
+  <div id="hud" hidden>
+    <button class="ic" id="btnPause" type="button" aria-label="Pause"><i></i></button>
+    <div id="scoreWrap"><div id="score">0</div><div id="zone"><span id="zoneN">Zone 1</span><i><b id="zoneFill"></b></i></div><div id="combo"></div></div>
+    <div id="shardPill" aria-label="Star shards"><i class="gem"></i><span id="shardsN">0</span></div>
+  </div>
+  <div id="pops"></div>
+  <div id="banner" hidden><small id="bannerS"></small><b id="bannerB"></b></div>
+  <div id="notice" hidden role="status"></div>
+  <div id="hint" hidden></div>
+
+  <div id="menu">
+    <div id="title">
+      <span class="orb"></span>
+      <h1>STARSLING</h1>
+      <p>Tap to let go. Catch the next planet.</p>
+    </div>
+    <div class="sheet"><div class="in">
+      <div class="mission"><div class="lab">Mission</div><b id="mText"></b><span><i class="gem"></i><span id="mReward"></span></span></div>
+      <div class="stats">
+        <div class="stat"><div class="lab">Best</div><b id="mBest">0</b></div>
+        <div class="stat"><div class="lab">Shards</div><b><i class="gem"></i><span id="mShards">0</span></b></div>
+      </div>
+      <button class="btn primary" id="btnPlay" type="button">Play</button>
+      <div class="row">
+        <button class="btn" id="btnShips" type="button">Ships</button>
+        <button class="btn" id="btnSound" type="button">Sound on</button>
+      </div>
+      <div class="kbd">Space bar or click also works</div>
+    </div></div>
+  </div>
+
+  <div id="over" hidden>
+    <div class="sheet"><div class="in">
+      <div id="overWhy"></div>
+      <div id="overNew" hidden>New best</div>
+      <div id="overScore">0</div>
+      <div id="overBest"></div>
+      <div class="mission"><div class="lab">Mission</div><b id="oText"></b><span><i class="gem"></i><span id="oReward"></span></span></div>
+      <div class="next" id="oNext"><div><b id="oNextName"></b><span id="oNextNum"></span></div><div class="bar"><i id="oNextBar"></i></div></div>
+      <button class="btn buy" id="btnRevive" type="button">Keep going</button>
+      <button class="btn primary" id="btnAgain" type="button">Play again</button>
+      <div class="row">
+        <button class="btn" id="btnOverShips" type="button">Ships</button>
+        <button class="btn" id="btnOverMenu" type="button">Menu</button>
+      </div>
+    </div></div>
+  </div>
+
+  <div id="pause" hidden>
+    <div class="sheet"><div class="in">
+      <div class="shopHead"><h2>Paused</h2></div>
+      <button class="btn primary" id="btnResume" type="button">Resume</button>
+      <div class="row">
+        <button class="btn" id="btnRestart" type="button">Restart</button>
+        <button class="btn" id="btnQuit" type="button">Menu</button>
+      </div>
+      <button class="btn" id="btnSound2" type="button">Sound on</button>
+    </div></div>
+  </div>
+
+  <div id="shop" hidden>
+    <div class="sheet"><div class="in">
+      <div class="shopHead"><h2>Ships</h2><div id="shardPill2" style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700"><i class="gem"></i><span id="sShards">0</span></div></div>
+      <div class="ships" id="shipList"></div>
+      <button class="btn" id="btnShopClose" type="button">Back</button>
+    </div></div>
+  </div>
+
+  <div id="toast" hidden role="status"></div>
+</div>
+<div id="nogl" hidden>This device could not start the 3D picture. Try another browser, or update this one.</div>
