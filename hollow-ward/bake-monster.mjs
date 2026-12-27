@@ -23,7 +23,7 @@ for(const s of[1,-1]){const A=s>0?6:9,L=s>0?12:15;
  ball(A,[s*.216,1.815,-.02],.058,.04);cap(A,[s*.21,1.82,-.02],[s*.33,1.6,-.03],.046,.039);cap(A,[s*.33,1.6,-.03],[s*.44,1.36,-.04],.039,.03);
  ball(A+1,[s*.442,1.357,-.047],.037);cap(A+1,[s*.44,1.36,-.04],[s*.5,1.18,-.02],.032,.037);cap(A+1,[s*.5,1.18,-.02],[s*.6,.88,.02],.037,.021);cap(A+1,[s*.47,1.3,-.01],[s*.59,.92,.035],.012,.01,.02);
  ball(A+2,[s*.6,.886,.02],.027);cap(A+2,[s*.6,.88,.02],[s*.635,.77,.035],.027,.033,.03);
- [[-.035,.045,.24],[-.012,.055,.31],[.014,.045,.3],[.036,.03,.23]].forEach(([dx,,l],i)=>{const x=s*.635+s*dx*.4,z=.035+(i-1.5)*.024,kx=x+s*(.02+dx*.4),ky=.77-l*.45,tx=kx-s*.014,ty=.77-l;
+ [[-.035,.045,.35],[-.012,.055,.44],[.014,.045,.42],[.036,.03,.33]].forEach(([dx,,l],i)=>{const x=s*.635+s*dx*.4,z=.035+(i-1.5)*.024,kx=x+s*(.02+dx*.4),ky=.77-l*.45,tx=kx-s*.014,ty=.77-l;
   ball(A+2,[x,.767,z],.017,.012);cap(A+2,[x,.765,z],[kx,ky,z+.022],.0135,.012,.016);ball(A+2,[kx,ky,z+.022],.0155,.01);cap(A+2,[kx,ky,z+.022],[(kx+tx)/2,(ky+ty)/2+.01,z+.02],.012,.0095,.01);cap(A+2,[(kx+tx)/2,(ky+ty)/2+.01,z+.02],[tx,ty,z+.004],.0095,.003,.008)});
  cap(A+2,[s*.61,.83,.05],[s*.588,.75,.082],.015,.012,.016);cap(A+2,[s*.588,.75,.082],[s*.578,.69,.09],.012,.004,.01);
  cap(L,[s*.1,1.1,0],[s*.14,.8,.025],.075,.053);cap(L,[s*.14,.8,.025],[s*.15,.6,.03],.053,.04);ball(L+1,[s*.15,.602,.056],.045);
@@ -40,7 +40,7 @@ const N=P.length,D=new Float64Array(N);
 const seg=(p,x,y,z)=>{const bx=p.c[0]-p.a[0],by=p.c[1]-p.a[1],bz=p.c[2]-p.a[2],ax=x-p.a[0],ay=y-p.a[1],az=z-p.a[2],bb=bx*bx+by*by+bz*bz;let h=bb?(ax*bx+ay*by+az*bz)/bb:0;h=h<0?0:h>1?1:h;return Math.hypot(ax-bx*h,ay-by*h,az-bz*h)-(p.r1+(p.r2-p.r1)*h)};
 const ell=(x,y,z,cx,cy,cz,rx,ry,rz)=>(Math.hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz)-1)*Math.min(rx,ry,rz);
 const smax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25},ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
-const HOLES=(x,y,z)=>{let d=chestMouth(x,y,z);for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),m=H.m;d=Math.min(d,H.s*Math.min(ell(a,b,c,0,2.015-(m-1)*.1,.165,.05*m,.078*m,.085),H.eye=='none'?9:ell(Math.abs(a),b,c,.047,2.168,.16,.034,.029,.04)))}return d};
+const HOLES=(x,y,z)=>{let d=chestMouth(x,y,z);for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),m=H.m;d=Math.min(d,H.s*Math.min(ell(a,b,c,0,2.012-(m-1)*.1,.165,.054*m,.086*m,.09),H.eye=='none'?9:ell(Math.abs(a),b,c,.047,2.166,.16,.037,.036,.046)))}return d};
 function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=seg(P[i],x,y,z);if(fill)D[i]=e;const k=P[i].k,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}
  const ax=Math.abs(x);
  if(y>1.28&&y<1.8&&z>-.1){const m=Math.min(1,(y-1.28)*9,(1.8-y)*9)*Math.min(1,ax*16),r=Math.sin((y+ax*.5)*112);d-=m*(r>0?.0085*r**1.5:.004*r)}          // ribs
@@ -49,8 +49,8 @@ function sdf(x,y,z,fill){let d=9;for(let i=0;i<N;i++){const e=seg(P[i],x,y,z);if
  d+=.0026*Math.sin(x*61+y*23)*Math.sin(y*47+z*30)*Math.sin(z*71-x*19)+.0011*Math.sin(x*173+z*91)*Math.sin(y*151-x*37)*Math.sin(z*197+y*61);        // uneven skin
  d=smax(d,-ell(x,y,z,0,1.335,.115,.085,.13,.07),.05);                                                                                              // hollow belly
  if(v==1&&z>-.02)d=smax(d,-chestMouth(x,y,z),.014);
- if(y>1.8)for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),aa=Math.abs(a),m=H.m,S=H.s;d=smax(d,-S*ell(aa,b,c,.108,2.2,.07,.03,.05,.05),.03);d=smax(d,-S*ell(aa,b,c,.078,2.058,.118,.024,.038,.034),.025);          // temples, cheeks
-  d=smax(d,-S*ell(a,b,c,0,2.015-(m-1)*.1,.165,.05*m,.078*m,.085),.012);if(H.eye!='none')d=smax(d,-S*ell(aa,b,c,.047,2.168,.16,.034,.029,.04),.012);d=smax(d,-S*ell(aa,b,c,.012,2.118,.168,.007,.013,.02),.006)} // mouth, eyes, nose
+ if(y>1.8)for(const H of HEADS){const[a,b,c]=TI(H,x,y,z),aa=Math.abs(a),m=H.m,S=H.s;d=smax(d,-S*ell(aa,b,c,.108,2.2,.07,.03,.05,.05),.03);d=smax(d,-S*ell(aa,b,c,.078,2.056,.118,.03,.046,.044),.025);          // temples, cheeks
+  d=smax(d,-S*ell(a,b,c,0,2.012-(m-1)*.1,.165,.054*m,.086*m,.09),.012);if(H.eye!='none')d=smax(d,-S*ell(aa,b,c,.047,2.166,.16,.037,.036,.046),.012);d=smax(d,-S*ell(aa,b,c,.012,2.118,.168,.007,.013,.02),.006)} // mouth, eyes, nose
  return d}
 const dark=(x,y,z)=>Math.min(1,Math.max(0,1-HOLES(x,y,z)/.02));
 {const X2=[],h=.0115,x0=-.81,y0=-.03,z0=-.25,nx=142,ny=v==2?236:222,nz=v==1?102:46,C=4;const G=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);

@@ -36,8 +36,10 @@ export class Sound{constructor(){this.vol=.8;this.b={};this.on=false}
  heart(g){this.play('lub',{g:g*.9,vary:.02,wet:0});this.play('dub',{g:g*.7,at:.19,vary:.02,wet:0})}
  breath(g=.3,inOnly){this.play('inh',{g,wet:.05});if(!inOnly)this.play('exh',{g:g*.9,at:.52,wet:.05})}
  thunder(){this.play('thunder',{g:.75,at:.3+R(),wet:.2,vary:.1})}
- scream(g=1,p){this.play('scream',{g:1.15*g,pos:p,ref:3,wet:.45,vary:.04});this.play('scream',{g:.6*g,pos:p,ref:3,wet:.45,rate:.78,at:.05});this.play('drum',{g:.9*g,wet:.3})}
+ scream(g=1,p){this.play('scream',{g:1.15*g,pos:p,ref:3,wet:.45,vary:.04});this.play('scream',{g:.6*g,pos:p,ref:3,wet:.45,rate:.78,at:.05});this.play('drum',{g:.9*g,wet:.3});if(!p)this.play('shriek',{g:.8*g,wet:.3})}
  stinger(g=.7){this.play('stinger',{g,wet:.2,vary:0})}
+ // it has found you: one hard breath in, then the scream, a much lower copy inside it, and the hallway throwing it back
+ shriek(p,g=1,k=1){this.play('inh',{pos:p,g:1.3*g,rate:.55*k,ref:3,wet:.3});this.play('shriek',{pos:p,g:1.25*g,rate:k,ref:4,wet:.5,vary:.03,at:.22});this.play('shriek',{pos:p,g:.75*g,rate:.47*k,ref:4,wet:.5,at:.26});this.play('shriek',{pos:p,g:.22*g,rate:.94*k,ref:6,wet:1,at:.62});this.play('drum',{g:1*g,wet:.4,at:.2});this.tone({t:1.1,f:62,f2:31,g:.3*g})}
  roar(p,occ,k=1){this.play('roar',{pos:p,g:1.3,occ,ref:4,wet:.6,vary:.06,rate:k});this.play('roar',{pos:p,g:.8,occ,ref:4,wet:.6,rate:1.4*k,at:.12})}
  musicbox(i,p){const s=[76,79,83,81,79,76,74,71,72,76,79,78,76,71,69,71],n=s[i%16]-(i%32>15?1:0);this.play('mbox',{pos:p,g:.5,rate:2**((n-81)/12),vary:.004,wet:.5,ref:1.2})}
  // each frame: where the monster is, how it sounds, and whether a wall is between you

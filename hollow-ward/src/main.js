@@ -100,10 +100,10 @@ function drawScreens(){const on=G&&G.stage>=5;L.screens.forEach((s,k)=>{const g=
 /* ---------- monster brain ---------- */
 const hd_=q=>q.hid||null;
 const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,spd:0,doorT:0,search:0,since:0,
- reset(){Object.assign(this,{state:'off',alert:0,path:null,since:0,search:0,seen:9,ghost:null,doorT:0});M.root.visible=false;snd.monsterOff()},
+ reset(){Object.assign(this,{state:'off',alert:0,path:null,since:0,search:0,seen:9,ghost:null,doorT:0,howl:0,ht:-99});M.root.visible=false;snd.monsterOff()},
  // everyone hears its voice: the count goes to the guests, who play the same sound
  voice(k){this.vn=(this.vn||0)+1;this.vk=k;this.vo(k)},
- vo(k){const p=[this.x,1.8,this.z];if(k=='roar')snd.roar(p,!los(this.x,this.z,P.x,P.z),MON[F.mon].pitch);if(k=='ratl')snd.play('ratl',{pos:p,g:1.8,ref:3,wet:.5});if(k=='hurt')snd.hurt(p);if(k=='scr')snd.scream(S.soft?.25:.6,p);if(k=='bang'){const d=doorA(),q=[d.x,1.2,d.z],n=Math.hypot(d.x-P.x,d.z-P.z);snd.slam(q,.9);snd.play('knock',{pos:q,g:1.5,wet:.4});if(d.open<.3)L.setDoor(d,Math.max(d.open,.07));if(n<8)P.shake=Math.max(P.shake,.5*(1-n/8))}},
+ vo(k){const p=[this.x,1.8,this.z];if(k=='roar')snd.roar(p,!los(this.x,this.z,P.x,P.z),MON[F.mon].pitch);if(k=='ratl')snd.play('ratl',{pos:p,g:1.8,ref:3,wet:.5});if(k=='hurt')snd.hurt(p);if(k=='scr')snd.scream(S.soft?.25:.6,p);if(k=='shr'){const n=Math.hypot(p[0]-P.x,p[2]-P.z),g=S.soft?.4:1;snd.shriek(p,g*(los(this.x,this.z,P.x,P.z)?1:.6),[1,.82,.68][F.mon]);if(n<18)after(.22,()=>jolt(.9*g*(1-n/20)))}if(k=='bang'){const d=doorA(),q=[d.x,1.2,d.z],n=Math.hypot(d.x-P.x,d.z-P.z);snd.slam(q,.9);snd.play('knock',{pos:q,g:1.5,wet:.4});if(d.open<.3)L.setDoor(d,Math.max(d.open,.07));if(n<8)P.shake=Math.max(P.shake,.5*(1-n/8))}},
  // the one it is after is in the safe room. It stands at the door, beats on it, and in the end it gives up.
  siege(dt,d,q){this.path=null;this.spd=0;this.sg=(this.sg||0)+dt;const a=Math.atan2(d.x-this.x,d.z-this.z)-this.yaw,f2=G.floor>=2;this.yaw+=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-dt*6,dt*6);
   if(!this.sgOn){this.sgOn=1;this.sb=.35;if(f2&&d.target<.5&&!d.locked){d.target=1;d.fast=1;snd.slam([d.x,1.2,d.z])}} // on floor 2 it throws the door open
@@ -125,7 +125,7 @@ const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,
   if(!this.path||this.pi>=this.path.length)return true;while(this.pi<this.path.length-1&&clear(this.x,this.z,...this.path[this.pi+1]))this.pi++;const[tx,tz]=this.path[this.pi];let dx=tx-this.x,dz=tz-this.z,d=Math.hypot(dx,dz);
   for(const o of L.doors)if(o.target<.5&&!o.locked&&Math.hypot(o.x-this.x,o.z-this.z)<1.15&&segBox(this.x,this.z,tx+dx/d*.7,tz+dz/d*.7,o.box,.12)){this.door=o;this.doorT=this.state=='chase'?.5:1.1;return false}
   const wy=Math.atan2(dx,dz);let a=wy-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));this.yaw+=clamp(a,-dt*(sp>3?7:3.6),dt*(sp>3?7:3.6));const f=Math.max(.15,Math.cos(a));this.spd=lerp(this.spd,sp*f,Math.min(1,dt*5));const st=Math.min(d,this.spd*dt);if(d>1e-4){this.x+=dx/d*st;this.z+=dz/d*st}if(d<.18)this.pi++;return this.pi>=this.path.length},
- chase(){if(this.state=='chase')return;this.sg=0;this.sgOn=0;this.state='chase';this.star=0;this.path=null;this.t=0;this.voice('roar');if(this.T===P)this.spot()},
+ chase(){if(this.state=='chase')return;this.sg=0;this.sgOn=0;this.state='chase';this.star=0;this.path=null;this.t=0;this.gal=Math.random()<[.6,.35,.5][F.mon];const q=this.T,cg=q&&hd_(q)&&hd_(q).caught;this.howl=cg||time-(this.ht??-99)<14?0:1.25;if(this.howl)this.ht=time;this.voice(this.howl?'shr':'roar');if(this.T===P)this.spot()},
  spot(){snd.stinger(S.soft?.3:.75);snd.play('gasp',{g:.5,wet:.05,at:.15});P.shake=.6;G.chases=(G.chases||0)+1;if(G.chases==1)say('RUN!',2)},
  // it caught somebody (or was scared off): run far away
  // a fake retreat: it walks off as if it has given up, waits out of sight, and then comes back to where it lost you
@@ -145,6 +145,9 @@ const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,
   if(this.star&&!s&&this.state!='chase'){this.star=0;if(this.alert>.3){this.state='hunt';this.go(this.lx,this.lz)}}
   if(this.state=='chase'){anim='run';this.alert=1;if((this.sct=(this.sct??rand(2.5,4))-dt)<=0){this.sct=rand(3.5,6);this.voice('scr')}const known=s||this.seen<1.1;if(known&&!hd_(P)){this.lx=P.x;this.lz=P.z}
    if(hd_(P)&&hd_(P).caught){this.lx=hd_(P).fx;this.lz=hd_(P).fz;if(Math.hypot(this.lx-this.x,this.lz-this.z)<1.25)return this.got(P)}
+   // it stops, opens up and screams at you. That is your head start.
+   if(this.howl>0){this.howl-=dt;this.spd=0;this.path=null;this.sct=rand(3.5,5);const a=Math.atan2(this.lx-this.x,this.lz-this.z)-this.yaw;this.yaw+=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-dt*9,dt*9);return this.place(dt,'howl')}
+   if(this.gal&&d>3.2)anim='gallop';
    const sf=safeOn()&&zoneXZ(this.lx,this.lz)=='A'?doorA():null;if(sf&&Math.hypot(sf.x-this.x,sf.oz-this.z)<.75)return this.siege(dt,sf,P);
    if(this.t>.25||!this.path){this.t=0;sf?this.go(sf.x,sf.oz):this.go(this.lx,this.lz)}const end=this.follow(dt,D.chase*(d<2.4&&s?1.06:1));
    if(!hd_(P)&&d<.95&&!inSafe(P)&&los(this.x,this.z,P.x,P.z))return this.got(P);
@@ -164,9 +167,9 @@ const AI={x:0,z:0,yaw:0,state:'off',path:null,pi:0,t:0,alert:0,seen:0,lx:0,lz:0,
  peek(){after(.9,()=>{if(hd_(P)&&this.an=='lean'){snd.stinger(S.soft?.15:.4);P.shake=.3}})},
  // its hands are on somebody. My own game decides if it got me. A friend's game decides for them, so here it only waits.
  got(q){if(q===P)return die();this.place(0,'grab')},
- place(dt,anim){const r=M.root,q=this.T,d=Math.hypot(P.x-this.x,P.z-this.z);this.an=anim;r.position.set(this.x,0,this.z);r.rotation.y=this.yaw;let a=Math.atan2(q.x-this.x,q.z-this.z)-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));const lk=this.alert>.15||anim=='run'?clamp(a,-1.1,1.1):Math.sin(this.t*.8)*.5;if(!(this.oc=((this.oc||0)+1)%6))this.occ=!los(this.x,this.z,P.x,P.z);const occ=this.occ,lp=this.alert>.15||anim=='run'?clamp(Math.atan2(q.y-2.1,Math.max(.7,Math.hypot(q.x-this.x,q.z-this.z)))*.8,-.7,.3):0;
-  if(M.animate(dt,anim=='walk'&&this.spd<.12?'stand':anim,this.spd,lk,lp)&&d<24){snd.mstep([this.x,.1,this.z],anim=='run',occ);if(d<7)P.shake=Math.max(P.shake,(anim=='run'?.32:.12)*(1-d/7))}
-  snd.monster(this.x,1.7,this.z,anim=='run',occ)},
+ place(dt,anim){const r=M.root,q=this.T,d=Math.hypot(P.x-this.x,P.z-this.z);this.an=anim;r.position.set(this.x,0,this.z);r.rotation.y=this.yaw;let a=Math.atan2(q.x-this.x,q.z-this.z)-this.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));const lk=this.alert>.15||/run|gallop/.test(anim)?clamp(a,-1.1,1.1):Math.sin(this.t*.8)*.5;if(!(this.oc=((this.oc||0)+1)%6))this.occ=!los(this.x,this.z,P.x,P.z);const occ=this.occ,lp=this.alert>.15||/run|gallop/.test(anim)?clamp(Math.atan2(q.y-2.1,Math.max(.7,Math.hypot(q.x-this.x,q.z-this.z)))*.8,-.7,.3):0;
+  if(M.animate(dt,anim=='walk'&&this.spd<.12?'stand':anim,this.spd,lk,lp)&&d<24){snd.mstep([this.x,.1,this.z],/run|gallop/.test(anim),occ);if(d<7)P.shake=Math.max(P.shake,(/run|gallop/.test(anim)?.32:.12)*(1-d/7))}
+  snd.monster(this.x,1.7,this.z,/run|gallop/.test(anim),occ)},
  // fake charge: it rushes down the hall in the dark, then is gone
  tryGhost(){if(zoneXZ(P.x,P.z)!='.'||hd_(P))return false;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const ax=Math.abs(fx)>Math.abs(fz);const sx=ax?Math.sign(fx):0,sz=ax?0:Math.sign(fz);let n=0,x=P.x,z=P.z;while(n<17&&zoneXZ(x+sx*(n+1),z+sz*(n+1))=='.')n++;if(n<11)return false;n=Math.min(n,16);x=ax?P.x+sx*n:Math.floor(P.x/3)*3+1.5;z=ax?Math.floor(P.z/3)*3+1.5:P.z+sz*n;this.back=[this.x,this.z,this.state];this.x=x;this.z=z;this.yaw=Math.atan2(-sx,-sz);this.state='ghost';this.t=0;this.gx=-sx;this.gz=-sz;snd.clang([x,1,z]);M.root.visible=true;return true},
  ghosted(dt){const d=Math.hypot(P.x-this.x,P.z-this.z);G.black=Math.max(G.black,.1);if(this.t<1.1){this.spd=0;this.place(dt,'stand',d);return}if(!this.scr){this.scr=1;snd.scream(S.soft?.25:.6,[this.x,1.8,this.z])}const dx=P.x-this.x,dz=P.z-this.z;this.spd=8.5;this.yaw=Math.atan2(dx,dz);this.x+=dx/d*8.5*dt;this.z+=dz/d*8.5*dt;this.place(dt,'run',d);if(d<1.7||this.t>4||!los(this.x,this.z,P.x,P.z)){snd.slam(null,S.soft?.4:1);P.shake=S.soft?.4:1;G.black=1.6;G.fl=1.1;this.scr=0;const f=this.far();this.x=f[0];this.z=f[1];if(this.back[2]=='off')this.reset();else{this.state='patrol';this.path=null;this.since=0}}}};
@@ -352,7 +355,7 @@ function torchModel(){const g=new THREE.Group(),pts=[[0,0],[.019,0],[.022,.004],
 
 /* ---------- playing with friends ---------- */
 const MN={};let evs=[],evN=0,evSeen=0,pubT=0,nzN=0,noHost=0,lastEp=0,lastPeers=null,lastW=null,worldT=0,crewT=0,crewH='',joinT=0;
-const ST=['off','patrol','hunt','search','chase','stun','flee','feast','bait'],AN=['walk','run','stand','lean','grab','hurt'],POOL='BCDFGHIJKLMNOPQ',r2=v=>Math.round(v*100)/100,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const ST=['off','patrol','hunt','search','chase','stun','flee','feast','bait'],AN=['walk','run','stand','lean','grab','hurt','howl','gallop'],POOL='BCDFGHIJKLMNOPQ',r2=v=>Math.round(v*100)/100,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Positions arrive about 15 times a second. put() stores one, glide() moves smoothly between them.
 const put=(o,x,z)=>{const t=Math.max(.05,time-(o.nt??-9));if(o.nt!==undefined&&t<.6&&Math.hypot(x-o.nx,z-o.nz)<3){o.nvx=(x-o.nx)/t;o.nvz=(z-o.nz)/t}else o.nvx=o.nvz=0;o.nx=x;o.nz=z;o.nt=time};
 const glide=(o,cx,cz,dt)=>{const age=time-o.nt;if(age>.3)o.nvx=o.nvz=0;const k=Math.min(age,.16),x=o.nx+o.nvx*k,z=o.nz+o.nvz*k;if(Math.hypot(x-cx,z-cz)>3)return[x,z];const f=Math.min(1,dt*11);return[cx+(x-cx)*f,cz+(z-cz)*f]};
@@ -370,7 +373,7 @@ function readPeers(){const list=net.others().sort((a,b)=>a.peer<b.peer?-1:1).sli
 function readW(w){if(!w||typeof w!='object'||!/^\d{4}$/.test(w.k))return null;const fl=num(w.fl,1,LAST)|0,NF=FLOORS[fl].need,rs=(t,n)=>typeof t=='string'&&t.length==n&&new Set(t).size==n&&[...t].every(c=>POOL.includes(c)&&c!='C'&&sp(c)),bits=(v,n)=>{const o=[];for(let i=0;i<n;i++)if((num(v,0,2**23)|0)>>i&1)o.push(i);return o};if(!rs(w.fr,NF)||!rs(w.pr,5)||!Array.isArray(w.ws))return null;
  return{floor:fl,ord:/^[0-3]{4}$/.test(w.od)&&new Set(w.od).size==4?[...w.od].map(Number):[0,1,2,3],n:num(w.n,1,1e9),stage:num(w.s,0,8)|0,code:w.k,diff:num(w.d,0,2)|0,fr:[...w.fr],pr:[...w.pr],got:bits(w.fg,NF),pages:bits(w.pg,5),doors:num(w.dr,0,2**23)|0,fast:num(w.df,0,2**23)|0,hold:num(w.hd,0,30),time:num(w.t,0,1e6),over:w.o===1,
   ws:[0,1,2,3,4].map(i=>{const a=w.ws[i];const wl=Array.isArray(a)?num(a[5],0,2)|0:0;return Array.isArray(a)&&WT[a[0]]?{t:WT[a[0]],hp:num(a[1],1,3)|0,x:num(a[2],0,45),y:num(a[3],0,2),z:num(a[4],0,33),...(wl?{wall:wl}:{})}:null}),wm:Array.isArray(w.wm)?w.wm.slice(0,4).filter(Array.isArray).map(a=>({i:num(a[0],0,4)|0,x:num(a[1],0,45),z:num(a[2],0,33),d:num(a[3],1,2,1)|0})):[],ev:Array.isArray(w.ev)?w.ev.slice(-6).filter(e=>Array.isArray(e)&&typeof e[1]=='string'):[]}}
-const readM=m=>m&&typeof m=='object'?{x:num(m.x,0,45),z:num(m.z,0,33),yaw:num(m.w,-7,7),an:AN[num(m.a,0,5)|0],spd:num(m.s,0,9),st:ST[num(m.t,0,8)|0],al:num(m.l,0,1),to:typeof m.o=='string'?m.o.slice(0,60):'',seen:m.k===1,vn:Array.isArray(m.v)?num(m.v[0],0,1e9):0,vk:Array.isArray(m.v)?m.v[1]:''}:null;
+const readM=m=>m&&typeof m=='object'?{x:num(m.x,0,45),z:num(m.z,0,33),yaw:num(m.w,-7,7),an:AN[num(m.a,0,7)|0],spd:num(m.s,0,9),st:ST[num(m.t,0,8)|0],al:num(m.l,0,1),to:typeof m.o=='string'?m.o.slice(0,60):'',seen:m.k===1,vn:Array.isArray(m.v)?num(m.v[0],0,1e9):0,vk:Array.isArray(m.v)?m.v[1]:''}:null;
 const packW=()=>{const m=a=>a.reduce((s,i)=>s|1<<i,0);let dr=0,df=0;for(const d of L.doors){if(d.target>.5)dr|=1<<d.id;if(d.fast)df|=1<<d.id}return{fl:G.floor,od:G.ord.join(''),n:G.n,s:G.stage,k:G.code,d:G.diff,fr:G.fr.join(''),pr:G.pr.join(''),fg:m(G.got),pg:m(G.pages),dr,df,hd:Math.round(G.hold*2)/2,t:Math.round(G.time/5)*5,o:G.over?1:0,ws:G.ws.map(w=>w?[WT.indexOf(w.t),w.hp,r2(w.x),r2(w.y),r2(w.z),w.wall||0]:0),wm:G.wm.map(m=>[m.i,r2(m.x),r2(m.z),m.d]),ev:evs}};
 const packM=()=>({x:r2(AI.x),z:r2(AI.z),w:r2(wrap(AI.yaw)),a:Math.max(0,AN.indexOf(AI.an)),s:r2(AI.spd),t:Math.max(0,ST.indexOf(AI.state)),l:r2(AI.alert),o:AI.T===P?net.label():AI.T.peer||'',k:AI.seen<.9?1:0,v:[AI.vn||0,AI.vk||'']});
 const setDoors=(W,now)=>{for(const d of L.doors){const t=W.doors>>d.id&1;if(d.room=='R')d.locked=!!ROOMS.R.locked&&G.stage<3;if(now){d.target=t;L.setDoor(d,t)}else if(d.target!=t&&!(pend['d'+d.id]>time)){d.target=t;d.fast=W.fast>>d.id&1;doorSnd(d)}else if(d.target==t)delete pend['d'+d.id]}};
@@ -380,7 +383,7 @@ function applyWorld(pr){if(pr===lastW&&time-worldT<1)return;const W=readW(pr.w);
  const o=G.stage;G.got=W.got;G.fuses=W.got.length;const pg=G.pages.length;G.pages=W.pages;G.ws=W.ws;G.wm=W.wm;G.ord=W.ord;if(W.stage!=o){G.stage=W.stage;if(o<5&&W.stage>=5){powerLamps();drawScreens()}if(o<7&&W.stage>=7)alarm();if(o<1&&!P.hid)P.light=true}if(W.stage==7&&(o<7||Math.abs(W.hold-G.hold)>.8))G.hold=W.hold;if(Math.abs(W.time-G.time)>6)G.time=W.time;
  setDoors(W);syncItems();if(W.stage!=o||G.fuses!=G.fs||pg!=G.pages.length){G.fs=G.fuses;showQuest(W.stage!=o)}
  evs=W.ev;for(const e of W.ev){const id=num(e[0],0,1e9);if(id<=evSeen)continue;evSeen=evN=id;const me=e[2]===net.label(),q=FR.get(e[2]);if(/^(light|card|fuse|page|unlock|power|code|pad|open|exit|wrong|listen|burst)$/.test(e[1]))fx(e[1],me?'':q?q.nm:'A friend',num(e[3],0,9)|0);if(G.over)return}
- const m=readM(pr.m);if(m){if(AI.net&&m.vn!=AI.net.vn&&/^(roar|ratl|hurt|scr)$/.test(m.vk))AI.vo(m.vk);if(!AI.net||AI.net.st=='off'){MN.nt=undefined;AI.x=m.x;AI.z=m.z;AI.yaw=m.yaw}put(MN,m.x,m.z);AI.vn=m.vn;AI.vk=m.vk;AI.net=m}}
+ const m=readM(pr.m);if(m){if(AI.net&&m.vn!=AI.net.vn&&/^(roar|ratl|hurt|scr|shr)$/.test(m.vk))AI.vo(m.vk);if(!AI.net||AI.net.st=='off'){MN.nt=undefined;AI.x=m.x;AI.z=m.z;AI.yaw=m.yaw}put(MN,m.x,m.z);AI.vn=m.vn;AI.vk=m.vk;AI.net=m}}
 // the monster on a guest's screen: it goes where the host says. Being caught is decided here, on your own screen, so it is fair.
 AI.mirror=function(dt){const m=this.net;if(!m)return;const was=this.state,wasMe=this.me;this.state=m.st;if(m.st=='off'){if(was!='off')this.reset();return}
  M.root.visible=true;this.t+=dt;[this.x,this.z]=glide(MN,this.x,this.z,dt);this.yaw+=wrap(m.yaw-this.yaw)*Math.min(1,dt*10);this.spd+=(m.spd-this.spd)*Math.min(1,dt*8);this.alert=m.al;this.seen=m.seen?0:9;this.me=m.to===net.label();this.T=this.me?P:FR.get(m.to)||P;
@@ -610,6 +613,7 @@ function scares(dt){const d=AI.state=='off'?99:Math.hypot(AI.x-P.x,AI.z-P.z),ch=
  G.near=lerp(G.near||0,ch?1:clamp(1-d/13,0,1)*.7,Math.min(1,dt*2));
  // fear builds in the dark and near the monster, and makes everything worse
  const dark=!(P.light&&G.stage>0&&!(G.fd>0))&&!litAt(P.x,P.z);G.fear=clamp((G.fear||0)+dt*((ch?.25:0)+(d<8?.06:0)+(dark?.035:0)-.02),0,1);G.jolt=Math.max(0,(G.jolt||0)-dt*2.2);G.pan=ch&&d<18;
+ if(AI.an=='howl'&&AI.state=='chase'&&AI.howl<1.05&&d<16)P.shake=Math.max(P.shake,(S.soft?.25:.7)*(1-d/18));
  {const e=$('bBack'),o=!(P.run||touch.back);if(e.hidden!=o)e.hidden=o}
  if(ch&&P.run&&!G.lbT&&G.stage>0){G.lbT=1;after(.8,()=>say(touch.on?'Hold Behind to look back while you run.':'Hold C to look back while you run.',3.5))}
  // it is close enough to swipe at your back. It misses, just.

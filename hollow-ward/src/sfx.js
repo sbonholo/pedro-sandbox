@@ -81,6 +81,13 @@ const G={
  gear(){const d=.2,o=buf(d);for(let k=0,n=3+(R()*3|0);k<n;k++)mix(o,modal(.07,[[rr(2300,3100),.018,.5],[rr(4200,5600),.012,.5],[rr(700,950),.01,.4]]),rr(0,.11),rr(.4,1));mix(o,env(bp(white(d),rr(900,1500),.8),(t,u)=>Math.sin(Math.PI*u)**2),0,.35);return norm(fade(o,.002,.03),.5)},
  // air rushing past your ears (loops)
  rush(){const d=3.4,x=white(d),o=lp(x,t=>520+160*Math.sin(t*5.1)+90*Math.sin(t*11.3),1);mix(o,bp(x,t=>1500+400*Math.sin(t*3.7),.7),0,.25);env(o,t=>.72+.28*Math.sin(t*7.9)*Math.sin(t*3.3));return norm(loopify(o,.4),.6)},
+ // the scream when it finds you. Two throats at once, a hair apart from being in tune, with a growl under them and metal over them.
+ // It cracks, tears, and climbs again. The fast flutter (60 to 90 a second) is what makes a real scream hard to bear.
+ shriek(){const d=rr(2.2,2.5),k=rr(.92,1.1),c1=rr(.55,.75),c2=rr(1.15,1.4),fl=rr(62,88),f=(t,u)=>k*(t<.07?520+9500*t:1185+240*Math.sin(t*2.3)+(t>c1&&t<c1+.1?-520:0)+(t>c2?260*Math.min(1,(t-c2)*5):0)-900*Math.max(0,u-.72)*1.6)*(1+.05*Math.sin(t*43)+.035*Math.sin(t*fl*2));
+  const fm=[[t=>1250+300*Math.sin(t*5),3,1],[2350,4,1],[3400,5,.85],[4700,5,.4]],o=buf(d);mix(o,voice(d,f,fm,{breath:.16,fry:.35,jit:.035,sub:.35,tilt:7000}),0,1);mix(o,voice(d,(t,u)=>f(t+.03,u)*.713,fm,{breath:.1,fry:.45,jit:.05,sub:.55,tilt:6000}),0,.8);
+  mix(o,voice(d,(t,u)=>(118-46*u)*(1+.12*Math.sin(t*19)),[[340,2,1.2],[t=>820+260*Math.sin(t*4),3,1],[1900,4,.6]],{breath:.12,fry:.6,jit:.07,sub:.6,tilt:2600}),0,1.1);norm(o,1);
+  const m=buf(d);let p1=0,p2=0;for(let i=0;i<m.length;i++){const t=i/SR,g=2700+700*Math.sin(t*1.7)+90*Math.sin(t*140);p1+=TAU*g/SR;p2+=TAU*g*1.059/SR;m[i]=(Math.sin(p1)+Math.sin(p2))*.5}mix(o,m,0,.13);mix(o,bp(white(d),t=>3000+900*Math.sin(t*6),1),0,.16);
+  env(o,(t,u)=>(1-.42*(.5+.5*Math.sin(TAU*fl*t)))*(t>c1+.02&&t<c1+.07?.25:1)*Math.min(1,t*140)*(u<.75?1:((1-u)/.25)**1.4));sat(norm(o,1),3);return norm(lp(o,8500),.95)},
  hiss(){const d=.7,x=white(d),o=bp(x,t=>5200-2200*t,2.2);mix(o,hp(x,6000),0,.35);env(o,(t,u)=>Math.min(1,t/.02)*Math.pow(1-u,1.4)*(.75+.25*Math.sin(t*90)));return norm(o,.8)},
  // someone whispering right behind your ear: breath shaped by a moving mouth, never real words
  whisper(){const d=rr(1.3,1.9),x=white(d),o=buf(d);let t=.03;for(let i=0;i<9&&t<d-.3;i++){const l=rr(.11,.26),f1=rr(600,1300),f2=rr(1700,3100),s=x.slice(t*SR|0,(t+l)*SR|0),a=bp(s,tt=>f1+300*Math.sin(tt*14),4);mix(a,bp(s,tt=>f2-500*tt/l,5),0,.8);env(a,(tt,u)=>Math.sin(Math.PI*u)**.7);if(R()<.5)mix(a,env(hp(white(.03),4500),(tt,u)=>(1-u)**2),0,.5);mix(o,a,t,rr(.6,1));t+=l+rr(.02,.12)}return norm(fade(hp(o,400),.01,.05),.55)},
@@ -134,5 +141,5 @@ const G={
 const THROAT=[[340,7,1],[860,9,.8],[1650,10,.5],[2600,10,.3]];
 function thump(f,d){const o=buf(.28);let ph=0;for(let i=0;i<o.length;i++){const t=i/SR;ph+=TAU*f*(1+1.2*Math.exp(-t*60))/SR;o[i]=Math.sin(ph)*Math.exp(-t/d)*Math.min(1,t*800)}return norm(fade(mix(o,env(lp(white(.05),180,2),t=>Math.exp(-t*60)),0,.6)),.9)}
 // how many different takes of each sound
-const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,whisper:3,squelch:3,puff:5,gear:5,chew:4,crack:3,cloth:2,swing:3,hit:3};
+const TAKES={step:6,scuff:3,mstep:5,creak:3,slam:3,clang:3,knock:2,groan:2,drip:4,inh:3,exh:3,thunder:2,tink:3,scream:2,roar:3,ratl:3,skit:4,whisper:3,squelch:3,shriek:3,puff:5,gear:5,chew:4,crack:3,cloth:2,swing:3,hit:3};
 export async function makeSfx(tick){const out={},names=Object.keys(G);let i=0;for(const n of names){const k=TAKES[n]||1;out[n]=[];for(let j=0;j<k;j++)out[n].push(G[n](n=='creak'&&j==2));if(tick&&!(++i%4))await tick(i/names.length)}out.creakClose=[out.creak.pop()];return out}
