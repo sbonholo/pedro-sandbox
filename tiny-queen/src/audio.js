@@ -1,0 +1,23 @@
+let ac,master,mus,on=true,next=0,step=0,root=0;
+const scale=[0,2,4,7,9,12,14,16,19,21];
+export function initAudio(){if(ac){ac.resume?.();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=on?.55:0;
+ const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination);mus=ac.createGain();mus.gain.value=.32;
+ const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.28;fb.gain.value=.3;mus.connect(master);mus.connect(dl);dl.connect(fb);fb.connect(dl);const w=ac.createGain();w.gain.value=.35;dl.connect(w);w.connect(master);next=ac.currentTime+.1}catch(e){ac=null}}
+export const setSound=v=>{on=v;if(ac)master.gain.setTargetAtTime(v?.55:0,ac.currentTime,.05)};
+export const suspend=()=>ac?.suspend?.().catch?.(()=>{}),resume=()=>ac?.resume?.().catch?.(()=>{});
+export const setRoot=r=>root=r;
+export function tone(f,d=.15,type='sine',v=.25,to=0,delay=0,out){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.03)}
+const hz=n=>261.63*2**(n/12);let combo=0,ct=0;
+export const sfx={
+ pick(){const n=performance.now();combo=n-ct<900?Math.min(combo+1,9):0;ct=n;tone(hz(scale[combo]+12),.12,'triangle',.2);tone(hz(scale[combo]+24),.08,'sine',.08)},
+ egg(){tone(300,.14,'sine',.22,620)},hatch(){tone(hz(12),.1,'triangle',.16);tone(hz(19),.16,'triangle',.16,0,.06)},
+ hop(){tone(260,.18,'sine',.2,560)},land(){tone(150,.16,'sine',.4,60)},boing(){tone(180,.4,'triangle',.28,720);tone(360,.3,'sine',.12,900,.05)},
+ bump(){tone(240,.3,'square',.09,90)},flip(){tone(500,.12,'square',.07,900);tone(900,.2,'triangle',.14,300,.1)},munch(){tone(R(180,260),.07,'square',.07,120)},
+ link(i){tone(hz(scale[i%10]+12*Math.floor((i%20)/10)),.12,'triangle',.13)},ready(){[0,4,7,12].forEach((n,i)=>tone(hz(n+12),.3,'triangle',.2,0,i*.09))},
+ win(){[0,4,7,12,16,19,24].forEach((n,i)=>{tone(hz(n),.5,'triangle',.2,0,i*.1);tone(hz(n+12),.5,'sine',.12,0,i*.1)})},ui(){tone(620,.07,'triangle',.18,820)}};
+const R=(a,b)=>a+Math.random()*(b-a);
+const mel=[0,-1,2,4,-1,2,1,-1,3,-1,5,4,-1,2,3,-1,1,-1,3,5,-1,4,3,-1,2,-1,1,2,-1,0,-1,-1],bass=[0,0,-3,-3,5,5,7,7];
+export function music(){if(!ac||ac.state!=='running')return;if(next<ac.currentTime-.5)next=ac.currentTime+.05;while(next<ac.currentTime+.15){const d=next-ac.currentTime,m=mel[step%32],b=bass[(step>>2)%8];
+ if(m>=0)tone(hz(scale[m]+12+root),.42,'sine',.3,0,d,mus);if(step%4===0)tone(hz(b-12+root),.55,'triangle',.3,0,d,mus);if(step%4===2){tone(hz(b+4+root),.2,'sine',.12,0,d,mus);tone(hz(b+7+root),.2,'sine',.12,0,d,mus)}
+ step++;next+=.19}}
