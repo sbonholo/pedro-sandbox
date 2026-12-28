@@ -10,6 +10,7 @@ export function tone(f,d=.15,type='sine',v=.25,to=0,delay=0,out){if(!ac)return;c
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.03)}
 const hz=n=>261.63*2**(n/12);let combo=0,ct=0;
 export const sfx={
+ thr(i=0){tone(hz(scale[i%8]+7),.16,"triangle",.15,hz(scale[i%8]+14))},stick(){tone(420,.06,"square",.045,240)},call(){[0,1,2].forEach(i=>tone(720+i*90,.22,"sine",.13,1050+i*90,i*.09))},heave(){tone(196,.12,"triangle",.13,262);tone(262,.14,"triangle",.13,330,.13)},bite(){tone(R(500,760),.05,"square",.03,240)},crash(){for(let i=0;i<9;i++)tone(R(60,150),R(.15,.4),"sawtooth",.09,40,i*.06)},prize(){[0,4,7,12,7,12,16,19].forEach((n,i)=>{tone(hz(n),.5,"triangle",.18,0,i*.11);tone(hz(n+12),.4,"sine",.12,0,i*.11)})},
  gem(){tone(hz(24),.1,'sine',.16);tone(hz(31),.22,'sine',.14,0,.05)},power(){for(let i=0;i<8;i++)tone(hz(i*3),.14,'triangle',.17,0,i*.045)},charge(){tone(160,.4,'sawtooth',.08,640);[0,5,9].forEach((n,i)=>tone(hz(n+12),.16,'square',.06,0,i*.08))},boss(){tone(110,.5,'sawtooth',.13,60);tone(82,.6,'square',.08,50,.1)},
  pick(){const n=performance.now();combo=n-ct<900?Math.min(combo+1,9):0;ct=n;tone(hz(scale[combo]+12),.12,'triangle',.2);tone(hz(scale[combo]+24),.08,'sine',.08)},
  egg(){tone(300,.14,'sine',.22,620)},hatch(){tone(hz(12),.1,'triangle',.16);tone(hz(19),.16,'triangle',.16,0,.06)},

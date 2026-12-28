@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {part,merge,M,rim,patch,height} from './world.js';
+import {part,merge,M,rim,patch} from './world.js';import {height} from './land.js';
 import {Spring,damp,clamp,angDamp,R,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const BH=.66;
 export class Queen{
  constructor(scene){this.pos=V();this.vel=V();this.yaw=0;this.pitch=0;this.air=false;this.vy=0;this.free=false;this.look=V();this.root=new T.Group();this.root.rotation.order='YXZ';scene.add(this.root);
   const S=new T.SphereGeometry(1,32,24),skin=(c,k)=>patch(new T.MeshPhysicalMaterial({color:c,roughness:.38,clearcoat:.7,clearcoatRoughness:.25,envMapIntensity:.9}),'skin'+k,{fo:rim('.55,.22,.2',2.6)});
-  const pink=skin('#ee4f6b',1),deep=skin('#c9304f',1),gold=new T.MeshPhysicalMaterial({color:'#ffc02e',metalness:.75,roughness:.2,envMapIntensity:1.7,emissive:'#b86a00',emissiveIntensity:.45}),black=new T.MeshPhysicalMaterial({color:'#1d0f1c',roughness:.08,clearcoat:1}),white=new T.MeshBasicMaterial({color:'#fff'}),fluff=new T.MeshStandardMaterial({color:'#fffaf2',roughness:.95});
+  const pink=skin('#ee4f6b',1),deep=skin('#c9304f',1),gold=new T.MeshPhysicalMaterial({color:'#ffc02e',metalness:.55,roughness:.2,envMapIntensity:1.7,emissive:'#e08a00',emissiveIntensity:.6}),black=new T.MeshPhysicalMaterial({color:'#1d0f1c',roughness:.08,clearcoat:1}),white=new T.MeshBasicMaterial({color:'#fff'}),fluff=new T.MeshStandardMaterial({color:'#fffaf2',roughness:.95});
   const mk=(g,m,p,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o};
   const G=(p,x=0,y=0,z=0)=>{const o=new T.Group();o.position.set(x,y,z);p.add(o);return o};
   this.body=G(this.root);mk(S,pink,this.body,0,0,0,.36,.33,.4);
@@ -53,7 +53,8 @@ export class Queen{
   const busy=[0,0];for(const l of this.legs)if(l.t<1)busy[l.g]++;const tmp=V(),H=V(),D=V(),P=V(),K=V(),up=V(0,1,0);const mb=new T.Matrix4().compose(V(0,this.body.position.y,0),new T.Quaternion().setFromEuler(this.body.rotation),V(1,1,1)).premultiply(this.root.matrix);
   const stepT=clamp(.17-sp*.009,.075,.17);
   for(const l of this.legs){this.restPt(l,tmp);
-   if(this.air||this.carry){tmp.copy(l.rest);tmp.x*=.8;tmp.y=.12+Math.sin(t*14+l.r*2+l.s)*.06-(this.carry?.15:0);tmp.z*=.85;if(this.wave&&l.r===0){tmp.y=.9+Math.sin(t*12)*.18;tmp.x*=1.35}tmp.applyMatrix4(this.root.matrix);l.foot.lerp(tmp,1-Math.exp(-26*dt));l.foot.add(D.copy(this.pos).sub(this.pv).multiplyScalar(.6));l.t=1}
+   if(this.kick>0&&l.r===0&&l.s===1&&!this.air){const k=1-this.kick/.22;tmp.set(.62-.25*k,1.5-.9*k*k,.1+1.25*k).applyMatrix4(this.root.matrix);l.foot.lerp(tmp,1-Math.exp(-38*dt));l.t=1}
+   else if(this.air||this.carry){tmp.copy(l.rest);tmp.x*=.8;tmp.y=.12+Math.sin(t*14+l.r*2+l.s)*.06-(this.carry?.15:0);tmp.z*=.85;if(this.wave&&l.r===0){tmp.y=.9+Math.sin(t*12)*.18;tmp.x*=1.35}tmp.applyMatrix4(this.root.matrix);l.foot.lerp(tmp,1-Math.exp(-26*dt));l.foot.add(D.copy(this.pos).sub(this.pv).multiplyScalar(.6));l.t=1}
    else if(this.wave&&l.r===0&&l.s===1){tmp.set(.75+Math.sin(t*11)*.2,1.35,.55).applyMatrix4(this.root.matrix);l.foot.lerp(tmp,1-Math.exp(-14*dt));l.t=1}
    else{const lead=D.copy(this.vel).multiplyScalar(stepT*.75);if(this.climbDir)lead.addScaledVector(this.climbDir,(this.climbSp||0)*stepT*.75);tmp.add(lead);
     if(l.t>=1){const d=l.foot.distanceTo(tmp);if((d>(.3+mv*.12)*Z&&!busy[1-l.g])||d>1.25*Z||(sp<.4&&d>.12*Z&&!busy[1-l.g])){l.from.copy(l.foot);l.t=0;busy[l.g]++}}
@@ -61,5 +62,5 @@ export class Queen{
    H.copy(l.hip).applyMatrix4(mb);D.copy(l.foot).sub(H);const A=.58*Z,B=.74*Z;let d=clamp(D.length(),.25*Z,A+B-.01);D.normalize();const f=K.copy(H).addScaledVector(D,d);l.f.position.copy(f);const al=(A*A-B*B+d*d)/(2*d),h=Math.sqrt(Math.max(0,A*A-al*al));
    P.set(l.s*.55,1,(1-l.r)*.12).transformDirection(this.root.matrix);P.addScaledVector(D,-P.dot(D)).normalize();const kn=tmp.copy(H).addScaledVector(D,al).addScaledVector(P,h);l.k.position.copy(kn);l.k.scale.setScalar(.078*Z);l.f.scale.set(.075*Z,.055*Z,.075*Z);
    const seg=(m,a,b)=>{m.position.copy(a).add(b).multiplyScalar(.5);const q=V().copy(a).sub(b),n=q.length();m.scale.set(Z,n,Z);m.quaternion.setFromUnitVectors(up,q.multiplyScalar(-1/n))};seg(l.a,H,kn);seg(l.b,kn,l.f.position)}
-  this.pv.copy(this.pos)}
+  this.pv.copy(this.pos);this.kick=Math.max(0,(this.kick||0)-dt)}
 }

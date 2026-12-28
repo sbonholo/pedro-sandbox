@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {part,merge,M,rim,patch,time,C} from './world.js';
 export const MAX=230;
-export function antGeo(){const S=new T.SphereGeometry(1,14,10),s=new T.SphereGeometry(1,8,6),a=[];const tag=(k,h=[0,0,0],p=0)=>(g,n)=>{const A=new Float32Array(n),H=new Float32Array(n*3),P=new Float32Array(n);A.fill(k);P.fill(p);for(let i=0;i<n;i++)H.set(h,i*3);g.setAttribute('aK',new T.BufferAttribute(A,1));g.setAttribute('aH',new T.BufferAttribute(H,3));g.setAttribute('aP',new T.BufferAttribute(P,1))};
+export function antGeo(lo){const S=lo?new T.SphereGeometry(1,10,7):new T.SphereGeometry(1,14,10),s=new T.SphereGeometry(1,lo?5:8,lo?4:6),a=[];const tag=(k,h=[0,0,0],p=0)=>(g,n)=>{const A=new Float32Array(n),H=new Float32Array(n*3),P=new Float32Array(n);A.fill(k);P.fill(p);for(let i=0;i<n;i++)H.set(h,i*3);g.setAttribute('aK',new T.BufferAttribute(A,1));g.setAttribute('aH',new T.BufferAttribute(H,3));g.setAttribute('aP',new T.BufferAttribute(P,1))};
  const c='#fff',d='#b9a3a0',b0=tag(0);
  a.push(part(S,c,M(0,.27,0,.13,.12,.15),b0),part(S,c,M(0,.32,-.27,.19,.175,.24),b0),part(S,d,M(0,.33,-.3,.194,.165,.09),b0),part(S,c,M(0,.4,.2,.215,.195,.19),b0));
  for(const x of [-1,1]){a.push(part(S,'#fff',M(x*.1,.42,.335,.075,.09,.045,0,x*.4),tag(3)),part(S,'#120812',M(x*.103,.415,.36,.055,.07,.035,0,x*.4),tag(3)),part(s,'#fff',M(x*.103-.02,.45,.392,.02,.022,.01),tag(3)));
@@ -11,7 +11,7 @@ export function antGeo(){const S=new T.SphereGeometry(1,14,10),s=new T.SphereGeo
 const vd='attribute float aK,aP;attribute vec3 aH;attribute vec2 iA;uniform float uT;varying float vK;';
 const vb=`vK=aK;if(aK>.5&&aK<1.5){vec3 p=transformed-aH;float s=sin(iA.x+aP)*.5*iA.y,l=max(0.,cos(iA.x+aP))*.5*iA.y*sign(p.x+.0001);float c1=cos(s),s1=sin(s);p.xz=mat2(c1,s1,-s1,c1)*p.xz;float c2=cos(l),s2=sin(l);p.xy=mat2(c2,s2,-s2,c2)*p.xy;transformed=p+aH;}
  else{if(aK>1.5&&aK<2.5){vec3 p=transformed-aH;float r=sin(uT*6.+iA.x*.5+aP)*.22-iA.y*.25;float c=cos(r),s=sin(r);p.yz=mat2(c,s,-s,c)*p.yz;transformed=p+aH;}transformed.y+=abs(sin(iA.x))*.035*iA.y;transformed.x+=sin(iA.x)*.02*iA.y;}`;
-export class AntSwarm{constructor(scene){const g=antGeo();this.a=new T.InstancedBufferAttribute(new Float32Array(MAX*2),2).setUsage(T.DynamicDrawUsage);g.setAttribute('iA',this.a);
+export class AntSwarm{constructor(scene,lo){const g=antGeo(lo);this.a=new T.InstancedBufferAttribute(new Float32Array(MAX*2),2).setUsage(T.DynamicDrawUsage);g.setAttribute('iA',this.a);
   const m=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.32,envMapIntensity:.9}),'ant',{vd,vb,u:{uT:time},fd:'varying float vK;',fo:rim('.5,.27,.12',2.5)});
   // eyes keep their own colour (ignore instance tint)
   const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nif(aK>2.5)vColor=color;')};
