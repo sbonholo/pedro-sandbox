@@ -1,0 +1,74 @@
+<title>Pedro · Lickety Swing</title>
+<meta name="claude:search" content="Lickety Swing is a one-finger 3D arcade game. You are a frog who swings through an endless garden by its tongue: hold to stick to a flower, let go when the tongue turns gold to fly. Eat flies, dodge bees, unlock frogs. A bright, colorful endless swinging game like a rope swing or grapple runner.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*FONTS*/
+:root{--ink:#12324a;--cream:#fffbe9;--pink:#ff4f86;--gold:#ffc928;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:max(16px,env(safe-area-inset-left,0px));--sr:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:#7fd3e0;overscroll-behavior:none}
+[hidden]{display:none!important}
+body{font:600 17px/1.3 Grandstander,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ly{position:fixed;inset:0;pointer-events:none}.ly button{pointer-events:auto}
+b,strong,h1,h2,button,.num{font-weight:900}h1,h2,p,ul{margin:0;padding:0}
+button{font:900 20px/1 Grandstander,ui-rounded,system-ui,sans-serif;color:var(--ink);min-height:52px;min-width:52px;padding:14px 22px 12px;border:0;border-radius:18px;background:var(--cream);box-shadow:0 5px 0 #d8c79a,0 10px 22px #0b2a4033;cursor:pointer;transition:transform .09s,box-shadow .09s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #d8c79a}button:focus-visible{outline:4px solid #fff;outline-offset:3px}button:disabled{opacity:.65;cursor:default}
+.pri{background:var(--gold);box-shadow:0 6px 0 #d18a00,0 12px 26px #0b2a4044;font-size:26px;min-height:64px;padding-inline:38px}.pri:active{box-shadow:0 2px 0 #d18a00}
+.pk{background:var(--pink);color:#fff;box-shadow:0 5px 0 #b81f55,0 10px 22px #0b2a4033}.pk:active{box-shadow:0 1px 0 #b81f55}
+.ic{padding:0;width:52px;display:inline-grid;place-items:center}.ic svg{width:26px;height:26px;display:block}
+.fly{display:inline-flex;align-items:center;gap:8px;background:#0f3350cc;color:#fff;border-radius:99px;padding:9px 16px 7px 12px;font-weight:900;font-variant-numeric:tabular-nums}.fly::before{content:"";width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7b8,#ffc400 70%);box-shadow:0 0 10px #ffd84a;margin-top:-3px}
+/* title */
+#title{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + 14px) var(--sr) calc(var(--sb) + 22px) var(--sl);text-align:center}
+.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.bar{width:100%;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:clamp(58px,17vw,118px);line-height:.8;color:#fff;letter-spacing:-.03em;margin-top:8px;text-shadow:0 3px 0 #ff4f86,0 6px 0 #ff4f86,0 9px 0 #d42e68,0 18px 30px #0b2a4055;transform:rotate(-4deg)}h1 span{display:block}h1 span+span{margin-left:.35em}
+.foot{display:grid;gap:12px;justify-items:center;width:min(430px,100%)}
+#play{font-size:25px;font-weight:900;color:#fff;text-shadow:0 2px 0 #12324a88,0 0 16px #12324a88;animation:pu 1.3s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.07)}}
+#best{color:#fff;text-shadow:0 1px 6px #12324acc;font-size:18px}
+.mis{list-style:none;width:100%;background:#0f3350c9;color:#fff;border-radius:20px;padding:10px 16px;text-align:left;font-size:16px}.mis li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0 6px}.mis em{font-style:normal;font-weight:900;color:#ffd84a}.mis i{grid-column:1/3;height:5px;border-radius:9px;background:linear-gradient(90deg,#ffd84a var(--p),#ffffff2e var(--p))}
+#title .mis i{display:none}
+#bShop{position:relative}#gift{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--pink);border:3px solid #fff}
+/* hud */
+#hud{padding:calc(var(--st) + 12px) var(--sr) 0 var(--sl)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
+#score{font-size:46px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #12324a99,0 0 18px #12324a55;text-align:center;display:block}
+#mult{display:block;text-align:center;font-size:24px;color:var(--gold);text-shadow:0 2px 0 #12324a;min-height:30px}#mult.b{animation:bo .35s}@keyframes bo{40%{transform:scale(1.6)}}
+.lf{display:grid;gap:8px;justify-items:start}#hp{display:flex;gap:4px}#hp svg{width:28px;height:28px;fill:var(--pink);stroke:#fff;stroke-width:2;transition:transform .3s,fill .3s;filter:drop-shadow(0 2px 2px #12324a66)}#hp .off{fill:#12324a55;transform:scale(.78)}
+.rt{display:flex;justify-content:flex-end}
+#mw{position:absolute;left:50%;bottom:calc(var(--sb) + 22px);width:min(300px,64vw);height:18px;margin-left:calc(min(300px,64vw)/-2);border-radius:99px;background:#0f3350aa;padding:4px;overflow:hidden}#mt{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe14a,#ff9d2e);transform-origin:left;transform:scaleX(0)}#mw.on{box-shadow:0 0 22px #ff7ad1}#mw.on #mt{background:linear-gradient(90deg,#ff5fa2,#ffd23f,#4fd8ff)}
+#tip{position:absolute;left:50%;top:31%;translate:-50% 0;width:max-content;max-width:88vw;background:var(--cream);border-radius:18px;padding:14px 22px 11px;font-weight:900;font-size:23px;box-shadow:0 8px 24px #0b2a4044;text-align:center}#tip.g{background:var(--gold)}
+#float b{position:absolute;translate:-50% -50%;font-size:27px;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #12324a,0 0 10px #12324a88;animation:fl .85s cubic-bezier(.2,.9,.3,1) forwards}#float .gold{color:#ffd84a}#float .pink{color:#ff9cc4}#float .red{color:#ff6a5f}@keyframes fl{0%{transform:scale(.3)}22%{transform:scale(1.18)}35%{transform:scale(1)}70%{opacity:1}100%{transform:translateY(-62px);opacity:0}}
+#ban{top:23%;bottom:auto;text-align:center;color:#fff;opacity:0;padding-inline:16px}#ban b{display:block;font-size:clamp(36px,10vw,62px);line-height:1;text-shadow:0 3px 0 #ff4f86,0 6px 0 #d42e68,0 12px 26px #12324a66}#ban span{font-size:19px;text-shadow:0 1px 6px #12324a}#ban.go{animation:bn 2s cubic-bezier(.2,1.2,.3,1)}@keyframes bn{0%{opacity:0;transform:scale(.5) rotate(-5deg)}14%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+/* panels */
+.pn{display:grid;place-items:center;padding:calc(var(--st) + 12px) var(--sr) calc(var(--sb) + 14px) var(--sl)}
+.card{pointer-events:auto;width:min(400px,100%);max-height:100%;overflow:auto;background:var(--cream);border-radius:30px;padding:22px 20px 24px;display:grid;gap:13px;text-align:center;box-shadow:0 8px 0 #d8c79a,0 24px 60px #0b2a4066;animation:up .45s cubic-bezier(.2,1.3,.35,1)}@keyframes up{0%{transform:translateY(60px) scale(.9);opacity:0}}
+h2{font-size:38px;line-height:1;color:var(--pink)}#oS{font-size:68px;line-height:.9;font-variant-numeric:tabular-nums}.nb #oS{color:#e08a00}
+.st{display:grid;grid-template-columns:repeat(3,1fr);font-size:15px}.st b{display:block;font-size:22px}.card .mis{background:#e6f6ee;color:var(--ink)}.card .mis em{color:#b36b00}.card .mis i{background:linear-gradient(90deg,#2fb36a var(--p),#12324a1c var(--p))}
+#over{place-items:center}#over .row{flex-wrap:nowrap}#go{flex:1}
+#shop{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(var(--st) + 14px) var(--sr) calc(var(--sb) + 22px) var(--sl)}#shop .mid{width:min(560px,100%);display:flex;justify-content:space-between}#shop .foot{color:#fff;text-align:center}#sN{font-size:44px;color:#fff;text-shadow:0 3px 0 #12324a99}#sP{text-shadow:0 1px 6px #12324a;font-size:19px}#dots{display:flex;gap:9px}#dots i{width:17px;height:17px;border-radius:50%;border:3px solid #fff8;transition:.2s}#dots .on{border-color:#fff;transform:scale(1.45)}
+.snd[aria-pressed=false] .w{display:none}.snd[aria-pressed=true] .x{display:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#5fc0ee,#d8f3df);font-size:26px;font-weight:900;color:#fff;text-align:center;padding:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 60px);margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;text-align:center}
+@media(max-height:520px){h1{font-size:15vh;line-height:.85}h1 span{display:inline}h1 span+span{margin-left:.2em}#title .mis{display:none}.card{padding:14px 18px;gap:8px;width:min(620px,100%)}h2{font-size:26px}#oS{font-size:44px}.card .mis{display:none}#ban{top:14%}#tip{top:22%}}
+@media(min-aspect-ratio:5/4){#title{align-items:flex-start;text-align:left}#title .foot{justify-items:start;margin-left:2vw}h1{margin-left:2vw}#play{font-size:32px;transform-origin:left}}
+@media(max-height:700px) and (max-width:500px){#title .mis li:nth-child(n+2){display:none}}
+@media(prefers-reduced-motion:reduce){#play,.card,#mult.b{animation:none}}
+</style>
+<canvas id="c" aria-label="Lickety Swing game"></canvas>
+<div id="float" class="ly" aria-hidden="true"></div>
+<div id="hud" class="ly" hidden>
+ <div class="top"><div class="lf"><div id="hp" role="img" aria-label="Hearts"><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2.5 12 2.5 8.4A5 5 0 0 1 12 6a5 5 0 0 1 9.5 2.4C21.500 12 19 15.500 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2.5 12 2.5 8.4A5 5 0 0 1 12 6a5 5 0 0 1 9.5 2.4C21.500 12 19 15.500 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2.5 12 2.5 8.4A5 5 0 0 1 12 6a5 5 0 0 1 9.5 2.4C21.500 12 19 15.500 12 21z"/></svg></div><span class="fly" id="flies">0</span></div>
+ <div><b id="score">0</b><b id="mult"></b></div>
+ <div class="rt"><button class="ic" id="bP" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button></div></div>
+ <div id="tip" hidden></div><div id="mw" role="img" aria-label="Super Slurp meter"><div id="mt"></div></div>
+</div>
+<div id="ban" class="ly" aria-live="polite"><b></b><span></span></div>
+<div id="title" class="ly">
+ <div style="width:100%"><div class="bar"><span class="fly" id="coinT">0</span><button class="ic snd" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><h1><span>Lickety</span><span>Swing</span></h1></div>
+ <div class="foot"><p id="play">Tap to play</p><p id="best"></p><ul class="mis" id="mis"></ul><button id="bShop" class="pk">Frogs<span id="gift" hidden></span></button></div>
+</div>
+<div id="shop" class="ly" hidden><div class="bar"><span class="fly" id="sC">0</span><button class="ic" id="sX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="mid"><button class="ic" id="sL" aria-label="Previous frog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="sR" aria-label="Next frog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <div class="foot"><b id="sN"></b><span id="sP"></span><div id="dots"></div><button id="sB" class="pri"></button></div></div>
+<div id="over" class="ly pn" hidden><div class="card"><h2 id="oT"></h2><b id="oS">0</b><div class="st"><span><b id="oD"></b>distance</span><span><b id="oF"></b>flies</span><span><b id="oB"></b>best</span></div><button id="cont" class="pk">Keep going (40 flies)</button><ul class="mis" id="misO"></ul><div class="row"><button id="home" class="ic" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9.500 8.500H19V20a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1v-8.500H2.500z"/></svg></button><button id="go" class="pri">Again</button></div><span style="font-size:15px">You have <b id="coinO"></b> flies</span></div></div>
+<div id="pause" class="ly pn" hidden><div class="card"><h2>Paused</h2><button id="res" class="pri">Resume</button><div class="row"><button class="ic snd" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="quit">Quit</button></div></div></div>
+<div id="toast" role="status" hidden></div><div id="load">Waking up the frog...</div>
+<script>/*JS*/</script>
