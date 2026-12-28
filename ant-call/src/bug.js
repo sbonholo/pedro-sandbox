@@ -126,22 +126,23 @@ void bug(out vec3 P,out vec3 N){
  }
 }`;
 export const bugTime={value:0};
-export function bugMaterial(geo,o={}){const ud=geo.userData,U={uTime:bugTime,uStride:{value:o.stride??.85},uLift:{value:o.lift??.2},uTar:{value:o.tar??.26},uNeck:{value:new THREE.Vector3(...ud.neck)},uWaist:{value:new THREE.Vector3(...ud.waist)},uMand:{value:new THREE.Vector3(...ud.mand)}};
+export const bugDay={value:1};
+export function bugMaterial(geo,o={}){const ud=geo.userData,U={uDay:bugDay,uTime:bugTime,uStride:{value:o.stride??.85},uLift:{value:o.lift??.2},uTar:{value:o.tar??.26},uNeck:{value:new THREE.Vector3(...ud.neck)},uWaist:{value:new THREE.Vector3(...ud.waist)},uMand:{value:new THREE.Vector3(...ud.mand)}};
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:o.rough??.34,metalness:0,envMapIntensity:o.env??1.15,side:THREE.DoubleSide});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VDECL)
   .replace('#include <beginnormal_vertex>','vec3 bP,bN;bug(bP,bN);vec3 objectNormal=bN;').replace('#include <begin_vertex>','vec3 transformed=bP;vTint=iTint;vBug=vec4(aLeg.x,aLeg.y,aLeg.w,aBody.w*step(aLeg.x,-.5));vRest=aLeg.x<-.5?position:vec3(position.xy*3.,aLeg.y*.6+aLeg.x);');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRest,vTint;varying vec4 vBug;'+NOISE_GLSL)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDay;varying vec3 vRest,vTint;varying vec4 vBug;'+NOISE_GLSL)
   .replace('#include <color_fragment>',`#include <color_fragment>
    float eye=vBug.w,hair=vBug.z;float mot=vn3(vRest*26.);
-   diffuseColor.rgb*=mix(vTint,vec3(1.),eye);diffuseColor.rgb*=.78+.44*mot;`)
+   diffuseColor.rgb*=mix(vTint,vec3(1.),eye);diffuseColor.rgb*=(.78+.44*mot)*(1.-.4*hair);`)
   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;roughnessFactor=mix(roughnessFactor+.16*(vn3(vRest*60.)-.4),.06,eye);roughnessFactor=mix(roughnessFactor,.62,step(-.5,vBug.x));roughnessFactor=mix(roughnessFactor,.8,hair);`)
   .replace('#include <normal_fragment_maps>',`
    {float fd=length(vViewPosition);float k=clamp(1.-fd/22.,0.,1.)*(1.-hair);
     if(k>.01){vec3 q=vRest*mix(${(o.pit??95).toFixed(1)},150.,eye);float e=.6;float n0=vn3(q);vec3 g=vec3(vn3(q+vec3(e,0,0)),vn3(q+vec3(0,e,0)),vn3(q+vec3(0,0,e)))-n0;normal=normalize(normal-k*mix(${(o.bump??.42).toFixed(2)},.5,eye)*(normalMatrix_f*g));}}`.replace('normalMatrix_f*g','mat3(viewMatrix)*g'))
   .replace('#include <emissivemap_fragment>',`
    {vec3 V=normalize(vViewPosition);float fr=pow(1.-abs(dot(V,normal)),3.);vec3 sd=(viewMatrix*vec4(${[-.5,.7,-.52].join(',')},0.)).xyz;float bk=pow(clamp(dot(-V,normalize(sd)),0.,1.),4.);
-    float thin=step(-.5,vBug.x)*.9+hair*.9+.12;
-    totalEmissiveRadiance+=diffuseColor.rgb*(bk*thin*2.4+fr*.35*(1.-eye))${o.irid?`+step(vBug.x,-.5)*(fr*vec3(.10,.22,.30)*(1.-eye)*.6+pow(1.-abs(dot(V,normal)),1.5)*vec3(.05,.0,.06))`:''};}`)};
+    float thin=step(-.5,vBug.x)*.9+hair*.2+.12;
+    totalEmissiveRadiance+=diffuseColor.rgb*uDay*(bk*thin*2.4+fr*.35*(1.-eye))${o.irid?`+step(vBug.x,-.5)*(fr*vec3(.10,.22,.30)*(1.-eye)*.6+pow(1.-abs(dot(V,normal)),1.5)*vec3(.05,.0,.06))`:''};}`)};
  m.customProgramCacheKey=()=>'bug'+JSON.stringify(o);
  const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});d.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VDECL).replace('#include <begin_vertex>','vec3 bP,bN;bug(bP,bN);vec3 transformed=bP;')};d.customProgramCacheKey=()=>'bugd';
  return[m,d]}
