@@ -48,4 +48,41 @@ export function makeItems(){const r=rng(12);const K={};const def=(k,o)=>K[k]=o;
   def('melon',{n:'Watermelon slice',g,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,clearcoat:.55,clearcoatRoughness:.25}),'',{'#include <normal_fragment_maps>':'{float e=.5;vec3 q=vOP*6.;float n0=vn3(q);normal=normalize(normal-.35*mat3(viewMatrix)*(vec3(vn3(q+vec3(e,0,0)),vn3(q+vec3(0,e,0)),vn3(q+vec3(0,0,e)))-n0));}',...sss('.4,.03,.02','.5')},'wm'),r:7.4,h:5.0,need:100,max:120,food:700,ants:50,big:1})}
  // honey drop: currency-rich treat
  {const g=new THREE.SphereGeometry(1.3,36,24);g.scale(1,.78,1);def('honey',{n:'Honey drop',g,m:sub(new THREE.MeshPhysicalMaterial({color:0xd98a10,roughness:.05,clearcoat:1,envMapIntensity:1.6}),'',sss('1.,.48,.04','1.2'),'ho'),r:1.35,h:.85,need:5,max:9,food:34,ants:2})}
+
+ // cherries
+ {const A=[-.9,0,0],Bc=[.9,0,.2],top=[0,2.7,.5],sph=(x,y,z,c)=>Math.max(Math.hypot(x-c[0],y-c[1],z-c[2])-.98,-(Math.hypot(x-c[0],y-c[1]-1.06,z-c[2])-.3));
+  const st=(x,y,z)=>Math.min(cap(x,y,z,[A[0],.85,A[2]],top,.1,.11),cap(x,y,z,[Bc[0],.85,Bc[2]],top,.1,.11),Math.hypot(x-top[0],y-top[1],z-top[2])-.17);
+  const g=geoFrom(nets((x,y,z)=>Math.min(sph(x,y,z,A),sph(x,y,z,Bc),st(x,y,z)),[-2.1,-1.2,-1.2],[2.1,3.1,1.4],.08),(x,y,z)=>st(x,y,z)<.04?[.24,.26,.07]:[.40,.01,.03]);
+  def('cherry',{n:'Cherries',g,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.1,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.5}),'',sss('.6,.02,.04','.55'),'ch'),r:2,h:1.0,need:8,max:14,food:22,ants:7})}
+ // peanut
+ {const f=(x,y,z)=>{const d=smin(ell(x,y,z,0,0,-.75,.78,.72,.95),ell(x,y,z,0,0,.8,.72,.68,.9),.5),a=Math.atan2(y,x);return d-.035*Math.abs(Math.sin(a*7))-.03*Math.abs(Math.sin(z*7+Math.sin(a*7)))};
+  def('peanut',{n:'Peanut',g:geoFrom(nets(f,[-1.15,-1.05,-2],[1.15,1.05,2.05],.085)),m:triMat(T.crust,.5,{color:0xe9c896,bump:.6,rough:.9}),r:1.5,h:.75,need:6,max:10,food:15,ants:5})}
+ // cheese
+ {const hs=[[.35,.6,.7,.42],[-.45,.9,-.3,.32],[.75,-.35,1.3,.36],[-.1,.85,-1.1,.26],[1.25,.3,1.0,.32],[-.95,-.55,1.55,.3],[.15,-.9,.2,.3],[-.2,.2,1.75,.34]];
+  const f=(x,y,z)=>{let d=Math.max(Math.abs(y)-.85,(Math.abs(x)-(z+1.9)*.44)/1.09,z-1.6)-.1;for(const h of hs)d=Math.max(d,-(Math.hypot(x-h[0],y-h[1],z-h[2])-h[3]));return d};
+  def('cheese',{n:'Cheese',g:geoFrom(nets(f,[-1.9,-1.1,-2.1],[1.9,1.1,1.9],.085)),m:sub(new THREE.MeshPhysicalMaterial({color:0xf0ae2a,roughness:.42,clearcoat:.25,clearcoatRoughness:.5}),'',{'#include <color_fragment>':'diffuseColor.rgb*=.85+.3*vn3(vOP*3.);',...sss('.6,.36,.04','.7')},'cz'),r:1.9,h:.95,need:12,max:20,food:32,ants:9})}
+ // popcorn
+ {const Bl=[[0,0,0,.7],[.6,.4,.1,.55],[-.5,.5,.3,.5],[.1,.6,-.6,.5],[-.3,-.2,.7,.48],[.5,-.3,-.5,.45],[-.6,.1,-.5,.42],[.2,.9,.3,.4]],f=(x,y,z)=>{let d=9;for(const b of Bl)d=smin(d,Math.hypot(x-b[0],y-b[1],z-b[2])-b[3],.18);return d+.06*noise3(x*3,y*3,z*3)};
+  def('popcorn',{n:'Popcorn',g:geoFrom(nets(f,[-1.4,-1.1,-1.4],[1.4,1.6,1.4],.085),(x,y,z)=>{const k=ss(.2,-.5,y)*ss(.9,.3,Math.hypot(x,z)),v=.9+.2*noise3(x*4,y*4,z*4);return[lerp(.96,.75,k)*v,lerp(.93,.5,k)*v,lerp(.82,.15,k)*v]}),m:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),r:1.3,h:.8,need:4,max:8,food:10,ants:3})}
+ // aphid: carry these home to start a farm
+ {const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y,z,0,0,-.1,.5,.42,.68);d=smin(d,ell(x,y,z,0,-.05,.62,.22,.2,.22),.12);d=smin(d,cap(ax,y,z,[.2,.25,-.5],[.3,.52,-.85],.06,.05),.05);for(const lz of[-.35,.05,.4])d=smin(d,cap(ax,y,z,[.3,-.15,lz],[.62,-.42,lz*1.3],.06,.05),.05);d=smin(d,cap(ax,y,z,[.1,.1,.8],[.34,.36,1.15],.05,.045),.04);return Math.min(d,Math.hypot(ax-.17,y-.05,z-.74)-.065)};
+  const g=geoFrom(nets(f,[-.8,-.6,-1.05],[.8,.7,1.35],.04),(x,y,z)=>{if(Math.hypot(Math.abs(x)-.17,y-.05,z-.74)<.085)return[.02,.02,.02];const v=.85+.3*noise3(x*6,y*6,z*6);return[.36*v,.62*v,.16*v]});g.scale(1.35,1.35,1.35);
+  def('aphid',{n:'Aphid',g,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,clearcoat:.4}),'',sss('.3,.65,.1','1.'),'ap'),r:.95,h:.6,need:1,max:2,food:3,ants:0})}
+ // honeycomb
+ {const W2=4.4,D2=3.5,TH=1.05,sp=1.3,cell=(x,z)=>{const rw=Math.round(z/(sp*.866)),o=(rw&1)*.5,cx=(Math.round(x/sp-o)+o)*sp,cz=rw*sp*.866;return[Math.hypot(x-cx,z-cz),cx,cz]},full=(cx,cz)=>noise3(cx*.9+3,7,cz*.9)>.08;
+  const f=(x,y,z)=>{const e=.5*noise3(x*.35,2,z*.35),qx=Math.abs(x)-W2-e,qy=Math.abs(y)-TH,qz=Math.abs(z)-D2+e;let d=Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0)-.12;const c=cell(x,z);if(!full(c[1],c[2]))d=Math.max(d,-Math.max(c[0]-.47,TH-.62-Math.abs(y)));else d-=.05*ss(.5,.15,c[0]);return d};
+  const g=geoFrom(nets(f,[-5.3,-1.45,-4.5],[5.3,1.45,4.5],.13),(x,y,z)=>{const c=cell(x,z),fl=full(c[1],c[2]),v=.9+.2*noise3(x*3,y*3,z*3);if(!fl&&c[0]<.5&&Math.abs(y)<TH+.02)return[.42*v,.17*v,.012];if(fl&&c[0]<.44)return[.80*v,.40*v,.03];return[.95*v,.66*v,.16*v]});
+  def('honeycomb',{n:'Honeycomb',g,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.2,clearcoat:.9,clearcoatRoughness:.15,envMapIntensity:1.3}),'',sss('1.,.5,.05','.9'),'hc'),r:4.7,h:1.1,need:30,max:44,food:220,ants:20,big:1})}
+ // red apple with a bite out of it
+ {const g=new THREE.SphereGeometry(1,96,64),p=g.attributes.position,C=new Float32Array(p.count*3),b=[.72,.22,.66],bl=Math.hypot(...b);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),q=Math.hypot(x,z),ca=Math.cos(a),sa=Math.sin(a);
+   let R=5.2*(1+.05*y)*(1+.03*Math.cos(a*5)*ss(.3,-1,y));R*=1-(y>0?.34*Math.exp(-((q/.3)**2)):.2*Math.exp(-((q/.24)**2)));
+   const bk=ss(.78,.9,(x*b[0]+y*b[1]+z*b[2])/bl+.012*Math.sin(a*13+y*11));R*=1-.3*bk;p.setXYZ(i,x*R,y*R*.93,z*R);
+   const st=ss(-.25,.45,noise3(ca*1.6,y*1.5,sa*1.6)+.5*noise3(ca*4.5,y*2,sa*4.5)+y*.35),v=.9+.2*noise3(x*9,y*9,z*9);
+   C.set(bk>.45?[.93,.88,.66]:bk>.1?[.75,.5,.3]:[lerp(.78,.52,st)*v,lerp(.62,.02,st)*v,lerp(.14,.03,st)*v],i*3)}
+  g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeVertexNormals();
+  const tc=(q,c)=>{const n=q.attributes.position.count,A=new Float32Array(n*3);for(let i=0;i<n;i++)A.set(c,i*3);q.setAttribute('color',new THREE.BufferAttribute(A,3));return q};
+  const stem=new THREE.CylinderGeometry(.16,.24,2.6,8);stem.rotateZ(.25);stem.translate(-.2,4.1,0);const lf=leafGeo(4,1.3,.5,3);lf.rotateX(-.5);lf.translate(0,0,2.2);lf.rotateY(1.2);lf.translate(0,4.3,0);
+  const G=mergeGeometries([g,tc(stem,[.2,.12,.05]),tc(lf,[.13,.32,.05])]);G.rotateZ(.45);G.rotateY(.8);
+  def('apple',{n:'Red apple',g:G,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.2,clearcoat:.6,clearcoatRoughness:.2,side:THREE.DoubleSide}),'',{'#include <color_fragment>':'diffuseColor.rgb+=vec3(.2,.16,.06)*smoothstep(.74,.82,vn3(vOP*4.))*step(.3,diffuseColor.r-diffuseColor.b);',...sss('.5,.05,.03','.35')},'apl'),r:5.3,h:4.6,need:60,max:80,food:420,ants:34,big:1})}
  for(const k in K){K[k].k=k}KIND=K;return K}

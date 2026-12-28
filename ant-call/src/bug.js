@@ -68,6 +68,21 @@ export function beetleGeo(lod,stag){const q=Q[lod],g=new B(),r=rng(3),H=.40;
  antennae(g,[.14,H,.74],.26,.34,.018,q,()=>[.1,.05,.03],stag?1.4:0);
  const G=g.geo();G.userData={neck:[0,H,.5],waist:[0,H,-9],mand:[stag?.15:.08,H,.74]};return G}
 
+// ---------- praying mantis ----------
+export function mantisGeo(lod){const q=Q[lod],g=new B(),r=rng(13),H=.62,hy=H+.93,hz=.88;
+ const eye=(x,y,z)=>ell(Math.abs(x),y,z,.165,hy+.035,hz,.075,.09,.07);
+ const f=(x,y,z)=>{let d=ell(x,y,z,0,H,-.82,.19,.16,.86);d=smin(d,ell(x,y,z,0,H+.12,-.86,.16,.06,.8),.05);d=smin(d,ell(x,y,z,0,H,0,.14,.13,.26),.08);d=smin(d,cap(x,y,z,[0,H+.02,.14],[0,H+.76,.74],.085,.068),.07);
+  let h=ell(x,y,z,0,hy,hz,.16,.1,.095);h=smin(h,ell(x,y,z,0,hy-.1,hz+.05,.07,.085,.065),.06);d=smin(d,h,.035);return Math.min(d,eye(x,y,z))};
+ const isEye=p=>eye(p[0],p[1],p[2])<.012;
+ const col=p=>{if(isEye(p))return[.20,.30,.05];const v=.85+.3*noise3(p[0]*10,p[1]*10,p[2]*10),wing=p[2]<-.1&&p[1]>H+.09,belly=ss(H-.02,H-.12,p[1]);if(wing){const s=.8+.2*Math.sin(p[0]*90);return[.24*v*s,.48*v*s,.09*v*s]}return[lerp(.15,.40,belly)*v,lerp(.39,.52,belly)*v,lerp(.06,.2,belly)*v]};
+ g.sdf(f,[-.3,H-.22,-1.75],[.3,hy+.2,hz+.2],Math.min(q.h,.055),col,p=>[ss(H+.6,H+.8,p[1]),ss(-.3,-.45,p[2]),0,isEye(p)?1:0]);
+ const ac=p=>{const v=.85+.3*noise3(p[0]*12,p[1]*12,p[2]*12);return[.19*v,.43*v,.07*v]};
+ for(const s of[-1,1])mandible(g,[[.1,H+.68,.72,.05],[.17,H+.3,.96,.046],[.18,H+.74,1.24,.064],[.15,H+.4,1.33,.03],[.13,H+.3,1.28,.014]],Math.min(q.m*1.4,.035),1,0,ac,s);
+ const lc=legCol([.20,.42,.08],[.10,.22,.04]);
+ legs(g,[{h:[.12,H-.05,.06],f:[1.05,.42],p:0,l1:.72,l2:.78,r:.032,c:lc},{h:[.11,H-.05,-.2],f:[.98,-1.0],p:.5,l1:.82,l2:.9,r:.032,c:lc}],{s:q.s,r:q.r,h:0},r);
+ antennae(g,[.06,hy+.09,hz+.05],.28,.5,.011,q,()=>[.16,.3,.06]);
+ const G=g.geo();G.userData={neck:[0,H+.72,.7],waist:[0,H,-.3],mand:[.1,H+.68,.72]};return G}
+
 const VDECL=`
 attribute vec3 aHip,aFoot;attribute vec4 aLeg,aBody,iAnim;attribute vec3 iTint;
 uniform float uTime,uStride,uLift,uTar;uniform vec3 uNeck,uWaist,uMand;

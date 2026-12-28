@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 // One sharp picture + soft copies of it: gives the close-up lens blur, glow and film colour cheaply.
+export const grade={tint:{value:new THREE.Vector3(1,1,1)},sat:{value:1.1},ex:{value:1}};
 export class Post{constructor(R,q){this.R=R;this.q=q;const o={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};this.main=new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:true,samples:q>1?4:q?2:0});this.main.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);this.a=[0,1,2].map(()=>new THREE.WebGLRenderTarget(4,4,o));this.b=[0,1,2].map(()=>new THREE.WebGLRenderTarget(4,4,o));
   this.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);this.scene=new THREE.Scene();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));this.mesh=new THREE.Mesh(g);this.mesh.frustumCulled=false;this.scene.add(this.mesh);
   const vs='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';const M=(fs,u)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
   this.down=M('varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v+p*vec2(-1,-1)).rgb+texture2D(t,v+p*vec2(1,-1)).rgb+texture2D(t,v+p*vec2(-1,1)).rgb+texture2D(t,v+p).rgb;gl_FragColor=vec4(min(c*.25,vec3(14.)),1.);}',{t:{value:null},p:{value:new THREE.Vector2()}});
   this.blur=M('varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
-  this.out=M(`varying vec2 v;uniform sampler2D t,t0,t1,t2;uniform sampler2D dp;uniform float n,f,fo,T,dof,asp,hurt;
+  this.out=M(`varying vec2 v;uniform sampler2D t,t0,t1,t2;uniform sampler2D dp;uniform float n,f,fo,T,dof,asp,hurt,sat,ex;uniform vec3 tint;
    vec3 aces(vec3 x){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;vec3 p=x*(x+.0245786)-.000090537,q=x*(.983729*x+.4329510)+.238081;return clamp(b*(p/q),0.,1.);}
    void main(){vec3 c=texture2D(t,v).rgb;vec3 b0=texture2D(t0,v).rgb,b1=texture2D(t1,v).rgb,b2=texture2D(t2,v).rgb;float z=texture2D(dp,v).x;z=n*f/(f-z*(f-n));
    float k=dof*(smoothstep(fo*1.35,fo*4.2,z)+.9*smoothstep(fo*.55,fo*.16,z));c=k<.5?mix(c,b0,k*2.):mix(b0,b1,k*2.-1.);
    c+=max(b1-.75,0.)*.16+max(b2-.6,0.)*.24;c+=b2*vec3(.050,.040,.022);
-   c=aces(c*1.12);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.10);c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.96,1.,1.05),vec3(1.04,1.,.94),smoothstep(.0,.8,c.g));
+   c=aces(c*1.12*ex);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,sat)*tint;c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.96,1.,1.05),vec3(1.04,1.,.94),smoothstep(.0,.8,c.g));
    vec2 q=(v-.5)*vec2(min(asp,1.4),1.1);float vg=dot(q,q);c*=1.-vg*.62;c=mix(c,vec3(.6,.05,.02),hurt*vg*1.6);
-   c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+T*61.,vec2(12.9898,78.233)))*43758.5)-.5)*.016;gl_FragColor=vec4(c,1.);}`,{t:{value:null},t0:{value:null},t1:{value:null},t2:{value:null},dp:{value:null},n:{value:.5},f:{value:400},fo:{value:14},T:{value:0},dof:{value:1},asp:{value:1},hurt:{value:0}})}
+   c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy+T*61.,vec2(12.9898,78.233)))*43758.5)-.5)*.016;gl_FragColor=vec4(c,1.);}`,{t:{value:null},t0:{value:null},t1:{value:null},t2:{value:null},dp:{value:null},n:{value:.5},f:{value:400},fo:{value:14},T:{value:0},dof:{value:1},asp:{value:1},hurt:{value:0},...grade})}
  size(w,h){this.main.setSize(w,h);for(let i=0;i<3;i++){const d=2<<i,a=Math.max(2,w/d|0),b=Math.max(2,h/d|0);this.a[i].setSize(a,b);this.b[i].setSize(a,b)}this.out.uniforms.asp.value=w/h}
  pass(m,t){this.mesh.material=m;this.R.setRenderTarget(t);this.R.render(this.scene,this.cam)}
  render(scene,cam,focus,T){const R=this.R;R.setRenderTarget(this.main);R.render(scene,cam);const sh=R.shadowMap.autoUpdate;let src=this.main;for(let i=0;i<3;i++){const a=this.a[i],b=this.b[i],d=this.down.uniforms;d.t.value=src.texture;d.p.value.set(.5/a.width,.5/a.height);this.pass(this.down,a);const u=this.blur.uniforms;u.t.value=a.texture;u.d.value.set(1/a.width,0);this.pass(this.blur,b);u.t.value=b.texture;u.d.value.set(0,1/a.height);this.pass(this.blur,a);src=a}
