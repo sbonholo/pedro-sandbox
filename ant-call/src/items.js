@@ -85,4 +85,7 @@ export function makeItems(){const r=rng(12);const K={};const def=(k,o)=>K[k]=o;
   const stem=new THREE.CylinderGeometry(.16,.24,2.6,8);stem.rotateZ(.25);stem.translate(-.2,4.1,0);const lf=leafGeo(4,1.3,.5,3);lf.rotateX(-.5);lf.translate(0,0,2.2);lf.rotateY(1.2);lf.translate(0,4.3,0);
   const G=mergeGeometries([g,tc(stem,[.2,.12,.05]),tc(lf,[.13,.32,.05])]);G.rotateZ(.45);G.rotateY(.8);
   def('apple',{n:'Red apple',g:G,m:sub(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.2,clearcoat:.6,clearcoatRoughness:.2,side:THREE.DoubleSide}),'',{'#include <color_fragment>':'diffuseColor.rgb+=vec3(.2,.16,.06)*smoothstep(.74,.82,vn3(vOP*4.))*step(.3,diffuseColor.r-diffuseColor.b);',...sss('.5,.05,.03','.35')},'apl'),r:5.3,h:4.6,need:60,max:80,food:420,ants:34,big:1})}
+ // mystery nut: carry it home to crack it open
+ {const f=(x,y,z)=>{const d=ell(x,y,z,0,0,0,1.5,1.35,1.7),a=Math.atan2(z,x);return d-.07*Math.abs(Math.sin(a*3+y*2.5))*Math.abs(Math.cos(y*3+a))-.08*Math.exp(-((x/.09)**2))+.05*noise3(x*3,y*3,z*3)};
+  def('walnut',{n:'Mystery nut',g:geoFrom(nets(f,[-1.8,-1.6,-2],[1.8,1.6,2],.09)),m:triMat(T.bark,.35,{color:0xe0a868,bump:.7,rough:.7}),r:1.8,h:1.3,need:9,max:14,food:10,ants:0})}
  for(const k in K){K[k].k=k}KIND=K;return K}

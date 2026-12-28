@@ -6,9 +6,9 @@ import * as A from './assets.js';
 export const time={value:0},focusP={value:new THREE.Vector3()};
 export const sky={n:{value:0},beam:{value:new THREE.Color(1,.86,.55)},bf:{value:1},sun:{value:new THREE.Color(1.5,1.3,1)}};
 // ---------- layout ----------
-export const ZONES=[{x:0,z:0,r:40,n:'Home Clearing'},{x:0,z:-94,r:36,n:'Mushroom Hollow'},{x:-94,z:-8,r:36,n:'Fern Creek'},{x:98,z:-10,r:45,n:'The Picnic'},{x:0,z:94,r:38,n:'Flower Garden'}];
-export const GATES=[{x:0,z:-49,yaw:0,need:12,hp:70,kind:'twigs',zone:1,n:'Twig wall'},{x:-49,z:-4,yaw:Math.PI/2,need:28,hp:220,kind:'stone',zone:2,n:'Boulder pile'},{x:47,z:-5,yaw:Math.PI/2,need:50,hp:480,kind:'root',zone:3,n:'Old root'},{x:0,z:49,yaw:0,need:40,hp:330,kind:'thorn',zone:4,n:'Thorn branch'}];
-const HALL=[[0,-30,0,-68,8],[-30,-3,-68,-6,8],[30,-4,64,-7,8.5],[0,30,0,66,8]];
+export const ZONES=[{x:0,z:0,r:40,n:'Home Clearing'},{x:0,z:-94,r:36,n:'Mushroom Hollow'},{x:-94,z:-8,r:36,n:'Fern Creek'},{x:98,z:-10,r:45,n:'The Picnic'},{x:0,z:94,r:38,n:'Flower Garden'},{x:-84,z:-88,r:24,n:'Red Ant Hill'}];
+export const GATES=[{x:0,z:-49,yaw:0,need:12,hp:70,kind:'twigs',zone:1,n:'Twig wall'},{x:-49,z:-4,yaw:Math.PI/2,need:28,hp:220,kind:'stone',zone:2,n:'Boulder pile'},{x:47,z:-5,yaw:Math.PI/2,need:50,hp:480,kind:'root',zone:3,n:'Old root'},{x:0,z:49,yaw:0,need:40,hp:330,kind:'thorn',zone:4,n:'Thorn branch'},{x:-89,z:-51,yaw:.2,need:50,hp:520,kind:'stone',zone:5,n:'Red wall'}];
+const HALL=[[0,-30,0,-68,8],[-30,-3,-68,-6,8],[30,-4,64,-7,8.5],[0,30,0,66,8],[-92,-36,-86,-64,8]];
 const seg=(x,z,a)=>{const bx=a[2]-a[0],bz=a[3]-a[1],t=clamp(((x-a[0])*bx+(z-a[1])*bz)/(bx*bx+bz*bz));return Math.hypot(x-a[0]-bx*t,z-a[1]-bz*t)-a[4]};
 export function edge(x,z){let d=1e9;for(const c of ZONES)d=Math.min(d,Math.hypot(x-c.x,z-c.z)-c.r);for(const h of HALL)d=smin(d,seg(x,z,h),6);return d+2.5*noise3(x*.09,3,z*.09)}
 export const NEST={x:0,z:0},POND={x:-104,z:-20,r:11},CLOTH={x:104,z:-12,w:52,d:46,a:.16};
@@ -95,7 +95,7 @@ export async function build(scene,q){const r=rng(77),step=()=>new Promise(f=>set
   float mk=smoothstep(.50,.72,n1*.72+n2*.34+smoothstep(-9.,5.,vE)*.42-smoothstep(22.,8.,length(p))*.8);
   vec3 c=mix(so,mo,mk);
   float mnd=smoothstep(10.5,4.,length(p)+n2*3.);vec3 md=so*vec3(1.14,.93,.72)*(.6+.75*vn3(vec3(p*3.1,vW.y*3.)));c=mix(c,md,mnd);
-  float hole=smoothstep(2.3,.9,length(p));c*=1.-.96*hole;
+  float hole=smoothstep(2.3,.9,length(p));c*=1.-.96*hole;c=mix(c,c*vec3(1.4,.74,.6),smoothstep(34.,16.,length(p-vec2(-84.,-88.))));
   float pd=length((p-vec2(${POND.x}.,${POND.z}.))*vec2(.85,1.))/${POND.r}.;gWet=smoothstep(1.35,.9,pd+n2*.15);c*=mix(1.,.42,gWet);
   gWet=max(gWet,.35*smoothstep(.62,.8,vn3(vec3(p*.11,9.))));
   gH=dot(c,vec3(.4))+n3*.10*mk;diffuseColor.rgb=c;`)
@@ -139,7 +139,7 @@ export async function build(scene,q){const r=rng(77),step=()=>new Promise(f=>set
  {const G=[twigGeo(26,.62,3),twigGeo(18,.42,8),twigGeo(34,.95,14)],L=[[],[],[]];for(let i=0;i<225;i++){const[x,z]=rp(),e=edge(x,z),k=i%3,ry=r()*TAU,len=[26,18,34][k];if(e>28)continue;if(e<2){if(r()<.55)continue;let ok=1;for(let t=-.5;t<=.5;t+=.1)if(!free(x+Math.cos(ry)*len*t,z-Math.sin(ry)*len*t,1.5))ok=0;if(!ok||e>-8)continue;for(let t=-.48;t<=.48;t+=1.1/len)addCol(x+Math.cos(ry)*len*t,z-Math.sin(ry)*len*t,[.8,.6,1.15][k])}L[k].push({x,z,y:H(x,z)+[.35,.25,.6][k],ry,rz:(H(x+Math.cos(ry)*6,z-Math.sin(ry)*6)-H(x-Math.cos(ry)*6,z+Math.sin(ry)*6))/14})}G.forEach((g,i)=>scatter(g,bark,L[i],130,1));
   const lg=twigGeo(80,6.5,20,.5);const lo=[{x:-34,z:-52,ry:.75,y:H(-34,-52)+2},{x:46,z:-58,ry:-.5,y:H(46,-58)+3},{x:-60,z:42,ry:.4,y:H(-60,42)+2},{x:66,z:46,ry:-.7,y:H(66,46)+2}];scatter(lg,bark,lo,230,1);
   const tg=new THREE.CylinderGeometry(9,15,170,40,24,true);{const p=tg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),fl=Math.max(0,(-y-45)/40);const k=1+.10*Math.sin(a*5)+.35*fl*(1+.8*Math.sin(a*5+1))+.05*noise3(Math.cos(a)*3,y*.05,Math.sin(a)*3);p.setX(i,x*k);p.setZ(i,z*k)}const u=tg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*3,u.getY(i)*6);tg.computeVertexNormals()}
-  const tm=bark.clone();const tl2=[];for(const[x,z,s]of[[-52,-74,1],[58,-92,1.3],[-140,38,1.2],[52,62,1.1],[-54,60,.9],[-62,120,1.2],[64,124,1.1],[-8,146,1.3],[-140,-86,1.3],[-6,-150,1.4],[148,46,1.2],[160,-80,1.4],[62,36,.8],[-150,-20,1.1],[90,-86,1]])tl2.push({x,z,y:75+Math.max(0,H(clamp(x,GX,GX+GW),clamp(z,GZ,GZ+GD)))*.4,ry:r()*9,s});scatter(tg,tm,tl2,400)}
+  const tm=bark.clone();const tl2=[];for(const[x,z,s]of[[-58,-52,1],[58,-92,1.3],[-140,38,1.2],[52,62,1.1],[-54,60,.9],[-62,120,1.2],[64,124,1.1],[-8,146,1.3],[-140,-86,1.3],[-6,-150,1.4],[148,46,1.2],[160,-80,1.4],[62,36,.8],[-150,-20,1.1],[90,-86,1]])tl2.push({x,z,y:75+Math.max(0,H(clamp(x,GX,GX+GW),clamp(z,GZ,GZ+GD)))*.4,ry:r()*9,s});scatter(tg,tm,tl2,400)}
  await step();
 
  // flowers
