@@ -1,5 +1,5 @@
 // Pure game rules: level building, machines and robot physics. No graphics here.
-export const RAD=9.2,CIRC=RAD*Math.PI*2,G=31,JUMP=12.6,DJUMP=11.4,RUN=6.6,HW=.3;
+export const RAD=9.2,CIRC=RAD*Math.PI*2,G=30,FALL=43,JUMP=13.3,DJUMP=12.2,RUN=7,HW=.3;
 export const wrap=d=>{d%=CIRC;return d>CIRC/2?d-CIRC:d<-CIRC/2?d+CIRC:d};
 export const LEVELS=[
  {name:'Loading Bay',n:22,d:0,lava:.55,par:60,kinds:{plate:5,belt:3,crate:2,spring:1}},
@@ -10,10 +10,10 @@ export const LEVELS=[
  {name:'The Core',n:44,d:.95,lava:1.15,par:140,kinds:{belt:2,press:2,saw:2,wheel:2,crumble:2,crane:2,piston:2,lift:2,fan:1,spring:1}}];
 export const ENDLESS={name:'Night Shift',n:Infinity,d:.15,lava:1,par:0,kinds:{plate:3,belt:3,lift:2,piston:2,spring:1,crate:1,press:1,saw:1,wheel:1,crumble:2,crane:2,fan:1}};
 export class World{
- constructor(def,seed=1){this.def=def;this.s=seed*7919+13;this.t=0;this.plats=[];this.bolts=[];this.golds=[];this.i=0;this.dir=1;this.run=0;this.last='';this.ev=[];
+ constructor(def,seed=1){this.def=def;this.s=seed*7919+13;this.t=0;this.plats=[];this.bolts=[];this.golds=[];this.foes=[];this.i=0;this.dir=1;this.run=0;this.last='';this.ev=[];
   this.start=this.add('check',0,0,2.6);this.start.on=true;this.cp=this.start;this.node={x:0,y:0,w:2.6};this.finish=null;
   const N=def.n===Infinity?24:def.n;while(this.i<N)this.gen();if(def.n!==Infinity)this.end();
-  this.p={x:0,y:0,vx:0,vy:0,on:this.start,coy:0,buf:0,jumps:0,face:1,dead:0,sq:0,air:0,idle:0};this.lava=-9;this.lavaOn=false;this.time=0;this.deaths=0;this.nb=0;this.ng=0;this.streak=0;this.stay=0;this.best=0;this.won=false;this.held=false}
+  this.p={x:0,y:0,vx:0,vy:0,on:this.start,coy:0,buf:0,jumps:0,face:1,dead:0,sq:0,air:0,idle:0,inv:0,stun:0,snap:0};this.lava=-9;this.lavaOn=false;this.time=0;this.deaths=0;this.nb=0;this.ng=0;this.streak=0;this.stay=0;this.best=0;this.won=false;this.held=false}
  r(a=0,b=1){this.s=(this.s*48271)%2147483647;return a+(b-a)*this.s/2147483647}
  add(k,x,y,w,o){const p={k,x,y,w,x0:x,y0:y,px:x,py:y,dx:0,dy:0,belt:0,ph:this.r(0,6.28),id:this.plats.length,seen:false,solid:true,...o};this.plats.push(p);return p}
  pick(){const e=Object.entries(this.def.kinds).filter(([k])=>k!==this.last||k==='plate');let s=0;for(const[,v]of e)s+=v;let q=this.r(0,s);for(const[k,v]of e)if((q-=v)<=0)return k;return'plate'}
@@ -32,10 +32,10 @@ export class World{
   case'piston':w=1.3;p=this.add(k,x=at(w),y+.4,w,{amp:1.3,sp:1.3+d*.7});node={x,y:y+.7,w};break;
   case'crane':w=1.05;p=this.add(k,x=at(w,gap+.7),y,w,{amp:1.7+d*.4,sp:1.35+d*.35});break;
   case'crumble':w=1.2;p=this.add(k,x=at(w),y,w,{ct:0});break;
-  case'press':w=2.3;p=this.add(k,x=at(w),y,w,{hd:3,sp:1,per:3-d*.7});break;
+  case'press':w=2.3;p=this.add(k,x=at(w),y,w,{hd:3,sp:1,per:3.7-d*.7});break;
   case'saw':w=2.6;p=this.add(k,x=at(w),y,w,{sx:0,sp:1.2+d*.5});break;
   case'wheel':{const cx=n.x+D*(n.w+3.5),cy=n.y+2.5,g={cx,cy,r:2.5,sp:-D*(.55+d*.25),a:0};for(let q=0;q<4;q++)p=this.add(k,cx,cy,.92,{wh:g,q});p.lead=true;x=cx;y=cy;node={x:cx+D*2.1,y:cy+1.3,w:.7};break}
-  default:p=this.add('plate',x=at(w),y,w)}
+  default:{const foe=i>4&&this.r()<.5;if(foe)w=2.1;p=this.add('plate',x=at(w),y,w);if(foe)this.foes.push({q:p,ph:this.r(0,6),x,y,dead:false,id:this.foes.length})}}
   this.last=k;this.node=node||{x,y,w};p.main=i;
   // bolts
   const bx=k==='wheel'?x:p.x0,by=p.y0;
@@ -61,28 +61,36 @@ export class World{
   case'saw':p.sx=Math.sin(t*p.sp+p.ph)*(p.w-.7);break}
   p.dx=p.x-p.px;p.dy=p.y-p.py}
  die(){const p=this.p;if(p.dead)return;p.dead=.0001;p.on=null;this.deaths++;this.streak=0;this.ev.push(['die'])}
- respawn(){const p=this.p,c=this.cp;Object.assign(p,{x:c.x,y:c.y+.02,vx:0,vy:0,on:c,dead:0,jumps:0});this.lava=Math.min(this.lava,c.y-9);this.ev.push(['spawn'])}
+ respawn(){const p=this.p,c=this.cp;Object.assign(p,{x:c.x,y:c.y+.02,vx:0,vy:0,on:c,dead:0,jumps:0,inv:1,stun:0,snap:0,lock:0,buf:0});this.lava=Math.min(this.lava,c.y-9);this.ev.push(['spawn'])}
  step(dt,inp){const p=this.p;this.t+=dt;if(this.def.n===Infinity)while(this.node.y<p.y+34)this.gen();
   for(const q of this.plats)if(Math.abs(q.y0-p.y)<34)this.upd(q,dt);
   if(this.won)inp={x:0,jump:false,press:false};
   if(p.dead){p.dead+=dt;if(p.dead>.95&&this.def.n!==Infinity)this.respawn();return}
   if(!this.won&&this.lavaOn){this.time+=dt;const gap=p.y-this.lava,sp=this.def.lava*(1+(this.def.n===Infinity?Math.min(1,p.y/220):0));this.lava+=dt*sp*(gap>15?1+(gap-15)*.25:1)}
   if(inp.x||inp.press)this.lavaOn=true;
+  p.inv=Math.max(0,p.inv-dt);p.stun=Math.max(0,p.stun-dt);if(p.stun)inp={x:0,jump:inp.jump,press:false};
   // run
-  const acc=p.on?62:38,tv=inp.x*RUN;p.vx+=Math.max(-acc*dt,Math.min(acc*dt,tv-p.vx));if(inp.x)p.face=Math.sign(inp.x);
-  p.buf=inp.press?.13:p.buf-dt;p.coy=p.on?.1:p.coy-dt;
+  const tv=inp.x*RUN,turn=inp.x&&inp.x*p.vx<0,acc=p.stun?4:p.on?(turn?120:75):(turn?80:inp.x?52:26);p.vx+=Math.max(-acc*dt,Math.min(acc*dt,tv-p.vx));if(inp.x)p.face=Math.sign(inp.x);
+  p.buf=inp.press?.16:p.buf-dt;p.coy=p.on?.14:p.coy-dt;
   if(p.on){p.x+=p.on.dx+p.on.belt*dt;p.y=p.on.y;p.vy=0;this.stay+=dt;if(this.stay>1.6&&this.streak>1){this.streak=0;this.ev.push(['streak'])}
    if(!p.on.solid||Math.abs(wrap(p.x-p.on.x))>p.on.w+HW){p.on=null}}
   if(p.buf>0&&(p.on||p.coy>0)){const plat=p.on;p.vy=JUMP+(plat?Math.max(0,Math.min(3,plat.dy/dt*.6)):0);p.on=null;p.coy=0;p.buf=0;p.jumps=1;p.held=true;this.ev.push(['jump'])}
   else if(p.buf>0&&!p.on&&p.jumps<2&&!(p.lock>0)){p.vy=Math.max(DJUMP,p.vy);p.jumps=2;p.buf=0;p.held=true;this.ev.push(['dbl'])}
   if(p.coy<=0&&!p.on&&p.jumps===0)p.jumps=1;
   const oy=p.y;
-  if(!p.on){if(!inp.jump&&p.held&&p.vy>4.5)p.vy-=70*dt;if(p.vy<=0)p.held=false;p.vy=Math.max(-21,p.vy-G*dt);
-   for(const q of this.plats)if(q.k==='fan'&&Math.abs(wrap(p.x-q.x))<1.15){const h=p.y-q.y;if(h>-.1&&h<5.3){p.vy=Math.min(9.5,p.vy+(G+34)*dt);p.held=false;p.jumps=1;p.fan=.1}}
+  if(!p.on){if(!inp.jump&&p.held){if(p.vy>5)p.vy=Math.max(5,p.vy-160*dt);p.held=false||p.vy>5}if(p.vy<=0)p.held=false;
+   const g=Math.abs(p.vy)<2.6&&inp.jump?17:p.vy>0?G:FALL;p.vy=Math.max(-20,p.vy-g*dt);
+   for(const q of this.plats)if(q.k==='fan'&&Math.abs(wrap(p.x-q.x))<1.15){const h=p.y-q.y;if(h>-.1&&h<5.3){p.vy=Math.min(9.5,p.vy+(FALL+34)*dt);p.held=false;p.jumps=1;p.fan=.1}}
    p.y+=p.vy*dt;p.air+=dt}
   p.x+=p.vx*dt;p.fan=Math.max(0,(p.fan||0)-dt);p.lock=Math.max(0,(p.lock||0)-dt);
   if(p.on&&p.on.k==='fan'){p.vy=7;p.on=null;p.y+=.02;p.jumps=1}
-  if(!p.on&&p.vy<=2)for(const q of this.plats)if(q.solid&&q.k!=='fan'||q.k==='fan'&&p.vy<-20.5){if(Math.abs(q.y-p.y)>3)continue;if(p.vy<=Math.max(0,q.dy/dt)&&oy>=q.py-.03&&p.y<=q.y+.001&&Math.abs(wrap(p.x-q.x))<q.w+HW){this.land(q);break}}
+  if(!p.on&&p.vy<=2)for(const q of this.plats)if(q.solid&&q.k!=='fan'||q.k==='fan'&&p.vy<-99){if(Math.abs(q.y-p.y)>3)continue;if(p.vy<=Math.max(0,q.dy/dt)&&oy>=q.py-.03&&p.y<=q.y+.001&&Math.abs(wrap(p.x-q.x))<q.w+HW){this.land(q);break}}
+  // ledge grab: a near miss still climbs up
+  if(!p.on&&p.vy<2.5&&inp.x)for(const q of this.plats)if(q.solid&&q.k!=='fan'){const up=q.y-p.y,d=wrap(q.x-p.x);if(up>0&&up<.6&&Math.abs(d)<q.w+HW+.18&&(Math.abs(d)<q.w-.3||d*inp.x>0)){p.x+=Math.sign(d)*Math.max(0,Math.abs(d)-q.w);p.snap=up;this.ev.push(['grab']);this.land(q);break}}
+  // stompable robots
+  for(const e of this.foes){e.o=e.x;e.x=e.q.x+Math.sin(this.t*1.15+e.ph)*(e.q.w-.7);e.dir=Math.sign(Math.cos(this.t*1.15+e.ph));e.y=e.q.y;if(e.dead)continue;const h=p.y-e.y,d=wrap(p.x-e.x);if(Math.abs(d)>.78||h<-.4||h>.85)continue;
+   if(!p.on&&p.vy<0&&h>.15){e.dead=true;p.vy=inp.jump?15.5:12;p.held=false;p.jumps=1;p.lock=.12;p.buf=0;this.nb+=3;this.streak++;this.ev.push(['stomp',e]);this.ev.push(['streak'])}
+   else if(!p.inv){p.inv=1.1;p.stun=.22;p.on=null;p.coy=0;p.jumps=1;p.vy=7;p.vx=(Math.sign(d)||1)*5;this.streak=0;this.ev.push(['bump',e]);this.ev.push(['streak'])}}
   if(p.on)p.idle=inp.x?0:p.idle+dt;else p.idle=0;
   for(const q of this.plats){if(Math.abs(q.y-p.y)>3)continue;const X=Math.abs(wrap(p.x-q.x));
    if(q.k==='press'&&X<1.15&&q.hd<1.35&&q.hd<p.y-q.y+1.35&&p.y-q.y<q.hd+.9&&p.y>q.y-.05){this.die();return}
@@ -92,9 +100,9 @@ export class World{
   this.best=Math.max(this.best,p.on?p.y:0);
   if(p.y<this.lava+.1||p.y<this.cp.y-26)this.die()}
  land(q){const p=this.p,v=-p.vy;p.y=q.y;p.vy=0;p.jumps=0;p.on=q;p.air=0;this.stay=0;this.ev.push(['land',v,q]);
-  if(!q.seen){q.seen=true;this.streak++;this.ev.push(['streak'])}
+  if(!q.seen){q.seen=true;this.streak++;if(v>3&&Math.abs(wrap(p.x-q.x))<q.w*.3&&q.k!=='check'&&q.k!=='finish'){this.nb++;this.ev.push(['perfect',q])}this.ev.push(['streak'])}
   if(q.k==='crumble'&&!q.ct)q.ct=.0001;
-  if(q.k==='spring'){p.vy=19;p.on=null;p.jumps=1;p.held=false;p.buf=0;p.lock=.3;q.boing=1;this.ev.push(['spring',q])}
+  if(q.k==='spring'){p.vy=19.5;p.on=null;p.jumps=1;p.held=false;p.buf=0;p.lock=.3;q.boing=1;this.ev.push(['spring',q])}
   if(q.k==='check'&&!q.on){q.on=true;if(this.def.n!==Infinity){this.cp=q;this.ev.push(['check',q])}}
   if(q.k==='finish'&&!this.won){this.won=true;this.ev.push(['win'])}}
 }

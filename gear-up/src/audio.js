@@ -15,5 +15,6 @@ export function sfx(n,k=0){if(!A||!on)return;const t=A.currentTime;
  ({jump(){tone(260,t,.16,.16,'triangle',560)},dbl(){tone(420,t,.18,.15,'triangle',900);hiss(t,.18,.08,1800)},land(){clank(t,.07,.75+Math.random()*.15);tone(110,t,.08,.2,'sine',60)},
  bolt(){const f=880*Math.pow(1.0595,[0,2,4,7,9,12,14,16][k%8]);tone(f,t,.12,.1,'square');tone(f*2,t+.03,.16,.07,'sine')},gold(){[660,880,1100,1320].forEach((f,i)=>tone(f,t+i*.07,.3,.12))},
  spring(){tone(160,t,.35,.25,'sawtooth',900)},die(){tone(300,t,.5,.25,'sawtooth',50);hiss(t,.5,.3,900,.7,'lowpass',100)},check(){[523,659,784].forEach((f,i)=>tone(f,t+i*.08,.3,.14))},
+ stomp(){tone(190,t,.2,.3,'square',70);tone(500,t+.05,.22,.16,'triangle',1100);clank(t,.09,1.2)},bump(){tone(170,t,.25,.25,'sawtooth',70);hiss(t,.12,.15,700)},perfect(){tone(988,t,.1,.1);tone(1319,t+.07,.2,.1)},
  press(){hiss(t,.22,.22*k,500,.6,'lowpass',80);clank(t,.07*k,.4)},crumble(){hiss(t,.3,.14,600)},win(){[392,523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.5,.16));for(const f of[587,740,880])tone(f,t+.6,1.6,.1,'sawtooth');hiss(t+.6,1.6,.2,3000,.5,'highpass')},
  ui(){tone(620,t,.06,.1,'square')}})[n]?.()}
