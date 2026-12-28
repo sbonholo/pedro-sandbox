@@ -19,6 +19,7 @@ Play: https://claude.ai/artifact/CxLAEGXCHR2Fqz5GdKhnzm
 - `src/tex.js` and `src/audio.js`: every texture and sound is made by code, there are no image or sound files
 - `src/h1.js` to `src/h4.js`: one file per floor
 - `src/props.js`: furniture kit and textures shared by the floors
+- `src/walls.js`: the scary walls on every floor (eyes that follow you, arms and faces that push out, scratched words, hand prints, claw marks, cracks that glow when a monster is near)
 
 Version 2 of this game had four different places (woods, mine, school, house). That code is in the git history (commit 84c4328).
 

@@ -7,6 +7,7 @@ import { Grid, wallGeo, planeGeo, mergeT, inst } from './grid.js';
 import { rand } from './core.js';
 import { makeDog } from './rig.js';
 import { kit, nightTex } from './props.js';
+import { scaryWalls } from './walls.js';
 
 const MAP = [
   '#####################',
@@ -61,6 +62,7 @@ export default {
     const gx = g.xs[19], gate = new THREE.Group(); gate.position.set(gx, 0, rz - 1.45); const gb = []; for (let i = 0; i < 12; i++) gb.push([box(0.04, 2.5, 0.04), [0, 1.25, i * 0.26]]); gb.push([box(0.05, 0.05, 2.9), [0, 2.45, 1.43]], [box(0.05, 0.05, 2.9), [0, 0.15, 1.43]], [box(0.05, 0.05, 2.9), [0, 1.3, 1.43]]); const gm = new THREE.Mesh(mergeT(gb), rust); gm.castShadow = true; gate.add(gm); sc.add(gate); const gateBox = g.addBox(gx - 0.15, rz - 1.5, gx + 0.15, rz + 1.5), gateP = { x: gx - 1.1, z: rz };
     K.stairs(gx + 0.5, rz, 1, 7, 2.6, 0.24, 0.36); const hatch = mk(new THREE.PlaneGeometry(2.4, 1.6), new THREE.MeshBasicMaterial({ map: nightTex(), fog: false, side: THREE.DoubleSide }), gx + 2.75, 2.75, rz, -Math.PI / 2, false); hatch.rotation.z = 0.5; G.lamp({ x: gx + 1.6, y: 2.5, z: rz, color: 0x8fa8ff, power: 2.6, dist: 9, flick: 0.05 });
     K.flush();
+    const WL = scaryWalls(G, g, H, { eyes: 44, arms: 18, faces: 0, prints: 0, claws: 0, drips: 0, cracks: 40, jitter: 0.24, shy: true, armColor: 0x9a968a });
     // ---------- state ----------
     const st = { n: 0, free: false }, c = { st: 'wait', tx: 0, tz: 0, sniff: 0, click: 2, heard: 0, taught: false, breath: 0 }, cageU = { x: cg.x, z: cg.z + 1.5 };
     const keyU = [], mark = () => { if (st.free) return G.mark(gateP); if (st.n >= 3) return G.mark(cageU); let b = null, bd = 1e9; for (const u of keyU) if (u.on) { const d = Math.hypot(u.x - P.x, u.z - P.z); if (d < bd) { bd = d; b = u; } } G.mark(b || cageU); };
@@ -85,7 +87,7 @@ export default {
       if (st.n === 1) { G.say('A key. Two more padlocks.', 4); if (rollC) { g.removeCircle(rollC); rollC = null; A.scrape({ x: roll.position.x, z: rz, ref: 14 }, 2.4); const x0 = roll.position.x; G.tween(2.4, (t) => { roll.position.x = x0 + t * t * 5.2; roll.rotation.z = -t * t * 14; }).then(() => { A.bang({ x: roll.position.x, z: rz, ref: 14 }, 0.9); rollC = g.addCircle(roll.position.x, rz, 0.5); }); } }
       else if (st.n === 2) { G.say('The lights…', 3); G.lampsOut(11); P.flicker(1); G.after(1.5, () => A.click3({ x: P.x + 3, z: P.z })); }
       else { G.say('The last key. That was loud. It heard that.', 4); A.scream('crawler', { x: craw.x, z: craw.z, ref: 14 }); if (c.st !== 'wait') { c.st = 'hunt'; c.tx = P.x; c.tz = P.z; c.heard = 6; } } } })); }
-    G.use({ x: cageU.x, z: cageU.z, r: 2.0, label: 'Open the cage', fn() { if (st.n < 3) { A.ui(); A.whine({ x: cg.x, z: cg.z }); return G.say(`Biscuit! Three padlocks on his cage. You have ${st.n} of 3 keys.`, 5); } this.on = false; st.free = true; for (const l of locks) l.visible = false; G.cp = { x: cageU.x, z: cageU.z + 0.4, yaw: 0 }; A.gear(); A.bark({ x: cg.x, z: cg.z }, 3); G.tween(0.6, (t) => { cdoor.rotation.y = -t * 1.9; }); G.obj('Follow Biscuit out!', 'RUN'); mark(); G.say('Biscuit! The gate key is on his collar. Follow him to the garden steps!', 6); G.after(1.6, () => { chase(); A.scream('crawler', { x: craw.x, z: craw.z, ref: 14 }); G.jolt(0.8); G.lampsOut(3); }); } });
+    G.use({ x: cageU.x, z: cageU.z, r: 2.0, label: 'Open the cage', fn() { if (st.n < 3) { A.ui(); A.whine({ x: cg.x, z: cg.z }); return G.say(`Biscuit! Three padlocks on his cage. You have ${st.n} of 3 keys.`, 5); } this.on = false; st.free = true; for (const l of locks) l.visible = false; G.cp = { x: cageU.x, z: cageU.z + 0.4, yaw: 0 }; A.gear(); A.bark({ x: cg.x, z: cg.z }, 3); G.tween(0.6, (t) => { cdoor.rotation.y = -t * 1.9; }); G.obj('Follow Biscuit out!', 'RUN'); mark(); G.say('Biscuit! The gate key is on his collar. Follow him to the garden steps!', 6); G.after(1.6, () => { chase(); A.scream('crawler', { x: craw.x, z: craw.z, ref: 14 }); G.jolt(0.8); G.lampsOut(3); WL.rage(40); }); } });
     G.use({ x: gateP.x, z: gateP.z, r: 1.8, label: 'Open the gate', fn: () => { if (st.free) return; A.bang({ x: gx, z: rz }, 0.4); G.say('Locked. Behind it, steps go up to the garden. You can smell the night air.', 5); } });
     G.zone({ x: gateP.x + 0.2, z: rz, r: 1.3, if: () => st.free, fn: () => { P.lock = true; craw.busy = true; A.keys(); A.creak(null, 0.35); A.bark(null, 3); const i = g.boxes.indexOf(gateBox); if (i >= 0) g.boxes.splice(i, 1); G.flash(0.8); G.tween(0.7, (t) => { gate.rotation.y = -t * 1.4; }).then(() => { A.chime(); G.finish(); }); } });
     // ---------- Biscuit ----------

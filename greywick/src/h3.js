@@ -6,6 +6,7 @@ import { M } from './tex.js';
 import { Grid, wallGeo, planeGeo, mergeT, inst } from './grid.js';
 import { rand } from './core.js';
 import { kit, nightTex } from './props.js';
+import { scaryWalls } from './walls.js';
 
 const MAP = [
   '###############',
@@ -49,6 +50,7 @@ export default {
     const crank = mk(mergeT([[new THREE.TorusGeometry(0.2, 0.025, 6, 18)], [box(0.36, 0.03, 0.03)], [box(0.03, 0.36, 0.03)], [cyl(0.02, 0.02, 0.14, 6), [0.2, 0, 0.07], [Math.PI / 2, 0, 0]]]), rust, dw.x + 0.95, 1.2, dw.z - 0.3); crank.visible = false; dk.push([[dw.x + 0.95, 0.6, dw.z - 0.1], [0, 0, 0], [0.3, 1.2, 0.3]]);
     const hole = mk(new THREE.CircleGeometry(0.5, 18), blackM, sp.x + 2.2, 0.012, sp.z + 0.2, 0, false); hole.rotation.x = -Math.PI / 2; for (let i = 0; i < 6; i++) wd.push([[sp.x + 2.2 + Math.cos(i) * 0.62, 0.03, sp.z + 0.2 + Math.sin(i) * 0.62], [0, i, 0.3], [0.5, 0.04, 0.12]]);
     K.flush();
+    const WL = scaryWalls(G, g, WH, { msgs: ['DO NOT BLINK', 'THEY MOVE', 'KEEP LOOKING', 'ONE OF US', 'DOLLS NEVER SLEEP', 'BEHIND YOU', 'COUNT US', 'WE ARE AWAKE'], living: [['LOOK AWAY', 'WE MOVED', 'CLOSER NOW']], eyes: 34, arms: 18, faces: 5, prints: 34, claws: 26, drips: 0, cracks: 26, molds: 16, faceColor: 0x8a7a66, armColor: 0xc9c2b0 });
     // ---------- state ----------
     const st = { n: 0, awake: false, put: false, called: false, arrived: false, rush: false }, parts = g.find('G'), dwU = { x: dw.x, z: dw.z - 1.1 };
     const partU = [], mark = () => { if (st.n >= 3) return G.mark(dwU); let b = null, bd = 1e9; for (const u of partU) if (u.on) { const d = Math.hypot(u.x - P.x, u.z - P.z); if (d < bd) { bd = d; b = u; } } G.mark(b || dwU); };
@@ -74,7 +76,7 @@ export default {
     const dU = G.use({ x: dwU.x, z: dwU.z, r: 1.8, label: 'Fix the crank', fn: () => {
       if (st.n < 3) { A.ui(); return G.say(`An old dumbwaiter, a tiny lift. Its crank is broken. You have ${st.n} of 3 parts.`, 5); }
       if (!st.put) { st.put = true; crank.visible = true; A.gear(); dU.label = 'Turn the crank'; G.obj('Turn the crank', 'Call the dumbwaiter'); return; }
-      if (!st.called) { st.called = true; st.rush = true; dU.on = false; car.visible = true; G.cp = { x: dwU.x, z: dwU.z, yaw: Math.PI }; A.lift(14); G.obj('Hold them off!', 'The dumbwaiter is coming'); G.say('It is coming up. They ALL heard it. Keep your light on them!', 6); G.after(5, () => P.flicker(0.7)); G.after(10, () => { P.flicker(0.9); G.lampsOut(3); });
+      if (!st.called) { st.called = true; st.rush = true; dU.on = false; car.visible = true; G.cp = { x: dwU.x, z: dwU.z, yaw: Math.PI }; A.lift(14); G.obj('Hold them off!', 'The dumbwaiter is coming'); G.say('It is coming up. They ALL heard it. Keep your light on them!', 6); WL.rage(14); G.after(5, () => P.flicker(0.7)); G.after(10, () => { P.flicker(0.9); G.lampsOut(3); });
         G.tween(14, (k) => { car.position.y = 0.95 - 1.3 * (1 - k); crank.rotation.z = -k * 50; }).then(() => { st.arrived = true; A.bang({ x: dw.x, z: dw.z }, 0.7); A.chime(); G.obj('Climb in', 'Go!'); dU.label = 'Climb into the dumbwaiter'; dU.on = true; }); return; }
       if (st.arrived) { dU.on = false; P.lock = true; for (const m of dolls) m.busy = true; A.creak(null, 0.3); G.say('Down, down, down…', 3); G.finish(); } } });
     // ---------- scares ----------

@@ -6,6 +6,7 @@ import { M, canvasTex } from './tex.js';
 import { Grid, wallGeo, planeGeo, mergeT } from './grid.js';
 import { rand } from './core.js';
 import { kit, portrait } from './props.js';
+import { scaryWalls } from './walls.js';
 
 export const HOUSE = [
   '###########w#####w#####w###',
@@ -33,7 +34,7 @@ export default {
     const sc = G.scene, P = G.P, V = G.V, H = 3.0, g = new Grid(HOUSE, 2.0, 0.25, '#wLE'); G.grid = g;
     const K = kit(G, g), { mk, box, cyl, sph, wd, dk, cl, sn, dkM, wood, brass, blackM } = K;
     sc.background = new THREE.Color(0x020203); sc.fog = new THREE.FogExp2(0x040304, 0.05); sc.add(new THREE.HemisphereLight(0x3b3f58, 0x0b0806, 0.42));
-    const wg = wallGeo(g, H, { uS: 2.6, vS: 0 }); mk(wg, M('wallpaper', { roughness: 0.9 }));
+    const wg = wallGeo(g, H, { uS: 2.6, vS: 0 }); mk(wg, M('wallpaper', { roughness: 0.9, color: 0xa39c94 }));
     mk(planeGeo(0, 0, g.W, g.D, 0, 2.4, true), M('floorwood', { roughness: 0.5 }), 0, 0, 0, 0, false); mk(planeGeo(0, 0, g.W, g.D, H, 3, false), M('plaster'), 0, 0, 0, 0, false);
     const { NW: Kt, N: Dn, NE: Lb, SW: N, S: F, SE: Pr, C, CZ } = rooms(g);
     K.windows(wg); K.trims();
@@ -74,6 +75,7 @@ export default {
     // ----- candles -----
     const lit = [], cands = [K.candle(tb.x, 0.8, tb.z, tb.x, tb.z + 1.5), K.candle(rd.x, 0.76, rd.z, rd.x - 0.9, rd.z + 0.6), K.candle(N.x0 + 1.2, 1.0, N.z1 - 0.34, N.x0 + 1.3, N.z1 - 1.3)];
     const eyeM = K.flush();
+    const WL = scaryWalls(G, g, H, { msgs: ['GET OUT', 'DO NOT LOOK', 'SHE IS IN THE WALLS', 'HELP ME', 'IT SEES YOU', 'TOO LATE', 'WE ARE STILL HERE', 'LEAVE', 'NOT ALONE', 'RUN', 'THE WALLS ARE AWAKE', 'NO WAY OUT', 'SHE IS HUNGRY', 'TURN AROUND'], living: [['HELLO', 'I SEE YOU', 'BEHIND YOU'], ['COME CLOSER', 'CLOSER', 'TOO CLOSE']], eyes: 54, arms: 24, faces: 10, prints: 60, claws: 40, drips: 60, cracks: 56, molds: 44 });
     // ---------- state ----------
     const st = { matches: false, n: 0, open: false, rockA: 1 }, doorP = { x: 8.0, z: CZ }, LIM = 1.5;
     const nearLight = (x, z, r) => lit.some((c) => Math.hypot(c.x - x, c.z - z) < r), inView = (x, z, cos) => P.sees(x, z, cos, 40) && g.los(P.x, P.z, x, z);
@@ -91,7 +93,7 @@ export default {
         if (seen) { if (!Ld.glimpsed) { Ld.glimpsed = true; A.sting(0.45); if (!st.tip) { st.tip = 1; G.say('Do NOT look at her! Turn away and she will go.', 5); } } Ld.gaze += dt; Ld.unseen = 0; Ld.wh -= dt; if (Ld.wh < 0) { Ld.wh = 0.6; A.whisper(pos); } } else { Ld.gaze = Math.max(0, Ld.gaze - dt * 0.6); Ld.unseen += dt; }
         Ld.life -= dt; s.mode = 'idle'; s.reach = Math.min(1, Ld.gaze / LIM); s.jaw = s.reach * 0.6;
         if (nearLight(m.x, m.z, 4.5)) { A.whisper(pos); return vanish(); }
-        if (Ld.gaze > LIM || d < 1.5) { Ld.st = 'rush'; Ld.lost = 0; A.scream('lady', pos); G.jolt(0.7); P.flicker(0.6); return; }
+        if (Ld.gaze > LIM || d < 1.5) { Ld.st = 'rush'; Ld.lost = 0; WL.rage(3); A.scream('lady', pos); G.jolt(0.7); P.flicker(0.6); return; }
         if (!seen && ((Ld.glimpsed && Ld.unseen > 2.5) || Ld.life < 0) && !inView(m.x, m.z, 0.1)) vanish();
       } else if (Ld.st === 'rush') {
         s.mode = 'chase'; s.reach = 1; s.jaw = 1; Ld.lost = g.los(m.x, m.z, P.x, P.z) ? 0 : Ld.lost + dt; if (d < 1.1) return G.catchBy(m);
@@ -104,8 +106,8 @@ export default {
     const dU = G.use({ x: doorP.x + 0.6, z: doorP.z, r: 1.6, label: 'Open the door', fn: () => { A.bang({ x: 7, z: 8 }, 0.35); G.say(`It will not move. Three marks above it. ${st.n} of 3 are glowing.`, 5); } });
     const light = (c) => { c.lit = true; c.L.base = c.power; c.fl.visible = true; lit.push(c); st.n++; A.match(); marks[st.n - 1].color.set(0xffb040); G.cp = { x: P.x, z: P.z, yaw: P.yaw }; G.obj(st.n < 3 ? `Light the candles: ${st.n} of 3` : 'Go upstairs', st.n < 3 ? 'Find' : 'Biscuit is up there');
       if (st.n === 1) { G.say('The dark pulls back. She will not come near a lit candle.', 5); G.after(1.5, () => A.gong(ck)); Ld.on = true; Ld.t = Math.max(Ld.t, 9); }
-      else if (st.n === 2) { G.say('Two candles.', 3); G.after(2, () => { eyeM.visible = true; A.whisper(); P.flicker(0.9); G.jolt(0.45); G.say('The pictures… their eyes are open.', 4); for (const ch of chands) ch.userData.amp = 1; }); }
-      else { st.open = true; st.rockA = 0; dU.on = false; g.set(6, 7, 'd'); G.say('All three. A lock clicked. The door to the stairs is open.', 6); A.rumble(2.2, 0.5); P.shake = 0.6; A.creak({ x: 7, z: 8, ref: 14 }, 0.4); G.tween(2.2, (k) => { cdP.rotation.y = -k * k * (3 - 2 * k) * 1.45; }); G.after(2.8, () => A.scream('lady', { x: 19, z: 3, ref: 26 })); if (Ld.st === 'away') Ld.t = Math.min(Ld.t, 7); }
+      else if (st.n === 2) { G.say('Two candles.', 3); G.after(2, () => { eyeM.visible = true; A.whisper(); P.flicker(0.9); G.jolt(0.45); G.say('The pictures… the walls… everything is looking at you.', 5); WL.rage(7); for (const ch of chands) ch.userData.amp = 1; }); }
+      else { st.open = true; st.rockA = 0; dU.on = false; g.set(6, 7, 'd'); G.say('All three. A lock clicked. The door to the stairs is open.', 6); A.rumble(2.2, 0.5); P.shake = 0.6; A.creak({ x: 7, z: 8, ref: 14 }, 0.4); G.tween(2.2, (k) => { cdP.rotation.y = -k * k * (3 - 2 * k) * 1.45; }); G.after(2.8, () => { A.scream('lady', { x: 19, z: 3, ref: 26 }); WL.rage(10); }); if (Ld.st === 'away') Ld.t = Math.min(Ld.t, 7); }
       mark(); };
     for (const c of cands) c.u = G.use({ x: c.ux, z: c.uz, r: 1.8, label: 'Light the candle', fn: () => { if (!st.matches) { A.ui(); return G.say('You need something to light it with. Try the kitchen.', 4); } c.u.on = false; light(c); } });
     G.use({ x: F.xc, z: F.z1 - 0.5, r: 1.6, label: 'Open the front door', fn: () => { A.bang({ x: F.xc, z: F.z1 }, 0.35); G.say('It is locked tight.', 3); } });
