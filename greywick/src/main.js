@@ -1,7 +1,7 @@
 import { boot, G, save } from './engine.js';
-import ch1 from './ch1.js';
-import ch2 from './ch2.js';
-import ch3 from './ch3.js';
-import ch4 from './ch4.js';
-boot([ch1, ch2, ch3, ch4]);
+import h1 from './h1.js';
+import h2 from './h2.js';
+import h3 from './h3.js';
+import h4 from './h4.js';
+boot([h1, h2, h3, h4]);
 window.__g = { G, save };

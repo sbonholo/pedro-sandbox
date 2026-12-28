@@ -84,7 +84,8 @@ export function makeRig(kind) {
     R.hair = mesh(R.head, mergeT(st), hair); R.eyeH = 1.6; R.voice = 'lady'; R.float = 1; R.pitchUp = -0.42;
   } else if (kind === 'dummy') {
     const pl = new THREE.MeshStandardMaterial({ color: 0x8f887a, roughness: 0.5 }); R = humanoid(SIZES.dummy, pl); mesh(R.head, mergeT([[sph(1, 16, 12), [0, 0.1, 0], [0, 0, 0], [0.085, 0.11, 0.095]]]), pl);
-    mesh(R.head, mergeT([[sph(0.012, 6, 5), [0.03, 0.115, 0.085]], [sph(0.012, 6, 5), [-0.03, 0.115, 0.085]]]), dark); R.eyeH = 1.1;
+    mesh(R.head, mergeT([[sph(1, 10, 8), [0.033, 0.118, 0.079], [0, 0, 0.25], [0.02, 0.029, 0.013]], [sph(1, 10, 8), [-0.033, 0.118, 0.079], [0, 0, -0.25], [0.02, 0.029, 0.013]], [new THREE.BoxGeometry(0.004, 0.09, 0.004), [0.012, 0.17, 0.084], [0.5, 0, 0.5]], [new THREE.BoxGeometry(0.004, 0.06, 0.004), [0.036, 0.185, 0.07], [0.7, 0, -0.4]], [new THREE.BoxGeometry(0.004, 0.07, 0.004), [-0.05, 0.07, 0.07], [-0.3, 0, 0.7]]]), dark); R.eyeH = 1.1; R.voice = 'lady';
+    R.mouth = mesh(R.head, mergeT([[sph(1, 10, 8), [0, 0, 0], [0, 0, 0], [0.036, 0.0045, 0.012]]]), dark); R.mouth.position.set(0, 0.056, 0.083);
   }
   R.kind = kind; R.ph = Math.random() * 6; R.s = { mode: 'idle', speed: 0, reach: 0, jaw: 0, crawl: kind === 'crawler' ? 1 : 0, lookYaw: 0, lookPitch: 0, twitch: 0, tw: 0, wide: 0, pose: 0 }; R.a = { amp: 0, reach: 0, jaw: 0, wide: 0, ly: 0, lp: 0 };
   R.update = (dt, t) => pose(R, dt, t); R.root.traverse((m) => { m.frustumCulled = false; }); return R;

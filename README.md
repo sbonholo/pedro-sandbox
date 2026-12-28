@@ -51,4 +51,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Toy Sort Town (3D sorting puzzle. Sort the toys into jars, and every level you finish adds a building to your island town) | `toy-sort-town/` | https://claude.ai/artifact/RdUuieTz1imR7aPoX4hoSe |
 | Trust Nothing (2D trick platformer. 16 tiny levels where the floor, the spikes and even the door lie to you) | `trust-nothing/` | https://claude.ai/artifact/FuEmzeZRGWdqrAgXjWAXhX |
 | Wobble Truck (3D physics driving game. Carry wobbly cargo over bumps, bridges, stairs and jumps without dropping it) | `wobble-truck/` | https://claude.ai/artifact/VBea1HzsN6HzuDgozFvz2U |
-| Greywick (first-person 3D horror in four chapters: woods, mine, school and haunted house; four monsters with their own rules; find your dog Biscuit) | `greywick/` | https://claude.ai/artifact/CxLAEGXCHR2Fqz5GdKhnzm |
+| Greywick (first-person 3D haunted house horror: four floors, downstairs, upstairs, attic and cellar; four monsters with their own rules; find your dog Biscuit) | `greywick/` | https://claude.ai/artifact/CxLAEGXCHR2Fqz5GdKhnzm |
