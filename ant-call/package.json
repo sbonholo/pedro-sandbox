@@ -1,0 +1,19 @@
+{
+  "name": "antcall",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@pmndrs/assets": "^1.7.0",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.170.0"
+  }
+}
