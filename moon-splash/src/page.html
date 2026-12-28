@@ -1,0 +1,58 @@
+<title>Pedro · Moon Splash</title>
+<meta name="claude:search" content="Moon Splash is a one-finger 3D arcade game. You are a baby orca who dives, leaps out of the sea, spins past balloons and tries to jump all the way to the Moon while a giant kraken chases you. Collect stars, buy upgrades and unlock sea creatures. A sunset sea, coral reef, clouds, northern lights and space.">
+<style>/*FONTS*/
+:root{color-scheme:light;--ink:#231448;--sun:#ffd21f;--hot:#ff4d6d;--sea:#0fb5b8;--card:#fff6ea}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#f07f92;font:700 16px/1.25 "Baloo 2",system-ui,sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1,h2,.num,button{font-family:"Titan One","Baloo 2",sans-serif;font-weight:400}
+button{pointer-events:auto;border:0;color:var(--ink);font-size:17px;min-height:48px;min-width:48px;border-radius:16px;cursor:pointer;touch-action:manipulation;transition:transform .09s}
+button:active{transform:translateY(3px) scale(.97)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hud{display:flex;justify-content:space-between;align-items:flex-start;color:#fff}
+.st{display:flex;align-items:center;gap:6px;font:400 22px "Titan One";background:#231448b8;border-radius:99px;padding:8px 15px 8px 9px;height:44px}
+.st svg{width:26px;height:26px}
+#hud .st,#hud .ic{flex:none}#alt{text-align:center;flex:1;min-width:0;padding:0 8px;text-shadow:0 3px 0 #23144899}#alt .num{white-space:nowrap;font-size:clamp(28px,8.6vw,54px);line-height:1}#alt small{font-size:15px}
+.ic{background:#231448b8;color:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;padding:0}.ic svg{width:22px}
+#kr{margin:10px auto 0;width:min(300px,calc(100% - 16px));height:12px;border-radius:9px;background:#23144888;position:relative}
+#kr i{position:absolute;inset:2px auto 2px 2px;border-radius:9px;background:var(--sea);width:50%}#kr b{position:absolute;top:-9px;left:-14px;width:30px}#kr.bad i{background:var(--hot)}
+#pop{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font:400 clamp(26px,8vw,46px)/1.05 "Titan One";text-shadow:0 3px 0 var(--ink),0 0 14px #23144866;padding:0 16px}
+#pop span{display:block;animation:pop 1.2s both}#pop small{display:block;font:700 19px "Baloo 2"}
+@keyframes pop{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.15);opacity:1}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+#hint{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);background:#fff;border-radius:99px;padding:12px 26px;font:400 22px "Titan One";box-shadow:0 5px 0 #23144855;white-space:nowrap}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(7vh,56px) 16px max(20px,env(safe-area-inset-bottom));text-align:center}
+#title h1{font-size:clamp(58px,19vw,128px);line-height:.84;color:#fff;text-shadow:0 5px 0 var(--hot),0 10px 0 var(--ink);transform:rotate(-4deg)}
+#title h1 em{font-style:normal;color:var(--sun)}#title p{color:#fff;font-size:19px;margin-top:22px;text-shadow:0 2px 0 #23144899}
+.big{background:var(--sun);font-size:30px;min-height:72px;padding:0 54px;border-radius:26px;box-shadow:0 7px 0 #c9790a,0 14px 24px #23144855}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.sec{background:#fff;padding:0 20px;box-shadow:0 5px 0 #23144844}
+#shade{position:absolute;inset:0;background:#23144899;display:grid;place-items:center;padding:14px;pointer-events:auto}
+.panel{background:var(--card);border-radius:28px;padding:18px;width:min(440px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 0 #23144877;text-align:center;touch-action:pan-y}
+.panel h2{font-size:27px;line-height:1.1}.panel .num{font-size:50px;color:var(--hot);line-height:1.05}
+.bar{height:16px;border-radius:9px;background:#e9d8d0;position:relative;margin:26px 8px 8px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,var(--sea),#8a5cff)}
+.bar span{position:absolute;top:-21px;font-size:13px;transform:translateX(-50%);white-space:nowrap}.bar span::after{content:"";position:absolute;left:50%;top:20px;height:18px;border-left:3px solid var(--ink)}
+.ups{display:grid;gap:7px;margin:12px 0}.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:7px 8px 7px 13px;text-align:left}
+.up b{font:400 16px "Titan One"}.up small{display:block;font-size:14px;color:#5c4a7e;line-height:1.1}.pips{display:flex;gap:3px;margin-top:5px}.pips i{height:6px;flex:1;max-width:16px;border-radius:3px;background:#e6dcf0}.pips i.on{background:var(--sea)}
+.buy{background:var(--sun);display:flex;align-items:center;justify-content:center;gap:4px;min-width:86px;padding:0 10px;box-shadow:0 4px 0 #c9790a}.buy{--sf:#fff}.buy svg{width:20px}.buy.no{background:#e3dbe9;color:#6d5f86;box-shadow:none}
+.wal{display:inline-flex;align-items:center;gap:5px;font:400 21px "Titan One"}.wal svg{width:25px}
+.goal{display:flex;justify-content:space-between;gap:10px;background:#fff;border-radius:13px;padding:8px 13px;margin-top:6px;text-align:left}.goal.ok{background:#c9f5dc}.goal span:last-child{color:#a8560a;white-space:nowrap}
+#skin{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));color:#fff;text-align:center}#skin h2{font-size:40px;text-shadow:0 4px 0 var(--ink)}
+#edge{position:absolute;inset:0;background:linear-gradient(90deg,#7a1fb0cc,#7a1fb000 38%);opacity:0}
+#ink{position:absolute;inset:0;background:#2a0b45;clip-path:circle(0% at 50% 50%);transition:clip-path .45s ease-in}#ink.on{clip-path:circle(120% at 50% 50%)}
+#err{position:absolute;left:16px;right:16px;bottom:90px;background:#fff;border-radius:14px;padding:12px;text-align:center}
+@media(max-height:480px){#title{padding-top:14px}#title h1{font-size:60px}#title p{margin-top:12px}.big{min-height:54px}#pop{top:20%}#hint{bottom:8%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{width:min(760px,100%)}}
+@media(prefers-reduced-motion:reduce){#pop span{animation-duration:1.2s}}
+</style>
+<canvas id="c" aria-label="Moon Splash game"></canvas>
+<div id="ui">
+<div id="edge"></div>
+<div id="hud" hidden><div class="st"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="hs">0</span></div><div id="alt"><div class="num" id="ha">0 m</div><small id="hn"></small><div id="kr"><i></i><b><svg viewBox="0 0 30 30"><path fill="#b04de0" d="M15 2c8 0 11 6 10 13l3 11-5-4-3 6-5-6-5 6-3-6-5 4 3-11C4 8 7 2 15 2z"/><circle cx="11" cy="13" r="3" fill="#ffe95a"/><circle cx="19" cy="13" r="3" fill="#ffe95a"/><circle cx="12" cy="13" r="1.3"/><circle cx="20" cy="13" r="1.3"/></svg></b></div></div><button class="ic" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button></div>
+<div id="pop"></div><div id="hint" hidden></div>
+<div id="title"><div><h1>Moon<br><em>Splash</em></h1><p id="tb">Hold to dive. Let go to fly.</p></div><div style="display:grid;gap:18px;justify-items:center"><button class="big" id="bPlay">Play</button><div class="row"><button class="sec" id="bUps">Upgrades</button><button class="sec" id="bSkin">Creatures</button><button class="sec" id="bSound">Sound on</button></div></div></div>
+<div id="skin" hidden><div><h2 id="sn"></h2><div class="wal"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="sw"></span></div></div><div style="display:grid;gap:14px;width:min(400px,100%)"><div style="display:flex;gap:10px;justify-content:center"><button class="sec" id="sL" aria-label="Previous creature">&lt;</button><button class="buy" id="sB" style="flex:1;font-size:21px"></button><button class="sec" id="sR" aria-label="Next creature">&gt;</button></div><button class="sec" id="sX">Back</button></div></div>
+<div id="ink"></div>
+<div id="shade" hidden><div class="panel" id="panel"></div></div>
+<div id="err" hidden></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><symbol id="star" viewBox="0 0 24 24"><path fill="var(--sf,#ffd21f)" stroke="#a8560a" stroke-width="1.6" stroke-linejoin="round" d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></symbol></svg>
+<script>/*JS*/</script>
