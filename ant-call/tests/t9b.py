@@ -1,0 +1,4 @@
+from shot import run
+import json
+v3='{"gfx": "auto", "mute": false, "S": {"food": 300, "up": {"nest": 4, "call": 1, "legs": 1, "jaws": 2, "sold": 1}, "gates": [1, 1, 1, 0, 0], "boss": {"stag": 1, "spider": 1}, "goal": 9, "home": 90, "done": {"strawberry": 1}, "t": 2000, "aphids": 7, "gems": [1, null, 1], "best": 3, "nights": 2, "badges": {"First carry": 1, "Twig breaker": 1}, "tod": 0.3, "xp": 30, "lvl": 5, "perks": {"jaws": 1}, "skin": 0, "hill": 0, "nuts": 1, "qn": 2, "q": null, "v": 3}, "n": 60, "sold": 6}'
+run([('_mig3',"()=>{G.go();for(let i=0;i<90;i++){if(G.lvq())G.pick(0);G.step(1/30)}for(let i=0;i<12;i++)G.hud(1);return JSON.stringify({goal:G.S.goal,v:G.S.v,gates:G.S.gates,badges:Object.keys(G.S.badges).length,ants:G.ants.length,gems:G.S.gems.length,big:G.items.filter(i=>i.big).map(i=>i.k),goalText:document.getElementById('goal').textContent,nGates:G.gates.length,lvl:G.S.lvl,tun:G.TUN.length,ud:G.S.ud,nec:G.S.nectar,GEMS:G.GEMS.length})}")],480,270,ls=v3)

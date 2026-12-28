@@ -1,7 +1,7 @@
 <title>Pedro · Ant Call</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A realistic 3D ant colony game on a sunny forest floor. You run as the scout ant, call the swarm to you, send it to carry giant food home, break open new places and fight beetles and spiders. Day turns to night with fireflies and glowing mushrooms, and there are aphids to farm, amber gems to find and a praying mantis boss. You can dash, level up and pick powers, ride tunnels, dodge a bird and conquer a red ant hill. Also known as: ant game, ant calling game, swarm collecting game like Pikmin.">
+<meta name="claude:search" content="A realistic 3D ant colony game on a sunny forest floor. You run as the scout ant, call the swarm, send it to carry giant food home, open new places and fight beetles, spiders and a praying mantis. Day turns to night with fireflies. You can dash, level up, ride tunnels and conquer a red ant hill. At Lily Lake you swim, cross lily pads, sip lotus nectar and walk all the way around big branches, even upside down. Also known as: ant game, ant calling game, swarm collecting game like Pikmin.">
 <style>
 @font-face{font-family:BC;font-weight:600;src:url(__F6__) format('woff2')}@font-face{font-family:BC;font-weight:700;src:url(__F7__) format('woff2')}
 :root{color-scheme:dark;--ink:#fbf3df;--sun:#ffc24a;--leaf:#a8cf4f;--soil:#1d130b;--red:#e4532f}
@@ -37,9 +37,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 #title{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:24px max(20px,env(safe-area-inset-left)) max(34px,env(safe-area-inset-bottom));background:linear-gradient(#120b0600 35%,#120b06d0);transition:opacity .7s}#title.wait{background:#1d130b}
 #title h1{margin:0;font-size:clamp(76px,17vw,150px);line-height:.82;font-weight:700;color:var(--ink);text-shadow:0 4px 30px #000a}#title p{margin:14px 0 20px;font-size:21px;max-width:30em;text-shadow:0 1px 6px #000;text-wrap:balance}
 #play{height:62px;min-width:230px;border-radius:31px;font-size:29px;font-weight:700;background:var(--sun);color:#3a1f04;box-shadow:0 6px 24px #0008}#ld{width:230px;height:8px;border-radius:5px;background:#fbf3df22;overflow:hidden;margin:26px 0}#ld b{display:block;height:100%;width:0;background:var(--sun)}
-#map{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:132px;height:122px;border-radius:12px;border:2px solid #1d130bcc;opacity:.93}
+#map{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:132px;height:126px;border-radius:12px;border:2px solid #1d130bcc;opacity:.93}
 .panel h3{margin:14px 0 8px;font-size:21px}.bd{display:flex;flex-wrap:wrap;gap:6px}.bd span{padding:5px 10px;border-radius:10px;background:#4a3322;opacity:.6;font-size:16px}.bd span.on{background:var(--sun);color:#3a1f04;opacity:1}
-@media(max-width:560px){#map{width:96px;height:89px;top:calc(max(12px,env(safe-area-inset-top)) + 104px)}#say{top:27%}}
+@media(max-width:560px){#map{width:96px;height:92px;top:calc(max(12px,env(safe-area-inset-top)) + 104px)}#say{top:27%}}
 .act .col{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 #dash{width:70px;height:70px;font-size:19px;background:radial-gradient(circle at 40% 28%,#c9ecff,#4aa3df 62%,#2b78b4);color:#06263d;transition:transform .08s,opacity .2s}
 #xpw{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000}#xpw i{width:92px;height:6px;border-radius:3px;background:#0008;overflow:hidden}#xpw b{display:block;height:100%;width:0;background:#7fd0ff;transition:width .3s}
@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 </style>
 <canvas id="c"></canvas>
 <div id="hud"><div id="labs"></div><svg id="arrow" viewBox="0 0 44 44"><path d="M22 3 39 38 22 29 5 38Z" fill="#ffc24a" stroke="#1d130b" stroke-width="3" stroke-linejoin="round"/></svg>
-<div class="top"><div><div class="stat"><div><span id="nF">0</span><small>team</small></div><div><span id="nA">0</span><small>ants</small></div><div><span id="nS">0</span><small>food</small></div></div><div id="hearts"></div><div id="xpw"><span id="lv">Lv 1</span><i><b id="xpb"></b></i></div><div id="buff"></div></div><div class="goal"><span id="goal"></span><i><b id="gb"></b></i><small id="bq"></small></div><button id="menu" aria-label="Open nest">Nest</button></div><canvas id="map" width="132" height="122"></canvas>
+<div class="top"><div><div class="stat"><div><span id="nF">0</span><small>team</small></div><div><span id="nA">0</span><small>ants</small></div><div><span id="nS">0</span><small>food</small></div></div><div id="hearts"></div><div id="xpw"><span id="lv">Lv 1</span><i><b id="xpb"></b></i></div><div id="buff"></div></div><div class="goal"><span id="goal"></span><i><b id="gb"></b></i><small id="bq"></small></div><button id="menu" aria-label="Open nest">Nest</button></div><canvas id="map" width="132" height="126"></canvas>
 <div id="say"></div><div id="stick"><b></b></div><div class="act"><div class="col"><button id="dash">DASH</button><button id="send">SEND</button></div><button id="call">CALL</button></div></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
 <div id="title" class="wait"><h1>Ant Call</h1><p id="tp">Growing the forest…</p><div id="ld"><b></b></div><button id="play" hidden>Play</button></div>

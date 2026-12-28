@@ -1,0 +1,8 @@
+from shot import run
+import sys
+pre0="()=>{document.getElementById('title').remove();const h=document.getElementById('hud');h.style.transition='none';h.classList.add('on');G.go();for(let i=0;i<20;i++)G.step(1/30);G.foes.length=0;G.S.goal=3;G.hud(1);G.pause();window.run=(s)=>{G.go();for(let i=0;i<s*30;i++){if(G.lvq())G.pick(0);G.step(1/30)}G.pause()};window.R=(n=6)=>{for(let i=0;i<50;i++)G.uc(1/30);for(let i=0;i<n;i++)G.render(.03);G.hud(1);G.hud(1)};window.put=(x,z,n,yaw)=>{G.P.tb=null;G.P.x=x;G.P.z=z;while(G.ants.length<n)G.newAnt(x,z);G.ants.forEach((a,i)=>{a.tb=null;a.x=x+Math.random()*6-3;a.z=z+Math.random()*6-3;a.s='follow';a.o=null});G.C.px=x;G.C.pz=z;G.C.yaw=yaw||0;G.C.man=9};window.tube=(ti,f,dth,n)=>{G.tubeTo(ti,f);G.P.tb.th+=dth;G.C.man=-1;const t=G.W.TUBES[ti];G.ants.slice(0,n).forEach((a,i)=>{a.s='follow';a.tb={t,s:t.L*f-2-i*.8,th:G.P.tb.th+(a.seed-.5)*5,h:0}});G.step(1/30);G.C.px=G.P.x;G.C.py=G.P.y;G.C.pz=G.P.z}}"
+opn="()=>{for(const g of G.gates)if(!g.hill)g.hp=0;run(1);G.S.goal=4;G.foes.length=0}"
+if sys.argv[1]=='gate':
+    run([('_p',pre0),('gate',"()=>{put(41,41,18,-2.356);run(1);R(4)}"),('_o',opn),('lkA',"()=>{put(74,72,18,-2.2);run(1.2);R(4);return JSON.stringify(G.ren.info.render)}"),('lkB',"()=>{put(112,96,18,3.3);run(1);R(4);return JSON.stringify(G.ren.info.render)}"),('lkN',"()=>{G.tod(.93);put(100,100,14,-2.6);run(1);R(4)}")],1280,720)
+else:
+    run([('_p',pre0),('_o',opn),('ph1',"()=>{put(112,96,18,3.3);run(1);R(4)}"),('ph2',"()=>{put(107,90,14,3.3);tube(0,.5,3.14,14);run(2.5);R(4)}"),('ph3',"()=>{put(134,100,14,0);run(1);R(4)}")],390,844,touch=True)
