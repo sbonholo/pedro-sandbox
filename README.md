@@ -45,7 +45,7 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Hollow Ward (first-person horror: quests, a hunting monster, stamina, hiding under beds and in lockers) | `hollow-ward/` | https://claude.ai/artifact/99bxJdQqfHzLMPyGJjVZhw |
 | Breachpoint: Global Operations (3D tactical shooter: Old District map, 5v5 breach rounds against computer players, seven modes, ranks, cosmetic unlocks) | `breachpoint/` | https://claude.ai/artifact/H3mnmk2vKkVXzLBCJUtVDd |
 | Starsling (one-tap 3D space slingshot: orbit, let go, catch the next planet, outrun the rift; six zones, missions, eight ships) | `starsling/` | https://claude.ai/artifact/5joA96X1gmD8TaX9wo4xdC |
-| Tiny Queen (3D ant adventure: throw ants, carry treasures, open gates, beat three bosses, level up, missions, raids) | `tiny-queen/` | https://claude.ai/artifact/9WaHsuU2MGPap2crZp6exc |
+| Tiny Queen (3D ant adventure: throw ants, carry treasures, open gates, nine places, five bosses, pets, ring races, level up, missions, raids) | `tiny-queen/` | https://claude.ai/artifact/9WaHsuU2MGPap2crZp6exc |
 | Deep Catch (3D fishing game. Steer the hook past jellyfish, grab fish on the way up, and fill a book of 100 sea creatures) | `deep-catch/` | https://claude.ai/artifact/DEDKScJwFNYJgJDdgHjxuA |
 | Dice Goblin (3D dice battle game. Roll, keep and reroll dice to bonk monsters, then pick crazy new dice after every win) | `dice-goblin/` | https://claude.ai/artifact/7Bsj17xCDnd1ZiDkihg5Aq |
 | Toy Sort Town (3D sorting puzzle. Sort the toys into jars, and every level you finish adds a building to your island town) | `toy-sort-town/` | https://claude.ai/artifact/RdUuieTz1imR7aPoX4hoSe |
