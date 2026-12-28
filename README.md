@@ -46,3 +46,8 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Breachpoint: Global Operations (3D tactical shooter: Old District map, 5v5 breach rounds against computer players, seven modes, ranks, cosmetic unlocks) | `breachpoint/` | https://claude.ai/artifact/H3mnmk2vKkVXzLBCJUtVDd |
 | Starsling (one-tap 3D space slingshot: orbit, let go, catch the next planet, outrun the rift; six zones, missions, eight ships) | `starsling/` | https://claude.ai/artifact/5joA96X1gmD8TaX9wo4xdC |
 | Tiny Queen (3D ant queen: grow a colony, build a living ladder over the wall, ten gardens, bosses, power-ups, dress-up shop) | `tiny-queen/` | https://claude.ai/artifact/9WaHsuU2MGPap2crZp6exc |
+| Deep Catch (3D fishing game. Steer the hook past jellyfish, grab fish on the way up, and fill a book of 100 sea creatures) | `deep-catch/` | https://claude.ai/artifact/DEDKScJwFNYJgJDdgHjxuA |
+| Dice Goblin (3D dice battle game. Roll, keep and reroll dice to bonk monsters, then pick crazy new dice after every win) | `dice-goblin/` | https://claude.ai/artifact/7Bsj17xCDnd1ZiDkihg5Aq |
+| Toy Sort Town (3D sorting puzzle. Sort the toys into jars, and every level you finish adds a building to your island town) | `toy-sort-town/` | https://claude.ai/artifact/RdUuieTz1imR7aPoX4hoSe |
+| Trust Nothing (2D trick platformer. 16 tiny levels where the floor, the spikes and even the door lie to you) | `trust-nothing/` | https://claude.ai/artifact/FuEmzeZRGWdqrAgXjWAXhX |
+| Wobble Truck (3D physics driving game. Carry wobbly cargo over bumps, bridges, stairs and jumps without dropping it) | `wobble-truck/` | https://claude.ai/artifact/VBea1HzsN6HzuDgozFvz2U |

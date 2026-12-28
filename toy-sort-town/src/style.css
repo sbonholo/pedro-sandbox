@@ -1,0 +1,11 @@
+body{--bg:#ffd9c2}
+#fade{position:fixed;inset:0;background:#fff7ec;opacity:0;pointer-events:none;z-index:4;transition:opacity .28s}
+#fade.on{opacity:1}
+.chip{background:#3a2a55cc}
+#home-top{margin-top:14px}#home-top .logo{--logod:#d9486e;color:#fff}
+#home-top .sub,#home .sub{color:#fff;text-shadow:0 2px 6px #3a2a5599,0 0 2px #3a2a55}
+#home .sub{margin:0 0 12px;font-size:17px}
+#tools .btn{font-size:16px;padding:8px 12px}#tools .btn.ico{padding:0}
+#tools .btn small{font-weight:800;opacity:.9;display:inline-flex;align-items:center;gap:3px}
+.new{font-size:22px;font-weight:900;margin:6px 0}
+.stars{color:#ffb300;display:flex;justify-content:center;gap:4px}.stars svg{width:40px;height:40px}.stars .off{color:#0002}

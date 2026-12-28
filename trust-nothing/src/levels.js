@@ -1,0 +1,51 @@
+// Level data. World is 480 x 270, floor top is y = 220. Acts are [delay, action, ...].
+const F = (x, w, id, o) => ({ id, x, y: 220, w, h: 60, ...o });
+const B = (x, y, w, h, id, o) => ({ id, x, y, w, h, ...o });
+const SP = (x, w, id, o) => ({ id, x, y: 208, w, h: 12, dir: 'up', ...o });
+const T = (x, w, acts, o) => ({ x, y: -40, w, h: 350, acts, ...o });
+const Z = (x, y, w, h, acts, o) => ({ x, y, w, h, acts, ...o });
+const S0 = [30, 202];
+export const LEVELS = [
+  { name: 'A nice easy walk', hint: 'The floor near the door drops away. Jump over the hole.', spawn: S0, door: [440, 194],
+    solids: [F(0, 300), F(300, 62, 'b'), F(362, 118)], trigs: [T(266, 6, [[0, 'move', 'b', 0, 130, 0.35, 'in']])] },
+  { name: 'Watch your step', hint: 'Spikes pop up just ahead of you. Jump early, then stop!', spawn: S0, door: [452, 194],
+    solids: [F(0, 480)], spikes: [SP(214, 14, 's1', { off: 1 }), SP(296, 14, 's2', { off: 1 }), SP(398, 14, 's3', { off: 1 })],
+    trigs: [T(186, 6, [[0, 'show', 's1']]), T(240, 6, [[0, 'show', 's2']]), T(356, 6, [[0, 'show', 's3']])] },
+  { name: 'Shy door', hint: 'The door runs away twice. Chase it back and watch for a spike.', spawn: S0, door: [444, 194],
+    solids: [F(0, 480)], spikes: [SP(196, 14, 's', { off: 1 })],
+    trigs: [T(396, 6, [[0, 'move', 'door', -414, 0, 0.3, 'io'], [0, 'flag', 'a'], [0, 'say', 'Nope!']]), T(232, 6, [[0, 'show', 's']], { need: 'a' }), T(84, 6, [[0, 'move', 'door', 262, 0, 0.4, 'io'], [0, 'say', 'Too slow!']], { need: 'a' })] },
+  { name: 'Low ceiling', hint: 'Stop before the block. Let it fall, climb over it, and jump off far.', spawn: S0, door: [444, 194],
+    solids: [F(0, 480), B(190, 96, 110, 34, 'c')], spikes: [SP(304, 16, 's', { off: 1 })],
+    trigs: [T(178, 4, [[0, 'move', 'c', 0, 90, 0.28, 'in'], [0.28, 'shake']]), Z(236, 150, 6, 36, [[0, 'show', 's']])] },
+  { name: 'Solid ground', hint: 'Part of the floor is not real. Look for the patch with no cracks.', spawn: S0, door: [448, 194],
+    solids: [F(0, 196), F(196, 74, 'f', { fake: 1 }), F(270, 210)], spikes: [SP(404, 14, 's', { off: 1 })], trigs: [T(366, 6, [[0, 'show', 's']])] },
+  { name: 'Crumble', hint: 'The little platforms fall. Keep hopping, do not stand still.', spawn: S0, door: [452, 194],
+    solids: [F(0, 90), B(124, 220, 40, 12, 'p1'), B(198, 220, 40, 12, 'p2'), B(272, 220, 40, 12, 'p3'), B(346, 220, 40, 12, 'p4'), F(420, 60)], spikes: [{ x: 90, y: 258, w: 330, h: 12, dir: 'up' }],
+    trigs: [['p1', 124, 0.3], ['p2', 198, 0.28], ['p3', 272, 0.12], ['p4', 346, 0.28]].map(([id, x, d]) => Z(x, 200, 40, 20, [[d, 'move', id, 0, 130, 0.45, 'in']])) },
+  { name: 'Left is right', hint: 'After the flash, left and right are swapped.', spawn: S0, door: [448, 194],
+    solids: [F(0, 480)], spikes: [SP(218, 24), SP(318, 24)], trigs: [T(150, 6, [[0, 'rev'], [0, 'say', 'Oops, wires crossed!']])] },
+  { name: 'Upside down', hint: 'Gravity flips. Walk on the ceiling and jump over the spike.', spawn: S0, door: [440, 40],
+    solids: [F(0, 480), B(0, 0, 480, 40, 'top')], spikes: [SP(250, 220), { x: 300, y: 40, w: 22, h: 12, dir: 'down' }], trigs: [T(196, 6, [[0, 'flip'], [0, 'say', 'Whoa!']])] },
+  { name: 'It follows', hint: 'Do not stop. Jump the spikes while you run.', spawn: S0, door: [454, 194],
+    solids: [F(0, 480)], spikes: [{ id: 'w', x: -44, y: 0, w: 16, h: 220, dir: 'right' }, SP(170, 14), SP(290, 14), SP(384, 14, 's3', { off: 1 })],
+    trigs: [T(0, 480, [[0.9, 'move', 'w', 480, 0, 4.4, 'lin'], [0.5, 'say', 'RUN!']]), T(350, 6, [[0, 'show', 's3']])] },
+  { name: 'Wrong door', hint: 'The door jumps behind you. Go back slowly, a block will drop.', spawn: [130, 202], door: [444, 194],
+    solids: [F(0, 480), B(40, 92, 70, 30, 'c')], spikes: [SP(300, 14, 's1', { off: 1 }), SP(190, 14, 's2', { off: 1 })],
+    trigs: [T(400, 6, [[0, 'tp', 'door', 14, 194], [0, 'say', 'Wrong door!'], [0, 'flag', 'a'], [0, 'show', 's1'], [0, 'show', 's2']]), T(116, 4, [[0, 'move', 'c', 0, 98, 0.3, 'in'], [0.3, 'shake']], { need: 'a' })] },
+  { name: 'Do not look down', hint: 'You cannot jump here. The hole is not really a hole.', spawn: S0, door: [448, 194],
+    solids: [F(0, 236), B(236, 220, 48, 12, 'h', { hid: 1 }), F(284, 196)], spikes: [{ x: 90, y: 150, w: 330, h: 12, dir: 'down' }] },
+  { name: 'Come back!', hint: 'Wait for the platform to come back. Then cross fast, it sinks.', spawn: S0, door: [448, 194],
+    solids: [F(0, 150), B(215, 220, 50, 12, 'p'), F(330, 150)], spikes: [{ x: 150, y: 258, w: 180, h: 12, dir: 'up' }],
+    trigs: [T(120, 6, [[0, 'move', 'p', 75, 0, 0.18, 'out'], [1.1, 'move', 'p', -75, 0, 0.6, 'io'], [0, 'say', 'Hehe'], [1.75, 'flag', 'r']]), Z(215, 200, 50, 20, [[0.05, 'move', 'p', 0, 90, 1.0, 'in']], { need: 'r' })] },
+  { name: 'Lights out', hint: 'Dark room: two holes, one step and one spike. Go slowly.', dark: 1, spawn: S0, door: [454, 194],
+    solids: [F(0, 170), F(214, 90), B(250, 190, 40, 30, 'k'), F(350, 130)], spikes: [SP(398, 14)] },
+  { name: 'Squeeze', hint: 'Two blocks fall. Stop before each one. Then jump the fake floor.', spawn: S0, door: [452, 194],
+    solids: [F(0, 330), F(330, 50, 'f', { fake: 1 }), F(380, 100), B(110, 100, 60, 34, 'a'), B(230, 100, 60, 34, 'b')],
+    trigs: [T(98, 4, [[0, 'move', 'a', 0, 86, 0.28, 'in'], [0.28, 'shake']]), T(206, 4, [[0, 'move', 'b', 0, 86, 0.2, 'in'], [0.2, 'shake']])] },
+  { name: 'Flip flop', hint: 'Gravity flips twice. Keep running right while you fall.', spawn: S0, door: [448, 194],
+    solids: [F(0, 480), B(0, 0, 480, 40, 'top')], spikes: [{ x: 184, y: 40, w: 20, h: 12, dir: 'down' }, SP(300, 36), SP(392, 14)],
+    trigs: [T(118, 6, [[0, 'flip']]), T(288, 6, [[0, 'flip'], [0, 'say', 'And back!']])] },
+  { name: 'The last door', hint: 'Run! The floor falls. The door hops up high, use the little step.', spawn: S0, door: [446, 194],
+    solids: [F(0, 80), F(80, 70, 'a'), F(150, 70, 'b'), F(220, 70, 'c'), F(290, 70, 'd'), F(360, 120), B(350, 186, 34, 10, 'st', { off: 1 }), B(396, 142, 84, 10, 'top', { off: 1 })],
+    trigs: [...[['a', 80], ['b', 150], ['c', 220], ['d', 290]].map(([id, x]) => Z(x, 200, 70, 20, [[0.62, 'move', id, 0, 150, 0.5, 'in']])), T(408, 6, [[0, 'move', 'door', -10, -78, 0.3, 'out'], [0, 'show', 'st'], [0, 'show', 'top'], [0, 'say', 'Up here!']])] },
+];

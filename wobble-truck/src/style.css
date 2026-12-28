@@ -1,0 +1,15 @@
+body{--bg:#7fd0ff}
+.chip{background:#1d2a4acc}
+#cargo{gap:5px}#cargo i{width:16px;height:16px;border-radius:4px;display:inline-block;background:#d9a05a;box-shadow:inset 0 -3px 0 #0003}
+#cargo i.r{border-radius:50%}#cargo i.lost{background:#ffffff33;box-shadow:none}
+.prog{height:10px;border-radius:5px;background:#1d2a4a66;overflow:hidden}#lvl{display:block;overflow:hidden;text-overflow:ellipsis;line-height:28px;min-height:40px}#cargo{min-height:32px;padding:4px 10px}.prog i{display:block;height:100%;width:0;background:#ffd23f;border-radius:4px}
+#home-top{margin-top:12px}#home-top .logo{--logod:#c0392b;color:#fff}
+#home .sub,#home-top .sub{text-shadow:0 2px 6px #1d2a4acc,0 0 2px #1d2a4a}
+#home .sub{margin-top:12px}
+.pd{width:118px;height:84px;border-radius:24px;font-size:22px;touch-action:none;opacity:.95}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.lv button{min-height:60px;border:0;border-radius:14px;font:inherit;font-weight:900;font-size:20px;background:#ffe9a8;color:#3a2a1a;box-shadow:0 4px 0 #d9b86a;cursor:pointer;padding:4px 0}
+.lv button:disabled{background:#e6e6ee;color:#b0b0c0;box-shadow:0 4px 0 #cfcfdb}
+.lv small{display:flex;justify-content:center;color:#ffab00;height:14px}.lv small svg{width:13px;height:13px}.lv small .off{color:#0002}
+.stars{color:#ffb300;display:flex;justify-content:center;gap:4px}.stars svg{width:46px;height:46px}.stars .off{color:#0002}
+@media(orientation:landscape) and (max-height:520px){#home-top .logo{font-size:40px}#home-top .logo br{display:none}.pd{height:68px}}
