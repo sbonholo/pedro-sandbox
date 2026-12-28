@@ -7,10 +7,14 @@ Version 3 adds DASH, scout levels with powers to pick, power-ups, tunnels, a bir
 
 Version 4 adds Lily Lake (south-east of the nest): a river with a waterfall, a lake with lily pads, lotus flowers with nectar, koi, rocks to climb, and three big branches you can walk all the way around, even upside down. Ants swim. New goals, 4 badges, 6 amber gems and the golden peach. Version 3 is git commit 9f24f36.
 
+Version 5 fixes the glowing dots on the ants and the blocky picture on phones, then adds the Great Lake (east of Lily Lake, about three times bigger): four more sticks to walk around, six giant flowers to climb to the top (pollen, gems, a view), dragonflies, more lily pads and lotus, and Oak Island with a giant old oak. Dig into the oak with 24 ants and it becomes your tree house: food can be carried there, and inside there are tunnels and three rooms to dig out (Nursery: 20 more ants, Pantry: food worth more, Glow Cave: one more heart). Version 4 is git commit d846b99 (4.1 with only the picture fixes is 0c99d23).
+
+Flower controls: walk into the stalk, push up to climb, push sideways to go around.
+
 Branch controls: walk into a branch to climb it. Up and down on the stick walk along it, left and right walk around it.
 
 - Play: https://claude.ai/artifact/SZsaXyLje9jJ6BfgFY9vhV
 - Build: `npm install`, `node build.mjs` (makes `dist/index.html` and `dist/page.html`)
-- Tests: `tests/t15.py` branch walking, `tests/t18.py` followers on branches, peach, nectar and no-trap check, `tests/t4b.py` Lily Lake with real touch input, `tests/t9b.py` old save upgrade, `tests/bot.py` robot playthrough
+- Tests: `tests/t32.py` flowers, oak door, rooms, food to the tree house, no-trap check, `tests/t33.py` the new sticks, `tests/t9c.py` version 4 save, `tests/t15.py` branch walking, `tests/t18.py` followers on branches, peach, nectar and no-trap check, `tests/t4b.py` Lily Lake with real touch input, `tests/t9b.py` old save upgrade, `tests/bot.py` robot playthrough
 - `src/bug.js` insects and leg animation, `src/world.js` forest, `src/items.js` food, `src/main.js` game rules, `src/post.js` lens blur and colour, `src/audio.js` sound
 - Textures: Poly Haven (CC0). Sky light: Poly Haven via @pmndrs/assets (CC0). Font: Barlow Condensed (OFL).
