@@ -5,7 +5,7 @@ window.botRun=(secs)=>{const dt=1/30;let end=tm+secs;while(tm<end){tm+=dt;
  if(G.lvq()){G.pick(0);window.picks=(window.picks||0)+1}const f=G.followers(),n=ants.length;C.yaw=0;C.man=9;P.tcd=1;
  // upgrades
  if(Math.random()<.02){const c=[20,60,140,260,420,640];if(n>=G.cap()-2&&S.up.nest<6&&S.food>=c[S.up.nest]){S.food-=c[S.up.nest];S.up.nest++}else if(S.food>300&&S.up.jaws<5){S.food-=150;S.up.jaws++;if(S.up.sold<4)S.up.sold++}}
- let goal=null,min=0;const gt=gates.find(g=>(g.hill||g.i<6)&&!g.dead&&n>=g.need+(g.hill?26:6)&&(!g.hill||S.gates[4]));const BG={stag:[0,30],spider:[1,50],mantis:[3,64]};const boss=foes.find(b=>b.boss&&!b.dead&&S.gates[BG[b.k][0]]&&n>=BG[b.k][1]);
+ let goal=null,min=0;const gt=gates.find(g=>(g.hill||g.i<6)&&!g.dead&&n>=g.need+(g.hill?26:6)&&(!g.hill||S.gates[4]));const BG={stag:[0,30],spider:[1,50],mantis:[3,64]};const boss=foes.find(b=>b.boss&&BG[b.k]&&!b.dead&&S.gates[BG[b.k][0]]&&n>=BG[b.k][1]);
  const Bg=items.filter(i=>i.big&&W.reach(i.x,i.z)&&n>=i.need+4&&!i.crew.length).sort((a,b)=>a.need-b.need)[0];
  if(gt){goal=gt;min=gt.need+3}else if(boss){goal=boss;min=BG[boss.k][1]-4}else if(Bg){goal=Bg;min=Bg.need}
  else{let b=1e9;for(const i of items){if(i.sink||i.big||i.crew.length>=i.need||i.fall||!W.reach(i.x,i.z)||i.need>n*.8)continue;const d=Math.hypot(i.x-P.x,i.z-P.z)+i.need;if(d<b){b=d;goal=i}}min=goal?goal.need:0}

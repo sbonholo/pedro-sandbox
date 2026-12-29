@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {clamp,lerp,ss,noise3,TAU,nets,geoFrom,smin,ell,cap,NOISE_GLSL} from './lib.js';
 import {SH,LAKE,DYN,focusP,time} from './world.js';
-const skin=(o,frag,bump,extra={})=>{const m=new THREE.MeshPhysicalMaterial({vertexColors:true,...o});m.onBeforeCompile=s=>{s.uniforms.uT=time;s.uniforms.uP=extra.uP||{value:0};
+export const skin=(o,frag,bump,extra={})=>{const m=new THREE.MeshPhysicalMaterial({vertexColors:true,...o});m.onBeforeCompile=s=>{s.uniforms.uT=time;s.uniforms.uP=extra.uP||{value:0};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;uniform float uP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;'+(extra.vs||''));
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;uniform float uT;float gH=0.;'+NOISE_GLSL+(extra.pre||'')).replace('#include <color_fragment>','#include <color_fragment>\n'+frag)
    .replace('#include <normal_fragment_maps>',`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2)*${bump.toFixed(2)};normal=normalize(abs(dt)*normal-g);}`)};m.customProgramCacheKey=()=>'pond'+frag.length+bump;return m};
