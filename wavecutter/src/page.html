@@ -1,0 +1,73 @@
+<style>
+@font-face{font-family:BC;font-weight:800;font-style:italic;font-display:block;src:url(data:font/woff2;base64,@@F8@@)}
+@font-face{font-family:BC;font-weight:600;font-style:normal;font-display:block;src:url(data:font/woff2;base64,@@F6@@)}
+:root{--ink:#0b2026;--foam:#f4eee0;--sun:#ffb454;--rust:#c8492a;--sea:#7fd0c6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b2026;color:var(--foam);font:600 18px/1.25 BC,"Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:46px;min-width:46px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 20px) max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 26px) max(22px,env(safe-area-inset-left,0px));overflow-y:auto;background:linear-gradient(to top,rgba(5,20,26,.88),rgba(5,20,26,.5) 45%,rgba(5,20,26,0) 72%)}
+.scr>div{width:100%;max-width:430px;display:grid;gap:14px}
+.solid{background:rgba(6,24,31,.86);justify-content:center}
+h1,h2,.big{font-weight:800;font-style:italic;letter-spacing:-.01em;line-height:.86}
+h1{font-size:clamp(60px,19vw,104px);text-shadow:0 2px 24px rgba(5,20,26,.45)}h2{font-size:46px}
+p{color:#d9dccf;max-width:36ch}
+.cta{background:var(--sun);color:var(--ink);font:italic 800 30px/1 BC,sans-serif;min-height:64px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);width:100%}
+.cta:active{background:#ffd08f}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.opt{border:1.5px solid rgba(244,238,224,.38);border-radius:3px;padding:0 8px;background:rgba(5,20,26,.35)}
+.opt[aria-pressed=true]{background:var(--foam);color:var(--ink);border-color:var(--foam)}
+.meta{display:flex;justify-content:space-between;color:var(--sea);font-variant-numeric:tabular-nums}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px));text-shadow:0 1px 8px rgba(5,20,26,.7)}
+#hud button{pointer-events:auto}
+#top{display:flex;align-items:flex-start;gap:12px}
+#score{font:italic 800 46px/.9 BC,sans-serif;font-variant-numeric:tabular-nums}
+#mult{font:italic 800 26px/1.1 BC,sans-serif;color:var(--sea)}#mult.hot{color:var(--sun)}
+#pauseB{margin-left:auto;display:grid;place-items:center}#pauseB i{width:18px;height:20px;border:solid var(--foam);border-width:0 6px;filter:drop-shadow(0 1px 4px rgba(5,20,26,.8))}
+#gapW{margin-top:8px;max-width:230px}#gapB{height:9px;background:var(--sea);border-radius:2px;overflow:hidden;position:relative}
+#gapB::after{content:"";position:absolute;inset:0;background:rgba(5,20,26,.62);transform:inherit}
+#gap{position:absolute;inset:0;background:rgba(5,20,26,.72);will-change:transform}
+#gapT{font-size:17px;margin-top:3px}.dng #gapB{background:var(--rust)}.dng #gapT{color:#ffb9a3}
+#gapB::after{display:none}
+#boost{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:96px;height:96px;border-radius:50%;background:rgba(5,20,26,.42);font:italic 800 21px/1 BC,sans-serif}
+#boost svg{position:absolute;inset:0;transform:rotate(-90deg)}#boost circle{fill:none;stroke-width:8;stroke:rgba(244,238,224,.22)}#ring{stroke:var(--sea)!important;stroke-dasharray:251;stroke-dashoffset:251}
+#boost.rdy{background:var(--sun);color:var(--ink);text-shadow:none}#boost.rdy #ring,#boost.go #ring{stroke:var(--foam)!important}#boost.go{background:var(--rust)}
+#skim{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font:italic 800 24px/1 BC,sans-serif;color:var(--sea);opacity:0;transition:opacity .15s}#skim.on{opacity:1}
+#zone{position:absolute;left:0;right:0;top:24%;text-align:center;opacity:0;transform:translateX(-30px);transition:opacity .3s,transform .4s}#zone.on{opacity:1;transform:none}#zname{font:italic 800 clamp(40px,12vw,68px)/.9 BC,sans-serif}
+#pops{position:absolute;left:0;right:0;top:38%;display:grid;justify-items:center}.pop{font:italic 800 27px/1.1 BC,sans-serif;color:var(--sun);animation:p .9s forwards}.pop.bad{color:#ff9c80}
+@keyframes p{0%{opacity:0;transform:translateY(14px) scale(.8)}18%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+#hint{position:absolute;left:0;right:0;bottom:24%;margin:auto;text-align:center;font-size:22px;max-width:20ch;line-height:1.2}
+#fps{position:fixed;right:70px;top:calc(env(safe-area-inset-top,0px) + 20px);font-size:16px;pointer-events:none;text-shadow:0 1px 5px #000;font-variant-numeric:tabular-nums}
+#ships{display:grid;gap:8px}.ship{display:flex;align-items:center;gap:14px;border:1.5px solid rgba(244,238,224,.3);border-radius:3px;padding:8px 12px;text-align:left}.ship[aria-pressed=true]{border-color:var(--sun)}.ship i{width:56px;height:30px;clip-path:polygon(0 100%,30% 0,100% 50%,30% 78%)}.ship b{font:italic 800 24px/1 BC,sans-serif;flex:1}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 20px;font-variant-numeric:tabular-nums}dd{text-align:right}.nb{color:var(--sun)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translate(-50%,-20px);background:var(--foam);color:var(--ink);padding:12px 18px;border-radius:3px;opacity:0;pointer-events:none;transition:.25s;z-index:9;width:max-content;max-width:88vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#0b2026;z-index:8;transition:opacity .45s;padding:24px;text-align:center}#load.off{opacity:0;pointer-events:none}
+@media (max-height:520px){.scr{padding-top:12px;padding-bottom:12px}h1{font-size:64px}.scr>div{gap:9px}.cta{min-height:52px}#zone{top:14%}#menu>div{max-width:380px}.solid{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.pop,#zone{animation-duration:.01s;transition:none}}
+</style>
+<canvas id="c" aria-label="Wavecutter game"></canvas>
+<div id="hud" hidden>
+ <div id="top"><div><div id="score">0</div><div id="mult">x1.0</div></div><button id="pauseB" aria-label="Pause"><i></i></button></div>
+ <div id="gapW"><div id="gapB"><div id="gap"></div></div><div id="gapT"></div></div>
+ <div id="zone"><div id="znum"></div><div id="zname"></div></div><div id="pops"></div>
+ <div id="hint">Slide to steer. Fly low over the water to charge your boost, then tap.</div>
+ <div id="skim">Skimming</div>
+ <button id="boost" aria-label="Boost"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40"/><circle id="ring" cx="48" cy="48" r="40"/></svg>Boost</button>
+</div>
+<div id="fps" hidden></div>
+<section class="scr" id="menu" hidden><div><h1>Wave&shy;cutter</h1><p>A giant wave is chasing you. Fly low, fly fast, stay ahead.</p>
+ <div class="meta"><span id="mBest"></span><span id="mCoins"></span></div>
+ <div class="row"><button class="opt" data-d="chill">Chill</button><button class="opt" data-d="normal">Normal</button><button class="opt" data-d="wild">Wild</button></div>
+ <button class="cta" id="playB">Fly</button>
+ <div class="row"><button class="opt" id="hanB">Hangar</button><button class="opt" id="setB">Settings</button></div></div></section>
+<section class="scr" id="over" hidden><div><h2>The wave got you</h2><div class="big" id="oS" style="font-size:78px"></div><div id="oB"></div>
+ <dl><dt>Distance</dt><dd id="oD"></dd><dt>Sparks</dt><dd id="oC"></dd><dt>Close calls</dt><dd id="oN"></dd></dl>
+ <button class="cta" id="againB">Fly again</button><button class="opt" id="homeB">Menu</button></div></section>
+<section class="scr solid" id="pause" hidden><div><h2>Paused</h2><button class="cta" id="resB">Keep flying</button><div class="row"><button class="opt" id="setB2">Settings</button><button class="opt" id="quitB">Quit run</button></div></div></section>
+<section class="scr solid" id="settings" hidden><div><h2>Settings</h2><p>Graphics</p><div class="row"><button class="opt" data-q="auto">Auto</button><button class="opt" data-q="low">Low</button><button class="opt" data-q="med">Medium</button><button class="opt" data-q="high">High</button></div><p id="qNow"></p>
+ <div class="row"><button class="opt" id="sndB"></button><button class="opt" id="fpsB"></button></div><button class="cta" id="setX">Done</button></div></section>
+<section class="scr solid" id="hangar" hidden><div><h2>Hangar</h2><div class="meta" id="hC"></div><div id="ships"></div><button class="cta" id="hanX">Done</button></div></section>
+<div id="toast" role="status"></div>
+<div id="load"><h2>Wavecutter</h2><p>Making the sea...</p></div>
