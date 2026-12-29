@@ -1,0 +1,1 @@
+{"name":"timber-towers","private":true,"type":"module","version":"1.0.0","dependencies":{"@fontsource/bungee":"^6.0.1","@fontsource/rubik":"^6.0.0","esbuild":"^0.28.2","playwright-core":"^1.66.1","three":"^0.170.0"}}
