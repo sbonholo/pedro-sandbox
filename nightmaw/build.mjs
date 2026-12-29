@@ -1,0 +1,9 @@
+// npm install, then: node build.mjs  -> dist/page.html (artifact) and index.html (complete page)
+import { build } from 'esbuild'; import fs from 'fs';
+const font = (n, p, w) => `@font-face{font-family:"${n}";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2`).toString('base64')}) format("woff2")}`;
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2021', write: false, legalComments: 'none' });
+const js = '/* Three.js r170, MIT license */' + r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const head = `<title>Pedro · Nightmaw</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<meta name="claude:search" content="A first-person 3D monster shooter set in a ruined stone abbey at sunset. The player holds a glowing plasma blaster on the right side of the screen, fights waves of sculpted monsters coming out of rifts, picks upgrades and beats a horned boss. Also known as a monster blaster, wave survival or FPS game.">\n<style>${font('Grenze Gotisch', 'grenze-gotisch', 700)}${font('Barlow', 'barlow', 500)}${font('Barlow', 'barlow', 700)}:root{color-scheme:dark}\n${fs.readFileSync('src/ui.css', 'utf8')}</style>\n`;
+const body = `<div id="app"><canvas id="c"></canvas><div id="boot"><h1>Nightmaw</h1><div class="bar"><i></i></div></div></div>\n<script>${js}</script>\n`;
+fs.mkdirSync('dist', { recursive: true }); fs.writeFileSync('dist/page.html', head + body);
+fs.writeFileSync('index.html', '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' + head + '</head><body>\n' + body + '</body></html>\n'); console.log((head.length + body.length >> 10) + ' KB');

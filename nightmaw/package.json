@@ -1,0 +1,1 @@
+{"name":"nightmaw","private":true,"type":"module","version":"1.0.0","dependencies":{"@fontsource/grenze-gotisch":"^5.0.0","@fontsource/barlow":"^5.0.0","esbuild":"^0.24.0","three":"0.170.0"}}
