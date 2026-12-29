@@ -57,3 +57,4 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Monster Wave (3D surfing: hold to climb, let go to drop and speed up, flip off the top, stay ahead of the crash while the wave grows) | `monster-wave/` | https://claude.ai/artifact/2rLVdFxwrZwqteWB3EpKJC |
 | Runaway Rails (3D train roof runner: three lanes, jump gaps, duck bars and tunnels, grab gold, reach the engine before the bridge timer ends) | `runaway-rails/` | https://claude.ai/artifact/ByPhqceTW1zVz9uSttSvRs |
 | Titan Climb (3D giant climbing: climb a walking titan, hold still when it shakes, dodge its hand and rocks, stab four glowing weak spots) | `titan-climb/` | https://claude.ai/artifact/1BgnnrjGHpph6BNkaST26C |
+| Pace King (3D marathon game. Tap left and right to run, keep your pace, race rivals from 3K to a full marathon, win medals, train, buy better shoes and healthier food) | `pace-king/` | https://claude.ai/artifact/6Tgs71SGV5LRK1BmefVbwp |

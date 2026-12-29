@@ -1,0 +1,1 @@
+{"name":"pace-king","private":true,"type":"module","version":"1.0.0","dependencies":{"@fontsource/barlow-condensed":"^5.1.0","esbuild":"^0.28.2","playwright-core":"^1.66.1","three":"^0.170.0"}}
