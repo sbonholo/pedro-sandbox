@@ -2,15 +2,18 @@
 
 // One real second is TS race seconds, and TS race metres is one metre of scenery.
 export const TS = 10;
+// Distance between the three lanes, in metres of scenery.
+export const LANE = 2.1;
 
-// top = average speed (m/s) of the fastest rival. Set with test/bots.mjs.
+// top = average speed (m/s) of the fastest rival. Set with test/bots.mjs. cv = what one road coin is worth. diff = how many obstacles.
+// ts = how many race seconds pass in one real second. Long races run faster, so a marathon takes about five minutes.
 export const RACES = [
-  {id: 'park3k', no: 101, name: 'Park Fun Run', short: '3K', km: 3, field: 6, top: 3.1, prize: [60, 35, 20], theme: 'park'},
-  {id: 'city5k', no: 205, name: 'City 5K', short: '5K', km: 5, field: 8, top: 3.5, prize: [110, 65, 40], theme: 'city'},
-  {id: 'river10k', no: 310, name: 'Riverside 10K', short: '10K', km: 10, field: 8, top: 3.78, prize: [240, 140, 85], theme: 'river'},
-  {id: 'coast21k', no: 421, name: 'Coast Half Marathon', short: '21K', km: 21.1, field: 10, top: 4.24, prize: [550, 320, 190], theme: 'coast'},
-  {id: 'capital42k', no: 542, name: 'Capital Marathon', short: '42K', km: 42.195, field: 10, top: 4.78, prize: [1300, 760, 450], theme: 'capital'},
-  {id: 'world42k', no: 1, name: 'World Final Marathon', short: '42K', km: 42.195, field: 12, top: 5.58, prize: [3200, 1900, 1100], theme: 'night'},
+  {id: 'park3k', no: 101, name: 'Park Fun Run', short: '3K', km: 3, field: 6, top: 3.45, prize: [60, 35, 20], theme: 'park', cv: 1, diff: 0.25, ts: 10},
+  {id: 'city5k', no: 205, name: 'City 5K', short: '5K', km: 5, field: 8, top: 3.78, prize: [110, 65, 40], theme: 'city', cv: 1, diff: 0.35, ts: 10},
+  {id: 'river10k', no: 310, name: 'Riverside 10K', short: '10K', km: 10, field: 8, top: 4.15, prize: [240, 140, 85], theme: 'river', cv: 1, diff: 0.48, ts: 14},
+  {id: 'coast21k', no: 421, name: 'Coast Half Marathon', short: '21K', km: 21.1, field: 10, top: 4.56, prize: [550, 320, 190], theme: 'coast', cv: 2, diff: 0.6, ts: 20},
+  {id: 'capital42k', no: 542, name: 'Capital Marathon', short: '42K', km: 42.195, field: 10, top: 5.12, prize: [1300, 760, 450], theme: 'capital', cv: 2, diff: 0.75, ts: 28},
+  {id: 'world42k', no: 1, name: 'World Final Marathon', short: '42K', km: 42.195, field: 12, top: 5.8, prize: [3200, 1900, 1100], theme: 'night', cv: 3, diff: 0.9, ts: 28},
 ];
 
 export const SHOES = [
@@ -51,3 +54,16 @@ export const DRILLS = [
 export const STATS = {end: 'Endurance', spd: 'Speed', rhy: 'Rhythm'};
 
 export const NAMES = ['Kip', 'Ana', 'Mo', 'Yuki', 'Tariq', 'Lena', 'Diego', 'Sven', 'Amara', 'Jo', 'Luca', 'Nia', 'Hugo', 'Ines', 'Ravi', 'Tess', 'Omar', 'Maya', 'Felix', 'Zuri'];
+
+// Goals: three are active at a time. n(level) is the target, and each one gets harder after you beat it.
+export const GOALS = [
+  {id: 'coins', n: l => 25 + 15 * l, text: n => `Grab ${n} coins in one run`},
+  {id: 'clears', n: l => 4 + 3 * l, text: n => `Jump ${n} hurdles in one run`},
+  {id: 'passes', n: l => 3 + 2 * l, text: n => `Pass ${n} runners in one race`},
+  {id: 'turbos', n: l => 2 + l, text: n => `Use TURBO ${n} times in one run`},
+  {id: 'clean', n: l => 1 + l, text: n => `Run ${n} km without hitting anything`},
+  {id: 'zone', n: l => Math.min(95, 50 + 10 * l), text: n => `Score ${n} or more in a sprint zone`},
+  {id: 'medal', n: () => 1, text: () => 'Win a medal'},
+  {id: 'km', n: l => 3 + 3 * l, text: n => `Run ${n} km in one go`},
+];
+export const goalPay = l => 30 + 20 * l;

@@ -137,7 +137,7 @@ export class Runner {
   }
   shadows(on) { if (on === this._c && this._n === this.meshes.length) return; this._c = on; this._n = this.meshes.length; this.cast = on; for (const m of this.meshes) m.castShadow = on; }
 
-  // o = {cad, v, fat, t, cheer, tired}. Returns 1 or 2 when the left or right foot lands.
+  // o = {cad, v, fat, t, cheer, tired, air, stun}. air: 0 to 1 through a jump, or -1 on the ground. Returns 1 or 2 when the left or right foot lands.
   update(dt, o) {
     const cad = o.cad || 0, b = smooth(0.15, 1.2, cad), prev = this.ph; this.ph += cad * PI * dt;
     let strike = 0; if (b > 0.3 && Math.floor((this.ph - 2.6) / PI) > Math.floor((prev - 2.6) / PI)) strike = (Math.floor((this.ph - 2.6) / PI) & 1) ? 1 : 2;
@@ -145,18 +145,21 @@ export class Runner {
     const ph = this.ph, s = Math.sin(ph), t = o.t || 0, fat = o.fat || 0, tw = o.tired || 0, cw = o.cheer || 0;
     const se = cad > 0.2 ? clamp(o.v / cad, 0.3, 2.1) : 0.5, u = clamp((se - 0.7) / 1.25, 0, 1), A = clamp(se / 2.35, 0.12, 0.85) * b, cr = tw * 0.3;
     const R = legPose(ph, A, b, u, cr), L = legPose(ph + PI, A, b, u, cr), mid = -legPose(PI, A, b, u, cr).low;
+    const air = o.air >= 0 ? o.air : -1, j = air >= 0 ? smooth(0, 0.2, air) * (1 - smooth(0.74, 1, air)) : 0, sn = o.stun || 0;
+    if (j > 0) { R.hip = lerp(R.hip, 1.32, j); R.knee = lerp(R.knee, 0.42, j); R.ankle = lerp(R.ankle, 0.25, j); L.hip = lerp(L.hip, -0.62, j); L.knee = lerp(L.knee, 1.8, j); L.ankle = lerp(L.ankle, 0.6, j); }
     const ground = -Math.min(R.low, L.low), nom = mid - 0.012 + (0.03 + 0.05 * u) * b * (0.5 + 0.5 * Math.cos(2 * (ph - 4.77))), d = ground - nom;
-    this.hips.position.y = 0.5 * (ground + nom + Math.sqrt(d * d + 0.0004)) + 0.07 * Math.abs(Math.sin(t * 7)) * cw;
+    this.hips.position.y = lerp(0.5 * (ground + nom + Math.sqrt(d * d + 0.0004)), mid + 0.04, j) + 0.07 * Math.abs(Math.sin(t * 7)) * cw;
     this.hips.position.x = 0.025 * s * fat * b;
     this.hips.rotation.set(0, 0.07 * s * b, 0.035 * Math.cos(ph) * b);
     this.legR.rotation.x = -R.hip; this.shinR.rotation.x = R.knee; this.footR.rotation.x = R.ankle;
     this.legL.rotation.x = -L.hip; this.shinL.rotation.x = L.knee; this.footL.rotation.x = L.ankle;
-    const lean = 0.03 + (0.09 + 0.12 * u) * b + 0.14 * fat * b + 0.5 * tw + 0.012 * Math.sin(t * 1.7) * (1 - b);
+    const lean = 0.03 + (0.09 + 0.12 * u) * b + 0.14 * fat * b + 0.5 * tw + 0.3 * j + 0.5 * sn + 0.012 * Math.sin(t * 1.7) * (1 - b);
     this.spine.rotation.set(lean, -(0.2 * (0.5 + 0.5 * u) + 0.07) * s * b, -0.035 * Math.cos(ph) * b + 0.03 * s * fat * b);
     this.head.rotation.set(-lean * 0.75 + 0.22 * fat * b + 0.35 * tw - 0.22 * cw, 0.14 * s * b * (0.5 + 0.5 * u) + 0.22 * Math.sin(t * 0.45) * (1 - b) * (1 - cw) * (1 - tw), 0);
     const Bs = (0.28 + 0.6 * u) * b * (1 - 0.35 * fat), k = Math.max(cw, tw), eb = lerp(0.2, 1.52 - 0.4 * fat, b), z = 0.1 + 0.07 * b + 0.3 * cw, y = 0.38 * b * (1 - cw);
     const ax = (f, q) => lerp(lerp(-f, -0.5, tw), -2.75 + 0.14 * Math.sin(t * 9 + q), cw);
-    this.armR.rotation.set(ax(-Bs * s + 0.12 * b, 0), -y, z); this.armL.rotation.set(ax(Bs * s + 0.12 * b, 1.3), y, -z);
+    const k2 = Math.max(j, sn), zz = z + 0.55 * sn;
+    this.armR.rotation.set(lerp(ax(-Bs * s + 0.12 * b, 0), sn > j ? -1.5 : 0.75, k2), -y, zz); this.armL.rotation.set(lerp(ax(Bs * s + 0.12 * b, 1.3), sn > j ? -1.7 : -1.35, k2), y, -zz);
     this.foreR.rotation.x = -lerp(eb - 0.22 * b * s, 0.32, k); this.foreL.rotation.x = -lerp(eb + 0.22 * b * s, 0.32, k);
     return strike;
   }

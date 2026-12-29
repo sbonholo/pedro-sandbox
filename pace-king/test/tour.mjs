@@ -22,6 +22,6 @@ export default async ({p, Tk, S, until, mode}) => {
     await until('__pk.st==="res"', 900); await Tk(30); await p.waitForTimeout(600); await S('16-drill-res-' + d); await p.click('[data-r="home"]'); await Tk(10); await p.click('[data-tab="train"]'); await Tk(3);
   }
   await p.click('[data-tab="race"]'); await Tk(3); await p.click('[data-a="free"]'); await Tk(3); await p.click('[data-p="go"]'); await p.evaluate(() => { window.__bot = {c: 2.6}; });
-  await until('__pk.g.st==="run"'); await p.waitForTimeout(1000); await until('__pk.g.stOpen', 3000); await Tk(4); await S('17-free-water');
+  await until('__pk.g.st==="run"'); await p.waitForTimeout(1000); await until('__pk.g.station && __pk.g.station - __pk.g.dist < 40', 3000); await Tk(4); await S('17-free-water');
   await p.click('#bPause'); await Tk(3); await S('18-pause'); await p.click('#bEnd'); await until('__pk.st==="res"', 300); await Tk(20); await p.waitForTimeout(500); await S('19-free-res');
 };

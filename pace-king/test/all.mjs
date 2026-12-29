@@ -2,7 +2,7 @@
 export default async ({p, Tk, S, until, mode}) => {
   const ev = (f, a) => p.evaluate(f, a), ok = (c, m) => { if (!c) throw new Error('CHECK FAILED: ' + m); console.log('  ok', m); };
   const fast = (n) => p.evaluate((n) => { for (let i = 0; i < n && __pk.st === 'race'; i++) __pk.sim(1 / 30); __pk.tick(1 / 60); __pk.hud(); }, n);
-  await Tk(10); await ev(() => { __pk.sv.tut = 1; __pk.sv.coins = 99999; });
+  await Tk(10); await ev(() => { __pk.sv.tut = __pk.sv.tut2 = 1; __pk.sv.coins = 99999; });
   // buy everything
   await p.click('[data-tab="shoes"]'); for (let i = 1; i <= 5; i++) { await p.click(`[data-a="buyshoe"][data-v="${i}"]`); await Tk(2); }
   await p.click('[data-tab="food"]'); for (const id of ['burger', 'oats', 'chicken', 'pasta', 'salmon']) for (let k = 0; k < 3; k++) await p.click(`[data-a="buymeal"][data-v="${id}"]`);

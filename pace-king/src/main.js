@@ -2,7 +2,7 @@
 import {createWorld} from './world.js';
 import {A} from './audio.js';
 import * as G from './game.js';
-import {TS, RACES, SHOES, MEALS, SNACKS, DRILLS, STATS} from './data.js';
+import {LANE, RACES, SHOES, MEALS, SNACKS, DRILLS, STATS, GOALS, goalPay} from './data.js';
 import {SKINS, KITS, HAIRS, STYLES} from './runner.js';
 
 const $ = id => document.getElementById(id), KEY = 'pedro-pace-king-v1';
@@ -18,13 +18,21 @@ const medalSvg = (pos, size = 40) => { const c = pos === 1 ? ['#ffe07a', '#f5b92
   return `<svg class="medal${pos > 3 || !pos ? ' none' : ''}" width="${size}" height="${size}" viewBox="0 0 48 48"><path d="M13 2h9l3 13h-7z" fill="#2b7fff"/><path d="M26 2h9l-5 13h-7z" fill="#e2502f"/><circle cx="24" cy="29" r="16" fill="${c[1]}"/><circle cx="24" cy="29" r="12" fill="${c[0]}" stroke="${c[2]}" stroke-width="1.5"/><text x="24" y="35.5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-style="italic" font-weight="800" font-size="19" fill="${c[2]}">${pos && pos <= 3 ? pos : ''}</text></svg>`; };
 
 // ---------- saved progress
-const DEF = () => ({v: 1, name: 'You', coins: 30, stats: {end: {lvl: 1, xp: 0}, spd: {lvl: 1, xp: 0}, rhy: {lvl: 1, xp: 0}}, shoe: 0, shoes: [0], meals: {}, snacks: {banana: 2}, medals: {}, free: 0, tot: {km: 0, races: 0, golds: 0}, look: {skin: 1, kit: 0, hair: 1, style: 0, shades: 1, band: 1, bib: 7}, snd: 1, tut: 0, last: {meal: 'toast', snacks: []}, resume: null, runs: 0});
+const DEF = () => ({v: 1, name: 'You', coins: 30, stats: {end: {lvl: 1, xp: 0}, spd: {lvl: 1, xp: 0}, rhy: {lvl: 1, xp: 0}}, shoe: 0, shoes: [0], meals: {}, snacks: {banana: 2}, medals: {}, free: 0, tot: {km: 0, races: 0, golds: 0}, look: {skin: 1, kit: 0, hair: 1, style: 0, shades: 1, band: 1, bib: 7}, snd: 1, tut: 0, tut2: 0, hop: 0, dodge: 0, goals: ['coins', 'clears', 'medal'], gl: {}, gn: 0, last: {meal: 'toast', snacks: []}, resume: null, runs: 0});
 let sv = DEF();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) sv = {...sv, ...s, stats: {...sv.stats, ...s.stats}, look: {...sv.look, ...s.look}, tot: {...sv.tot, ...s.tot}}; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch (e) {} };
+// a run saved by the first version of the game has no road items: it cannot be continued
+if (sv.resume && !Array.isArray(sv.resume.items)) sv.resume = null;
+// ---------- goals: three at a time, each pays coins and comes back harder
+function goalsFix() { if (!sv.gl || typeof sv.gl !== 'object') sv.gl = {}; const ok = Array.isArray(sv.goals) ? sv.goals.filter((id, i, a) => GOALS.some(x => x.id === id) && a.indexOf(id) === i).slice(0, 3) : []; sv.goals = ok; while (sv.goals.length < 3) sv.goals.push(newGoal([])); }
+function newGoal(skip) { sv.gn = (sv.gn || 0) + 1; for (let k = 0; k < GOALS.length; k++) { const id = GOALS[(sv.gn + k) % GOALS.length].id; if (!sv.goals.includes(id) && !skip.includes(id)) return id; } return GOALS[0].id; }
+const goalOf = id => { const d = GOALS.find(x => x.id === id), l = sv.gl[id] || 0, n = d.n(l); return {id, l, n, text: d.text(n), pay: goalPay(l)}; };
+function checkGoals(f) { const done = []; sv.goals.forEach((id, i) => { const q = goalOf(id); if ((f[id] || 0) >= q.n) { done.push(q); sv.coins += q.pay; sv.gl[id] = q.l + 1; sv.goals[i] = ''; } }); const skip = done.map(q => q.id); sv.goals.forEach((id, i) => { if (!id) sv.goals[i] = newGoal(skip); }); return done; }
+goalsFix();
 
 let W, st = 'hub', tab = 'race', g = null, paused = false, fin = false, finT = 0, sum = null, pre = null, frameAt = 0, bad = false, peek = -1;
-let gmin = 1.7, gmax = 4, hintT = 3, breathT = 0, lastFlow = -1, lastPos = 0, lastZone = '', hudN = 0, toastT = 0, draftT = 0, resetArm = 0;
+let gmin = 1.7, gmax = 4, hintT = 3, breathT = 0, lastFlow = -1, lastPos = 0, lastZone = '', hudN = 0, toastT = 0, draftT = 0, resetArm = 0, lastCoins = -1, lastTb = '', podDone = false, hintOn = '', hillTag = '';
 const portrait = () => innerWidth / innerHeight < 0.9;
 const unlocked = i => i === 0 || ((sv.medals[RACES[i - 1].id] || {}).best || 99) <= 3;
 const hubTheme = () => { let t = 'park'; RACES.forEach((r, i) => { if (unlocked(i)) t = r.theme; }); return t; };
@@ -37,12 +45,13 @@ function toast(t) { $('toast').textContent = t; show('toast', true); toastT = 2.
 function top() { $('tName').textContent = sv.name.toUpperCase(); $('tOvr').textContent = 'OVR ' + G.overall(sv); $('tCoins').textContent = sv.coins.toLocaleString('en-US'); $('uSnd').setAttribute('href', sv.snd ? '#i-snd' : '#i-mute'); }
 const leaves = n => `<span class="leaf" aria-label="${n} of 5 healthy">${[1, 2, 3, 4, 5].map(i => ic('leaf', i <= n ? 'y' : '')).join('')}</span>`;
 function paneRace() {
-  let h = '<h2 class="pt">Pick a race</h2>';
+  let h = '<h2 class="pt">Pick a race</h2>' + goalsHtml(null);
   if (sv.resume) { const r = RACES.find(x => x.id === sv.resume.raceId); h += `<div class="resume"><div><b>${r ? r.name : 'Free Run'}</b><small>Saved at ${(sv.resume.dist / 1000).toFixed(1)} km</small></div><button class="btn" data-a="resume">Continue</button><button class="btn ghost" data-a="drop">Drop</button></div>`; }
   RACES.forEach((r, i) => { const m = sv.medals[r.id], open = unlocked(i);
     h += `<button class="bib${open ? '' : ' lock'}" data-a="race" data-v="${r.id}"><span class="bno">No. ${r.no}</span><span class="bk">${r.short}</span><span class="bi"><b>${r.name}</b><small>${open ? `${r.field} runners · ${r.prize[0].toLocaleString('en-US')} coins` : `Finish top 3 in ${RACES[i - 1].name}`}</small>${m ? `<small class="pb">Best ${m.best}${ord(m.best)} · ${fmtTime(m.time)}</small>` : ''}</span><span class="bm">${open ? (m && m.best <= 3 ? medalSvg(m.best, 38) : ic('go')) : ic('lock')}</span></button>`; });
-  return h + `<button class="bib free" data-a="free"><span class="bno">Any distance</span><span class="bk">Free</span><span class="bi"><b>Free Run</b><small>Run as far as you want. 9 coins per km.</small>${sv.free ? `<small class="pb">Longest ${sv.free.toFixed(1)} km</small>` : ''}</span><span class="bm">${ic('go')}</span></button>`;
+  return h + `<button class="bib free" data-a="free"><span class="bno">Any distance</span><span class="bk">Free</span><span class="bi"><b>Free Run</b><small>Run as far as you want. It gets harder the farther you go.</small>${sv.free ? `<small class="pb">Longest ${sv.free.toFixed(1)} km</small>` : ''}</span><span class="bm">${ic('go')}</span></button>`;
 }
+function goalsHtml(f) { return `<div class="goals"><h3>Goals</h3>${sv.goals.map(id => { const q = goalOf(id), v = f ? Math.min(q.n, Math.floor(f[id] || 0)) : -1; return `<div class="goal"><span>${q.text}${v >= 0 && id !== 'medal' ? `<small>${v} / ${q.n}</small>` : ''}</span><b>${ic('coin')}${q.pay}</b></div>`; }).join('')}</div>`; }
 function paneTrain() {
   let h = '<h2 class="pt">Training</h2><p class="sub">Short drills on the track. Do well to earn more XP.</p>';
   for (const d of DRILLS) { const s = sv.stats[d.stat], max = s.lvl >= G.MAXLVL;
@@ -77,7 +86,7 @@ function act(a, v, el) {
   A.init(); A.wake();
   if (a === 'race') { const i = RACES.findIndex(r => r.id === v); if (!unlocked(i)) return toast(`Finish top 3 in ${RACES[i - 1].name} to unlock`); A.ui(); openPre('race', v); }
   else if (a === 'free') { A.ui(); openPre('free', ''); }
-  else if (a === 'drill') { A.ui(); if (!sv.tut) return tutor(() => startRun(v, '')); startRun(v, ''); }
+  else if (a === 'drill') { A.ui(); startRun(v, ''); }
   else if (a === 'resume') resumeRun();
   else if (a === 'drop') { sv.resume = null; save(); renderTab(); }
   else if (a === 'peek') { peek = +v; A.ui(); W.setLook(sv.look, peek); }
@@ -95,8 +104,8 @@ function openPre(mode, raceId) {
 }
 function drawPre() {
   const r = RACES.find(x => x.id === pre.raceId), P = G.derive(sv, pre.meal), mine = P.g1 * P.stride;
-  let h = r ? `<h2>${r.name}</h2><p>${r.km} km · ${r.field} runners · 1st place wins ${r.prize[0]} coins</p><p class="coach">Coach: the leaders run about <b>${fmtPace(r.top)}</b> per km. Your steady green pace is <b>${fmtPace(mine)}</b>. ${mine >= r.top ? 'You can win this. Stay smooth.' : mine > r.top * 0.93 ? 'Push into the yellow to keep up.' : 'This will be hard. Training and better shoes will help.'}</p>`
-    : `<h2>Free Run</h2><p>No finish line. Run as far as you want, then press the flag to stop.</p><p class="coach">Coach: stay in the green and you can run for a very long time. Water tables come every 5 km.</p>`;
+  let h = r ? `<h2>${r.name}</h2><p>${r.km} km · ${r.field} runners · 1st place wins ${r.prize[0]} coins</p><p class="coach">Coach: the leaders run about <b>${fmtPace(r.top)}</b> per km. Your steady green pace is <b>${fmtPace(mine)}</b>. ${mine * 1.15 >= r.top ? 'You can win this. Jump clean, grab coins and fire TURBO.' : mine * 1.15 > r.top * 0.95 ? 'It will be close. Do not miss a TURBO or a sprint zone.' : 'This will be hard. Training and better shoes will help.'}</p>`
+    : `<h2>Free Run</h2><p>No finish line. Run as far as you want, then press the flag to stop.</p><p class="coach">Coach: stay in the green and grab the blue bottles. You keep every coin you pick up.</p>`;
   h += '<h3>Meal before the race</h3><div class="chips">' + MEALS.filter(m => !m.price || (sv.meals[m.id] || 0) > 0).map(m => `<button class="pick${pre.meal === m.id ? ' on' : ''}" data-p="meal" data-v="${m.id}"><b>${m.name}${m.price ? ' ×' + sv.meals[m.id] : ''}</b><small>${m.text}</small></button>`).join('') + '</div>';
   h += '<h3>Snacks to carry</h3><div class="slots">' + [0, 1, 2].map(i => { const f = SNACKS.find(x => x.id === pre.snacks[i]); return `<button class="slot${f ? ' full' : ''}" data-p="slot" data-v="${i}">${f ? f.name : 'Empty'}</button>`; }).join('') + '</div><div class="chips">';
   const have = SNACKS.filter(f => (sv.snacks[f.id] || 0) > 0);
@@ -109,7 +118,7 @@ function preAct(p, v) {
   else if (p === 'back') return show('pre', false);
   else if (p === 'go') {
     const go = () => { if (pre.meal !== 'toast') sv.meals[pre.meal]--; for (const id of pre.snacks) sv.snacks[id]--; sv.last = {meal: pre.meal, snacks: pre.snacks.slice()}; sv.resume = null; startRun(pre.mode, pre.raceId, pre.meal, pre.snacks); };
-    return sv.tut ? go() : tutor(go);
+    return sv.tut2 ? go() : tutor(go);
   }
   drawPre();
 }
@@ -120,36 +129,40 @@ function tutor(next) { tutNext = next; show('tut', true); }
 const FREE = ['park', 'river', 'coast', 'city', 'capital', 'night'];
 function startRun(mode, raceId, meal = 'toast', snacks = []) {
   A.init(); A.wake(); const m = raceId && sv.medals[raceId];
-  g = G.newRun({mode, raceId, sv, mealId: meal, snackIds: snacks, seed: (Date.now() % 100000) + sv.runs * 7, golds: m ? m.golds : 0});
+  g = G.newRun({mode, raceId, sv, mealId: meal, snackIds: snacks, seed: (Date.now() % 100000) + sv.runs * 7, golds: m ? m.golds : 0, tut: mode === 'race' && (sv.hop || 0) < 2});
   g.theme = mode === 'race' ? RACES.find(r => r.id === raceId).theme : mode === 'free' ? FREE[sv.runs % FREE.length] : 'track';
   sv.runs++; save(); begin();
 }
 function resumeRun() {
   if (!sv.resume) return; A.init(); A.wake();
-  g = JSON.parse(JSON.stringify(sv.resume)); Object.assign(g, {st: 'count', countT: 3.4, cn: 9, cad: 0, tapCad: 0, lastTapT: -9, lastSide: 0, holdUntil: 0, streak: 0, flow: 0, ev: [], stOpen: false, stAnn: false, stillT: 0});
+  g = JSON.parse(JSON.stringify(sv.resume)); Object.assign(g, {st: 'count', countT: 3.4, cn: 9, cad: 0, tapCad: 0, lastTapT: -9, lastSide: 0, holdUntil: 0, streak: 0, flow: 0, ev: [], stAnn: 0, stillT: 0, jt: -1, y: 0, stun: 0, inv: 2, turboT: 0, padT: 0, szOn: false, hill: 0, x: g.lane * LANE});
   begin();
 }
 function begin() {
-  st = 'race'; paused = false; fin = false; finT = 0; sum = null; hintT = 3; lastFlow = lastPos = -1; lastZone = ''; draftT = 0;
+  st = 'race'; paused = false; fin = false; finT = 0; sum = null; hintT = 3; lastFlow = lastPos = -1; lastZone = ''; draftT = 0; lastCoins = -1; lastTb = ''; podDone = false; hillTag = ''; setHint(''); A.restart(); $('pop').textContent = '';
   if (peek >= 0) { peek = -1; W.setLook(sv.look, sv.shoe); }
   W.start(g, g.theme); show('hub', false); show('pre', false); show('res', false); show('pause', false); show('hud', true); layout(); hudInit(); A.crowd(g.mode === 'race' ? 0.14 : 0.04);
 }
 function snapshot() { if (!g || g.st !== 'run' || (g.mode !== 'race' && g.mode !== 'free')) return; const c = {...g, ev: []}; sv.resume = JSON.parse(JSON.stringify(c)); save(); }
-function pause() { if (st !== 'race' || paused || fin) return; paused = true; snapshot(); $('pTxt').textContent = g.mode === 'race' || g.mode === 'free' ? 'Your run is saved. You can also come back to it later.' : 'Take a breath.'; show('bEnd', g.mode === 'free' && g.st === 'run'); show('pause', true); A.crowd(0); }
+function pause() { if (st !== 'race' || paused || fin) return; paused = true; snapshot(); $('pTxt').textContent = g.mode === 'race' || g.mode === 'free' ? 'Your run is saved. You can also come back to it later.' : 'Take a breath.'; show('bEnd', g.mode === 'free' && g.st === 'run'); $('pGoals').innerHTML = g.drill ? '' : goalsHtml(G.feats(g)); show('pause', true); A.crowd(0); }
 function unpause() { if (!paused) return; paused = false; show('pause', false); A.wake(); A.crowd(g.mode === 'race' ? 0.14 : 0.04); }
 
 function msg(t, c = '') { const e = document.createElement('div'); e.innerHTML = `<span class="m ${c}">${esc(t)}</span>`; const box = $('hmsg'); box.textContent = ''; box.appendChild(e); }
 function big(t) { $('big').innerHTML = `<span>${t}</span>`; show('big', true); }
+function pop(t, c = '#fff') { $('pop').innerHTML = `<span style="color:${c}">${esc(t)}</span>`; }
+function flash(c) { const f = $('flash'); f.className = ''; void f.offsetWidth; f.className = c; }
+function setHint(k, text) { if (k === hintOn) return; hintOn = k; const h = $('hint'); if (!k) { h.hidden = true; return; } h.className = k; $('hintT').textContent = text; h.hidden = false; }
 function hudInit() {
   const P = g.P, race = RACES.find(r => r.id === g.raceId), drill = !!g.drill; gmin = drill ? 1.3 : 1.7; gmax = drill ? 4.05 : P.g1 + P.yw + 0.5; const f = c => ((c - gmin) / (gmax - gmin) * 100).toFixed(1) + '%';
   $('gauge').style.background = `linear-gradient(90deg,var(--easy) 0 ${f(P.g0)},var(--green) ${f(P.g0)} ${f(P.g1)},var(--amber) ${f(P.g1)} ${f(P.g1 + P.yw)},var(--red) ${f(P.g1 + P.yw)} 100%)`;
   if (drill) $('gauge').style.background = 'linear-gradient(90deg,#3c4960,#55627a)';
-  show('gband', drill && g.mode !== 'rhy'); show('hen', !drill); show('hflow', !drill); show('hgap', g.mode === 'race'); show('bStop', g.mode === 'free'); show('hdots', g.mode === 'race');
+  show('gband', drill && g.mode !== 'rhy'); show('hen', !drill); show('hflow', !drill); show('hgap', g.mode === 'race'); show('bStop', g.mode === 'free'); show('hdots', g.mode === 'race'); show('bTurbo', !drill); show('hrow', !drill);
   $('hgoal').textContent = g.mode === 'race' ? `/ ${race.km} km` : g.mode === 'free' ? 'km' : DRILLS.find(d => d.id === g.mode).name;
   $('hpf').textContent = g.mode === 'race' ? `of ${race.field}` : g.mode === 'free' ? 'coins' : 'score';
   $('hdots').innerHTML = g.rivals.map(r => `<i style="background:${hex(KITS[r.kit % KITS.length])}"></i>`).join('');
   $('snk').innerHTML = g.snacks.map((s, i) => { const fd = SNACKS.find(x => x.id === s.id); return `<button data-s="${i}"${s.used ? ' disabled' : ''} aria-label="Eat ${fd.name}"><b>EAT</b>${fd.name.split(' ')[0]}</button>`; }).join('');
-  show('bWater', false); $('hmsg').textContent = ''; $('judge').textContent = ''; $('gzl').textContent = 'READY'; $('gpace').textContent = ''; $('vig').className = ''; hudN = 0; hud(true);
+  for (const id of ['padL', 'padR']) $(id).lastElementChild.style.opacity = 0;
+  $('hmsg').textContent = ''; $('judge').textContent = ''; $('htag').textContent = ''; $('gzl').textContent = 'READY'; $('gpace').textContent = ''; $('vig').className = ''; hudN = 0; hud(true);
 }
 function hud(force) {
   if (!g || st !== 'race') return; hudN++;
@@ -163,6 +176,8 @@ function hud(force) {
     return;
   }
   const e = g.energy / P.pool; $('efill').style.transform = `scaleX(${e.toFixed(3)})`;
+  if (g.coins !== lastCoins) { const up = g.coins > lastCoins && lastCoins >= 0; lastCoins = g.coins; $('hcn').textContent = g.coins * g.cv; if (up) { const c = $('hco'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } }
+  const tbOn = g.turboT > 0, tb = tbOn ? 'on' : g.turbo >= 1 ? 'rdy' : ''; $('bTurbo').style.setProperty('--p', (tbOn ? g.turboT / G.TURBO : g.turbo) * 100); if (tb !== lastTb) { lastTb = tb; $('bTurbo').className = tb; }
   if (slow) {
     const ef = $('efill'); ef.className = e < 0.22 ? 'low' : e < 0.5 ? 'mid' : ''; $('epct').textContent = Math.round(e * 100) + '%';
     $('hdist').textContent = (g.dist / 1000).toFixed(2); $('hclock').textContent = fmtTime(g.clock); $('gpace').textContent = g.st === 'run' ? fmtPace(g.speed) + ' /km' : '';
@@ -172,7 +187,7 @@ function hud(force) {
       const d = $('hdots').children; let ah = null, bh = null;
       g.rivals.forEach((r, i) => { d[i].style.left = Math.min(1, r.dist / g.goal) * 100 + '%'; if (r.fin) return; if (r.dist > g.dist) { if (!ah || r.dist < ah.dist) ah = r; } else if (!bh || r.dist > bh.dist) bh = r; });
       $('gA').textContent = ah ? `▲ ${ah.name}  +${fmtTime((ah.dist - g.dist) / Math.max(1, ah.v))}` : ''; $('gB').textContent = bh ? `▼ ${bh.name}  -${fmtTime((g.dist - bh.dist) / Math.max(1, bh.v))}` : '';
-    } else { $('hp').textContent = Math.round(g.dist / 1000 * 9); $('hps').textContent = ''; }
+    } else { $('hp').textContent = Math.round(g.dist / 1000 * 3) + g.coins; $('hps').textContent = ''; }
     const fl = Math.round(g.flow * 5); if (fl !== lastFlow) { lastFlow = fl; const p = $('hflow').children; for (let i = 0; i < 5; i++) p[i].classList.toggle('on', i < fl); $('fl').textContent = fl >= 5 ? 'IN THE ZONE' : g.draft ? 'DRAFTING' : ''; }
   }
 }
@@ -182,32 +197,53 @@ function events() {
     const k = e[0];
     if (k === 'count') { big(e[1]); A.count(); }
     else if (k === 'go') { big('GO!'); A.go(); A.crowd(g.mode === 'race' ? 0.4 : 0.05); setTimeout(() => { if (g && g.st === 'run') { show('big', false); A.crowd(g.mode === 'race' ? 0.12 : 0.03); } }, 900); }
-    else if (k === 'wrong') { const p = $(e[1] === 1 ? 'padL' : 'padR'); p.classList.add('bad'); setTimeout(() => p.classList.remove('bad'), 220); A.wrong(); if ((sv.runs < 6 || g.cad < 1.2) && hintT < 2.2) { msg('Other foot!', 'bad'); hintT = 3; } }
-    else if (k === 'zone') { if (!g.drill) { $('gzl').textContent = g.wall ? 'THE WALL' : ZL[e[1]]; $('gzl').style.color = {walk: '#c7d0de', easy: '#9fd0ff', green: '#5cf09c', push: '#ffd27a', red: '#ff7b7b'}[e[1]]; } $('vig').classList.toggle('red', e[1] === 'red' && !g.drill); }
+    else if (k === 'coin') A.pick();
+    else if (k === 'jump') A.jump();
+    else if (k === 'land') { A.land(); W.fx('land'); }
+    else if (k === 'lane') { A.lane(); if (hintOn === 'l' || hintOn === 'r') { sv.dodge = (sv.dodge || 0) + 1; setHint(''); } }
+    else if (k === 'clear') { A.clear(); W.fx('clear'); pop('Nice jump!', '#9fd0ff'); sv.hop = (sv.hop || 0) + 1; }
+    else if (k === 'hit') { A.hit(); W.fx('hit', e[2]); flash('r'); msg(e[2] ? `Ouch! -${e[2] * g.cv} coins` : 'Ouch!', 'bad'); if (navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} }
+    else if (k === 'smash') { A.smash(); W.fx('smash'); pop('Smash! +' + 2 * g.cv, '#ffb21e'); }
+    else if (k === 'pick') { A.power(e[1]); W.fx('pick', e[1]); if (e[1] === 'w') pop('+12% energy', '#7fc0ff'); else if (e[1] === 'm') msg('Coin magnet!', 'gold'); else pop('TURBO charge!', '#ffd23a'); }
+    else if (k === 'pad') { A.pad(); W.fx('pad'); pop('Speed pad!', '#35f0c0'); }
+    else if (k === 'ready') { A.ready(); msg('TURBO ready: press it!', 'gold'); }
+    else if (k === 'turbo') { A.turbo(); W.fx('turbo'); flash('g'); $('vig').classList.add('turbo'); msg('TURBO!', 'gold big'); }
+    else if (k === 'turboEnd') { A.turboEnd(); $('vig').classList.remove('turbo'); }
+    else if (k === 'zoneIn') { A.zoneIn(); $('vig').classList.add('zone'); msg('Sprint zone: tap fast!', 'gold big'); hillTag = $('htag').textContent; $('htag').textContent = 'SPRINT ZONE'; A.crowd(0.4); }
+    else if (k === 'zoneOut') { A.zoneOut(e[1] >= 60); $('vig').classList.remove('zone'); msg(`Sprint ${e[1]}: +${e[2] * g.cv} coins`, e[1] >= 60 ? 'gold' : 'info'); $('htag').textContent = g.hill > 0 ? 'UPHILL' : g.hill < 0 ? 'DOWNHILL' : ''; A.crowd(g.mode === 'race' ? 0.12 : 0.03); }
+    else if (k === 'hill') { if (!g.szOn) $('htag').textContent = e[1] > 0 ? 'UPHILL' : e[1] < 0 ? 'DOWNHILL' : ''; }
+    else if (k === 'zone') { if (!g.drill) { $('gzl').textContent = g.wall ? 'THE WALL' : ZL[e[1]]; $('gzl').style.color = {walk: '#c7d0de', easy: '#9fd0ff', green: '#5cf09c', push: '#ffd27a', red: '#ff7b7b'}[e[1]]; } $('vig').classList.toggle('red', e[1] === 'red' && !g.drill && !g.szOn); }
     else if (k === 'wall') { msg('You hit the wall', 'bad big'); $('vig').classList.add('wall'); $('gzl').textContent = 'THE WALL'; A.wall(); hintT = 5; }
     else if (k === 'unwall') { msg(sv.runs <= 6 ? 'Back in it: stay in the green' : 'Back in it', 'good'); $('vig').classList.remove('wall'); $('gzl').textContent = ZL[g.zone]; A.unwall(); }
-    else if (k === 'km') { A.km(); if (e[1] * 1000 < g.goal - 100) msg(`${e[1]} km · ${fmtTime(g.clock)}`); snapshot(); }
-    else if (k === 'stationAhead') msg('Water table ahead', 'info');
-    else if (k === 'stationOpen') { show('bWater', true); }
-    else if (k === 'water') { show('bWater', false); msg('Water: +10% energy', 'good'); A.water(); }
-    else if (k === 'missWater') msg('Missed the water', 'bad');
-    else if (k === 'stationClose') show('bWater', false);
+    else if (k === 'km') { const every = g.ts >= 20 ? 5 : g.ts >= 14 ? 2 : 1; if (e[1] % every === 0) { A.km(); if (e[1] * 1000 < g.goal - 100) msg(`${e[1]} km · ${fmtTime(g.clock)}`); snapshot(); } }
+    else if (k === 'stationAhead') msg('Water ahead: grab the bottles', 'info');
     else if (k === 'eat') { const f = SNACKS.find(x => x.id === e[1]); msg(`${f.name}: +${Math.round((f.now + (f.slow || 0)) * 100)}% energy`, 'good'); A.eat(); for (const b of $('snk').children) b.disabled = g.snacks[+b.dataset.s].used; }
     else if (k === 'crash') msg('Sugar crash', 'bad');
-    else if (k === 'pos') { const up = e[1] < e[2]; if (g.rt > 4) { msg(up ? `Up to ${e[1]}${ord(e[1])}` : `Down to ${e[1]}${ord(e[1])}`, up ? 'good' : 'bad'); A.pass(up); } }
+    else if (k === 'pos') { const up = e[1] < e[2]; if (g.rt > 4) { msg(up ? (e[3] ? `Passed ${e[3]}: ${e[1]}${ord(e[1])}` : `Up to ${e[1]}${ord(e[1])}`) : `Down to ${e[1]}${ord(e[1])}`, up ? 'good' : 'bad'); A.pass(up); } }
     else if (k === 'draft') { if (g.rt - draftT > 25 && g.rt > 8) { draftT = g.rt; msg('Drafting: saving energy', 'info'); } lastFlow = -1; }
     else if (k === 'kick') { msg('Final kick: 500 m to go', 'gold'); A.crowd(0.45); }
     else if (k === 'call') { msg(e[1] ? 'Sprint!' : 'Jog', e[1] ? 'bad big' : 'good big'); A.call(e[1]); }
-    else if (k === 'beat') A.beat(e[1]);
+    else if (k === 'beat') A.hitBeat(e[1]);
     else if (k === 'finish' || k === 'drillEnd') onFinish();
   }
   g.ev.length = 0;
 }
+// Arrows on the screen the first few times a hurdle or a barrier comes up.
+function swipeHints() {
+  if (g.st !== 'run' || g.drill || ((sv.hop || 0) >= 4 && (sv.dodge || 0) >= 4) || g.turboT > 0) return setHint('');
+  for (const it of g.items) {
+    if (it.s) continue; const d = (it.z - g.dist) / g.vs; if (d < 0.5 || d > 15) continue;
+    if ((it.t === 'H' || (it.t === 'h' && it.l === g.lane)) && (sv.hop || 0) < 4) return g.jt < 0 ? setHint('up', 'Swipe up to jump') : setHint('');
+    if (it.t === 'b' && it.l === g.lane && (sv.dodge || 0) < 4) { let to = 0; for (const l of [g.lane + 1, g.lane - 1]) if (l >= -1 && l <= 1 && !g.items.some(o => o.t === 'b' && Math.abs(o.z - it.z) < 2 && o.l === l)) { to = l - g.lane; break; } return to ? setHint(to > 0 ? 'r' : 'l', to > 0 ? 'Swipe right' : 'Swipe left') : setHint(''); }
+  }
+  setHint('');
+}
 function hints(dt) {
+  if (g.st === 'run') swipeHints(); else setHint('');
   if (sv.runs > 5 || g.mode !== 'race' || g.st !== 'run') return; hintT -= dt; if (hintT > 0) return;
   const P = g.P, snack = g.snacks.some(s => !s.used);
   if (g.rt > 2 && g.cad < 1.2) { msg('Tap left, right, left, right', 'info'); hintT = 4; }
-  else if (g.zone === 'red' && !g.wall && g.goal - g.dist > 600) { msg('Too fast: slow your taps', 'bad'); hintT = 6; }
+  else if (g.zone === 'red' && !g.wall && !g.szOn && g.turboT <= 0 && g.goal - g.dist > 600) { msg('Too fast: slow your taps', 'bad'); hintT = 6; }
   else if ((g.zone === 'easy' || g.zone === 'walk') && !g.wall && g.rt > 6 && g.energy > P.pool * 0.5) { msg('Tap faster to reach the green', 'info'); hintT = 6; }
   else if (g.energy < P.pool * 0.3 && snack) { msg('Low energy: eat a snack', 'info'); hintT = 9; }
   else hintT = 1;
@@ -216,16 +252,17 @@ function hints(dt) {
 // ---------- the finish
 function bar(k, xp) { const s = sv.stats[k], b = {k, xp, l0: s.lvl, x0: s.xp}; b.ups = G.addXp(s, xp); b.l1 = s.lvl; b.x1 = s.xp; return b; }
 function onFinish() {
-  if (fin) return; fin = true; finT = 0; sv.resume = null; const mode = g.mode, rw = G.reward(g); show('bWater', false); $('vig').className = '';
+  if (fin) return; fin = true; finT = 0; sv.resume = null; const mode = g.mode, rw = G.reward(g); $('vig').className = ''; setHint(''); $('htag').textContent = '';
+  const run = {coins: g.coins, clears: g.clears, zone: g.zoneBest, road: rw.road, prize: rw.prize, goals: g.drill ? [] : checkGoals(G.feats(g))};
   if (mode === 'race') {
     const i = RACES.findIndex(r => r.id === g.raceId), race = RACES[i], m = sv.medals[race.id] || (sv.medals[race.id] = {best: 99, time: 0, golds: 0, runs: 0}), was = unlocked(i + 1);
     const pb = !m.time || g.fin < m.time; m.runs++; if (g.pos < m.best) m.best = g.pos; if (pb) m.time = g.fin; if (g.pos === 1) { m.golds++; sv.tot.golds++; }
     sv.tot.races++; sv.tot.km += race.km; sv.coins += rw.coins;
-    sum = {mode, race, pos: g.pos, time: g.fin, pb, coins: rw.coins, bars: ['end', 'spd', 'rhy'].map(k => bar(k, rw.xp)), table: G.table(g), unlock: !was && RACES[i + 1] && unlocked(i + 1) ? RACES[i + 1].name : ''};
+    sum = {mode, race, run, pos: g.pos, time: g.fin, pb, coins: rw.coins, bars: ['end', 'spd', 'rhy'].map(k => bar(k, rw.xp)), table: G.table(g), unlock: !was && RACES[i + 1] && unlocked(i + 1) ? RACES[i + 1].name : ''};
     if (g.pos <= 3) W.burst(); A.fanfare(g.pos); A.crowd(g.pos <= 3 ? 0.6 : 0.3); big(g.pos === 1 ? 'WIN!' : g.pos + ord(g.pos));
   } else if (mode === 'free') {
     const km = g.dist / 1000, rec = km > sv.free; if (rec) sv.free = km; sv.tot.km += km; sv.coins += rw.coins;
-    sum = {mode, km, rec, time: g.fin, coins: rw.coins, bars: ['end', 'spd', 'rhy'].map(k => bar(k, rw.xp))}; A.fanfare(2);
+    sum = {mode, km, rec, run, time: g.fin, coins: rw.coins, bars: ['end', 'spd', 'rhy'].map(k => bar(k, rw.xp))}; A.fanfare(2);
   } else {
     const d = DRILLS.find(x => x.id === mode), xp = G.drillXp(sv.stats[d.stat].lvl, rw.score);
     sum = {mode, d, score: rw.score, stars: rw.stars, coins: 0, bars: [bar(d.stat, xp)]}; A.fanfare(rw.stars >= 2 ? 2 : 0);
@@ -235,16 +272,17 @@ function onFinish() {
 function showResults() {
   st = 'res'; show('hud', false); show('big', false); layout(); const s = sum; let h = '';
   const bars = s.bars.map(b => `<div class="xp"><span style="text-align:left;color:var(--fg)">${STATS[b.k]}</span><div class="bar"><i data-w="${b.l1 >= G.MAXLVL ? 100 : b.x1 / G.need(b.l1) * 100}" style="width:${b.ups ? 0 : b.x0 / G.need(b.l0) * 100}%"></i></div><span class="${b.ups ? 'up' : ''}">${b.ups ? 'LEVEL ' + b.l1 : '+' + b.xp + ' XP'}</span></div>`).join('');
+  const r = s.run, extra = r ? `<div class="kv s3"><div><b class="num">${r.road}</b><small>road coins</small></div><div><b class="num">${r.clears}</b><small>hurdles</small></div><div><b class="num">${r.zone || '-'}</b><small>best sprint</small></div></div>${r.goals.map(q => `<div class="gd"><span>Goal done: ${q.text}</span><b>+${q.pay}</b></div>`).join('')}` : '';
   if (s.mode === 'race') {
     h = `<div class="rtop">${medalSvg(s.pos, 86)}<div id="rpos">${s.pos}${ord(s.pos)}<small>${s.race.name}</small></div></div>
     <div class="kv"><div class="${s.pb ? 'new' : ''}"><b class="num">${fmtTime(s.time)}</b><small>${s.pb ? 'new best time' : 'time'}</small></div><div><b class="num">${fmtPace(s.race.km * 1000 / s.time)}</b><small>per km</small></div><div class="new"><b class="num">+${s.coins}</b><small>coins</small></div></div>
     ${s.unlock ? `<p class="note">New race unlocked: <b>${s.unlock}</b></p>` : ''}${s.pos > 3 ? `<p class="note" style="background:#2a2412;border-color:var(--amber);color:#ffe2a8!important">Finish in the top 3 to win a medal. Training and better shoes make you faster.</p>` : ''}
-    <h3>You got stronger</h3>${bars}<h3>Results</h3><ol class="tb">${s.table.map((r, i) => `<li class="${r.you ? 'you' : ''}"><span>${i + 1}</span><span>${r.you ? esc(sv.name) : r.name}</span><span>${fmtTime(r.time)}</span></li>`).join('')}</ol>
+    ${extra}<h3>You got stronger</h3>${bars}<h3>Results</h3><ol class="tb">${s.table.map((r, i) => `<li class="${r.you ? 'you' : ''}"><span>${i + 1}</span><span>${r.you ? esc(sv.name) : r.name}</span><span>${fmtTime(r.time)}</span></li>`).join('')}</ol>
     <div class="acts"><button class="btn ghost" data-r="again">Race again</button><button class="btn big" data-r="home">Continue</button></div>`;
   } else if (s.mode === 'free') {
     h = `<div class="rtop"><div id="rpos">${s.km.toFixed(2)} km<small>Free Run${s.rec ? ' · new longest run' : ''}</small></div></div>
     <div class="kv"><div><b class="num">${fmtTime(s.time)}</b><small>time</small></div><div><b class="num">${fmtPace(s.km * 1000 / Math.max(1, s.time))}</b><small>per km</small></div><div class="new"><b class="num">+${s.coins}</b><small>coins</small></div></div>
-    <h3>You got stronger</h3>${bars}<div class="acts"><button class="btn big" data-r="home">Continue</button></div>`;
+    ${extra}<h3>You got stronger</h3>${bars}<div class="acts"><button class="btn big" data-r="home">Continue</button></div>`;
   } else {
     h = `<div class="rtop"><div id="rpos">${Math.round(s.score * 100)}%<small>${s.d.name} · ${['Keep practicing', 'Good work', 'Great session', 'Perfect session'][s.stars]}</small></div></div>
     <h3>${STATS[s.d.stat]}</h3>${bars}<div class="acts"><button class="btn ghost" data-r="again">Train again</button><button class="btn big" data-r="home">Continue</button></div>`;
@@ -270,18 +308,25 @@ function sim(dt) {
   if (!g || (st !== 'race' && st !== 'res') || paused) return;
   if (window.__bot && st === 'race') G.bot(g, window.__bot);
   G.step(g, dt);
-  if (st === 'race') { events(); hints(dt); if (fin) { finT += dt; if (finT > (g.mode === 'race' ? 3 : 1.6)) showResults(); } }
+  if (st === 'race') {
+    events(); hints(dt);
+    if (fin) { finT += dt; const pod = g.mode === 'race' && g.pos <= 3;
+      if (pod && !podDone && finT > 2) { podDone = true; W.podium(g, sum.table.slice(0, 3)); flash('w'); A.flash(); show('big', false); show('hud', false); }
+      if (finT > (pod ? 4.6 : g.mode === 'race' ? 3 : 1.6)) showResults(); }
+  }
 }
 function tick(dt) {
   sim(dt);
   const run = st === 'race' || st === 'res', strike = W.update(paused ? 0 : dt, run ? g : null, run ? 'run' : tab === 'shoes' && st === 'hub' ? 'shoes' : 'home');
-  if (strike && st === 'race' && !paused) { A.step(strike, Math.min(1, g.speed / 6)); if (g.energy < g.P.pool * 0.25 && !g.drill && (breathT = (breathT + 1) % 2) === 0) A.breath(); }
+  if (strike && st === 'race' && !paused && g.st === 'run') { if (g.jt < 0) A.step(strike, Math.min(1, g.speed / 6)); if (!g.drill) A.beat({flow: Math.round(g.flow * 5), turbo: g.turboT > 0, zone: g.szOn, int: 1 / Math.max(1.4, g.cad)}); if (g.energy < g.P.pool * 0.25 && !g.drill && (breathT = (breathT + 1) % 2) === 0) A.breath(); }
   hud(); W.render();
 }
-let last = 0, slowN = 0, fastN = 0;
+// Picture quality follows the device: it steps down when frames are slow, and tries once to step back up, so it never stays blurry after one hiccup.
+let last = 0, slowN = 0, fastN = 0, shOff = false, wentUp = false, qLock = false;
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (document.hidden || bad || !(raw > 0) || raw > 0.5) return;
-  if (raw > 1 / 40) { if (++slowN > 90) { slowN = 0; const q = W.quality; if (q > 1.05) W.setQuality(Math.max(1, q - 0.35)); else W.shadowsOff(); } } else slowN = Math.max(0, slowN - 2);
+  if (raw > 1 / 40) { fastN = 0; if (++slowN > 90) { slowN = 0; const q = W.quality; if (wentUp) qLock = true; if (q > 1.5) W.setQuality(Math.max(1.5, q - 0.3)); else if (!shOff) { shOff = true; W.shadowsOff(); } else if (q > 1.05) W.setQuality(Math.max(1, q - 0.25)); } }
+  else { slowN = Math.max(0, slowN - 2); if (raw < 1 / 55 && !qLock && W.quality < Math.min(2, devicePixelRatio || 1) - 0.05) { if (++fastN > 900) { fastN = 0; wentUp = true; W.setQuality(W.quality + 0.3); } } }
   tick(Math.min(0.05, raw));
 }
 
@@ -303,21 +348,37 @@ function boot() {
     sv.look[m] = +b.dataset.v; save(); W.setLook(sv.look, sv.shoe); const y = $('meC').scrollTop; drawMe(); $('meC').scrollTop = y; });
   $('meC').addEventListener('input', e => { if (e.target.id === 'nm') { sv.name = e.target.value.trim().slice(0, 10) || 'You'; save(); } });
   $('bSnd').addEventListener('click', () => { sv.snd = sv.snd ? 0 : 1; A.init(); A.set(sv.snd); A.ui(); save(); top(); });
-  $('bTut').addEventListener('click', () => { sv.tut = 1; save(); show('tut', false); const n = tutNext; tutNext = null; if (n) n(); });
+  $('bTut').addEventListener('click', () => { sv.tut = 1; sv.tut2 = 1; save(); show('tut', false); const n = tutNext; tutNext = null; if (n) n(); });
   $('bPause').addEventListener('click', e => { e.stopPropagation(); pause(); });
   $('bStop').addEventListener('click', e => { e.stopPropagation(); if (g && g.dist > 100) G.finishFree(g); else toast('Run a little first'); });
   $('bResume').addEventListener('click', unpause);
   $('bQuit').addEventListener('click', () => { if (g && g.drill) sv.resume = null; goHub(); });
   $('bEnd').addEventListener('click', () => { unpause(); G.finishFree(g); });
   $('bErr').addEventListener('click', () => { bad = false; show('err', false); });
-  $('bWater').addEventListener('pointerdown', e => { e.stopPropagation(); if (g && !paused) G.grabWater(g); });
   $('snk').addEventListener('pointerdown', e => { const b = e.target.closest('[data-s]'); if (b) { e.stopPropagation(); if (g && !paused) G.eat(g, +b.dataset.s); } });
-  const tapNow = side => { if (st !== 'race' || paused || !g || g.st !== 'run') return; G.tap(g, side, g.rt + Math.min(0.05, (performance.now() - frameAt) / 1000)); const p = $(side === 1 ? 'padL' : 'padR'); p.classList.add('hit'); setTimeout(() => p.classList.remove('hit'), 90); };
-  $('hud').addEventListener('pointerdown', e => { if (e.target.closest('#bPause,#bStop,#bWater,#snk')) return; e.preventDefault(); A.wake(); tapNow(e.target.closest('#padL') ? 1 : e.target.closest('#padR') ? 2 : e.clientX < innerWidth / 2 ? 1 : 2); });
+  const live = () => st === 'race' && !paused && g && g.st === 'run';
+  const tapNow = side => { if (!live()) return; G.tap(g, side, g.rt + Math.min(0.05, (performance.now() - frameAt) / 1000)); const p = $(side === 1 ? 'padL' : 'padR'); p.classList.add('hit'); setTimeout(() => p.classList.remove('hit'), 90); };
+  const jump = () => { if (live()) G.jump(g); }, steer = d => { if (live()) G.steer(g, d); }, fire = () => { if (live()) G.fire(g); };
+  $('bTurbo').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); A.wake(); fire(); });
+  // every touch is a step; a quick flick up is a jump, a quick flick sideways changes lane
+  const ptr = new Map();
+  $('hud').addEventListener('pointerdown', e => { if (e.target.closest('#bPause,#bStop,#snk,#bTurbo')) return; e.preventDefault(); A.wake(); ptr.set(e.pointerId, {x: e.clientX, y: e.clientY, t: performance.now(), used: false}); tapNow(e.target.closest('#padL') ? 1 : e.target.closest('#padR') ? 2 : e.clientX < innerWidth / 2 ? 1 : 2); });
+  $('hud').addEventListener('pointermove', e => {
+    const p = ptr.get(e.pointerId); if (!p || p.used) return; const now = performance.now(), dx = e.clientX - p.x, dy = e.clientY - p.y, th = Math.max(20, Math.min(innerWidth, innerHeight) * 0.05);
+    if (now - p.t > 420) { p.x = e.clientX; p.y = e.clientY; p.t = now; return; }
+    if (-dy > th && -dy > Math.abs(dx) * 1.1) { p.used = true; jump(); } else if (Math.abs(dx) > th && Math.abs(dx) > Math.abs(dy) * 1.1) { p.used = true; steer(dx > 0 ? 1 : -1); }
+  });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => ptr.delete(e.pointerId));
   $('hud').addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (e.repeat || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase();
-    if (st === 'race') { if (k === 'arrowleft' || k === 'a' || k === 'f') { e.preventDefault(); tapNow(1); } else if (k === 'arrowright' || k === 'd' || k === 'j') { e.preventDefault(); tapNow(2); } else if (k === ' ' || k === 'arrowup' || k === 'w') { e.preventDefault(); if (g && !paused) G.grabWater(g); } else if (k >= '1' && k <= '3') { if (g && !paused) G.eat(g, +k - 1); } else if (k === 'escape' || k === 'p') { paused ? unpause() : pause(); } }
+    if (st === 'race') {
+      if (k === 'arrowleft' || k === 'f') { e.preventDefault(); tapNow(1); } else if (k === 'arrowright' || k === 'j') { e.preventDefault(); tapNow(2); }
+      else if (k === 'a') steer(-1); else if (k === 'd') steer(1);
+      else if (k === ' ' || k === 'arrowup' || k === 'w') { e.preventDefault(); jump(); }
+      else if (k === 'shift' || k === 'e' || k === 'enter') { e.preventDefault(); fire(); }
+      else if (k >= '1' && k <= '3') { if (g && !paused) G.eat(g, +k - 1); } else if (k === 'escape' || k === 'p') { paused ? unpause() : pause(); }
+    }
   });
   let woke = false; addEventListener('pointerdown', () => { woke = true; A.init(); A.wake(); }, {once: true});
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); A.sleep(); save(); } else if (woke && !paused) A.wake(); });

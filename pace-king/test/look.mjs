@@ -10,6 +10,7 @@ await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
 await p.goto('file://' + process.cwd() + '/index.html' + (process.argv[5] || '')); await p.waitForFunction(() => window.__pk, null, {timeout: 20000}); await p.waitForTimeout(300);
 const Tk = (n, d = 1 / 60) => p.evaluate(([n, d]) => { for (let i = 0; i < n - 1; i++) __pk.sim(d), __pk.W.update(d, __pk.st === 'race' || __pk.st === 'res' ? __pk.g : null, __pk.st === 'race' || __pk.st === 'res' ? 'run' : 'home'); __pk.tick(d); __pk.hud(); }, [n, d]);
 const S = n => p.screenshot({path: `${out}/${mode}-${n}.png`});
-const until = async (f, max = 600) => { for (let i = 0; i < max; i++) { if (await p.evaluate(f)) return true; await Tk(8); } return false; };
+// steps the game without drawing until the test is true, then draws one frame
+const until = async (f, max = 600) => { const ok = await p.evaluate(([f, max]) => { const t = new Function('return ' + f); for (let i = 0; i < max * 8; i++) { if (t()) return true; const run = __pk.st === 'race' || __pk.st === 'res'; __pk.sim(1 / 60); __pk.W.update(1 / 60, run ? __pk.g : null, run ? 'run' : 'home'); } return !!t(); }, [f, max]); await Tk(1); return ok; };
 await import('./' + script + '.mjs').then(m => m.default({p, Tk, S, until, mode}));
 console.log(mode, JSON.stringify(await p.evaluate(() => ({st: __pk.st, info: __pk.W.ren.info.render}))), 'errors:', errs); await b.close();
