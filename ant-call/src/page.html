@@ -1,7 +1,7 @@
 <title>Pedro · Ant Call</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A realistic 3D ant colony game on a sunny forest floor. You run as the scout ant, call the swarm, send it to carry giant food home, open new places and fight beetles, spiders and a praying mantis. Day turns to night with fireflies. You dash, level up and ride tunnels. A brook runs from the nest to the lakes, with a leaf boat to ride. At the lakes you swim, cross lily pads, climb giant flowers, walk all the way around big sticks, even upside down, and dig a tree house inside an old oak. Also known as: ant game, ant calling game, swarm collecting game like Pikmin.">
+<meta name="claude:search" content="A realistic 3D ant colony game on a sunny forest floor. You run as the scout ant, call the swarm, send it to carry giant food home, open new places and fight beetles, spiders and a praying mantis. Day turns to night with fireflies. You can climb almost everything: grass, giant flowers, cattails, mushrooms, sticks and trees, then float down on a seed. At the lakes you ride a leaf boat and a giant turtle, get thrown into the sky by frogs, and dig a tree house in an old oak. Also known as: ant game, ant calling game, swarm collecting game like Pikmin.">
 <style>
 @font-face{font-family:BC;font-weight:600;src:url(__F6__) format('woff2')}@font-face{font-family:BC;font-weight:700;src:url(__F7__) format('woff2')}
 :root{color-scheme:dark;--ink:#fbf3df;--sun:#ffc24a;--leaf:#a8cf4f;--soil:#1d130b;--red:#e4532f}
@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 .panel h3{margin:14px 0 8px;font-size:21px}.bd{display:flex;flex-wrap:wrap;gap:6px}.bd span{padding:5px 10px;border-radius:10px;background:#4a3322;opacity:.6;font-size:16px}.bd span.on{background:var(--sun);color:#3a1f04;opacity:1}
 @media(max-width:560px){#map{width:96px;height:78px;top:calc(max(12px,env(safe-area-inset-top)) + 104px)}#say{top:27%}}
 .act .col{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#climb{position:absolute;right:6px;bottom:126px;width:100px;height:56px;border-radius:27px;font-size:21px;background:radial-gradient(circle at 40% 28%,#d9f7a8,#7cc043 62%,#4c8a25);color:#12300a;pointer-events:auto}
 #dash{width:70px;height:70px;font-size:19px;background:radial-gradient(circle at 40% 28%,#c9ecff,#4aa3df 62%,#2b78b4);color:#06263d;transition:transform .08s,opacity .2s}
 #xpw{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000}#xpw i{width:92px;height:6px;border-radius:3px;background:#0008;overflow:hidden}#xpw b{display:block;height:100%;width:0;background:#7fd0ff;transition:width .3s}
 #buff{margin-top:4px;font-size:17px;font-weight:700;color:var(--sun);text-shadow:0 1px 4px #000;white-space:nowrap}
@@ -55,7 +56,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 <canvas id="c"></canvas>
 <div id="hud"><div id="labs"></div><svg id="arrow" viewBox="0 0 44 44"><path d="M22 3 39 38 22 29 5 38Z" fill="#ffc24a" stroke="#1d130b" stroke-width="3" stroke-linejoin="round"/></svg>
 <div class="top"><div><div class="stat"><div><span id="nF">0</span><small>team</small></div><div><span id="nA">0</span><small>ants</small></div><div><span id="nS">0</span><small>food</small></div></div><div id="hearts"></div><div id="xpw"><span id="lv">Lv 1</span><i><b id="xpb"></b></i></div><div id="buff"></div></div><div class="goal"><span id="goal"></span><i><b id="gb"></b></i><small id="bq"></small></div><button id="menu" aria-label="Open nest">Nest</button></div><canvas id="map" width="132" height="107"></canvas>
-<div id="say"></div><div id="stick"><b></b></div><div class="act"><div class="col"><button id="dash">DASH</button><button id="send">SEND</button></div><button id="call">CALL</button></div></div>
+<div id="say"></div><div id="stick"><b></b></div><div class="act"><button id="climb" hidden>CLIMB</button><div class="col"><button id="dash">DASH</button><button id="send">SEND</button></div><button id="call">CALL</button></div></div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
 <div id="title" class="wait"><h1>Ant Call</h1><p id="tp">Growing the forest…</p><div id="ld"><b></b></div><button id="play" hidden>Play</button></div>
 <div id="fl"></div><div id="toast" hidden></div>
