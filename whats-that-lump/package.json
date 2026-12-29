@@ -1,0 +1,1 @@
+{"name":"whats-that-lump","private":true,"type":"module","version":"1.0.0","scripts":{"build":"node build.mjs"},"dependencies":{"@fontsource/fredoka":"^6.0.0","@fontsource/modak":"^6.0.0","esbuild":"^0.28.2","playwright-core":"^1.66.1","three":"^0.170.0"}}

@@ -1,0 +1,5 @@
+export default async({p,Tk,S,until,mode})=>{await Tk(200);await S('title');await p.click('#bPlay');await p.evaluate(()=>{__bot=true});await until('__lump.g.R>1.4');await Tk(3);await S('play');
+ const ms=await p.evaluate(()=>{const a=[];for(let i=0;i<900&&__lump.st==='play';i++){const t=performance.now();__lump.sim(1/60);a.push(performance.now()-t)}a.sort((x,y)=>x-y);return[a[a.length>>1],a[a.length*.99|0],a[a.length-1]].map(x=>x.toFixed(2))});console.log('game+scene maths per frame ms: median, 99%, worst',ms);
+ await until('__lump.g.state==="gulp"',1500);await Tk(78);await S('gulp');await until('__lump.st==="end"');await Tk(70);await S('won');await until('__lump.st==="over"');await Tk(40);await p.waitForTimeout(600);await S('over');
+ // long soak: 12 nights in a row
+ const r=await p.evaluate(()=>{let n=0,w=0;for(let k=0;k<12;k++){__lump.play();__bot=true;let i=0;while(__lump.st!=='over'&&i++<9000)__lump.sim(1/60);n++;w+=__lump.g.win?1:0}return{n,w,night:__lump.sv.night,coins:__lump.sv.coins,mem:__lump.R3.ren.info.memory}});console.log('soak',JSON.stringify(r))}

@@ -1,0 +1,10 @@
+import {chromium} from 'playwright-core';import fs from 'fs';
+const exe=['/usr/bin/google-chrome','/opt/pw-browsers/chromium'].find(f=>fs.existsSync(f));
+const b=await chromium.launch({executablePath:exe,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const [,,mode='phone',out='/tmp',script='basic']=process.argv,vp=mode==='phone'?{width:390,height:844}:mode==='land'?{width:844,height:390}:{width:1000,height:660};
+const p=await(await b.newContext({viewport:vp})).newPage(),errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,600)));p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|swiftshader/i.test(m.text()))errs.push(m.text().slice(0,1200))});
+await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(700);
+const Tk=(n,d=1/60)=>p.evaluate(([n,d])=>{for(let i=0;i<n-1;i++)__lump.sim(d);__lump.tick(d)},[n,d]),S=n=>p.screenshot({path:`${out}/${mode}-${n}.png`});
+const until=async(f,max=400)=>{for(let i=0;i<max;i++){if(await p.evaluate(f))return true;await p.evaluate(()=>{for(let i=0;i<6;i++)__lump.sim(1/60)})}return false};
+await import('./'+script+'.mjs').then(m=>m.default({p,Tk,S,until,mode}));
+console.log(mode,JSON.stringify(await p.evaluate(()=>({st:__lump.st,info:__lump.R3.ren.info.render}))),'errors:',errs);await b.close();
