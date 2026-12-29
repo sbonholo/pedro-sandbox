@@ -155,6 +155,6 @@ return {
     if(gap<.2&&st.warn<=0&&!st.dead){st.warn=2.2;k.banner('Drop down! The crash is close',1.2);sfx.tone(520,.14,{type:'square',vol:.1});sfx.tone(520,.14,{type:'square',vol:.1,at:.2})}
     k.score(st.score);k.hearts(st.hp,st.maxHp);k.sub(SETS[st.set].name+' · wave '+Math.round(st.H)+' m');
     k.bar(gap,'Ahead of the crash',gap<.2?'#ff4d4d':gap<.45?'#ffb02e':'#3ddc97');
-    k.dbg.gap=+(st.x-st.crash).toFixed(1);k.dbg.hp=st.hp;k.dbg.H=+st.H.toFixed(1);k.dbg.vx=+st.vx.toFixed(1);k.dbg.fl=st.flips},
+    k.dbg.gap=+(st.x-st.crash).toFixed(1);k.dbg.hp=st.hp;k.dbg.H=+st.H.toFixed(1);k.dbg.vx=+st.vx.toFixed(1);k.dbg.fl=st.flips;k.dbg.air=st.air;k.dbg.rot=+st.rot.toFixed(2)},
   idle(dt,t,state){sim(state==='over'?dt*.4:dt,t)}};
 }});
