@@ -1,0 +1,13 @@
+{
+ "id": "last-petal",
+ "name": "Last Petal",
+ "accent": "#ff7fb0",
+ "ink": "#1a0d24",
+ "bg": "#0a0f2c",
+ "font": [
+  "Shippori Mincho",
+  "shippori-mincho",
+  800
+ ],
+ "search": "Last Petal is a 3D samurai duel game about timing. You tap to block at the perfect moment, then strike once, and every rival has a new trick. It is set on a red bridge under a full moon with falling cherry petals, like a one-button sword duel or parry game."
+}

@@ -1,0 +1,13 @@
+{
+ "id": "skyfire",
+ "name": "Skyfire",
+ "accent": "#ffb02e",
+ "ink": "#2a1438",
+ "bg": "#2a1438",
+ "font": [
+  "Lilita One",
+  "lilita-one",
+  400
+ ],
+ "search": "Skyfire is a 3D dragon flying game. You drag to steer a baby dragon through a sunset canyon, dive to gain speed, skim the water, eat embers to grow and burn pirate airships with fire. An endless flying arcade game with warm orange skies, like a dragon flight runner."
+}

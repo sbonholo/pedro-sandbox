@@ -1,0 +1,1 @@
+{"name":"last-petal","private":true,"type":"module","version":"1.0.0","dependencies":{"@fontsource/shippori-mincho":"*","@fontsource/rubik":"*","esbuild":"^0.24.0","three":"^0.170.0"}}

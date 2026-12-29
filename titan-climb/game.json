@@ -1,0 +1,13 @@
+{
+ "id": "titan-climb",
+ "name": "Titan Climb",
+ "accent": "#5ef2ff",
+ "ink": "#07202b",
+ "bg": "#141a38",
+ "font": [
+  "Cinzel",
+  "cinzel",
+  900
+ ],
+ "search": "Titan Climb is a 3D climbing game. You drag to climb a walking stone giant above the clouds, hold on when it shakes, dodge its hand and falling boulders, and stab its glowing weak spots to bring it down. A boss climbing adventure with a huge sense of scale."
+}

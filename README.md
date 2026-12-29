@@ -52,3 +52,8 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 | Trust Nothing (2D trick platformer. 16 tiny levels where the floor, the spikes and even the door lie to you) | `trust-nothing/` | https://claude.ai/artifact/FuEmzeZRGWdqrAgXjWAXhX |
 | Wobble Truck (3D physics driving game. Carry wobbly cargo over bumps, bridges, stairs and jumps without dropping it) | `wobble-truck/` | https://claude.ai/artifact/VBea1HzsN6HzuDgozFvz2U |
 | Greywick (first-person 3D haunted house horror: four floors, downstairs, upstairs, attic and cellar; four monsters with their own rules; find your dog Biscuit) | `greywick/` | https://claude.ai/artifact/CxLAEGXCHR2Fqz5GdKhnzm |
+| Skyfire (3D dragon flying: dive for speed, skim the water, eat embers to grow, burn pirate airships) | `skyfire/` | https://claude.ai/artifact/RnPH3nHr856yxHkVthf55C |
+| Last Petal (3D samurai duels: tap to block when the gold ring closes, then strike once; six rivals with different tricks) | `last-petal/` | https://claude.ai/artifact/DLs37Zue91Cb2mk6L3uRtY |
+| Monster Wave (3D surfing: hold to climb, let go to drop and speed up, flip off the top, stay ahead of the crash while the wave grows) | `monster-wave/` | https://claude.ai/artifact/2rLVdFxwrZwqteWB3EpKJC |
+| Runaway Rails (3D train roof runner: three lanes, jump gaps, duck bars and tunnels, grab gold, reach the engine before the bridge timer ends) | `runaway-rails/` | https://claude.ai/artifact/ByPhqceTW1zVz9uSttSvRs |
+| Titan Climb (3D giant climbing: climb a walking titan, hold still when it shakes, dodge its hand and rocks, stab four glowing weak spots) | `titan-climb/` | https://claude.ai/artifact/1BgnnrjGHpph6BNkaST26C |

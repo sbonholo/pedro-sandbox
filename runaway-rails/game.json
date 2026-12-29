@@ -1,0 +1,13 @@
+{
+ "id": "runaway-rails",
+ "name": "Runaway Rails",
+ "accent": "#ffc93c",
+ "ink": "#3a1c0a",
+ "bg": "#3a1c0a",
+ "font": [
+  "Rye",
+  "rye",
+  400
+ ],
+ "search": "Runaway Rails is a 3D train roof runner. You swipe to change lanes, jump between wagons, duck under signs and tunnels, and grab the gold before the bridge blows up. A wild west desert heist game at sunset, like an endless lane runner on top of a train."
+}

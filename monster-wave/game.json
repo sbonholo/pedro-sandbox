@@ -1,0 +1,13 @@
+{
+ "id": "monster-wave",
+ "name": "Monster Wave",
+ "accent": "#ffd23f",
+ "ink": "#06324a",
+ "bg": "#0a5c8a",
+ "font": [
+  "Bowlby One",
+  "bowlby-one",
+  400
+ ],
+ "search": "Monster Wave is a 3D surfing game. You hold to climb a giant wave and let go to drop and gain speed, jump off the top to do flips, and stay ahead of the crashing foam while the wave keeps growing. A bright ocean arcade game, like an endless surfing or trick runner."
+}
