@@ -2,25 +2,27 @@
 // loose arms that swing late, one head that tracks you while the other looks around on its own.
 import * as THREE from 'three';
 import {lit} from './level.js';
-import {rig,ORIG} from './rig.js';
+import {rig,ORIG,ARMS} from './rig.js';
+// monsters with something burning under the skin: fire, ice light, or Hollow's own red
+const GLOW={2:'2.6,.5,.06',5:'.16,.75,1.9',7:'2.9,.2,.08'};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,fr=x=>x-Math.floor(x),TAU=Math.PI*2;
 const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),m1=new THREE.Matrix4(),e1=new THREE.Euler(),XA=new THREE.Vector3(1,0,0),ZA=new THREE.Vector3(0,0,1),YA=new THREE.Vector3(0,1,0);
 // springs: [stiffness, damping]. Arms are loose so they swing late and overshoot.
 const SP={head:[170,22],arm:[46,6.5],fore:[34,5],body:[70,14]};
 const KIND={headX:'head',headY:'head',headZ:'head',jaw:'head',h2X:'head',h2Y:'head',h2Z:'head',jaw2:'head',aLx:'arm',aRx:'arm',aLz:'arm',aRz:'arm',fL:'fore',fR:'fore',hL:'fore',hR:'fore'};
 // blood that ran out of the mouth and down the chest, blood up to the elbows, and black veins under the skin
-const BLOOD=[0,1,2,3].map(v=>`float gore=0.;{float ax=abs(vRP.x);float wob=texture2D(uNoise,vRP.xy*1.7).g*.05,n=texture2D(uNoise,vec2((vRP.x+wob)*5.3+vRP.z*2.,vRP.y*.45)).r,n2=texture2D(uNoise,vec2((vRP.x-wob)*11.+.4,vRP.y*.8+.2)).g;vec2 q=vRP.xy*2.+vRP.z;float m=texture2D(uNoise,q*2.7+.31).g,w=texture2D(uNoise,vRP.xy*3.1+vRP.z).r;
+const BLOOD=[0,1,2,3,4,5,6,7].map(v=>`float gore=0.;{float ax=abs(vRP.x);float wob=texture2D(uNoise,vRP.xy*1.7).g*.05,n=texture2D(uNoise,vec2((vRP.x+wob)*5.3+vRP.z*2.,vRP.y*.45)).r,n2=texture2D(uNoise,vec2((vRP.x-wob)*11.+.4,vRP.y*.8+.2)).g;vec2 q=vRP.xy*2.+vRP.z;float m=texture2D(uNoise,q*2.7+.31).g,w=texture2D(uNoise,vRP.xy*3.1+vRP.z).r;
  float front=smoothstep(-.03,.06,vRP.z)*smoothstep(2.09,2.0,vRP.y),drip=front*smoothstep(1.0,1.95,vRP.y)*smoothstep(.3,.12,ax);float hand=smoothstep(.4,.5,ax)*smoothstep(1.16,.82,vRP.y);
  gore=clamp(smoothstep(-.03,.07,drip*.62-(n*.6+n2*.4)*.95+.08)*step(.01,drip)+front*smoothstep(1.86,1.97,vRP.y)*smoothstep(.55,.4,m*.7+.12)+smoothstep(.6,.45,w*.8+(1.-hand)*.5)*step(.01,hand),0.,1.);
- float ve=abs(texture2D(uNoise,vRP.xy*1.3+vRP.z*.5).r-texture2D(uNoise,vRP.zy*1.2+.37).g),vk=smoothstep(.03,.0,ve)*${v==2?'0.':'.75'};diffuseColor.rgb*=mix(vec3(1.),vec3(.2,.19,.28),vk);{float f1=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r,f2=texture2D(uNoise,vRP.zy*2.3+vRP.x).g;diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.31,.25),smoothstep(.42,.68,f1*.6+f2*.4)*.8)*mix(.5,1.,smoothstep(.5,1.9,vRP.y));} // bruises, filth
+ float ve=abs(texture2D(uNoise,vRP.xy*1.3+vRP.z*.5).r-texture2D(uNoise,vRP.zy*1.2+.37).g),vk=smoothstep(.03,.0,ve)*${GLOW[v]?'0.':'.75'};diffuseColor.rgb*=mix(vec3(1.),vec3(.2,.19,.28),vk);{float f1=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r,f2=texture2D(uNoise,vRP.zy*2.3+vRP.x).g;diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.31,.25),smoothstep(.42,.68,f1*.6+f2*.4)*.8)*mix(.5,1.,smoothstep(.5,1.9,vRP.y));} // bruises, filth
  
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${v==2?'.05,.002,.001':'.085,.003,.002'})*(.6+.8*m),gore*.93);}`);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${v==2||v==7?'.05,.002,.001':'.085,.003,.002'})*(.6+.8*m),gore*${v==6?'.0':v==5?'.6':'.93'});}`);
 export class Monster{constructor(bytes,T,glow,v=0,size=1){const{HEADS,BONES}=rig(v);this.heads=HEADS;this.size=size;this.v=v;
  const dv=new DataView(bytes.buffer,bytes.byteOffset),n=dv.getUint32(0,true),ni=dv.getUint32(4,true),p=new Float32Array(n*3),nr=new Float32Array(n*3),c=new Float32Array(n*3),si=new Uint16Array(n*4),sw=new Float32Array(n*4);let o=8;
  for(let i=0;i<n*3;i++,o+=2)p[i]=dv.getInt16(o,true)/8000;const extra=bytes.length-n;
  for(let i=0;i<n;i++,o+=7){for(let k=0;k<3;k++)nr[i*3+k]=dv.getInt8(o+k)/127;const ao=bytes[o+3]/255,d=bytes[o+4]/255,x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];
   // colour: pale and grey, bruised dark at the hands, feet and back spikes, red-black inside the mouths and eye sockets
-  const dead=Math.max(x>.46?clamp((1.02-y)/.4,0,1):0,clamp((.42-y)/.42,0,1),y<1.9?clamp((-z-.13)/.06,0,1):0),b=(.3+.7*ao)*[.33,.34,.13,.42][v];let r=b,g=b*[.93,.72,.9,1][v],bl=b*[.9,.66,.9,1.02][v];r=lerp(r,b*.34,dead*.85);g=lerp(g,b*.25,dead*.85);bl=lerp(bl,b*.31,dead*.85);
+  const dead=Math.max(x>.46?clamp((1.02-y)/.4,0,1):0,clamp((.42-y)/.42,0,1),y<1.9?clamp((-z-.13)/.06,0,1):0),b=(.3+.7*ao)*[.33,.34,.13,.42,.21,.36,.022,.2][v];let r=b,g=b*[.93,.72,.9,1,1.5,1.16,1,.55][v],bl=b*[.9,.66,.9,1.02,1.45,1.5,1.15,.5][v];r=lerp(r,b*.34,dead*.85);g=lerp(g,b*.25,dead*.85);bl=lerp(bl,b*.31,dead*.85);
   c[i*3]=lerp(r,.05,d);c[i*3+1]=lerp(g,.006,d);c[i*3+2]=lerp(bl,.006,d);const w=bytes[o+6]/255;si[i*4]=bytes[o+5];si[i*4+1]=bytes[extra+i];sw[i*4]=w;sw[i*4+1]=1-w}
  if(o&1)o++;const idx=new Uint16Array(ni);for(let i=0;i<ni;i++,o+=2)idx[i]=dv.getUint16(o,true);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(new THREE.BufferAttribute(idx,1));
@@ -33,10 +35,10 @@ export class Monster{constructor(bytes,T,glow,v=0,size=1){const{HEADS,BONES}=rig
   .replace('#include <normal_fragment_maps>',`{vec3 na=texture2D(normalMap,tp.zy).xyz*2.-1.,nb=texture2D(normalMap,tp.xz).xyz*2.-1.,nc=texture2D(normalMap,tp.xy).xyz*2.-1.;na.xy*=normalScale;nb.xy*=normalScale;nc.xy*=normalScale;vec3 n0=normal;
    normal=normalize(normalize(getTangentFrame(-vViewPosition,n0,tp.zy)*na)*tw.x+normalize(getTangentFrame(-vViewPosition,n0,tp.xz)*nb)*tw.y+normalize(getTangentFrame(-vViewPosition,n0,tp.xy)*nc)*tw.z+n0*.001);}`)
   // light glances off wet skin at the edges
-  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rim=pow(1.-clamp(dot(geometryNormal,geometryViewDir),0.,1.),3.);reflectedLight.directSpecular+=reflectedLight.directDiffuse*rim*.55;reflectedLight.directDiffuse*=1.+rim*.25;}'+(v==2?`
-{vec3 cp=vRP*2.3;float a=abs(texture2D(uNoise,cp.xy+cp.z*.4).r-texture2D(uNoise,cp.zy*.9+.37).g),b=smoothstep(.028,.0,a)*smoothstep(.42,.6,texture2D(uNoise,cp.xy*.35+cp.z*.2).b+.08);float pl=.7+.3*sin(uTime*2.3+vRP.y*5.);totalEmissiveRadiance+=vec3(2.6,.5,.06)*b*pl;}`:''))};
- if(v==2){const b2=mat.onBeforeCompile;mat.onBeforeCompile=s=>{b2(s);s.fragmentShader=s.fragmentShader.replace('varying vec3 vRP,vRN;','varying vec3 vRP,vRN;uniform float uTime;')}}
- mat.customProgramCacheKey=()=>'skin'+(v==2?'fire':'');
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rim=pow(1.-clamp(dot(geometryNormal,geometryViewDir),0.,1.),3.);reflectedLight.directSpecular+=reflectedLight.directDiffuse*rim*.55;reflectedLight.directDiffuse*=1.+rim*.25;}'+(GLOW[v]?`
+{vec3 cp=vRP*2.3;float a=abs(texture2D(uNoise,cp.xy+cp.z*.4).r-texture2D(uNoise,cp.zy*.9+.37).g),b=smoothstep(.028,.0,a)*smoothstep(.42,.6,texture2D(uNoise,cp.xy*.35+cp.z*.2).b+.08);float pl=.7+.3*sin(uTime*2.3+vRP.y*5.);totalEmissiveRadiance+=vec3(${GLOW[v]})*b*pl;}`:''))};
+ if(GLOW[v]){const b2=mat.onBeforeCompile;mat.onBeforeCompile=s=>{b2(s);s.fragmentShader=s.fragmentShader.replace('varying vec3 vRP,vRN;','varying vec3 vRP,vRN;uniform float uTime;')}}
+ mat.customProgramCacheKey=()=>'skin'+v;
  const m=this.mesh=new THREE.SkinnedMesh(g,mat);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
  const B=this.b={};const list=BONES.map(([name,par,x,y,z])=>{const b=new THREE.Bone();b.name=name;const q=par<0?[0,0,0]:BONES[par].slice(2);b.position.set(x-q[0],y-q[1],z-q[2]);b.userData.r=b.position.clone();B[name]=b;return b});BONES.forEach(([,par],i)=>{if(par>=0)list[par].add(list[i])});m.add(list[0]);
  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -57,7 +59,8 @@ export class Monster{constructor(bytes,T,glow,v=0,size=1){const{HEADS,BONES}=rig
    const hp=[],hn=[];for(let i=0;i<150;i++){const a=Math.PI*(1.06+.88*rn()),l=.2+rn()*.42,x0=Math.cos(a)*.108,z0=Math.sin(a)*.108,w=.0022+rn()*.0034;let px=x0,py=.26-rn()*.09,pz=z0-.075;const cx=(rn()-.5)*.02,cz=(rn()-.5)*.02;
     for(let k=0;k<5;k++){const nx=px+x0*(k?.03:.16)+cx*k,ny=py-l/5*(k?1.1:.5),nz=pz+z0*(k?.02:.14)+cz*k,wa=w*(1-k/5.5),wb=w*(1-(k+1)/5.5),tx=-z0*9,tz=x0*9;hp.push(px-tx*wa,py,pz-tz*wa,px+tx*wa,py,pz+tz*wa,nx+tx*wb,ny,nz+tz*wb,px-tx*wa,py,pz-tz*wa,nx+tx*wb,ny,nz+tz*wb,nx-tx*wb,ny,nz-tz*wb);for(let q=0;q<6;q++)hn.push(x0*9,.25,z0*9);px=nx;py=ny;pz=nz}}
    const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));hg.setAttribute('normal',new THREE.Float32BufferAttribute(hn,3));const h=new THREE.Mesh(hg,lit(new THREE.MeshStandardMaterial({color:'#0c0a09',roughness:.3,side:THREE.DoubleSide}),{grime:0,ao:0}));h.castShadow=true;hh.add(h)}});
- if(v==1){this.cj=[];for(const s of[1,-1])for(let i=0;i<11;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.006+rn()*.003,.05+rn()*.035,6),tm),y=1.52+(i-5)*.029;t.position.set(s*(.038-.0011*(i-5)**2),y-1.58,.105+.03-.0012*(i-5)**2);t.rotation.set(.35,0,s*(Math.PI/2+(rn()-.5)*.3));B.chest.add(t);this.cj.push([t,s,t.position.x])}} // the mouth in its chest
+ for(const s of'LR'){if(v==4)B['fore'+s].scale.set(1,1.3,1);if(v==6){B['arm'+s].scale.set(.9,1.2,.9)}} // arms that are too long
+ if(ARMS(v)){this.cj=[];for(const s of[1,-1])for(let i=0;i<11;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.006+rn()*.003,.05+rn()*.035,6),tm),y=1.52+(i-5)*.029;t.position.set(s*(.038-.0011*(i-5)**2),y-1.58,.105+.03-.0012*(i-5)**2);t.rotation.set(.35,0,s*(Math.PI/2+(rn()-.5)*.3));B.chest.add(t);this.cj.push([t,s,t.position.x])}} // the mouth in its chest
  const r=this.root=new THREE.Group();r.scale.setScalar(size);r.add(m);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(list));
  this.leg={};for(const[k,s]of[['L',1],['R',-1]])this.leg[k]={s,hip:B['leg'+k],shin:B['shin'+k],foot:B['foot'+k],l1:B['shin'+k].position.length(),l2:B['foot'+k].position.length(),r1:B['shin'+k].position.clone().normalize(),r2:B['foot'+k].position.clone().normalize(),was:false};
  Object.assign(this,{phase:0,t:0,cur:{},vel:{},tw:1,tw2:2,rb:0,mw:0,foot:1,l2:0,l2t:0});r.visible=false}
@@ -96,5 +99,6 @@ export class Monster{constructor(bytes,T,glow,v=0,size=1){const{HEADS,BONES}=rig
   b.spine.rotation.set(C.spineX-C.hipX,-.2*Math.sin(TAU*ms)*mw,0);b.chest.rotation.set(C.chestX,-.1*Math.sin(TAU*ms)*mw,0);b.chest.scale.setScalar(1+.012*br);
   b.neck.rotation.x=C.neckX;this.turn(b.head,HEADS[0].th,C.headX,C.headY,C.headZ);this.turn(b.jaw,HEADS[0].th,C.jaw,0,0);if(b.neck2){b.neck2.rotation.x=C.neckX*.8;this.turn(b.head2,HEADS[1].th,C.h2X,C.h2Y,C.h2Z);this.turn(b.jaw2,HEADS[1].th,C.jaw2,0,0)}
   if(b.neck3){b.neck3.rotation.x=C.neckX*.8;this.turn(b.head3,HEADS[2].th,C.h2X*.7-.1,lookYaw*.6-C.h2Y*.6,.2*Math.sin(t*1.9)-C.h2Z*.7);this.turn(b.jaw3,HEADS[2].th,mode=='howl'?1.2:.35+.3*Math.sin(t*(run?21:2.7)),0,0)}
+  for(const[k,i]of[[4,3],[5,4]])if(b['neck'+k]){b['neck'+k].rotation.x=C.neckX*.7;const w=i*1.7;this.turn(b['head'+k],HEADS[i].th,-.1+C.h2X*.4+.12*Math.sin(t*1.3+w),.5*Math.sin(t*(run?6:.9)+w),.25*Math.sin(t*1.7+w));this.turn(b['jaw'+k],HEADS[i].th,mode=='howl'?1.15:.3+.3*Math.sin(t*(run?17:2.1)+w),0,0)}
   if(b.arm2L){const g=mode=='grab'?1:run?.75:mode=='lean'?.6:.15;for(const[k,s]of[['L',1],['R',-1]]){const w=Math.sin(t*(run?13:1.9)+s*1.3);b['arm2'+k].rotation.set(-.15-.55*g+.22*w*(.4+g),s*(.25-.2*g),0);b['fore2'+k].rotation.set(.75-1.05*g+.3*w*(.4+g),-s*.25,0);b['hand2'+k].rotation.set(.7-.5*g+.35*Math.sin(t*(run?17:2.6)+s),0,0)}const o=.006+.02*g*(1+Math.sin(t*(run?16:3)))*.5;for(const[m,s,x]of this.cj)m.position.x=x+s*o}
   b.armL.rotation.set(C.aLx-.3,0,C.aLz);b.armR.rotation.set(C.aRx-.3,0,C.aRz);b.foreL.rotation.x=C.fL;b.foreR.rotation.x=C.fR;b.handL.rotation.x=C.hL;b.handR.rotation.x=C.hR;if(this.root.visible)for(const[s,a,c,o,w]of this.str){a.updateWorldMatrix(true,false);c.updateWorldMatrix(true,false);v1.copy(a.position);v2.setFromMatrixPosition(c.matrixWorld);o.worldToLocal(v2);v3.copy(v2).sub(v1);const l=v3.length()||.001;s.position.copy(v1).addScaledVector(v3,.5);s.quaternion.setFromUnitVectors(YA,v3.divideScalar(l));const r=w*Math.min(1,.12/l+.25);s.scale.set(r,l,r)}return landed}}
