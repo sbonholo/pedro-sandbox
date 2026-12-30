@@ -24,7 +24,7 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 ## Experiments in this sandbox
 | Game | Folder | Play |
 |---|---|---|
-| Nightmaw (first-person 3D monster blaster in a ruined abbey) | `nightmaw/` | https://claude.ai/artifact/MZeX4Zcs18paXhXX2C3C2p |
+| Nightmaw (first-person 3D monster blaster in a ruined abbey) | `nightmaw-hd/` (first version: `nightmaw/`) | https://claude.ai/artifact/MZeX4Zcs18paXhXX2C3C2p |
 | Dead Mile (original zombie survival story: five chapters, pistol, shotgun and rifle, four kinds of walker) | `dead-mile/` | https://claude.ai/artifact/7KEKDS1XuKyQ3BjvyiypsZ |
 | Afterworld (Phase 1) | `afterworld/` | https://claude.ai/artifact/H2HdnzK9g1wfJ7AeL6B35k |
 | Zero Gravity Racing (Stage 1) | `zero-gravity-racing/` | https://claude.ai/artifact/4NbdYESYNuXA6Fop9XWjTo |
