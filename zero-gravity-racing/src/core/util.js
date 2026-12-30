@@ -23,13 +23,19 @@ function h3(x, y, z) {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
 }
 
-// 3D value noise, -1..1.
+// 3D value noise, -1..1. Points close together share a cell, so the 8 corner values of recent cells are remembered:
+// painting a planet or shaping a rock asks for the same few cells over and over.
+const CELLS = 1024, cellX = new Int32Array(CELLS).fill(0x7fffffff), cellY = new Int32Array(CELLS), cellZ = new Int32Array(CELLS), corner = new Float64Array(CELLS * 8);
 export function noise3(x, y, z) {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const m = (Math.imul(xi, 73) ^ Math.imul(yi, 179) ^ Math.imul(zi, 283)) & (CELLS - 1), o = m * 8;
+  if (cellX[m] !== xi || cellY[m] !== yi || cellZ[m] !== zi) {
+    cellX[m] = xi; cellY[m] = yi; cellZ[m] = zi;
+    for (let i = 0; i < 8; i++) corner[o + i] = h3(xi + (i & 1), yi + ((i >> 1) & 1), zi + (i >> 2));
+  }
   const xf = x - xi, yf = y - yi, zf = z - zi;
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
-  const a = h3(xi, yi, zi), b = h3(xi + 1, yi, zi), c = h3(xi, yi + 1, zi), d = h3(xi + 1, yi + 1, zi);
-  const e = h3(xi, yi, zi + 1), f = h3(xi + 1, yi, zi + 1), g = h3(xi, yi + 1, zi + 1), h = h3(xi + 1, yi + 1, zi + 1);
+  const a = corner[o], b = corner[o + 1], c = corner[o + 2], d = corner[o + 3], e = corner[o + 4], f = corner[o + 5], g = corner[o + 6], h = corner[o + 7];
   const lo = lerp(lerp(a, b, u), lerp(c, d, u), v), hi = lerp(lerp(e, f, u), lerp(g, h, u), v);
   return lerp(lo, hi, w) * 2 - 1;
 }

@@ -3,7 +3,15 @@ import * as THREE from '../three.js';
 import { mergeVertices } from '../../vendor/addons/utils/BufferGeometryUtils.js';
 import { fbm3, noise3, rng, clamp, lerp, smooth } from '../core/util.js';
 
+// The same few shapes are used on every track, so each is worked out once. (Freeing one only clears its copy on the
+// graphics chip; it is sent again when it is next drawn.)
+const made = new Map();
 export function rockGeometry(detail, seed) {
+  const key = detail + '/' + seed;
+  if (!made.has(key)) made.set(key, buildRock(detail, seed));
+  return made.get(key);
+}
+function buildRock(detail, seed) {
   let g = new THREE.IcosahedronGeometry(1, detail);
   g.deleteAttribute('uv'); g.deleteAttribute('normal');
   g = mergeVertices(g, 1e-4);

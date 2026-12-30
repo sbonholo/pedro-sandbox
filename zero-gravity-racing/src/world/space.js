@@ -47,6 +47,7 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+let skyMat = null; // kept from track to track: its shader is the slowest one to build
 function bakeSky(renderer, size, sky) {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
   const rt = new THREE.WebGLRenderTarget(size, size / 2, {
@@ -56,22 +57,21 @@ function bakeSky(renderer, size, sky) {
   rt.texture.mapping = THREE.EquirectangularReflectionMapping;
   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 }, uMist: { value: sky.mist || 0 },
-      ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
-        ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
-    },
+  const look = { uSun: SUN_DIR, uBandK: sky.bandK || 1, uSeed: sky.seed || 0, uMist: sky.mist || 0 };
+  for (const k of ['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol']) look['u' + k[0].toUpperCase() + k.slice(1)] = new THREE.Vector3(...sky[k]);
+  if (!skyMat) skyMat = new THREE.ShaderMaterial({
+    uniforms: Object.fromEntries(Object.keys(look).map((k) => [k, { value: null }])),
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: SKY_FRAG, depthTest: false, depthWrite: false,
   });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  for (const k in look) skyMat.uniforms[k].value = look[k];
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   quad.frustumCulled = false;
   scene.add(quad);
   renderer.setRenderTarget(rt);
   renderer.render(scene, cam);
   renderer.setRenderTarget(null);
-  quad.geometry.dispose(); mat.dispose();
+  quad.geometry.dispose();
   return rt;
 }
 
@@ -123,11 +123,12 @@ function planetTex(w, h, kind, seed, palName) {
     teal: [[10, 70, 80], [40, 160, 170], [200, 250, 245], [20, 110, 120], [120, 220, 215]],
     gold: [[90, 60, 30], [190, 140, 80], [245, 220, 170], [140, 95, 50], [220, 180, 120]],
   }[palName || kind];
+  const cosLon = new Float64Array(w), sinLon = new Float64Array(w);
+  for (let x = 0; x < w; x++) { const lon = (x / w) * TAU; cosLon[x] = Math.cos(lon); sinLon[x] = Math.sin(lon); }
   for (let y = 0; y < h; y++) {
-    const lat = (y / h - 0.5) * Math.PI;
+    const lat = (y / h - 0.5) * Math.PI, cl = Math.cos(lat), ny = Math.sin(lat);
     for (let x = 0; x < w; x++) {
-      const lon = (x / w) * TAU, cx = Math.cos(lon), sx = Math.sin(lon), cl = Math.cos(lat);
-      const nx = cx * cl, nz = sx * cl, ny = Math.sin(lat);
+      const nx = cosLon[x] * cl, nz = sinLon[x] * cl;
       let t;
       if (kind === 'gas') {
         const warp = fbm3(nx * 2 + seed, ny * 6, nz * 2 - seed, 4);
@@ -177,7 +178,7 @@ function makePlanet(o) {
     const geo = new THREE.RingGeometry(o.r * 1.35, o.r * 2.3, 128, 1);
     const p = geo.attributes.position, uv = geo.attributes.uv, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); uv.setXY(i, (v.length() - o.r * 1.35) / (o.r * 0.95), 0.5); }
-    const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, opacity: 0.8, color: new THREE.Color().setRGB(0.5, 0.56, 0.68) }));
+    const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, fog: false, opacity: 0.8, color: new THREE.Color().setRGB(0.5, 0.56, 0.68) }));
     ring.rotation.set(Math.PI / 2 - 0.42, 0.25, 0);
     group.add(ring);
   }
@@ -211,7 +212,7 @@ function makeBlackHole(o) {
   }));
   disk.rotation.x = -0.5; // tilted so the disk shows as a wide oval
   g.add(disk);
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.5, 2.4, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.5, 2.4, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true });
   const photon = new THREE.Mesh(new THREE.RingGeometry(o.r * 1.02, o.r * 1.09, 128, 1), ringMat);
   g.add(photon);
   // The far side of the disk, bent up over the top by gravity.
@@ -230,8 +231,12 @@ export function buildSpace(renderer, td, q, theme) {
   for (const p of td.pos) mid.add(p);
   mid.multiplyScalar(1 / td.n);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromEquirectangular(sky.texture).texture;
+  const env = pmrem.fromEquirectangular(sky.texture);
   pmrem.dispose();
+  // The sky behind everything, as a cube. three.js would make the same cube by itself on the first frame, but with a
+  // depth buffer for each side and with no way to free it, and it would need the flat picture kept as well.
+  const back = new THREE.WebGLCubeRenderTarget(sky.height, { depthBuffer: false }).fromEquirectangularTexture(renderer, sky.texture);
+  sky.dispose();
 
   const stars = makeStars(Math.round(q.stars * (theme.stars || 1)), renderer.getPixelRatio());
   group.add(stars);
@@ -284,6 +289,7 @@ export function buildSpace(renderer, td, q, theme) {
     const per = Math.ceil(count / 3);
     geos.forEach((geo) => {
       const im = new THREE.InstancedMesh(geo, detail > 3 ? mat : plainMat, per);
+      im.matrixAutoUpdate = false; // never moves
       let k = 0, guard = 0;
       while (k < per && guard++ < per * 30) {
         const r = pick(c);
@@ -334,5 +340,5 @@ export function buildSpace(renderer, td, q, theme) {
     }
   }
   let flash = 0;
-  return { group, casters, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+  return { group, casters, env: env.texture, background: back.texture, dispose: () => { back.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
 }

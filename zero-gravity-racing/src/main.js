@@ -26,7 +26,7 @@ import './ui/tutorial-kit.js';
 import { initTutorial } from './ui/tutorial.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.23.0';
+const VERSION = '0.24.0';
 // The picture is never drawn with fewer dots than this, however slow the device is: below it everything turns blocky.
 // Only a race under 26 pictures a second on the Fast level goes to the second number.
 const FLOOR = { pr: 1.5, last: 1.25, px: 2.1e6 };
@@ -238,14 +238,19 @@ function setSetting(key, val, auto) {
 
 // ---------- tracks ----------
 // Frees everything a track built (shapes, materials, pictures), so switching tracks does not eat memory.
+// The materials go last, after the first picture of the new track (see draw()): most of its shaders are the same ones,
+// and they are only reused while something still holds them.
+const oldMats = [];
 function disposeTree(root) {
+  for (const t of root.userData.free || []) t.dispose();
   root.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose();
     const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of mats) {
       for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
       if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); }
-      m.dispose();
+      oldMats.push(m);
     }
   });
 }
@@ -313,7 +318,7 @@ function warm() {
   try {
     for (const t of tags.tex) renderer.initTexture(t);
     if (blurPass) blurPass.enabled = true;
-    if (composer) composer.render(); else renderer.render(scene, camera);
+    draw();
   } catch (e) { /* gets ready on first draw instead */ }
   if (blurPass) blurPass.enabled = blur;
   for (const o of cull) o.frustumCulled = true;
@@ -321,7 +326,7 @@ function warm() {
 }
 
 function buildComposer() {
-  if (composer) { composer.dispose(); composer = null; }
+  if (composer) { for (const p of composer.passes) if (p.dispose) p.dispose(); composer.dispose(); composer = null; }
   renderer.setPixelRatio(pixelRatio());
   if (space) space.setPixelRatio(renderer.getPixelRatio());
   if (!Q.post) return;
@@ -331,13 +336,15 @@ function buildComposer() {
   try { const gl = renderer.getContext(), list = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES); samples = list && list.length ? Math.min(Q.msaa, Math.max.apply(null, list)) : 0; } catch (e) { samples = 0; }
   if (params.has('msaa')) samples = +params.get('msaa');
   G.samples = samples;
-  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples });
+  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
   composer = new EffectComposer(renderer, rt);
+  composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see draw()
   // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
   // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
   composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
+  for (const b of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) b.depthBuffer = false; // flat pictures
   if (quality !== 'high') {
     // The glow is worked out at half the usual size or less: it looks almost the same and costs a quarter.
     const setSize = bloom.setSize.bind(bloom);
@@ -1130,11 +1137,19 @@ function onlineResults() {
 
 function render() {
   if (G.shipView && garage) { // the garage goes through the same glow and smoothing as the race
-    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; composer.render(); r.scene = scene; r.camera = camera; }
+    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; draw(); r.scene = scene; r.camera = camera; }
     else renderer.render(garage.scene, garage.camera);
     return;
   }
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  draw();
+}
+function draw() {
+  if (composer) {
+    // The scene is always drawn into the same one of the two buffers, so only that one needs depth and smooth edges.
+    composer.readBuffer = composer.renderTarget2; composer.writeBuffer = composer.renderTarget1;
+    composer.render();
+  } else renderer.render(scene, camera);
+  while (oldMats.length) oldMats.pop().dispose();
 }
 
 let last = 0, pausedFrames = 0;

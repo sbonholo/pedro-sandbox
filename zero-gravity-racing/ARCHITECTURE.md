@@ -1,6 +1,6 @@
 # Zero Gravity Racing: architecture and Stage 1 report
 
-Version 0.23.0, 26 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
+Version 0.24.0, 30 Dec 2026. Stage 1 of the blueprint ("core game"), with a few cheap pieces of later stages. Version 0.2.0 reworked the steering (see "Steering" below).
 
 ## How it works
 
@@ -49,6 +49,10 @@ tools/make-artifact.mjs makes the page that is published as the Claude Artifact
 - **Graphics:** three levels. Best adds smooth edges and speed blur; Balanced keeps the glow; Fast turns post-processing off. The game steps down by itself if the picture is slower than about 26 frames a second.
 - **Sound:** engine pitch follows speed and boost, wind, effects, and a music loop. All made in code.
 - **Saved on the device:** settings, ship look, best lap, best race per difficulty, best time trial, wins.
+
+## Version 0.24.0: no memory leak
+
+Every track change left pictures and buffers behind on the graphics chip. The fixes made in the phone app (formigo, 26 Dec) are now in this source too: materials freed after the first new picture (`oldMats`, `draw()`), rock shapes and road pictures made once, the sky kept as one cube, no depth memory for flat buffers. Pictures used only inside a shader go in `group.userData.free`. Check: changing track many times must not raise the number of textures, framebuffers or buffers.
 
 ## Version 0.23.0: the picture is never blocky
 

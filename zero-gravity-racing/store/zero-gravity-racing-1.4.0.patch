@@ -12,7 +12,7 @@ index 813d986..094f4e9 100644
              --run_precheck_before_submit false --force true
    google:
 diff --git a/zero-gravity-racing/README.md b/zero-gravity-racing/README.md
-index 2e5903d..491dd94 100644
+index 864f989..2798340 100644
 --- a/zero-gravity-racing/README.md
 +++ b/zero-gravity-racing/README.md
 @@ -1,9 +1,9 @@
@@ -28,25 +28,27 @@ index 2e5903d..491dd94 100644
  
  - App ID / bundle ID: `com.arborium.zerogravityracing` (publisher Arborium App LLC)
  - iOS: `.github/workflows/zero-gravity-racing-ios.yml` (TestFlight, cloud signing)
-@@ -16,7 +16,7 @@ Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
+@@ -16,8 +16,8 @@ Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
  - Page title without the "Pedro ·" prefix; error toasts say "restart the app" instead of "reload the page".
  - Keyboard help hidden on touch screens.
  - "Race friends" hidden: it and the shared leaderboard need the claude.ai artifact runtime (`window.claude`). Without it the leaderboard shows this device's times.
 -- Sharing (`www/share-kit.js`, `www/src/ui/share.js`, `shipPhoto()` in `main.js`, buttons `#mShare` and `#rShare`): the menu, and a podium, best time or best lap, open the phone's share sheet. Carry these over when re-syncing `www/`.
 -- Tutorial (`www/tutorial-kit.js`, `www/src/ui/tutorial.js`, three hooks in `main.js`: `initTutorial`, `tutorial.start(mode)` and `window.zgBack`; button `#hTut` and the `.tut #msg` rule in `index.html`): a new player's first race teaches itself in three steps. Players with a lap or race saved never see it; Help > Show me plays it again. Carry these over when re-syncing `www/`.
+-- Lighter on the phone (Dec 2026): `src/main.js` (`warmUp()`, `oldMats`, the two composer buffers in `render()`), `src/world/space.js`, `src/world/rocks.js`, `src/track/mesh.js`, `src/fx/fx.js`, `src/core/util.js`. Same picture, but a track change no longer leaks graphics memory and shaders are built once. Carry these over when re-syncing `www/` (or put them in the artifact too).
 +- Sharing (`www/share-kit.js`, `www/src/ui/share.js`, `shipPhoto()` in `main.js`, buttons `#mShare` and `#rShare`): the menu, and a podium, best time or best lap, open the phone's share sheet.
 +- Tutorial (`www/src/ui/tutorial-kit.js`, `www/src/ui/tutorial.js`, three hooks in `main.js`: `initTutorial`, `tutorial.start(mode)` and `window.zgBack`; button `#hTut` and the `.tut #msg` rule in `index.html`): a new player's first race teaches itself in three steps. Players with a lap or race saved never see it; Help > Show me plays it again.
++- Lighter on the phone (Dec 2026): `src/main.js` (`warmUp()`, `oldMats`, the two composer buffers in `render()`), `src/world/space.js`, `src/world/rocks.js`, `src/track/mesh.js`, `src/fx/fx.js`, `src/core/util.js`. Same picture, but a track change no longer leaks graphics memory and shaders are built once. Now in Pedro's source too.
  - Android Back: `MainActivity` asks `window.zgBack()`: closes a panel, pauses or resumes; only on the menu does the app go to the background.
  - Fully offline: fonts are inline, no network requests. Saves in `localStorage` (`pedro.zero-gravity-racing.v1`).
 diff --git a/zero-gravity-racing/android/app/build.gradle b/zero-gravity-racing/android/app/build.gradle
-index 99619dc..57c403a 100644
+index 9b4e7c1..57c403a 100644
 --- a/zero-gravity-racing/android/app/build.gradle
 +++ b/zero-gravity-racing/android/app/build.gradle
 @@ -8,7 +8,7 @@ android {
          minSdkVersion rootProject.ext.minSdkVersion
          targetSdkVersion rootProject.ext.targetSdkVersion
          versionCode Integer.parseInt(System.getenv("BUILD_NUMBER") ?: "1")
--        versionName "1.3.0"
+-        versionName "1.3.1"
 +        versionName "1.4.0"
          testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
          aaptOptions {
@@ -114,11 +116,11 @@ index 2da906d..b26f799 100644
 -Five tracks, nine rivals, zero gravity. Boost, drift and barrel-roll your way to first place.
 +Race through giant loops. Jump the gaps, dive into giant curves and build your own tracks.
 diff --git a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
-index 905c942..b2c4bdf 100644
+index 5fdbd93..b2c4bdf 100644
 --- a/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 +++ b/zero-gravity-racing/fastlane/metadata/en-US/release_notes.txt
 @@ -1 +1,15 @@
--Safer for younger pilots: sharing now asks a grown-up first.
+-Longer sessions stay smooth: switching tracks many times no longer fills up your phone's memory. The races also run lighter.
 +The biggest update yet!
 +- Jumps: fly over gaps in the road with backflips and corkscrews.
 +- Big drops: dive hundreds of meters into giant curves.
@@ -323060,14 +323062,14 @@ z?bh=@)_(Q0HHJ;rg=#4ef$}ud|1Zxr7;5b2=>ELa8e)mWkl-|y#2-kl(C=pd-*5g0
 D;^Ie0
 
 diff --git a/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj b/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
-index 6ffbe9e..8c723d1 100644
+index c681a2b..8c723d1 100644
 --- a/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
 +++ b/zero-gravity-racing/ios/App/App.xcodeproj/project.pbxproj
 @@ -307,7 +307,7 @@
  					"$(inherited)",
  					"@executable_path/Frameworks",
  				);
--				MARKETING_VERSION = 1.3.0;
+-				MARKETING_VERSION = 1.3.1;
 +				MARKETING_VERSION = 1.4.0;
  				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
  				PRODUCT_BUNDLE_IDENTIFIER = com.arborium.zerogravityracing;
@@ -323076,53 +323078,53 @@ index 6ffbe9e..8c723d1 100644
  					"$(inherited)",
  					"@executable_path/Frameworks",
  				);
--				MARKETING_VERSION = 1.3.0;
+-				MARKETING_VERSION = 1.3.1;
 +				MARKETING_VERSION = 1.4.0;
  				PRODUCT_BUNDLE_IDENTIFIER = com.arborium.zerogravityracing;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 diff --git a/zero-gravity-racing/package-lock.json b/zero-gravity-racing/package-lock.json
-index 583b882..9bdbf34 100644
+index a161eae..9bdbf34 100644
 --- a/zero-gravity-racing/package-lock.json
 +++ b/zero-gravity-racing/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "zero-gravity-racing",
--  "version": "1.3.0",
+-  "version": "1.3.1",
 +  "version": "1.4.0",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "zero-gravity-racing",
--      "version": "1.3.0",
+-      "version": "1.3.1",
 +      "version": "1.4.0",
        "dependencies": {
          "@capacitor/core": "^8.6.3",
          "@capacitor/filesystem": "^8.1.6",
 diff --git a/zero-gravity-racing/package.json b/zero-gravity-racing/package.json
-index 76c841e..5635506 100644
+index d0c9e27..5635506 100644
 --- a/zero-gravity-racing/package.json
 +++ b/zero-gravity-racing/package.json
 @@ -1,6 +1,6 @@
  {
    "name": "zero-gravity-racing",
--  "version": "1.3.0",
+-  "version": "1.3.1",
 +  "version": "1.4.0",
    "description": "Zero Gravity Racing - archery duels on floating rocks, by Pedro (web, iOS, Android)",
    "private": true,
    "scripts": {
 diff --git a/zero-gravity-racing/www/index.html b/zero-gravity-racing/www/index.html
-index fc73895..1786e17 100644
+index 19565fa..7dd7446 100644
 --- a/zero-gravity-racing/www/index.html
 +++ b/zero-gravity-racing/www/index.html
 @@ -1,6 +1,9 @@
--<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 +<!doctype html>
 +<html lang="en">
 +<head>
 +<meta charset="utf-8">
-+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
++<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
  <title>Zero Gravity Racing</title>
 -<link rel="artifact-thumbnail" href="thumb.jpg">
  <link rel="icon" href="data:,">
@@ -323836,10 +323838,10 @@ index 51f8468..d1c36cb 100644
    } catch (e) { /* private window or blocked storage: play without saving */ }
    return d;
 diff --git a/zero-gravity-racing/www/src/fx/fx.js b/zero-gravity-racing/www/src/fx/fx.js
-index 6db7dbf..ac49f77 100644
+index b5b7fde..0348462 100644
 --- a/zero-gravity-racing/www/src/fx/fx.js
 +++ b/zero-gravity-racing/www/src/fx/fx.js
-@@ -150,3 +150,27 @@ export class Streaks {
+@@ -156,3 +156,27 @@ export class Streaks {
      this.lines.geometry.attributes.position.needsUpdate = true; this.lines.geometry.attributes.color.needsUpdate = true;
    }
  }
@@ -324306,7 +324308,7 @@ index ef394ac..4240587 100644
      if (!r.boostOn && r.energy > r.boostAt && open) r.boostOn = true;
      if (r.boostOn && (r.energy < 4 || !open)) r.boostOn = false;
 diff --git a/zero-gravity-racing/www/src/main.js b/zero-gravity-racing/www/src/main.js
-index 8faba4c..b4f8c41 100644
+index 913d716..b91a6ce 100644
 --- a/zero-gravity-racing/www/src/main.js
 +++ b/zero-gravity-racing/www/src/main.js
 @@ -6,33 +6,72 @@ import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
@@ -324321,7 +324323,7 @@ index 8faba4c..b4f8c41 100644
  import { buildSpace, SUN_DIR } from './world/space.js';
 -import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 -import { Trails, Particles, Streaks } from './fx/fx.js';
--import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
+-import { Sim, TUNE, DIFFICULTY } from './game/sim.js';
 +import { Garage } from './ships/garage.js';
 +import { Ship, DESIGNS, ENGINES, PAINTS } from './ships/ship.js';
 +import { Trails, Particles, Streaks, Tags } from './fx/fx.js';
@@ -324339,7 +324341,7 @@ index 8faba4c..b4f8c41 100644
  import { clamp, damp, fmtTime } from './core/util.js';
  
 -const VERSION = '0.4.0';
-+const VERSION = '0.23.0';
++const VERSION = '0.24.0';
 +// The picture is never drawn with fewer dots than this, however slow the device is: below it everything turns blocky.
 +// Only a race under 26 pictures a second on the Fast level goes to the second number.
 +const FLOOR = { pr: 1.5, last: 1.25, px: 2.1e6 };
@@ -324474,7 +324476,7 @@ index 8faba4c..b4f8c41 100644
    addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
  
    update(0);
--  try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+-  warmUp();
 +  warm();
    render();
    window.__zgBooted = true;
@@ -324488,7 +324490,7 @@ index 8faba4c..b4f8c41 100644
      stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
  }
  
-@@ -164,17 +218,31 @@ function applySettings() {
+@@ -164,27 +218,42 @@ function applySettings() {
    input.autoGas = !!s.autoGas;
    hud.sync(save);
  }
@@ -324525,7 +324527,20 @@ index 8faba4c..b4f8c41 100644
      hud.showMenu(save);
    }
  }
-@@ -198,7 +266,7 @@ function loadTrack(id, force) {
+ 
+ // ---------- tracks ----------
+ // Frees everything a track built (shapes, materials, pictures), so switching tracks does not eat memory.
+-// The materials go last, after the first picture of the new track (see render()): most of its shaders are the same
+-// ones, and they are only reused while something still holds them.
++// The materials go last, after the first picture of the new track (see draw()): most of its shaders are the same ones,
++// and they are only reused while something still holds them.
+ const oldMats = [];
+ function disposeTree(root) {
++  for (const t of root.userData.free || []) t.dispose();
+   root.traverse((o) => {
+     if (o.geometry) o.geometry.dispose();
+     if (o.isInstancedMesh) o.dispose();
+@@ -202,7 +271,7 @@ function loadTrack(id, force) {
    if (space) { scene.remove(space.group); disposeTree(space.group); space.dispose(); }
    td = buildTrackData(id);
    sim = new Sim(td);
@@ -324534,7 +324549,7 @@ index 8faba4c..b4f8c41 100644
    const th = td.def.theme;
    space = buildSpace(renderer, td, Q, th);
    scene.add(space.group);
-@@ -206,9 +274,10 @@ function loadTrack(id, force) {
+@@ -210,9 +279,10 @@ function loadTrack(id, force) {
    scene.environment = space.env;
    scene.environmentIntensity = 0.95;
    scene.fog.color.set(th.fog); scene.fog.density = th.fogDensity;
@@ -324546,7 +324561,7 @@ index 8faba4c..b4f8c41 100644
    scene.add(trackMesh.group);
    if (hud) hud.setTrack(td);
    if (ships.length) freshShips();
-@@ -218,27 +287,49 @@ let switchT = 0;
+@@ -222,30 +292,52 @@ let switchT = 0;
  function switchTrack(id, force) {
    clearTimeout(switchT);
    if (!force && td && td.id === id) return;
@@ -324556,7 +324571,7 @@ index 8faba4c..b4f8c41 100644
    switchT = setTimeout(() => {
      try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
      if (G.state === 'menu') setCam('orbit');
--    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+-    warmUp();
 +    warm();
      hud.loaded();
    }, 380);
@@ -324591,7 +324606,7 @@ index 8faba4c..b4f8c41 100644
 +  try {
 +    for (const t of tags.tex) renderer.initTexture(t);
 +    if (blurPass) blurPass.enabled = true;
-+    if (composer) composer.render(); else renderer.render(scene, camera);
++    draw();
 +  } catch (e) { /* gets ready on first draw instead */ }
 +  if (blurPass) blurPass.enabled = blur;
 +  for (const o of cull) o.frustumCulled = true;
@@ -324599,15 +324614,26 @@ index 8faba4c..b4f8c41 100644
 +}
  
  function buildComposer() {
-   if (composer) { composer.dispose(); composer = null; }
-@@ -257,17 +348,24 @@ function buildComposer() {
+-  if (composer) { for (const p of composer.passes) p.dispose(); composer.dispose(); composer = null; }
++  if (composer) { for (const p of composer.passes) if (p.dispose) p.dispose(); composer.dispose(); composer = null; }
+   renderer.setPixelRatio(pixelRatio());
+   if (space) space.setPixelRatio(renderer.getPixelRatio());
+   if (!Q.post) return;
+@@ -257,23 +349,30 @@ function buildComposer() {
+   G.samples = samples;
+   const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
+   composer = new EffectComposer(renderer, rt);
+-  composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see render()
++  composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see draw()
+   // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
    // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
    composer.setPixelRatio(1);
    composer.addPass(new RenderPass(scene, camera));
 -  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
++  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
+   for (const b of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) b.depthBuffer = false; // flat pictures
 -  if (touchDevice) {
 -    // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
-+  bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.2);
 +  if (quality !== 'high') {
 +    // The glow is worked out at half the usual size or less: it looks almost the same and costs a quarter.
      const setSize = bloom.setSize.bind(bloom);
@@ -324629,7 +324655,7 @@ index 8faba4c..b4f8c41 100644
  }
  
  let vw = 0, vh = 0;
-@@ -279,6 +377,7 @@ function resize() {
+@@ -285,6 +384,7 @@ function resize() {
    renderer.setSize(w, h, false);
    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
    if (composer) composer.setSize(size.x, size.y);
@@ -324637,7 +324663,7 @@ index 8faba4c..b4f8c41 100644
    camera.aspect = w / h; camera.updateProjectionMatrix();
    if (hud) hud.fit();
  }
-@@ -288,12 +387,15 @@ function freshShips() {
+@@ -294,12 +394,15 @@ function freshShips() {
    if (!sim) return;
    for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
  }
@@ -324655,7 +324681,7 @@ index 8faba4c..b4f8c41 100644
    freshShips();
    hud.sheet = null; document.getElementById('sheet').hidden = true;
    hud.showMenu(save); hud.sync(save);
-@@ -301,16 +403,17 @@ function toMenu() {
+@@ -307,16 +410,17 @@ function toMenu() {
    audio.intense = false; audio.setPaused(false); audio.quiet();
    cam.orbit = 2.55;
    setCam('orbit');
@@ -324677,7 +324703,7 @@ index 8faba4c..b4f8c41 100644
    freshShips();
    hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
    hud.showHud(mode); hud.sync(save);
-@@ -318,30 +421,27 @@ function startRace(mode, go) {
+@@ -324,30 +428,27 @@ function startRace(mode, go) {
    else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY', G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
    input.enabled = true; input.clear();
    audio.intense = true; audio.setPaused(false);
@@ -324713,7 +324739,7 @@ index 8faba4c..b4f8c41 100644
  }
  function setCam(mode) {
    cam.mode = mode;
-@@ -349,13 +449,19 @@ function setCam(mode) {
+@@ -355,13 +456,19 @@ function setCam(mode) {
    cam.blend = 0;
  }
  
@@ -324734,7 +324760,7 @@ index 8faba4c..b4f8c41 100644
    // Records
    if (G.online) {
      // Friend races go on the best-lap board only: race times there are for races against the AI.
-@@ -373,10 +479,11 @@ function finishRace() {
+@@ -379,10 +486,11 @@ function finishRace() {
    if (!params.has('autopilot')) board.submit({ [G.key]: p.finishTime, ...(isFinite(p.bestLap) ? { [boardKey(td.id, 'lap')]: p.bestLap } : {}) });
  }
  function showResults() {
@@ -324748,7 +324774,7 @@ index 8faba4c..b4f8c41 100644
      newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
      table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
    });
-@@ -388,26 +495,37 @@ function handleEvents() {
+@@ -394,26 +502,37 @@ function handleEvents() {
    for (let i = 0; i < ev.length; i++) {
      const e = ev[i], r = e.r, mine = r === p && (!p.finished || e.type === 'lap');
      if (e.type === 'crash' || e.type === 'wall' || e.type === 'zap') sparkAt(r, e.type);
@@ -324790,7 +324816,7 @@ index 8faba4c..b4f8c41 100644
          if (!p.finished) {
            const lapNo = p.lapDone + 1;
            hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
-@@ -418,12 +536,43 @@ function handleEvents() {
+@@ -424,12 +543,43 @@ function handleEvents() {
    }
    ev.length = 0;
  }
@@ -324835,7 +324861,7 @@ index 8faba4c..b4f8c41 100644
      const col = p.driftT >= 1.4 ? [3.2, 1.3, 0.2] : p.driftT >= 0.6 ? [0.5, 1.2, 3.4] : [1.3, 1.3, 1.6];
      for (const side of [-1, 1]) {
        pos.copy(shipPos).addScaledVector(shipRight, side * ship.nx).addScaledVector(shipFwd, -1.6).addScaledVector(shipN, -0.75);
-@@ -440,6 +589,18 @@ function steerFx(p) {
+@@ -446,6 +596,18 @@ function steerFx(p) {
      particles.spawn(pos, tmp, 9, 3, [0.6, 0.9, 1.6], 0.16, 0.3);
    }
  }
@@ -324854,7 +324880,7 @@ index 8faba4c..b4f8c41 100644
  const SPARK = { crash: [3, 1.5, 0.4], wall: [3, 1.7, 0.5], zap: [3, 0.4, 1.2] };
  function sparkAt(r, type) {
    td.frame(r.s, P, T, R, N);
-@@ -450,13 +611,23 @@ function sparkAt(r, type) {
+@@ -456,13 +618,23 @@ function sparkAt(r, type) {
  }
  
  // ---------- per-frame update ----------
@@ -324881,7 +324907,7 @@ index 8faba4c..b4f8c41 100644
    const c = Math.cos(yawShown), s = Math.sin(yawShown);
    fwd.copy(T).multiplyScalar(c).addScaledVector(R, s);
    right.copy(R).multiplyScalar(c).addScaledVector(T, -s);
-@@ -470,35 +641,67 @@ function placeShip(i, r, dt, gasOn) {
+@@ -476,35 +648,67 @@ function placeShip(i, r, dt, gasOn) {
    // Barrel roll: one full spin and a small hop while the ship slides sideways.
    let spin = 0, hop = 0;
    if (r.dashT > 0) { const u = 1 - r.dashT / TUNE.dashTime, e = u * u * (3 - 2 * u); spin = r.dashDir * Math.PI * 2 * e; hop = Math.sin(Math.PI * u) * 0.55; }
@@ -324964,7 +324990,7 @@ index 8faba4c..b4f8c41 100644
      pos.copy(shipPos).addScaledVector(T, Math.cos(cam.orbit) * rad).addScaledVector(R, Math.sin(cam.orbit) * rad).addScaledVector(N, h);
      look.copy(shipPos).addScaledVector(N, 0.5);
      fov = portrait ? 62 : 46;
-@@ -511,15 +714,14 @@ function updateCamera(dt) {
+@@ -517,15 +721,14 @@ function updateCamera(dt) {
      // Slide the view sideways so the ship sits clear of the menu.
      camera.updateMatrixWorld();
      tmp.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -324982,7 +325008,7 @@ index 8faba4c..b4f8c41 100644
    if (cam.blend < 1) {
      cam.blend = Math.min(1, cam.blend + dt / 1.3);
      const e = cam.blend * cam.blend * (3 - 2 * cam.blend);
-@@ -533,12 +735,33 @@ function updateCamera(dt) {
+@@ -539,12 +742,33 @@ function updateCamera(dt) {
    cam.prev.copy(camera.position);
  }
  
@@ -325018,7 +325044,7 @@ index 8faba4c..b4f8c41 100644
      G.countT -= dt;
      const n = Math.ceil(G.countT);
      if (n !== G.countN && n <= 3) {
-@@ -548,8 +771,16 @@ function update(dt) {
+@@ -554,8 +778,16 @@ function update(dt) {
      }
    }
    const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
@@ -325037,7 +325063,7 @@ index 8faba4c..b4f8c41 100644
    if (G.state === 'race') {
      if (p.v > G.topSpeed) G.topSpeed = p.v;
      G.wrongT = Math.cos(p.phi) < -0.2 && p.v > 8 ? G.wrongT + dt : 0;
-@@ -576,19 +807,31 @@ function update(dt) {
+@@ -582,19 +814,31 @@ function update(dt) {
    if (G.online && live) updateRemotes(dt, p);
    for (let k = 0; k < R_.length; k++) {
      const r = R_[k];
@@ -325071,7 +325097,7 @@ index 8faba4c..b4f8c41 100644
    space.tick(G.time, dt, camera);
    hemi.intensity = 0.95 + 2.2 * space.flash();
    const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
-@@ -599,49 +842,90 @@ function update(dt) {
+@@ -605,49 +849,90 @@ function update(dt) {
      blurPass.enabled = amt > 0.004; blurPass.uniforms.uAmount.value = amt;
    }
  
@@ -325186,7 +325212,7 @@ index 8faba4c..b4f8c41 100644
  const FAIL = {
    short: 'A race code has 5 letters and numbers.',
    nohost: 'There is no race with that code right now. Check the code and try again.',
-@@ -676,7 +960,8 @@ async function friendsLeave() {
+@@ -682,7 +967,8 @@ async function friendsLeave() {
  }
  function friendsStart() {
    if (!friends.host) return;
@@ -325196,7 +325222,7 @@ index 8faba4c..b4f8c41 100644
    if (go) { G.lastGo = go.n; startOnline(go); }
  }
  function startOnline(go) {
-@@ -695,6 +980,12 @@ function onFriends() {
+@@ -701,6 +987,12 @@ function onFriends() {
      const g = friends.goOrder(), me = friends.me();
      if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
        G.lastGo = g.n;
@@ -325209,7 +325235,7 @@ index 8faba4c..b4f8c41 100644
        hud.toast('The race is starting!', 1500);
        startOnline(g);
      }
-@@ -726,21 +1017,46 @@ function setupOnline(go) {
+@@ -732,21 +1024,46 @@ function setupOnline(go) {
    const me = friends.me(), p = sim.player;
    const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
    const g = td.grid(k);
@@ -325261,7 +325287,7 @@ index 8faba4c..b4f8c41 100644
  function updateRemotes(dt, p) {
    const now = performance.now();
    const byPeer = new Map(friends.peers.map((q) => [q.peer, q]));
-@@ -749,10 +1065,11 @@ function updateRemotes(dt, p) {
+@@ -755,10 +1072,11 @@ function updateRemotes(dt, p) {
      const st = q ? friends.state(q) : null;
      const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
      r.present = !!q;
@@ -325274,7 +325300,7 @@ index 8faba4c..b4f8c41 100644
      if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
      // Their last report, moved on by their speed for the time since it arrived (at most half a second).
      const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
-@@ -762,16 +1079,38 @@ function updateRemotes(dt, p) {
+@@ -768,16 +1086,38 @@ function updateRemotes(dt, p) {
      r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
      r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
      if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
@@ -325319,7 +325345,7 @@ index 8faba4c..b4f8c41 100644
    }
    // The host left: carry on alone.
    if (G.state === 'race' && friends.room && !friends.hostPeer()) {
-@@ -794,13 +1133,18 @@ function onlinePlace() {
+@@ -800,13 +1140,21 @@ function onlinePlace() {
  function onlineResults() {
    const p = sim.player, list = onlineList();
    return {
@@ -325332,14 +325358,30 @@ index 8faba4c..b4f8c41 100644
  
  function render() {
 +  if (G.shipView && garage) { // the garage goes through the same glow and smoothing as the race
-+    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; composer.render(); r.scene = scene; r.camera = camera; }
++    if (composer) { const r = composer.passes[0]; r.scene = garage.scene; r.camera = garage.camera; if (blurPass) blurPass.enabled = false; draw(); r.scene = scene; r.camera = camera; }
 +    else renderer.render(garage.scene, garage.camera);
 +    return;
 +  }
-   if (composer) composer.render(); else renderer.render(scene, camera);
++  draw();
++}
++function draw() {
+   if (composer) {
+     // The scene is always drawn into the same one of the two buffers, so only that one needs depth and smooth edges.
+     composer.readBuffer = composer.renderTarget2; composer.writeBuffer = composer.renderTarget1;
+@@ -814,12 +1162,6 @@ function render() {
+   } else renderer.render(scene, camera);
+   while (oldMats.length) oldMats.pop().dispose();
  }
+-// Builds the shaders before the first picture. They depend on where the scene is drawn: straight to the screen, or into
+-// the composer's buffer. Building for the wrong one is wasted time, because the first picture then builds them again.
+-function warmUp() {
+-  try { renderer.setRenderTarget(composer ? composer.renderTarget2 : null); renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+-  renderer.setRenderTarget(null);
+-}
  
-@@ -812,6 +1156,7 @@ function shipPhoto(ctx, w, h) {
+ // A clean picture of the player's ship on the track, for sharing. Drawn at the size that is asked for,
+ // then the screen gets its own size and view back before the browser shows anything.
+@@ -829,6 +1171,7 @@ function shipPhoto(ctx, w, h) {
    try {
      for (const s of hidden) s.group.visible = false;
      trails.mesh.visible = streaks.lines.visible = false;
@@ -325347,7 +325389,7 @@ index 8faba4c..b4f8c41 100644
      if (blurPass) blurPass.enabled = false;
      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
      if (composer) composer.setSize(w, h);
-@@ -840,6 +1185,7 @@ function frame(now) {
+@@ -857,6 +1200,7 @@ function frame(now) {
    last = now;
    if (document.hidden) return;
    if (canvas.clientWidth !== vw || canvas.clientHeight !== vh) resize();
@@ -325355,7 +325397,7 @@ index 8faba4c..b4f8c41 100644
    if (G.state === 'paused') { if (pausedFrames++ % 15 === 0) render(); return; }
    update(dt);
    render();
-@@ -853,4 +1199,10 @@ function bindCanvas() {
+@@ -870,4 +1214,10 @@ function bindCanvas() {
    addEventListener('keydown', () => audio.unlock(), { once: true });
  }
  
@@ -326565,7 +326607,7 @@ index 1dee9be..c1f1d85 100644
    return { pads, recharge, rocks, movers, barriers };
  }
 diff --git a/zero-gravity-racing/www/src/track/mesh.js b/zero-gravity-racing/www/src/track/mesh.js
-index 60f25c4..b905c41 100644
+index ad1d436..8a21418 100644
 --- a/zero-gravity-racing/www/src/track/mesh.js
 +++ b/zero-gravity-racing/www/src/track/mesh.js
 @@ -5,9 +5,9 @@ import { mergeGeometries as mergeAll } from '../../vendor/addons/utils/BufferGeo
@@ -326579,8 +326621,8 @@ index 60f25c4..b905c41 100644
 +const CYAN = [0.45, 1.9, 2.7], AMBER = [3.0, 1.45, 0.14], WHITE = [2.1, 2.4, 2.9];
  const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _P = new THREE.Vector3(), _R = new THREE.Vector3(), _N = new THREE.Vector3();
  
- function canvasTex(w, h, draw, data) {
-@@ -20,6 +20,17 @@ function canvasTex(w, h, draw, data) {
+ const deckArt = new Map(); // the two road pictures take thousands of strokes and are the same on every track: painted once
+@@ -25,6 +25,17 @@ function canvasTex(w, h, draw, data) {
    return t;
  }
  
@@ -326598,7 +326640,7 @@ index 60f25c4..b905c41 100644
  // A ribbon that follows the track from sample i0 to i1. prof() gives the two edges as (d, height) pairs.
  function strip(td, i0, i1, prof, vLen, relV) {
    const n = td.n, cnt = i1 - i0 + 1;
-@@ -29,11 +40,12 @@ function strip(td, i0, i1, prof, vLen, relV) {
+@@ -34,11 +45,12 @@ function strip(td, i0, i1, prof, vLen, relV) {
      const i = (((i0 + j) % n) + n) % n;
      prof(i, o);
      const P = td.pos[i], R = td.R[i], N = td.N[i];
@@ -326612,7 +326654,7 @@ index 60f25c4..b905c41 100644
    }
    const g = new THREE.BufferGeometry();
    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-@@ -63,57 +75,93 @@ function box(list, m, w, h, d, x, y, z, color) {
+@@ -68,57 +80,93 @@ function box(list, m, w, h, d, x, y, z, color) {
    list.push(g);
  }
  
@@ -326750,7 +326792,7 @@ index 60f25c4..b905c41 100644
  }
  
  export function buildTrackMesh(td, opts) {
-@@ -122,19 +170,35 @@ export function buildTrackMesh(td, opts) {
+@@ -127,19 +175,35 @@ export function buildTrackMesh(td, opts) {
    const idxOf = (s) => Math.round(s / td.ds);
  
    // ---------- materials ----------
@@ -326798,7 +326840,7 @@ index 60f25c4..b905c41 100644
    const wallTex = canvasTex(64, 64, (g, w, h) => {
      g.fillStyle = '#2a3142'; g.fillRect(0, 0, w, h);
      g.fillStyle = '#141925'; g.fillRect(0, 0, w, 3); g.fillRect(0, 30, w, 2);
-@@ -160,24 +224,37 @@ export function buildTrackMesh(td, opts) {
+@@ -165,24 +229,37 @@ export function buildTrackMesh(td, opts) {
    // Without a bridge, b0..b1 is an empty stretch just past the end, so the deck runs all the way round.
    const br = td.feat.bridge, b0 = br ? idxOf(br.s0) : n + 2, b1 = br ? idxOf(br.s1) : n + 1;
    const hw = td.hw;
@@ -326850,7 +326892,7 @@ index 60f25c4..b905c41 100644
    ];
  
    // Bridge: open grating you can see space through.
-@@ -198,7 +275,9 @@ export function buildTrackMesh(td, opts) {
+@@ -203,7 +280,9 @@ export function buildTrackMesh(td, opts) {
    // ---------- structure: supports, gantries, signs ----------
    const metal = [], glow = [];
    const inTwist = (i) => td.feat.twists.some((t) => i * td.ds > t.s0 - 20 && i * td.ds < t.s1 + 20);
@@ -326860,7 +326902,7 @@ index 60f25c4..b905c41 100644
      frameM(td, i, _m);
      if (i > b0 - 2 && i < b1 + 2) {
        box(metal, _m, hw[i] * 2 + 2.4, 0.28, 0.28, 0, -0.5, 0); box(metal, _m, 0.28, 0.28, 44, -hw[i] * 0.5, -0.5, 0); box(metal, _m, 0.28, 0.28, 44, hw[i] * 0.5, -0.5, 0);
-@@ -212,17 +291,17 @@ export function buildTrackMesh(td, opts) {
+@@ -217,17 +296,17 @@ export function buildTrackMesh(td, opts) {
    }
    const arch = (i, H, full) => {
      frameM(td, i, _m);
@@ -326881,7 +326923,7 @@ index 60f25c4..b905c41 100644
      box(metal, _m, 1.3, 15, 1.3, -w, 5.8, 0); box(metal, _m, 1.3, 15, 1.3, w, 5.8, 0); box(metal, _m, w * 2 + 1.3, 1.2, 1.5, 0, 13.4, 0);
      box(glow, _m, 0.3, 11, 0.3, -w + 0.8, 6.5, 0, RED); box(glow, _m, 0.3, 11, 0.3, w - 0.8, 6.5, 0, BLUE); }
    const bannerTex = canvasTex(1024, 128, (g, w, h) => {
-@@ -240,6 +319,70 @@ export function buildTrackMesh(td, opts) {
+@@ -245,6 +324,70 @@ export function buildTrackMesh(td, opts) {
    add(strip(td, -1, 1, (i, o) => { o[0] = -hw[i] + 1.2; o[1] = 0.035; o[2] = hw[i] - 1.2; o[3] = 0.035; }, 0, 1.5),
      new THREE.MeshBasicMaterial({ map: checker, color: new THREE.Color().setRGB(1.1, 1.1, 1.1), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
  
@@ -326952,7 +326994,7 @@ index 60f25c4..b905c41 100644
    // Checkpoint gates with a see-through light curtain.
    const scanTex = canvasTex(8, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#777' : '#fff'; g.fillRect(0, y, w, 3); } });
    scanTex.repeat.set(1, 3);
-@@ -247,6 +390,7 @@ export function buildTrackMesh(td, opts) {
+@@ -252,6 +395,7 @@ export function buildTrackMesh(td, opts) {
    const holo = [];
    for (const s of td.feat.checkpoints) {
      const i = idxOf(s);
@@ -326960,7 +327002,7 @@ index 60f25c4..b905c41 100644
      arch(i, 10.5, false);
      frameM(td, i, _m);
      const g = new THREE.PlaneGeometry(hw[i] * 2, 9.4); g.translate(0, 5, 0); g.applyMatrix4(_m); holo.push(g);
-@@ -269,8 +413,8 @@ export function buildTrackMesh(td, opts) {
+@@ -274,8 +418,8 @@ export function buildTrackMesh(td, opts) {
          frameM(td, j, _m);
          const g = new THREE.PlaneGeometry(5.6, 2.8);
          if (!right) g.scale(-1, 1, 1);
@@ -326971,7 +327013,7 @@ index 60f25c4..b905c41 100644
        }
      }
      sharp = now;
-@@ -303,13 +447,17 @@ export function buildTrackMesh(td, opts) {
+@@ -308,13 +452,17 @@ export function buildTrackMesh(td, opts) {
    }
  
    // ---------- boost pads and recharge strips ----------
@@ -326994,7 +327036,7 @@ index 60f25c4..b905c41 100644
    add(mergeGeometries(pads), padMat, 2);
    const rechTex = canvasTex(64, 64, (g, w, h) => {
      g.fillStyle = '#060606'; g.fillRect(0, 0, w, h);
-@@ -318,12 +466,19 @@ export function buildTrackMesh(td, opts) {
+@@ -323,12 +471,19 @@ export function buildTrackMesh(td, opts) {
      g.fillStyle = '#000'; g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h);
    });
    rechTex.repeat.set(2, 1);
@@ -327016,7 +327058,7 @@ index 60f25c4..b905c41 100644
    const rocks = new THREE.InstancedMesh(rockGeometry(7, 77), rockMat, td.feat.rocks.length);
    const beacons = [];
    const rnd = rng(5);
-@@ -380,8 +535,13 @@ export function buildTrackMesh(td, opts) {
+@@ -385,8 +540,13 @@ export function buildTrackMesh(td, opts) {
    add(mergeGeometries(rails), glowMat);
  
    // ---------- per-frame animation ----------
@@ -327032,6 +327074,13 @@ index 60f25c4..b905c41 100644
      barTex.offset.y = (time * 0.7) % 1;
      const pulse = 0.75 + 0.25 * Math.sin(time * 5);
      rechMat.opacity = 0.5 + 0.25 * pulse;
+@@ -401,5 +561,6 @@ export function buildTrackMesh(td, opts) {
+     }
+   }
+   tick(0, 0);
++  group.userData.free = [sunTex, blurTex]; // used inside shaders only, so disposeTree would not find them
+   return { group, tick };
+ }
 diff --git a/zero-gravity-racing/www/src/track/tracks.js b/zero-gravity-racing/www/src/track/tracks.js
 index 478bf15..5605e0a 100644
 --- a/zero-gravity-racing/www/src/track/tracks.js
@@ -327410,7 +327459,7 @@ index 0000000..203724f
 +  }
 +}
 diff --git a/zero-gravity-racing/www/src/ui/hud.js b/zero-gravity-racing/www/src/ui/hud.js
-index f507888..293674e 100644
+index 6469803..293674e 100644
 --- a/zero-gravity-racing/www/src/ui/hud.js
 +++ b/zero-gravity-racing/www/src/ui/hud.js
 @@ -1,17 +1,18 @@
@@ -327505,7 +327554,7 @@ index f507888..293674e 100644
  
      this.map = $('map'); this.mctx = this.map.getContext('2d');
      this.setTrack(td);
-@@ -132,19 +150,44 @@ export class Hud {
+@@ -132,18 +150,44 @@ export class Hud {
    // ----- menu -----
    showMenu(save) {
      $('menu').hidden = false; $('hud').hidden = true;
@@ -327529,8 +327578,8 @@ index f507888..293674e 100644
 +    $('trackBlurb').textContent = t.blurb + (fit >= 0 ? ` Best ship: ${DESIGNS[fit].name}.` : '');
      this.fit();
    }
-   hideMenu() { $('menu').hidden = true; }
 -  fit() { $('rotateTip').hidden = !(this.touch && innerHeight > innerWidth); }
++  hideMenu() { $('menu').hidden = true; }
 +  fit() { $('rotateTip').hidden = !(this.touch && innerHeight > innerWidth); this.refit(); }
 +  // Words that are too long for their button or box get tighter, then smaller, and only then a second line. Never cut off.
 +  refit() {
@@ -327558,7 +327607,7 @@ index f507888..293674e 100644
  
    sync(save) {
      const s = save.settings, press = (host, test) => { for (const b of $(host).children) b.setAttribute('aria-pressed', test(b) ? 'true' : 'false'); };
-@@ -156,7 +199,25 @@ export class Hud {
+@@ -155,7 +199,25 @@ export class Hud {
      press('designSeg', (b) => +b.dataset.i === save.look.design);
      press('paintSw', (b) => +b.dataset.i === save.look.paint);
      press('engineSw', (b) => +b.dataset.i === save.look.engine);
@@ -327584,7 +327633,7 @@ index f507888..293674e 100644
    }
  
    // ----- sheet -----
-@@ -167,7 +228,10 @@ export class Hud {
+@@ -166,7 +228,10 @@ export class Hud {
      for (const k in PANELS) $(PANELS[k]).hidden = k !== name;
      if (name === 'ship') $('menu').hidden = true; // so the ship is in full view
      $(PANELS[name]).scrollTop = 0;
@@ -327595,7 +327644,7 @@ index f507888..293674e 100644
    }
    close() {
      const was = this.sheet;
-@@ -191,6 +255,7 @@ export class Hud {
+@@ -190,6 +255,7 @@ export class Hud {
      for (const st of this.steppers) st.refresh();
      $('bLevel').hidden = b.kind !== 'race'; $('bLaps').hidden = b.kind === 'lap'; $('bRow').hidden = b.kind === 'lap';
      $('bRow').style.gridTemplateColumns = b.kind === 'race' ? '' : '1fr';
@@ -327603,7 +327652,7 @@ index f507888..293674e 100644
      const table = $('bTable'), note = $('bNote'), draw = ++this.boardDraw || (this.boardDraw = 1);
      const row = (place, name, t, you) => {
        const el = document.createElement('div');
-@@ -199,7 +264,7 @@ export class Hud {
+@@ -198,7 +264,7 @@ export class Hud {
        return el;
      };
      const local = b.kind === 'lap'
@@ -327612,7 +327661,7 @@ index f507888..293674e 100644
        : this.save.records.boards[key] || [];
      if (B.shared) {
        const top = B.top(key, 10);
-@@ -207,14 +272,14 @@ export class Hud {
+@@ -206,14 +272,14 @@ export class Hud {
        if (draw !== this.boardDraw) return; // a newer draw started while names were loading
        table.replaceChildren(...top.map((r, i) => row(i + 1, r.me ? 'You' : (names[r.id] && names[r.id].name) || 'Racer', r.t, r.me)));
        if (!top.length) table.replaceChildren(Object.assign(document.createElement('p'), { className: 'note', textContent: B.state === 'live' ? 'No times yet. Be the first!' : 'Loading times...' }));
@@ -327632,7 +327681,7 @@ index f507888..293674e 100644
      }
    }
  
-@@ -222,7 +287,9 @@ export class Hud {
+@@ -221,7 +287,9 @@ export class Hud {
    showHud(mode) {
      $('hud').hidden = false; $('menu').hidden = true;
      $('pOnline').hidden = mode !== 'online'; $('pRestart').hidden = mode === 'online';
@@ -327642,7 +327691,7 @@ index f507888..293674e 100644
      $('wrong').hidden = true; $('count').hidden = true; $('msg').classList.remove('show');
    }
    race(o) {
-@@ -236,6 +303,10 @@ export class Hud {
+@@ -235,6 +303,10 @@ export class Hud {
      const cls = (o.boosting ? 'on ' : '') + (o.recharge ? 'charge' : '');
      if (this.cache.bc !== cls) { this.cache.bc = cls; $('boostBar').className = 'boost ' + cls; }
      this.set('boostLbl', o.recharge ? 'RECHARGING' : o.boosting ? 'TURBO' : o.energy < 6 ? 'BOOST EMPTY' : 'BOOST');
@@ -327653,7 +327702,7 @@ index f507888..293674e 100644
      if (this.cache.wrong !== o.wrong) { this.cache.wrong = o.wrong; $('wrong').hidden = !o.wrong; }
    }
    drawMap(racers) {
-@@ -271,7 +342,7 @@ export class Hud {
+@@ -270,7 +342,7 @@ export class Hud {
      const sub = o.mode === 'online' ? 'OF ' + o.total + ' PLAYERS' : 'OF ' + o.total + ' SHIPS';
      $('rPlace').innerHTML = o.mode === 'trial'
        ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
@@ -327662,7 +327711,7 @@ index f507888..293674e 100644
      this.lastResults = o;
      const kind = shareKind(o);
      $('rShare').hidden = !kind || !window.ShareKit;
-@@ -288,10 +359,27 @@ export class Hud {
+@@ -287,10 +359,27 @@ export class Hud {
        ? o.lapTimes.map((t, i) => row([String(i + 1), 'Lap ' + (i + 1), fmtTime(t)], true))
        : o.table.map((r) => row([String(r.place), r.name, r.racing ? 'racing...' : r.place === 1 ? fmtTime(r.time) : '+' + (r.time - first.time).toFixed(2) + (r.est ? ' est.' : '')], r.you))));
      $('rAgain').textContent = o.mode === 'online' ? 'Back to lobby' : 'Race again';
@@ -327691,7 +327740,7 @@ index f507888..293674e 100644
    selectCode() {
      const r = document.createRange(); r.selectNodeContents($('fCodeShow'));
      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-@@ -299,30 +387,35 @@ export class Hud {
+@@ -298,30 +387,35 @@ export class Hud {
    }
    // o: { available, inRoom, code, host, players: [{name, you, host, status}], config, canStart, waiting }
    drawFriends(o) {
@@ -327735,6 +327784,12 @@ index f507888..293674e 100644
    }
  
    toast(text, ms) {
+@@ -332,4 +426,5 @@ export class Hud {
+   }
+   loaded() { $('loading').hidden = true; }
+   loading(text) { $('loadTxt').textContent = text; $('loading').hidden = false; }
++  loadText(t) { $('loadTxt').textContent = t; }
+ }
 diff --git a/zero-gravity-racing/www/tutorial-kit.js b/zero-gravity-racing/www/src/ui/tutorial-kit.js
 similarity index 100%
 rename from zero-gravity-racing/www/tutorial-kit.js
@@ -327759,10 +327814,10 @@ index 4bc2648..6b6e6af 100644
    };
    $('hTut').addEventListener('click', () => { ctx.click(); hud.close(); replay = true; ctx.startRace('race'); });
 diff --git a/zero-gravity-racing/www/src/world/rocks.js b/zero-gravity-racing/www/src/world/rocks.js
-index 69dc943..c1e6faa 100644
+index f1e4114..1d8226a 100644
 --- a/zero-gravity-racing/www/src/world/rocks.js
 +++ b/zero-gravity-racing/www/src/world/rocks.js
-@@ -15,12 +15,16 @@ export function rockGeometry(detail, seed) {
+@@ -23,12 +23,16 @@ function buildRock(detail, seed) {
    for (let i = 0; i < nc; i++) {
      craters.push({ v: new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(), rad: 0.16 + rnd() * 0.34, depth: 0.05 + rnd() * 0.1 });
    }
@@ -327779,7 +327834,7 @@ index 69dc943..c1e6faa 100644
      let shade = 0;
      for (const c of craters) {
        const dist = Math.acos(clamp(v.dot(c.v), -1, 1));
-@@ -40,6 +44,63 @@ export function rockGeometry(detail, seed) {
+@@ -48,6 +52,63 @@ function buildRock(detail, seed) {
    return g;
  }
  
@@ -327846,7 +327901,7 @@ index 69dc943..c1e6faa 100644
 +  return m;
  }
 diff --git a/zero-gravity-racing/www/src/world/space.js b/zero-gravity-racing/www/src/world/space.js
-index 2886311..56112a3 100644
+index 69cc9e1..eeb77d5 100644
 --- a/zero-gravity-racing/www/src/world/space.js
 +++ b/zero-gravity-racing/www/src/world/space.js
 @@ -9,7 +9,7 @@ export const SUN_DIR = new THREE.Vector3(-0.5, 0.42, -0.76).normalize();
@@ -327872,21 +327927,22 @@ index 2886311..56112a3 100644
    float sd = max(dot(d, normalize(uSun)), 0.0);
    col += uSunCol * (pow(sd, 1800.0) * 12.0 + pow(sd, 140.0) * 0.16 + pow(sd, 12.0) * 0.025);
    gl_FragColor = vec4(col, 1.0);
-@@ -51,7 +58,7 @@ function bakeSky(renderer, size, sky) {
+@@ -50,7 +57,7 @@ function bakeSky(renderer, size, sky) {
+   rt.texture.mapping = THREE.EquirectangularReflectionMapping;
+   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-   const mat = new THREE.ShaderMaterial({
-     uniforms: {
--      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 },
-+      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 }, uMist: { value: sky.mist || 0 },
-       ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
-         ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
-     },
-@@ -236,14 +243,15 @@ export function buildSpace(renderer, td, q, theme) {
+-  const look = { uSun: SUN_DIR, uBandK: sky.bandK || 1, uSeed: sky.seed || 0 };
++  const look = { uSun: SUN_DIR, uBandK: sky.bandK || 1, uSeed: sky.seed || 0, uMist: sky.mist || 0 };
+   for (const k of ['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol']) look['u' + k[0].toUpperCase() + k.slice(1)] = new THREE.Vector3(...sky[k]);
+   if (!skyMat) skyMat = new THREE.ShaderMaterial({
+     uniforms: Object.fromEntries(Object.keys(look).map((k) => [k, { value: null }])),
+@@ -241,15 +248,15 @@ export function buildSpace(renderer, td, q, theme) {
  
    // ----- asteroids -----
    const rnd = rng(4242);
--  const mat = rockMaterial();
--  mat.color.set(theme.rockTint || 0xffffff);
+-  // Two copies: a material used for both single and instanced rocks is prepared again each time it changes hands, every frame.
+-  const mat = rockMaterial(), manyMat = rockMaterial();
+-  mat.color.set(theme.rockTint || 0xffffff); manyMat.color.copy(mat.color);
 +  const mat = rockMaterial(q.liteRocks), plainMat = rockMaterial(q.liteRocks, true);
 +  mat.color.set(theme.rockTint || 0xffffff); plainMat.color.set(theme.rockTint || 0xffffff);
    const near = (c, pad) => { // closest distance from a point to the track centre line
@@ -327899,7 +327955,7 @@ index 2886311..56112a3 100644
    const giants = [], tmpV = new THREE.Vector3();
    const c = new THREE.Vector3();
    const place = (i, lat, vert, r) => {
-@@ -256,13 +264,13 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -262,13 +269,13 @@ export function buildSpace(renderer, td, q, theme) {
      mesh.scale.set(r, r * (0.72 + rnd() * 0.28), r * (0.78 + rnd() * 0.22));
      mesh.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
      mesh.userData.r = r; mesh.userData.spin = (rnd() - 0.5) * 0.02;
@@ -327915,15 +327971,16 @@ index 2886311..56112a3 100644
      const i = Math.floor(rnd() * td.n), r = 55 + Math.pow(rnd(), 1.6) * 210, mode = rnd();
      const hw = td.hw[i];
      if (mode < 0.5) place(i, (rnd() < 0.5 ? -1 : 1) * (hw + r * 0.9 + 18 + rnd() * 110), (rnd() - 0.4) * r * 0.9, r);
-@@ -275,14 +283,14 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -281,7 +288,7 @@ export function buildSpace(renderer, td, q, theme) {
      const geos = [rockGeometry(detail, seed), rockGeometry(detail, seed + 1), rockGeometry(detail, seed + 2)];
      const per = Math.ceil(count / 3);
      geos.forEach((geo) => {
--      const im = new THREE.InstancedMesh(geo, mat, per);
+-      const im = new THREE.InstancedMesh(geo, manyMat, per);
 +      const im = new THREE.InstancedMesh(geo, detail > 3 ? mat : plainMat, per);
+       im.matrixAutoUpdate = false; // never moves
        let k = 0, guard = 0;
        while (k < per && guard++ < per * 30) {
-         const r = pick(c);
+@@ -289,7 +296,7 @@ export function buildSpace(renderer, td, q, theme) {
          if (r <= 0) continue;
          q4.setFromEuler(e.set(rnd() * 6, rnd() * 6, rnd() * 6));
          m.compose(c, q4, s.set(r, r * (0.7 + rnd() * 0.3), r * (0.8 + rnd() * 0.4)));
@@ -327932,7 +327989,7 @@ index 2886311..56112a3 100644
        }
        im.count = k; im.instanceMatrix.needsUpdate = true;
        im.computeBoundingSphere();
-@@ -299,6 +307,8 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -306,6 +313,8 @@ export function buildSpace(renderer, td, q, theme) {
    scatter(q.small, 2, 300, (out) => {
      const i = Math.floor(rnd() * td.n), r = 0.5 + Math.pow(rnd(), 2) * 3.4, hw = td.hw[i];
      const above = rnd() < 0.3;
@@ -327941,12 +327998,12 @@ index 2886311..56112a3 100644
      const lat = above ? (rnd() * 2 - 1) * hw : (rnd() < 0.5 ? -1 : 1) * (hw + 7 + rnd() * 85);
      const vert = above ? 13 + rnd() * 50 : -12 + rnd() * 48;
      out.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
-@@ -324,5 +334,5 @@ export function buildSpace(renderer, td, q, theme) {
+@@ -331,5 +340,5 @@ export function buildSpace(renderer, td, q, theme) {
      }
    }
    let flash = 0;
--  return { group, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
-+  return { group, casters, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+-  return { group, env: env.texture, background: back.texture, dispose: () => { back.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
++  return { group, casters, env: env.texture, background: back.texture, dispose: () => { back.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
  }
 diff --git a/zero-gravity-racing/www/vendor/OFL-Oxanium.txt b/zero-gravity-racing/www/vendor/OFL-Oxanium.txt
 new file mode 100644

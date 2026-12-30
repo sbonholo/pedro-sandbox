@@ -10,10 +10,15 @@ import { rng, noise3 } from '../core/util.js';
 const CYAN = [0.45, 1.9, 2.7], AMBER = [3.0, 1.45, 0.14], WHITE = [2.1, 2.4, 2.9];
 const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _P = new THREE.Vector3(), _R = new THREE.Vector3(), _N = new THREE.Vector3();
 
+const deckArt = new Map(); // the two road pictures take thousands of strokes and are the same on every track: painted once
 function canvasTex(w, h, draw, data) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  let c = deckArt.get(draw);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    if (draw === drawDeck || draw === drawDeckBump) deckArt.set(draw, c);
+  }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
@@ -214,10 +219,10 @@ export function buildTrackMesh(td, opts) {
   const basic = (c, map) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(c[0], c[1], c[2]), map: map || null, side: THREE.DoubleSide });
   const redMat = basic(RED, dashTex), blueMat = basic(BLUE, dashTex), amberMat = basic(AMBER, dashTex);
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  const add = (geo, mat, order) => { const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; if (order) mesh.renderOrder = order; group.add(mesh); return mesh; };
+  const add = (geo, mat, order) => { const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; if (order) mesh.renderOrder = order; group.add(mesh); return mesh; };
   const additive = (c, map, opacity) => new THREE.MeshBasicMaterial({
     color: new THREE.Color().setRGB(c[0], c[1], c[2]), map, transparent: true, opacity: opacity == null ? 1 : opacity,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
 
   // ---------- deck, walls, edge lights ----------
@@ -556,5 +561,6 @@ export function buildTrackMesh(td, opts) {
     }
   }
   tick(0, 0);
+  group.userData.free = [sunTex, blurTex]; // used inside shaders only, so disposeTree would not find them
   return { group, tick };
 }
