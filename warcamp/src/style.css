@@ -84,3 +84,4 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:var(--t);font-weight:400;line-height:1.05}
 @media(max-height:460px){.offl{margin-top:6px}#logo{font-size:64px}#tagl{margin-top:5px}.big{padding:8px 30px;min-height:56px;font-size:26px}.ctr{gap:9px}.st{margin:7px 0}.box{padding:11px 14px}#ban h2{font-size:34px}#ban p{font-size:17px}#ev{padding-top:calc(4vh + var(--st))}#ev h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.upg.can,#pow .act.rdy,#fing{animation:none}}
 #toast{bottom:auto;top:calc(112px + var(--st))}
+.upg.nar span{font-size:14px;gap:0}.upg.nar .pic{transform:scale(.75);margin:0 -3px}
