@@ -1,0 +1,13 @@
+import fs from 'fs';import {transformSync} from 'esbuild';
+const use=['coin','dr_red','dr_gold','foes','foes2','fly','hero','icons','keeps','mo_frost','mo_magma','pets3','portal','props','swords','tents','wz','puff1_a','puff1_l','puff2_a','puff2_l','sky_castle','sky_day','sky_ice','sky_magic','sky_sunset','sky_volcano'];
+const art={};for(const n of use)art[n+'.webp']='data:image/webp;base64,'+fs.readFileSync('art/'+n+'.webp','base64');
+const font='data:font/woff2;base64,'+fs.readFileSync('art/lilita.woff2','base64');
+const css=`@font-face{font-family:"Lilita One";src:url(${font}) format("woff2");font-display:swap}\n`+fs.readFileSync('src/style.css','utf8');
+const js=['gfx','data','audio','shared','game','view'].map(f=>fs.readFileSync(`src/${f}.js`,'utf8')).join('\n');
+const code=transformSync(`(()=>{const SKY_SIZE=window.SKY_SIZE;${js}})()`,{minify:true,target:'es2020'}).code;
+const desc='Playable game. Tap striped tents to send out swordsmen, archers, Vikings, beasts, giants and mages, guard your castle against foes that never stop coming, and break their portal to win each day. Every camp has seven looks to unlock. A tap-to-spawn army and base defense game.';
+const head=`<title>Pedro · Warcamp</title>\n<meta name="claude:search" content="${desc}">\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>${css}</style>`;
+const body=fs.readFileSync('src/body.html','utf8')+`<script>window.__ART=${JSON.stringify(art)}</script>\n<script>window.SKY_ART=${fs.readFileSync('art/atlas.json')};window.SKY_SIZE=${fs.readFileSync('art/size.json')}</script>\n<script>${code}</script>`;
+fs.writeFileSync('out/page.html',head+'\n'+body);
+fs.writeFileSync('out/index.html',`<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n<meta name="theme-color" content="#16245c">\n<meta name="description" content="${desc}">\n${head}\n</head>\n<body>\n${body}\n</body>\n</html>\n`);
+console.log((fs.statSync('out/index.html').size/1e6).toFixed(2)+' MB');
