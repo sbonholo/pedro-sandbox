@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {G,TIERS,plantTex,padTex,pbr} from './gfx.js';
+import {G,TIERS,plantTex,padTex,pbr,ready,hull,olMat,inkMat} from './gfx.js';
 import {newRun,step,revive,mult,bot,T} from './sim.js';
 import {ZONES,FROGS,MISSIONS} from './data.js';
 import {World,U,env,blendZone,makeAnchor,makeBee,makeFish,padGeo,leaf} from './world.js';
@@ -28,7 +28,7 @@ addEventListener('resize',size);
 const skin=()=>FROGS.find(f=>f.id===save.skin)||FROGS[0];
 const frog=new Frog(skin());frog.root.scale.setScalar(1.12);sc.add(frog.root);
 const tN=22,tR=7,tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array((tN+1)*(tR+1)*3),3));tg.setAttribute('normal',new THREE.BufferAttribute(new Float32Array((tN+1)*(tR+1)*3),3));{const ix=[];for(let i=0;i<tN;i++)for(let j=0;j<tR;j++){const a=i*(tR+1)+j,b=a+tR+1;ix.push(a,a+1,b,b,a+1,b+1)}tg.setIndex(ix)}
-const tongue=new THREE.Mesh(tg,frog.m.tongue);tongue.frustumCulled=false;tongue.castShadow=true;const tip=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),frog.m.tongue);sc.add(tongue,tip);
+const tongue=new THREE.Mesh(tg,frog.m.tongue);tongue.frustumCulled=false;tongue.castShadow=true;const tip=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),frog.m.tongue);sc.add(tongue,tip);hull(tongue,.9);hull(tip,.9);
 let tq=0,tw=0,tEnd=new V(),mth=new V(),tHide=true;
 function drawTongue(dt,on,end){
  if(on){tEnd.copy(end);tq=Math.min(1,tq+dt*15)}else tq=Math.max(0,tq-dt*9);
@@ -40,9 +40,9 @@ const live=new Map(),pools={};
 function get(kind,make){const p=pools[kind]??=[];const o=p.pop()||make();o.userData.kind=kind;o.visible=true;sc.add(o);return o}
 function sync(list,kindOf,make,upd){const pre=kindOf===kA?'a':kindOf===kB?'b':'p';for(const e of list){const k=pre+e.id;let o=live.get(k);if(!o){o=get(kindOf(e),()=>make(e));o.userData.b=0;o.userData.dead=0;o.rotation.set(0,0,0);live.set(k,o)}o.userData.seen=fr;upd(o,e)}}
 const kA=a=>'a'+a.kind,kB=()=>'bee',kP=()=>'pad';let fr=0;
-const padM=new THREE.MeshPhysicalMaterial(pbr(padTex,{color:0x6fe068,vertexColors:true,roughness:1,clearcoat:.45,clearcoatRoughness:.25,side:2})),pg=padGeo();
+const padM=new THREE.MeshPhysicalMaterial(pbr(padTex,{color:0x6fe068,vertexColors:true,roughness:1,clearcoat:.45,clearcoatRoughness:.25,side:2})),pg=padGeo(),padRim=new THREE.RingGeometry(.9,1,40,1,.2,5.88).rotateX(-Math.PI/2).translate(0,.082,0);
 // flies (little glowing snacks)
-const FM=90,flyB=new THREE.InstancedMesh(new THREE.SphereGeometry(.3,14,10),new THREE.MeshStandardMaterial({color:0xffe14a,emissive:0xffc400,emissiveIntensity:1.5,roughness:.3}),FM),flyW=new THREE.InstancedMesh((()=>{const a=new THREE.CircleGeometry(.36,10).scale(.55,1,1).translate(0,.36,0);return a})(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,side:2,depthWrite:false}),FM*2);flyB.frustumCulled=flyW.frustumCulled=false;sc.add(flyB,flyW);const O=new THREE.Object3D();
+const FM=90,flyB=new THREE.InstancedMesh(new THREE.SphereGeometry(.3,14,10),new THREE.MeshStandardMaterial({color:0xffe14a,emissive:0xffc400,emissiveIntensity:1.5,roughness:.3}),FM),flyW=new THREE.InstancedMesh((()=>{const a=new THREE.CircleGeometry(.36,10).scale(.55,1,1).translate(0,.36,0);return a})(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,side:2,depthWrite:false}),FM*2);flyB.frustumCulled=flyW.frustumCulled=false;const flyO=new THREE.InstancedMesh(flyB.geometry,olMat(1),FM);flyO.instanceMatrix=flyB.instanceMatrix;flyO.frustumCulled=false;sc.add(flyB,flyW,flyO);const O=new THREE.Object3D();
 // target ring
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,.075,8,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,fog:false}));sc.add(ring);let rs=0,rid=0;
 const fish=makeFish();fish.visible=false;sc.add(fish);const menace=new THREE.Mesh(new THREE.CircleGeometry(1,28).rotateX(-1.571).scale(2.6,1,.95),new THREE.MeshBasicMaterial({color:0x04202e,transparent:true,opacity:0,depthWrite:false}));menace.position.y=.03;sc.add(menace);
@@ -156,10 +156,10 @@ function tickFrame(dt,raw=dt){
    o.position.set(a.x,a.y,0);const body=u.body;const lean=on?clamp((s.x-a.x)*.045,-.5,.5):Math.sin(time*1.4+a.ph)*.07;if(!a.dead)body.rotation.z=lean+Math.sin(time*26)*u.b*.22;const p=1+u.b*.3*Math.sin(u.b*9)+(t===a&&!on?Math.sin(time*7)*.05:0);body.scale.setScalar(p);
    if(u.w)u.w.forEach(w=>{w.rotation.x=w.userData.d*(.55+Math.sin(time*(on?34:18)+a.ph)*.65)});if(a.kind==='brittle'&&on)body.position.x=Math.sin(time*60)*.09*Math.min(1,a.hold)});
  sync(s.bees,kB,makeBee,(o,b)=>{const u=o.userData;if(b.dead){u.dead+=dt;o.position.x+=16*dt;o.position.y+=(12-40*u.dead)*dt;o.rotation.z+=dt*14}else{o.position.set(b.x,b.y,0);o.rotation.z=Math.cos(time*b.sp+b.ph)*.18;o.rotation.y=.35;o.scale.setScalar(1.05+Math.sin(time*12)*.02)}u.w.forEach(w=>w.rotation.x=w.userData.d*(.7+Math.sin(time*60)*.6))});
- sync(s.pads,kP,()=>{const m=new THREE.Mesh(pg,padM);m.receiveShadow=true;return m},(o,p)=>{const u=o.userData;u.b*=Math.exp(-dt*3.2);o.scale.set(p.r,2.2,p.r);o.position.set(p.x,.1-Math.sin(u.b*8)*u.b*.55,0);o.rotation.y=p.id*1.7;o.rotation.z=Math.sin(time*1.2+p.id)*.025});
+ sync(s.pads,kP,()=>{const m=new THREE.Mesh(pg,padM);m.receiveShadow=true;m.add(new THREE.Mesh(padRim,inkMat));return m},(o,p)=>{const u=o.userData;u.b*=Math.exp(-dt*3.2);o.scale.set(p.r,2.2,p.r);o.children[0].scale.set(1+.065/p.r,1,1+.065/p.r);o.position.set(p.x,.1-Math.sin(u.b*8)*u.b*.55,0);o.rotation.y=p.id*1.7;o.rotation.z=Math.sin(time*1.2+p.id)*.025});
  for(const[k,o]of live)if(o.userData.seen!==fr){sc.remove(o);pools[o.userData.kind].push(o);live.delete(k)}
  let n=0;for(const f of s.flies){if(n>=FM)break;const x=f.x+Math.sin(time*3+f.ph)*.12,y=f.y+Math.sin(time*5+f.ph)*.16,z=.1,k=f.big?2.3+Math.sin(time*6)*.15:1;O.position.set(x,y,z);O.rotation.set(0,0,0);O.scale.setScalar(k);O.updateMatrix();flyB.setMatrixAt(n,O.matrix);for(let j=0;j<2;j++){const d=j?1:-1;O.position.set(x+d*.08*k,y+.1*k,z+.14*k);O.rotation.set(0,Math.sin(time*50+f.ph)*.5*d,-d*(.75+Math.sin(time*50+f.ph)*.3));O.updateMatrix();flyW.setMatrixAt(n*2+j,O.matrix)}n++}
- flyB.count=n;flyW.count=n*2;flyB.instanceMatrix.needsUpdate=flyW.instanceMatrix.needsUpdate=true;
+ flyB.count=flyO.count=n;flyW.count=n*2;flyB.instanceMatrix.needsUpdate=flyW.instanceMatrix.needsUpdate=true;
  // ring on next flower
  const vis=state==='play'&&t&&!sw&&!dead;if(vis&&rid!==t.id){rid=t.id;rs=1.9}rs=lerp(rs,1,dmp(12,dt));ring.visible=!!vis;if(vis){ring.position.set(t.x,t.y-.4,.6);ring.scale.setScalar(rs*(1+Math.sin(time*7)*.05));ring.material.opacity=.85*(2-rs)}
  flag.userData.f.rotation.y=Math.sin(time*3)*.35;
@@ -189,5 +189,5 @@ function boot(){G.init(R,sc);const f=window.__q;tier(f===undefined?0:f);title();
   let m=time();if(m>13){tier(1);m=time();if(m>16)tier(2)}best=G.tier}}
  slow=0;fn=0;label();$('load').hidden=true;last=performance.now();requestAnimationFrame(frame);expose()}
 window.licketyBack=()=>{if(state==='play'){pause(true);return true}if(state==='pause'){pause(false);return true}if(state==='shop'||state==='over'){title();return true}return false};
-setTimeout(()=>{try{boot()}catch(e){$('load').textContent='The graphics could not start here. Please reload, or try another browser.';throw e}},40);
+ready.then(()=>new Promise(r=>setTimeout(r,40))).then(boot).catch(e=>{$('load').textContent='The graphics could not start here. Please reload, or try another browser.';throw e});
 function expose(){window.__lick={G,R,get s(){return s},get state(){return state},get fps(){return fps},tick:tickFrame,save,kill(){s.y=.5;s.vy=-5;s.pads.length=0;s.a=null;s.mode='air';s.fever=0},zone(z){zone=z},warp(d){s.genX=d;s.x=s.dist=d;s.anchors.length=s.flies.length=s.bees.length=s.pads.length=0;s.n=1;s.prevY=13;s.y=12;s.vx=16;s.vy=5;s.mode='air';s.a=null;s.last=null;px=d;cp.x=cl.x=d}};}

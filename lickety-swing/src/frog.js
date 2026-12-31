@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {FU,HASH} from './gfx.js';
+import {FU,HASH,hull} from './gfx.js';
 const V=THREE.Vector3, UP=new V(0,1,0);
 const sph=(r,m,x=0,y=0,z=0,sx=1,sy=1,sz=1,w=28,h=20)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,w+8,h+6),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;return o};
 export function makeHat(k){const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.45,...o});
@@ -20,9 +20,9 @@ export class Frog{
   this.m={body:P({}),belly:P({roughness:.5}),spot:P({}),tongue:P({roughness:.2,clearcoat:1,emissive:0,emissiveIntensity:0}),white:P({color:0xffffff,roughness:.15}),black:P({color:0x0d0f18,roughness:.08,clearcoat:1}),mouth:new THREE.MeshStandardMaterial({color:0x7a1230,roughness:.7}),cheek:P({color:0xff8a90,roughness:.6}),glint:new THREE.MeshBasicMaterial({color:0xffffff})};
   const m=this.m,b=this.sq;
   // fresnel rim so the frog pops from the background
-  for(const k of['body','belly','spot']){const amt=k==='belly'?.25:1;m[k].onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.ba={value:amt};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
+  for(const k of['body','belly','spot']){const amt=k==='belly'?.25:1;m[k].onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.ba={value:amt};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;attribute float ao;varying float vAO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vAO=ao;');
    // damp, bumpy skin: tiny warts, colour mottling and a wet shine that follows them
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;uniform float ba;\n'+HASH).replace('#include <map_fragment>',`float w1=n3(vOP*9.),w2=n3(vOP*21.+5.);float wart=smoothstep(.6,.82,w1)*ba;diffuseColor.rgb*=1.+(w1-.5)*.2*ba+(w2-.5)*.06;diffuseColor.rgb*=1.-wart*.12;`)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying float vAO;uniform float ba;\n'+HASH).replace('#include <map_fragment>',`float w1=n3(vOP*9.),w2=n3(vOP*21.+5.);float wart=smoothstep(.6,.82,w1)*ba;diffuseColor.rgb*=1.+(w1-.5)*.2*ba+(w2-.5)*.06;diffuseColor.rgb*=1.-wart*.12;diffuseColor.rgb*=mix(vec3(.3,.4,.66),vec3(1.),vAO);`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness+(w2-.5)*.16-wart*.08,.08,1.);')
     .replace('#include <normal_fragment_maps>',`{float hb=(wart*.009+w2*.003*ba);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2);normal=normalize(abs(dt)*normal-gr);}`)
     .replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=rm*mix(vec3(.45,.5,.4),uSunC,.5)*.9;\n#include <opaque_fragment>').replace('#include <fog_pars_fragment>','').replace('#include <common>','#include <common>\n#include <fog_pars_fragment>')};m[k].customProgramCacheKey=()=>'frog'}
@@ -43,9 +43,13 @@ export class Frog{
     return{A,B,F,hip:new V(...hip),rest:new V(...rest),p:new V(...rest),v:new V(),l1,l2,bend:new V(...bend)}};
   this.legs=[-1,1].map(d=>mk([d*.55,-.6,-.25],[d*.95,-.98,.25],.78,.85,.21,[d*.9,.35,.9],.46));
   this.arms=[-1,1].map(d=>mk([d*.6,-.25,.35],[d*.72,-.95,.75],.45,.5,.13,[d,.1,-.4],.3));
+  // soft shade baked where the parts meet (under the chin, around the eyes, at the hips), then an ink outline around every solid part
+  const limb=new Set();for(const l of[...this.legs,...this.arms]){limb.add(l.A).add(l.B);l.F.children.forEach(c=>limb.add(c))}
+  bakeAO(b,limb,[m.body,m.belly,m.spot],[[.55,-.62,-.2,.3],[-.55,-.62,-.2,.3],[.62,-.3,.38,.2],[-.62,-.3,.38,.2],[.9,-.95,.3,.28],[-.9,-.95,.3,.28]]);
+  const hs=[];b.traverse(o=>{if(o.isMesh&&(limb.has(o)||o.material===m.body)&&!(o.geometry.parameters?.thetaLength<3))hs.push(o)});hs.forEach(o=>hull(o));
   this.t=0;this.blink=2;this.s=1;this.sv=0;this.ang=0;this.spin=0;this.yawT=.95;this.setSkin(def);
  }
- setSkin(d){this.def=d;const m=this.m;m.body.color.set(d.body);m.belly.color.set(d.belly);m.spot.color.set(d.spot);m.tongue.color.set(d.tongue);this.hat.clear();if(d.hat)this.hat.add(makeHat(d.hat))}
+ setSkin(d){this.def=d;const m=this.m;m.body.color.set(d.body);m.belly.color.set(d.belly);m.spot.color.set(d.spot);m.tongue.color.set(d.tongue);this.hat.clear();if(d.hat){const h=makeHat(d.hat),a=[];h.traverse(o=>{if(o.isMesh&&!o.material.transparent)a.push(o)});a.forEach(o=>hull(o,.8));this.hat.add(h)}}
  squash(v){this.sv+=v}
  flip(n=1){this.spin=-Math.PI*2*n}
  mouthPos(o){this.mouth.updateWorldMatrix(true,false);return o.setFromMatrixPosition(this.mouth.matrixWorld)}
@@ -84,4 +88,14 @@ export class Frog{
  }
 }
 const _a=new V(),_b=new V(),_c=new V(),_d=new V();
+// For every vertex of the still parts: step out along a few directions and count how often we land inside another part. More hits, more shade.
+function bakeAO(root,limb,mats,extra){root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),p=new V(),n=new V(),q=new V(),t1=new V(),t2=new V(),E=extra.map(e=>({c:new V(e[0],e[1],e[2]),s:new V(e[3],e[3],e[3])})),L=[];
+ root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,P=g.parameters||{};if(mats.includes(o.material))L.push(o);if(limb.has(o)||g.type!=='SphereGeometry'||P.radius<.25||P.thetaLength<3)return;M.multiplyMatrices(inv,o.matrixWorld);E.push({o,c:new V().setFromMatrixPosition(M),s:new V().setFromMatrixScale(M).multiplyScalar(P.radius)})});
+ const D=[.07,.16,.3,.5],W=D.map(d=>1/(1+d*3));
+ for(const o of L){const g=o.geometry,P=g.attributes.position,Nn=g.attributes.normal,a=new Float32Array(P.count);
+  if(limb.has(o)){const cap=g.type==='CapsuleGeometry';for(let i=0;i<P.count;i++)a[i]=cap?.72+.28*Math.min(1,Math.max(0,P.getY(i)/.5)):.78+.22*Math.min(1,Math.max(0,Nn.getY(i)+.8))}
+  else{M.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(M);for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(M);n.fromBufferAttribute(Nn,i).applyMatrix3(N).normalize();t1.set(Math.abs(n.y)<.9?0:1,Math.abs(n.y)<.9?1:0,0).cross(n).normalize();t2.crossVectors(n,t1);let oc=0,tt=0;
+    for(let k=0;k<5;k++){q.copy(n);if(k){q.multiplyScalar(.6).addScaledVector(k<3?t1:t2,k%2?.8:-.8)}const dx=q.x,dy=q.y,dz=q.z;for(let j=0;j<4;j++){const d=D[j],x=p.x+dx*d,y=p.y+dy*d,z=p.z+dz*d;tt+=W[j];for(const e of E){if(e.o===o)continue;const ex=(x-e.c.x)/e.s.x,ey=(y-e.c.y)/e.s.y,ez=(z-e.c.z)/e.s.z;if(ex*ex+ey*ey+ez*ez<1){oc+=W[j];break}}}}
+    a[i]=Math.pow(1-oc/tt,1.25)*(.84+.16*Math.min(1,Math.max(0,n.y+.9)))}}
+  g.setAttribute('ao',new THREE.BufferAttribute(a,1))}}
 function seg(o,a,b){o.position.copy(a);_d.copy(b).sub(a);const L=_d.length()||.001;o.quaternion.setFromUnitVectors(UP,_d.multiplyScalar(1/L));o.scale.set(1,L,1)}
