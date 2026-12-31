@@ -21,7 +21,7 @@ function moveOf(f,k){const id=f.k+k;if(mvc[id])return mvc[id];const n=MV[k],s=ST
  return mvc[id]={k,wu:n[0]*q,ac:n[1]*(k==='an'||k==='ad'?1:Math.sqrt(q)),re:n[2]*q,d:n[3]*s.d,kb:n[4]*s.k,kg:n[5]*s.k,an:n[6],bx:[(n[7]-(k==='an'?r:0))*z,(n[8]-(k==='up'||k==='au'?r:0)+(thr?6:0))*z,(n[9]+r*far)*z,n[10]*z],vf:n[11],a:an.a,b:an.b,s:an.s||0,foot:an.foot,far:an.far!=null?an.far:(f.d.st==='fist'&&k==='j1'?1:0),line:f.d.st==='fist'||f.d.st==='bow'||thr||an.foot}}
 /* what an attack does to somebody */
 function hurt(v,h,a){/* h: d kb kg an dir x y el */
- if(v.dead||v.st==='resp'||G.phase==='end')return false;
+ if(v.dead||v.down||v.st==='resp'||G.phase==='end')return false;
  if(v.inv>0){if(v.st==='dodge'&&v.t<.2&&!v.pf){v.pf=true;if(v.ctl!=='ai'){SND.fx('perfect');txt(v.x,mid(v)-40*v.z,'PERFECT','#9ff6ff',19);job('pf',1,v);slowT=.42;v.fury=Math.min(100,v.fury+10);fx('ring',v.x,mid(v),{r0:10,r1:70,c:'#9ff6ff',w:5,d:.4})}}return false}
  if(v.ctr&&a&&!h.proj){v.ctr=0;v.inv=.6;v.t=0;v.sp=CTR;v.face=sgn(a.x-v.x);v.hb=null;SND.fx('clang');SND.fx('perfect');slowT=.3;boomFx(v.x+v.face*22,mid(v),46,v.d.c,v.d.c2);txt(v.x,mid(v)-44,'COUNTER',v.d.c2,20);blast(v,v.x+v.face*24,mid(v),74,{d:h.d*1.3+6,kb:300,kg:330,an:38});return false}
  if(v.ctr&&h.proj){SND.fx('clang');fx('ring',v.x+v.face*20,mid(v),{r0:6,r1:34,c:v.d.c2,w:4,d:.25});return'ref'}
@@ -88,7 +88,7 @@ function ultimate(f){f.pad.u=0;if(f.fury<100||!ULT[f.k])return;f.fury=0;job('ult
 function dodge(f){f.pad.d=0;if(f.dcd>0||!f.on&&f.adU)return;const x=f.pad.x;f.st='dodge';f.t=0;f.pf=false;f.hb=null;f.dl=f.on?(Math.abs(x)>.3?.36:.32):.34;f.inv=f.dl-.06;f.dcd=f.on?.5:.2;SND.fx('dash');if(f.on){f.vx=Math.abs(x)>.3?sgn(x)*430:0;f.dr=Math.abs(x)>.3?sgn(x):0;if(f.dr)f.face=f.dr;dust(f.x,f.y,4)}else{f.adU=true;const h=Math.hypot(x,f.pad.y)||1;f.vx=x/h*330*(Math.hypot(x,f.pad.y)>.3?1:0);f.vy=f.pad.y/h*300*(Math.hypot(x,f.pad.y)>.3?1:0);f.dr=0}}
 const near=f=>{let b=null,d=1e9;for(const e of foes(f)){const q=Math.hypot(e.x-f.x,(e.y-f.y)*1.2);if(q<d){d=q;b=e}}return b};
 function jump(f){const p=f.pad;if(f.on){p.j=0;f.on=null;f.vy=-505*f.d.jp;f.y-=2;f.jT=0;f.j=1;SND.fx('jump');dust(f.x,f.y,4);f.sq=.1;return true}if(f.j>0){p.j=0;f.j--;f.vy=-470*f.d.jp;f.vx=p.x*190*f.d.sp;f.flip=.38;f.jT=9;SND.fx('jump2');fx('ring',f.x,f.y,{r0:6,r1:30,c:'#ffffff',w:4,d:.28,fl:1});dust(f.x,f.y,3);return true}return false}
-function air(f,dt,k=1){const p=f.pad,m=210*f.d.sp*(f.fast>0?1.3:1),tx=p.x*m;if(Math.abs(p.x)>.15)f.vx+=cl(tx-f.vx,-1000*dt*k,1000*dt*k);else f.vx*=1-dt*3;f.vy=Math.min(f.vy+GR*dt,p.y>.7&&f.vy>0?700:520)}
+function air(f,dt,k=1){const p=f.pad,m=210*f.d.sp*(f.fast>0?1.3:1),tx=p.x*m;const ac=(tx*f.vx<0?2600:1300)*dt*k;if(Math.abs(p.x)>.15){f.vx+=cl(tx-f.vx,-ac,ac);if(f.st==='free'&&Math.abs(p.x)>.3)f.face=sgn(p.x)}else f.vx*=1-dt*3;f.vy=Math.min(f.vy+GR*dt,p.y>.7&&f.vy>0?700:520)}
 function move(f,dt){const oy=f.y,ox=f.x;f.x+=f.vx*dt;f.y+=f.vy*dt;
  if(f.on){if(f.on.vx)f.x+=f.on.vx*dt;f.y=f.on.y;if(Math.abs(f.x-f.on.x)>f.on.w){if((f.st==='atk'||f.st==='charge'||f.st==='dodge'||f.st==='sp'||f.boss)&&f.on.main){f.x=f.on.x+sgn(f.x-f.on.x)*f.on.w;f.vx=0}else{f.on=null;f.vy=Math.max(0,f.vy);f.j=Math.min(f.j,1);f.co=.09}}return}
  if((f.doom||f.down)&&f.st==='hurt')return;
@@ -111,7 +111,7 @@ function stepF(f,dt){const p=f.pad;f.T0+=dt;
  case'free':{f.face2='';
   if(p.u>0&&f.fury>=100){ultimate(f);break}
   if(!(f.lag>0)){if(p.d>0)dodge(f);if(f.st==='free'&&p.s>0)special(f);if(f.st==='free'&&p.a>0)attack(f)}if(f.st!=='free')break;
-  if(f.on){f.cr=p.y>.55&&Math.abs(p.x)<.5;const m=(f.cr||f.lag>0?0:Math.abs(p.x)>.15?p.x:0)*225*f.d.sp*(f.fast>0?1.35:1),A=(G.land.slip?.38:1)*(m?1900:1700);f.vx+=cl(m-f.vx,-A*dt,A*dt);if(Math.abs(p.x)>.2)f.face=sgn(p.x);f.run+=Math.abs(f.vx)*dt;if(p.j>0)jump(f);else if(p.y>.7&&f.on.soft&&(p.yT>.13||f.ctl==='ai')){f.on=null;f.drop=.22;f.y+=4;f.vy=80;f.j=1}}
+  if(f.on){f.cr=p.y>.55&&Math.abs(p.x)<.5;const m=(f.cr||f.lag>0?0:Math.abs(p.x)>.15?p.x:0)*225*f.d.sp*(f.fast>0?1.35:1),tn=m*f.vx<0,A=(G.land.slip?(tn?.55:.42):1)*(tn?6500:m?2700:2100);if(tn&&Math.abs(f.vx)>120){dust(f.x+sgn(f.vx)*8,f.y,3,null,90);f.sq=-.07}f.vx+=cl(m-f.vx,-A*dt,A*dt);if(Math.abs(p.x)>.2)f.face=sgn(p.x);f.run+=Math.abs(f.vx)*dt;if(p.j>0)jump(f);else if(p.y>.7&&f.on.soft&&(p.yT>.13||f.ctl==='ai')){f.on=null;f.drop=.22;f.y+=4;f.vy=80;f.j=1}}
   else{f.jT=(f.jT||0)+dt;if(f.jT<.14&&!p.jh&&f.vy<-250&&f.ctl!=='ai'&&f.jT>.05){f.vy*=.62;f.jT=9}if(f.co>0)f.co-=dt;if(p.j>0){if(f.co>0){f.on=G.pf[0];jump(f)}else jump(f)}air(f,dt);ledge(f)}
   move(f,dt);break}
  case'atk':{const m=f.m,t=f.t,e1=m.wu,e2=e1+m.ac,e3=e2+m.re;
@@ -124,7 +124,7 @@ function stepF(f,dt){const p=f.pad;f.T0+=dt;
    if(f.hitC||f.ctl!=='ai'&&t>e2+m.re*.45){if(p.d>0){f.st='free';dodge(f);break}if(p.j>0&&(f.on||f.j>0)){f.st='free';f.m=null;jump(f);break}if(p.s>0&&f.hitC){f.st='free';if(special(f))break}if(p.u>0&&f.fury>=100){ultimate(f);break}if(p.a>0&&t>e2+m.re*.5&&!f.on){f.st='free';attack(f);break}}
    if(t>=e3){f.st='free';f.q2=false;if(/^j[12]/.test(m.k)){f.chT=.28}else f.chain=0;f.m=null}}
   if(f.st!=='atk')f.q2=false;move(f,dt);if(!f.on&&f.t>e1)ledge(f,m.k==='ad');break}
- case'charge':{f.vx*=1-dt*9;f.chg=Math.min(1,f.t/.85);if(p.d>0){f.st='free';dodge(f);break}if(Math.random()<dt*24)fx('spk',f.x+rnd(-26,26),f.y-rnd(0,64),{vx:0,vy:-rnd(40,120),d:.35,c:f.chg>=1?'#fff':f.d.c2,w:3});if(!p.ah||f.t>1.25||!f.on){if(!f.on){f.st='free';break}startM(f,'sm');if(Math.abs(p.x)>.3)f.face=sgn(p.x)}move(f,dt);break}
+ case'charge':{f.vx*=1-dt*9;if(Math.abs(p.x)>.4)f.face=sgn(p.x);f.chg=Math.min(1,f.t/.85);if(p.d>0){f.st='free';dodge(f);break}if(Math.random()<dt*24)fx('spk',f.x+rnd(-26,26),f.y-rnd(0,64),{vx:0,vy:-rnd(40,120),d:.35,c:f.chg>=1?'#fff':f.d.c2,w:3});if(!p.ah||f.t>1.25||!f.on){if(!f.on){f.st='free';break}startM(f,'sm');if(Math.abs(p.x)>.3)f.face=sgn(p.x)}move(f,dt);break}
  case'sp':{const S=f.sp;while(S.ev&&f.ei<S.ev.length&&f.t>=S.ev[f.ei][0]){S.ev[f.ei][1](f);f.ei++;if(f.st!=='sp'||f.sp!==S)return}
   if(S.up)S.up(f,dt);if(f.st!=='sp'||f.sp!==S)break;if(!S.fly){if(f.on)f.vx*=1-dt*7;else{f.vy=Math.min(f.vy+GR*dt*(S.gr==null?.75:S.gr),520);f.vx+=cl(p.x*140-f.vx,-420*dt,420*dt)}}
   if(f.hb){f.hbT-=dt;if(f.hb.rep&&f.hbT<=0){f.hs.clear();f.hbT=f.hb.rep}if(boxHit(f,f.hb.bx,f.hb,f))f.hitC=true}

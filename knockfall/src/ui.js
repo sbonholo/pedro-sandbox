@@ -26,8 +26,10 @@ function upB(c,b){const f=who(c);if(f&&(b==='a'||b==='s'||b==='j'))f.pad[b+'h']=
 addEventListener('keydown',e=>{if(e.repeat){if(/Arrow|Space/.test(e.code))e.preventDefault();return}SND.init();keys[e.code]=1;if(state==='play'){if(/Arrow|Space|Enter/.test(e.code))e.preventDefault();if(e.code==='Escape'||e.code==='KeyP')return pause();if(G.two){if(K2a[e.code])down('p1',K2a[e.code]);if(K2b[e.code])down('p2',K2b[e.code])}else if(K1[e.code])down('p1',K1[e.code])}else if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP'))resume()});
 addEventListener('keyup',e=>{delete keys[e.code];if(!G)return;if(G.two){if(K2a[e.code])upB('p1',K2a[e.code]);if(K2b[e.code])upB('p2',K2b[e.code])}else if(K1[e.code])upB('p1',K1[e.code])});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
-cv.addEventListener('pointerdown',e=>{SND.init();if(state!=='play')return;if(joy.id===null&&e.clientX<W*.55){joy.id=e.pointerId;joy.ox=cl(e.clientX,64,W);joy.oy=cl(e.clientY,70,H-54);joy.x=joy.y=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let x=(e.clientX-joy.ox)/50,y=(e.clientY-joy.oy)/50;const d=Math.hypot(x,y);if(d>1.25){joy.ox+=(x-x/d*1.25)*50;joy.oy+=(y-y/d*1.25)*50}if(d>1){x/=d;y/=d}joy.x=x;joy.y=y});
+cv.addEventListener('pointerdown',e=>{SND.init();if(state!=='play')return;if(joy.id===null&&e.clientX<W*.55){joy.id=e.pointerId;joy.ox=cl(e.clientX,64,W);joy.oy=cl(e.clientY,70,H-54);joy.x=joy.y=0;joy.tr=[];try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;/* a quick flick back turns you round at once, without dragging all the way across */
+ const now=performance.now(),q=joy.tr;q.push([now,e.clientX]);while(q.length>1&&now-q[0][0]>80)q.shift();const bk=e.clientX-q[0][1];if(Math.abs(joy.x)>.45&&bk*joy.x<0&&Math.abs(bk)>13){joy.ox=e.clientX-Math.sign(bk)*46;q.length=0}
+ let x=(e.clientX-joy.ox)/46,y=(e.clientY-joy.oy)/46;const d=Math.hypot(x,y);if(d>1.05){joy.ox+=(x-x/d*1.05)*46;joy.oy+=(y-y/d*1.05)*46}if(d>1){x/=d;y/=d}joy.x=x;joy.y=y});
 const jup=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}};cv.addEventListener('pointerup',jup);cv.addEventListener('pointercancel',jup);
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
 const GP=[{},{}];
