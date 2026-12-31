@@ -21,4 +21,4 @@ Not uploaded to any store. Nothing here contains keys or passwords.
 - Check first: the shared privacy page (sbonholo.github.io/ArboriumApp/privacy.html) describes the Arborium app and its map requests. Lickety Swing sends nothing anywhere, so that page should name the games or say so.
 
 ## Updating the game
-In `lickety-swing/`: `npm install`, `node build.mjs`, `node make-store.mjs`, raise `version` in `store/package.json`. Store pictures (icon, loading screen, screenshots, banner): `node test/store-shots.mjs <folder>`, `node test/store-feature.mjs <folder>`, then `python3 test/store-art.py <folder>`.
+In `lickety-swing/`: `npm install`, `node build.mjs`, `node make-store.mjs`, raise `version` in `store/package.json`. Store pictures: `node test/store-shots.mjs <folder>`.
