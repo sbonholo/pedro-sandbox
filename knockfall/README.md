@@ -9,6 +9,6 @@ Pedro's platform fighting game. Smash everyone off the island.
   - `fight.js`: running, jumping, hitting, knockback, the computer's brain, the camera.
   - `spec.js`: special moves and ultimates. `boss.js`: bosses and how each kind of fight starts and ends.
   - `draw.js`: drawing. `ui.js`: saving, controls, menus. `audio.js`: sounds and music, made live. `gfx.js`: picture loading, from Sky Archer.
-- `art/`: pictures. `cast.webp` (seven new fighters and their weapons) and `st_*.webp` (the islands) were made for this game with `render/`. The rest come from Sky Archer.
+- `art/`: pictures. `cast.webp` (nine fighters, their weapons and the hats) and `st_*.webp` (the islands) were made for this game with `render/`. The rest come from Sky Archer.
 - Build: `npm i esbuild && mkdir -p out && node build.mjs`, then copy `out/index.html` here. `out/page.html` is the version for the Claude artifact.
 - Make the pictures again: `npm i three playwright-core`, then `node render/run.mjs && python3 render/pack.py` for fighters, `node render/isle.mjs && python3 render/stpack.py` for islands.

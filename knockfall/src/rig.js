@@ -3,10 +3,13 @@ const PK=['hx','hy','rot','ln','hd','fx','fy','ft','nx','ny','nt','na','nr','fa'
 const HR=[0,-23.6,0,0,0,7,-2.7,0,-7.5,-2.7,0,1.2,18,1.2,18,0,0];
 const mkp=(base,o)=>{const p=base.slice();for(const k in o||{})p[PK.indexOf(k)]=o[k];return p};
 const hn=(x,y)=>({na:Math.atan2(y+49.5,x+5),nr:Math.hypot(x+5,y+49.5)}),hf=(x,y)=>({fa:Math.atan2(y+48.5,x-4.5),fr:Math.hypot(x-4.5,y+48.5)});
+const HZ=1.17;
+/* where a hat sits on each head: x, y, size */
+const HATY={bao:[-1.5,-69],kit:[-1.5,-69],mika:[-1.5,-71],croak:[-1,-75.5,.8],knight:[-2,-72,.95],ranger:[-2,-73],viking:[-1,-71],ember:[-1.5,-71],bones:[-2.5,-74],volt:[-1,-70.5],jaws:[-2.5,-71],luma:[-1.5,-69.5]};
 const RIG=(()=>{
 const PI=Math.PI,cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* what each figure holds. len: how far the weapon reaches past the hand, two: gap to the second hand */
-const WP={fist:{s:null,len:9,mid:0},wrap:{s:'w_wrap',len:22,mid:8,fist:1,dual:1},dagger:{s:'w_dagger',len:25,mid:6,dual:1},sword:{s:'sw3',len:37,mid:9},blade:{s:'sword',len:32,mid:8},gsword:{s:'sw5',len:40,mid:9},big:{s:'sword2',len:40,mid:10},hammer:{s:'w_hammer',len:43,mid:20,two:-7},axe:{s:'w_axe',len:36,mid:16,two:-6},spear:{s:'w_spear',len:53,mid:26,two:17},scythe:{s:'w_scythe',len:44,mid:16,two:-13},bow:{s:null,len:14,mid:2,bow:1}};
+const WP={fist:{s:null,len:9,mid:0},wrap:{s:'w_wrap',len:22,mid:8,fist:1,dual:1},dagger:{s:'w_dagger',len:25,mid:6,dual:1},sword:{s:'sw3',len:37,mid:9},blade:{s:'sword',len:32,mid:8},gsword:{s:'sw5',len:40,mid:9},big:{s:'sword2',len:40,mid:10},hammer:{s:'w_hammer',len:43,mid:20,two:-7},axe:{s:'w_axe',len:36,mid:16,two:-6},spear:{s:'w_spear',len:53,mid:26,two:17},scythe:{s:'w_scythe',len:44,mid:16,two:-13},anchor:{s:'w_anchor',len:40,mid:18,two:-7},wand:{s:'w_wand',len:28,mid:6},bow:{s:null,len:14,mid:2,bow:1}};
 const J={x:0,y:0};
 function joint(ax,ay,bx,by,l1,l2,s){const dx=bx-ax,dy=by-ay,d=cl(Math.hypot(dx,dy),Math.abs(l1-l2)+.2,l1+l2-.05),q=Math.atan2(dy,dx)+s*Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));J.x=ax+Math.cos(q)*l1;J.y=ay+Math.sin(q)*l1;return J}
 const BLN=[21,21.5,20.5,24.5,21,21,21.5,23,22,22.5,22.5,24],BRN=[0,1.5,5.5,2,5,2.5,3,4,4,4,4,5];
@@ -36,7 +39,7 @@ function draw(c,L,p,o){const P=L.id+'_';if(!GFX.has(P+'head')||!GFX.has('w_wrap'
   c.restore();
   leg(c,P,hx*.6+1.8+Math.sin(p[3])*0,hy,p[5],p[6],p[7]);leg(c,P,hx*.6-1.8,hy,p[8],p[9],p[10]);
   c.save();inT();GFX.spr(c,P+'torso');
-  c.save();c.translate(0,-55);c.rotate(p[4]-p[3]*.45);c.translate(0,55);const hk=o.face2&&GFX.F[P+'head'+o.face2]?P+'head'+o.face2:P+'head';GFX.spr(c,hk);c.restore();
+  c.save();c.translate(0,-55);c.rotate(p[4]-p[3]*.45);c.translate(0,55);const hk=o.face2&&GFX.F[P+'head'+o.face2]?P+'head'+o.face2:P+'head';c.save();c.translate(0,-55);c.scale(HZ,HZ);c.translate(0,55);GFX.spr(c,hk);if(o.hat){const h=HATY[L.b||L.id]||[0,-70];c.translate(h[0],h[1]);if(h[2])c.scale(h[2],h[2]);GFX.spr(c,'hat_'+o.hat)}c.restore();c.restore();
   /* near arm and weapon */
   const h=k.hN,m2=Math.max(1,Math.hypot(h[0]+5,h[1]+49.5)/25.7),nj=joint(-5,-49.5,h[0],h[1],13*m2,13*m2,1),nx=nj.x,ny=nj.y;
   if(W.s&&!W.fist&&!o.empty){c.save();c.translate(h[0],h[1]);c.rotate(p[15]);const m=o.wz||1;if(m!==1)c.scale(m,m);if(o.flip)c.scale(1,-1);if(o.wglow&&!ov)GFX.light(c,W.len*.6,0,26,o.wglow,.6);GFX.spr(c,W.s);c.restore()}

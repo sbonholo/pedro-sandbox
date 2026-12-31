@@ -6,7 +6,7 @@ const files=process.env.RIG?['gfx','rig']:['gfx','rig','data','audio','fight','s
 const css=`@font-face{font-family:"Lilita One";src:url(${font}) format("woff2");font-display:swap}\n`+(fs.existsSync('src/style.css')?fs.readFileSync('src/style.css','utf8'):'');
 const js=files.map(f=>fs.readFileSync(`src/${f}.js`,'utf8')).join('\n')+(process.env.RIG?'\nwindow.X={GFX,RIG,AN,mkp,lerpP}':'');
 const code=transformSync(`(()=>{const SKY_SIZE=window.SKY_SIZE;${js}})()`,{minify:!process.env.RIG,target:'es2020'}).code;
-const desc='Playable game. A platform fighting game on floating islands: rack up damage and knock rivals off the edge. Ten fighters with their own special moves and ultimates, six lands with a boss in each, survival, and versus for one or two players.';
+const desc='Playable game. A platform fighting game on floating islands: rack up damage and knock rivals off the edge. Twelve fighters with their own special moves and ultimates, six lands with a boss in each, survival, and versus for one or two players. Outfits, hats and daily jobs to collect.';
 const head=`<title>Pedro · Knockfall</title>\n<meta name="claude:search" content="${desc}">\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>${css}</style>`;
 const body=(fs.existsSync('src/body.html')&&!process.env.RIG?fs.readFileSync('src/body.html','utf8'):'')+`<script>window.__ART=${JSON.stringify(art)}</script>\n<script>window.SKY_ART=${fs.readFileSync('art/atlas5.json')};window.SKY_SIZE=${fs.readFileSync('art/size5.json')}</script>\n<script>${code}</script>`;
 if(process.env.RIG){fs.writeFileSync('out/rig.html','<!doctype html><meta charset=utf-8><body>'+body);console.log('rig')}else{
