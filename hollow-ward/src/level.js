@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {FLOORS} from './floors.js';
+import {paneMat,ivy} from './outside.js';
 import {rnd,setSeed,signTexture,decalTexture,windowTexture,moonTexture,glowTexture} from './textures.js';
 export const C=3,W=15,H=11,CEIL=2.9;
 export let MAP=[],FLOOR=null;
@@ -17,12 +18,18 @@ export function setFloor(n){FLOOR=FLOORS[n];const m=FLOOR.map,e='.'.repeat(W);MA
 setFloor(1);
 const NF=96,cellTex=new THREE.DataTexture(new Float32Array(W*H*3*4),W,H*3,THREE.RGBAFormat,THREE.FloatType),fixTex=new THREE.DataTexture(new Float32Array(NF*3*4),NF,3,THREE.RGBAFormat,THREE.FloatType);
 export const U={uCells:{value:cellTex},uFix:{value:fixTex},uNoise:{value:null},uTime:{value:0},uAmb:{value:new THREE.Color(.010,.013,.017)},uFlash:{value:0},uTp:{value:[0,1,2].map(()=>new THREE.Vector4())},uTd:{value:[0,1,2].map(()=>new THREE.Vector4())}}; // uTp, uTd: friends' flashlights (place + reach, direction + brightness)
+// where water lies on the floor. The same recipe is used by the floor itself and by the reflections.
+export const WET=`float wetAt(vec2 p,sampler2D nz){float a=textureLod(nz,p*.052+.17,0.).r*.62+textureLod(nz,p*.13+.4,0.).g*.38;a+=(textureLod(nz,p*.7,0.).b-.5)*.035;return smoothstep(.555,.59,a);}`;
 const GL=`uniform sampler2D uCells,uFix,uNoise;uniform vec3 uAmb;uniform vec4 uTp[3],uTd[3];varying vec3 vWP;`;
 // Teach a normal three.js material about our room lights.
-export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+export function lit(m,{grime=1,ao=1,wet=0}={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL).replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL+(wet==1?WET+'float wetK=0.;':'')).replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 gn=texture2D(uNoise,vWP.xz*.045+vWP.y*.07).rgb;vec3 g2=texture2D(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.11).rgb;float gr=smoothstep(.42,.66,gn.r*.6+g2.g*.4);diffuseColor.rgb*=mix(1.,mix(1.08,.6,gr),${grime.toFixed(2)})${grime>0?'*(.9+.2*texture2D(uNoise,vWP.xz*1.9+vWP.y*2.3).b)':''};}`)
+ .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ ${wet==1?`wetK=wetAt(vWP.xz,uNoise);diffuseColor.rgb*=mix(1.,.5,wetK);roughnessFactor=mix(roughnessFactor*.82,.07,wetK);`:wet==2?`{float dr=smoothstep(.56,.7,textureLod(uNoise,vec2((vWP.x+vWP.z)*.55,vWP.y*.035+.2),0.).g)*smoothstep(.4,.6,textureLod(uNoise,vec2(vWP.x+vWP.z,vWP.y)*.05,0.).r);roughnessFactor=mix(roughnessFactor,.12,dr*.8);diffuseColor.rgb*=1.-dr*.22;}`:''}`)
+ .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ ${wet==1?`normal=normalize(mix(normal,nonPerturbedNormal,wetK*.93));`:''}`)
  .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
  {vec3 Nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec3 P=vWP;vec3 Q=P+Nw*.12;ivec2 c=ivec2(floor(Q.xz/3.));
  if(c.x>=0&&c.y>=0&&c.x<${W}&&c.y<${H}){vec4 a=texelFetch(uCells,ivec2(c.x,c.y*3),0),b=texelFetch(uCells,ivec2(c.x,c.y*3+1),0),w=texelFetch(uCells,ivec2(c.x,c.y*3+2),0);
@@ -39,14 +46,15 @@ export function lit(m,{grime=1,ao=1}={}){m.onBeforeCompile=s=>{Object.assign(s.u
  for(int i=0;i<3;i++){if(uTd[i].w<.01)continue;vec3 d=uTp[i].xyz-P;float r=length(d);if(r>16.)continue;vec3 q=d/r;float cc=dot(-q,uTd[i].xyz),ax=cc*r;float v=(smoothstep(.8,.91,cc)*.5+smoothstep(.89,.99,cc)*.65)*smoothstep(uTp[i].w+.75,uTp[i].w+.35,ax)*smoothstep(16.,9.,r)*smoothstep(.12,.5,r);if(v<.004)continue;
   dl.direction=normalize((viewMatrix*vec4(q,0.)).xyz);dl.color=vec3(1.,.93,.82)*uTd[i].w*v/pow(r,1.3);RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
  reflectedLight.indirectDiffuse+=(uAmb+bounce)*o*diffuseColor.rgb*(.75+.25*Nw.y);reflectedLight.directDiffuse*=mix(1.,o,.35);
- }}`)};m.customProgramCacheKey=()=>'lit'+grime+ao;return m}
+ {float nv=clamp(dot(geometryNormal,geometryViewDir),0.,1.);vec3 f0=material.specularColor;float rg=material.roughness;reflectedLight.indirectSpecular+=(uAmb+bounce)*o*clamp(.12+dot(diffuseColor.rgb,vec3(1.))*3.,0.,1.)*(f0+(max(vec3(1.-rg),f0)-f0)*pow(1.-nv,5.)*.45)*(1.-rg*.75);} // soft shine from the light in the room, strongest on metal and at low angles
+ }}`)};m.customProgramCacheKey=()=>'lit'+grime+ao+wet;return m}
 const pointAt=(id,x,y,z,w)=>fixTex.image.data.set([x,y,z,w],id*4);
 let keepGlow=null;
 export function buildLevel(scene,T,hi){
  setSeed(FLOOR.seed);const LK=FLOOR.look,own=[];U.uNoise.value=T.noise;
  const L={doors:[],fixtures:[],boxes:[],walls:[],hides:[],spots:[],windows:[],chunks:{},anchors:{},tick:[],group:new THREE.Group()};scene.add(L.group);
  const mk=(t,o,g)=>lit(new THREE.MeshStandardMaterial({...t,vertexColors:true,metalness:0,...o}),g);
- const M=L.mats={wall:mk(T.wall),floor:mk(T.floor,{normalScale:new THREE.Vector2(.7,.7)}),ceil:mk(T.ceil),metal:mk(T.metal,{metalness:.25},{grime:.6}),steel:mk(T.metal,{metalness:.85,roughness:.8},{grime:.5}),wood:mk(T.wood,{},{grime:.5}),cloth:mk(T.cloth,{},{grime:.7}),plastic:mk({},{roughness:.5},{grime:.4}),
+ const M=L.mats={wall:mk(T.wall,{normalScale:new THREE.Vector2(1.25,1.25)},{wet:2}),floor:mk(T.floor,{normalScale:new THREE.Vector2(.8,.8)},{wet:1}),ceil:mk(T.ceil),metal:mk(T.metal,{metalness:.25},{grime:.6}),steel:mk(T.metal,{metalness:.85,roughness:.8},{grime:.5}),wood:mk(T.wood,{},{grime:.5}),cloth:mk(T.cloth,{},{grime:.7}),plastic:mk({},{roughness:.5},{grime:.4}),
   glass:lit(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:0,transparent:true,opacity:.35,depthWrite:false}))};M.wall.color.set(LK.wall);M.floor.color.set(LK.floor);M.ceil.color.set(LK.ceil);
  const acc={};const v=new THREE.Vector3(),col=new THREE.Color();
  const put=(mat,zone,geo,mtx,color,uvs)=>{const k=zone+'|'+mat,a=acc[k]||(acc[k]={p:[],n:[],u:[],c:[]});const g=geo.index?geo.toNonIndexed():geo;const gp=g.attributes.position,gn=g.attributes.normal,gu=g.attributes.uv;const nm=new THREE.Matrix3().getNormalMatrix(mtx);col.set(color);const s=uvs||1,ox=rnd(),oy=rnd();
@@ -122,7 +130,7 @@ export function buildLevel(scene,T,hi){
  for(const cy of[2,5,8])for(const cx of[0,2,5,7,9,12,14])fixture(cx*C+1.5,cy*C+1.5,{rot:cx%7?0:Math.PI/2,I:12.5});
  for(const id in ROOMS){const r=ROOMS[id];fixture(r.X+2.4,r.cz,{rot:Math.PI/2,I:10.5});fixture(r.X+6.6,r.cz,{rot:Math.PI/2,I:10.5})}
  // windows with moonlight on the outside walls
- for(const id in ROOMS){const r=ROOMS[id],n=r.y0==0;if(!n&&r.y1!=H-1)continue;for(const lx of id=='C'?[1.6,7.4]:[2.6,6.6]){const x=r.X+lx,z=n?T2:33-T2,nz=n?1:-1;L.windows.push({x,z,nz});F={zone:id,x,z:z+nz*.02,r:0};for(const s of[-1,1])box('wood','#7c8278',s*.55,1.75,0,.09,1.32,.1);box('wood','#7c8278',0,2.4,0,1.2,.09,.1);box('wood','#8a9086',0,1.08,nz*.03,1.3,.07,.18)}
+ for(const id in ROOMS){const r=ROOMS[id],n=r.y0==0;if(!n&&r.y1!=H-1)continue;for(const lx of id=='C'?[1.6,7.4]:[2.6,6.6]){const x=r.X+lx,z=n?T2:33-T2,nz=n?1:-1;L.windows.push({x,z,nz,zone:id});F={zone:id,x,z:z+nz*.02,r:0};for(const s of[-1,1])box('wood','#7c8278',s*.55,1.75,0,.09,1.32,.1);box('wood','#7c8278',0,2.4,0,1.2,.09,.1);box('wood','#8a9086',0,1.08,nz*.03,1.3,.07,.18)}
   fixture(r.X+4.5,n?.7:32.3,{type:'moon',color:'#7fa4e0',I:id=='C'?1.6:1.15,y:1.9})}
  const exitL=fixture(ROOMS.C.cx,.6,{type:'exit',color:'#ff4a34',I:1.3,y:2.35});L.exitLight=exitL;
  const genL=fixture(ROOMS.R.X+4.5,31.2,{type:'gen',color:'#ff7a2a',I:.9,y:1.6});L.genLight=genL;
@@ -220,9 +228,9 @@ export function buildLevel(scene,T,hi){
  const tubeG=new THREE.BufferGeometry();const T0={p:[],f:[]},H0={p:[],f:[],k:[]};lamps.k.forEach((k,i)=>{const t=k==0?T0:H0;t.p.push(lamps.p[i*3],lamps.p[i*3+1],lamps.p[i*3+2]);t.f.push(lamps.f[i]);if(k)H0.k.push(k)});
  const mkA=(o,mat)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('f',new THREE.Float32BufferAttribute(o.f,1));g.setAttribute('k',new THREE.Float32BufferAttribute(o.k||new Array(o.f.length).fill(0),1));const m=new THREE.Mesh(g,mat);L.group.add(m);return m};
  mkA(T0,new THREE.ShaderMaterial({...add2,fragmentShader:`varying vec3 vE;varying float vD;void main(){gl_FragColor=vec4((vec3(.03)+vE*.32)*exp(-vD*vD*.0016),1.);}`}));
- const hz=mkA(H0,new THREE.ShaderMaterial({...add2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fragmentShader:`varying vec3 vE;varying float vT;varying float vA;varying float vD;void main(){float e=1.-vA*vA;gl_FragColor=vec4(vE*.003*pow(clamp(1.-vT,0.,1.),1.7)*max(e,0.)*smoothstep(.5,2.2,vD)*exp(-vD*vD*.002),1.);}`}));hz.renderOrder=5;
+ const hz=mkA(H0,new THREE.ShaderMaterial({...add2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fragmentShader:`varying vec3 vE;varying float vT;varying float vA;varying float vD;void main(){float e=1.-vA*vA;gl_FragColor=vec4(vE*.003*pow(clamp(1.-vT,0.,1.),1.7)*max(e,0.)*smoothstep(.5,2.2,vD)*exp(-vD*vD*.002),1.);}`}));hz.renderOrder=5;L.haze=hz;
  // window panes and moonlight on the floor
- L.pane=new THREE.MeshBasicMaterial({map:windowTexture(),fog:true});L.moonMat=new THREE.MeshBasicMaterial({map:moonTexture(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.1,fog:true});
+ windowTexture().dispose();L.pane=paneMat(FLOORS.indexOf(FLOOR),scene.fog.color);ivy(L,FLOOR.seed);L.moonMat=new THREE.MeshBasicMaterial({map:moonTexture(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.1,fog:true});
  for(const w of L.windows){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.04,1.24),L.pane);p.position.set(w.x,1.75,w.z+w.nz*.012);if(w.nz<0)p.rotation.y=Math.PI;L.group.add(p);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.3),L.moonMat);m.rotation.x=-Math.PI/2;m.position.set(w.x+.3,.02,w.z+w.nz*1.8);m.renderOrder=3;L.group.add(m)}
  L.glow=keepGlow||(keepGlow=glowTexture());
  // throw this floor away before the next one is built

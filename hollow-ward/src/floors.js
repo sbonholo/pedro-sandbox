@@ -63,12 +63,12 @@ export const LAST=FLOORS.length-1;
 // see: how well it sees. dark: true when a flashlight makes no difference. hear: how far it hears. flee: how long a hit scares it away.
 // Each one hunts in its own way. fov: how far round it sees (the two-headed one sees behind it). fake: how often it pretends to give up and comes back.
 // hides: how many hiding places it checks when it loses you. listen: it stops and listens. mem: how long it keeps going after it loses sight.
-export const MON=[{see:1,hear:1,speed:1,flee:12,size:1,pitch:1,shr:1,gal:.6,fov:-.35,fake:.45,hides:2},{see:.42,dark:true,hear:2,speed:1.05,flee:10,size:1.07,pitch:1.3,shr:.82,gal:.35,noEyes:1,fake:.2,listen:1},{see:1.25,hear:1.2,speed:1.08,flee:7,size:1.13,pitch:.68,shr:.68,gal:.5,eyes:[3,'#ff7a22'],fake:.3,hides:4,mem:1.6},
+export const MON=[{nm:'Twohead',see:1,hear:1,speed:1,flee:12,size:1,pitch:1,shr:1,gal:.6,fov:-.35,fake:.45,hides:2},{nm:'The Blind One',see:.42,dark:true,hear:2,speed:1.05,flee:10,size:1.07,pitch:1.3,shr:.82,gal:.35,noEyes:1,fake:.2,listen:1},{nm:'The Three Brothers',see:1.25,hear:1.2,speed:1.08,flee:7,size:1.13,pitch:.68,shr:.68,gal:.5,eyes:[3,'#ff7a22'],fake:.3,hides:4,mem:1.6},
  // the nurse: she knows the hiding places. drowned: slow, hears every splash, never gives up. frozen: stands still, then very fast, but not for long.
- {see:1.1,hear:1.1,speed:.97,flee:9,size:1.04,pitch:1.45,shr:1.38,gal:.1,fake:.25,hides:8},
- {see:.8,hear:2,speed:.92,flee:14,size:1.04,pitch:.86,shr:.74,gal:.25,fake:.15,hides:2,mem:2.6},
- {see:1.05,hear:1.4,speed:1.2,flee:9,size:1.06,pitch:1.6,shr:1.2,gal:.8,fake:.2,listen:1,mem:.42,eyes:[1,'#ff3a2a']},
+ {nm:'The Nurse',see:1.1,hear:1.1,speed:.97,flee:9,size:1.04,pitch:1.45,shr:1.38,gal:.1,fake:.25,hides:8},
+ {nm:'The Drowned One',see:.8,hear:2,speed:.92,flee:14,size:1.04,pitch:.86,shr:.74,gal:.25,fake:.15,hides:2,mem:2.6},
+ {nm:'The Frozen One',see:1.05,hear:1.4,speed:1.2,flee:9,size:1.06,pitch:1.6,shr:1.2,gal:.8,fake:.2,listen:1,mem:.42,eyes:[1,'#ff3a2a']},
  // the shadow: it can not move while somebody looks at it with a light. statue: how fast it is when nobody does
- {see:1.2,hear:1.3,speed:1.28,flee:9,size:1.1,pitch:.55,shr:.55,gal:0,fake:.1,hides:1,mem:1.3,statue:1},
+ {nm:'The Shadow',see:1.2,hear:1.3,speed:1.28,flee:9,size:1.1,pitch:.55,shr:.55,gal:0,fake:.1,hides:1,mem:1.3,statue:1},
  // Hollow: rage makes it faster with every heart you stop
- {see:1.25,hear:1.6,speed:1.04,flee:5,size:1.13,pitch:.5,shr:.6,gal:.6,fake:.3,hides:4,mem:1.5,rage:.018,eyes:[3,'#ff5a32']}];
+ {nm:'Doctor Hollow',see:1.25,hear:1.6,speed:1.04,flee:5,size:1.13,pitch:.5,shr:.6,gal:.6,fake:.3,hides:4,mem:1.5,rage:.018,eyes:[3,'#ff5a32']}];

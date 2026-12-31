@@ -1,0 +1,20 @@
+// Small things that fly and fall: sparks from dying lamps, water from the ceiling and its splashes. Each one has a speed, a weight and a bounce.
+// Only for the eyes: they make no sound and touch nothing.
+import * as THREE from 'three';
+import {zoneXZ,CEIL} from './level.js';
+const MAX=200,rand=(a,b)=>a+Math.random()*(b-a);
+export class Bits{constructor(scene,T,torch){this.n=T.noise.image.data;this.b=[];this.i=0;this.max=MAX;this.wait=1;
+ const g=new THREE.BufferGeometry(),ix=[],co=[];for(let i=0;i<MAX;i++){this.b.push({l:0,x:0,y:-9,z:0,u:0,v:0,w:0,k:0,m:1,li:1});ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);co.push(-1,0,1,0,1,1,-1,1)}
+ this.P=new THREE.BufferAttribute(new Float32Array(MAX*12),3);this.V=new THREE.BufferAttribute(new Float32Array(MAX*12),3);this.K=new THREE.BufferAttribute(new Float32Array(MAX*12),3);for(const a of[this.P,this.V,this.K])a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',this.P);g.setAttribute('vel',this.V);g.setAttribute('kin',this.K);g.setAttribute('co',new THREE.Float32BufferAttribute(co,2));g.setIndex(ix);
+ this.m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{fp:torch.fp,fd:torch.fd,fi:torch.fi},vertexShader:`attribute vec3 vel,kin;attribute vec2 co;uniform vec3 fp,fd;uniform float fi;varying vec2 q;varying vec3 c;void main(){q=co;vec3 v=vel*(kin.x<.5?.022:.016);if(length(v)<.008)v=vec3(0.,.008,0.);vec3 p=position-v*co.y,to=normalize(cameraPosition-position),s=normalize(cross(v,to));float d=distance(cameraPosition,position);p+=s*co.x*max(kin.x<.5?.0035:.0045,d*.0011)*kin.y;
+  vec3 b=position-fp;float r=length(b),beam=fi*smoothstep(.87,.97,dot(b/r,fd))*smoothstep(9.,1.,r);c=kin.x<.5?mix(vec3(5.,1.1,.15),vec3(9.,6.,2.6),kin.y)*kin.y*kin.z:vec3(.75,.9,1.)*(.1*kin.z+.55*beam)*kin.y;gl_Position=kin.y>.001?projectionMatrix*viewMatrix*vec4(p,1.):vec4(2.,2.,2.,1.);}`,fragmentShader:'varying vec2 q;varying vec3 c;void main(){gl_FragColor=vec4(c*(1.-q.x*q.x)*(1.-q.y*.75),1.);}'}));this.m.frustumCulled=false;this.m.renderOrder=6;this.m.visible=false;scene.add(this.m)}
+ // the same water map the floor uses
+ wet(x,z){const s=(u,v,c)=>this.n[((((v%1+1)%1*512|0)&511)*512+(((u%1+1)%1*512|0)&511))*4+c]/255;return s(x*.052+.17,z*.052+.17,0)*.62+s(x*.13+.4,z*.13+.4,1)*.38>.58}
+ add(k,x,y,z,u,v,w,l,li=1){const q=this.b[this.i=(this.i+1)%this.max];q.k=k;q.x=x;q.y=y;q.z=z;q.u=u;q.v=v;q.w=w;q.l=q.m=l;q.li=li}
+ tick(dt,L,P,level,calm){this.max=level==0?40:level==1?110:MAX;const zp=zoneXZ(P.x,P.z);
+  for(const f of L.fixtures){if(f.type!='tube')continue;const up=f.cur>.7;if(up&&f.lo&&f.mode=='flick'&&!calm&&Math.hypot(f.x-P.x,f.z-P.z)<9&&Math.random()<.34){const n=level?14:6,e=Math.random()<.5?-.55:.55,x=f.x+Math.cos(f.rot)*e,z=f.z-Math.sin(f.rot)*e;for(let i=0;i<n;i++)this.add(0,x,f.y-.02,z,rand(-1.3,1.3),rand(-1.2,1),rand(-1.3,1.3),rand(.35,1.1))}if(up)f.lo=0;else if(f.cur<.3)f.lo=1}
+  if((this.wait-=dt)<0){this.wait=rand(.12,.7)*(level?1:2.5);for(let i=0;i<8;i++){const a=rand(0,6.283),r=rand(1,6),x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(zoneXZ(x,z)!=zp||!this.wet(x,z))continue;let li=.15;for(const f of L.fixtures)if(f.type=='tube'&&f.cur>.05&&f.zone==zp){const q=Math.hypot(f.x-x,f.z-z);if(q<5)li+=f.cur*(1-q/5)}this.add(1,x,CEIL-.02,z,0,0,0,2,li);break}}
+  let any=0;const p=this.P.array,v=this.V.array,k=this.K.array;for(let i=0;i<MAX;i++){const q=this.b[i];if(q.l>0){any=1;q.l-=dt;const dr=Math.exp(-dt*(q.k?.1:1.1));q.v-=9.8*dt;q.u*=dr;q.w*=dr;q.v*=dr;q.x+=q.u*dt;q.y+=q.v*dt;q.z+=q.w*dt;
+     if(q.y<.015&&q.v<0){if(q.k==1){for(let j=0;j<5;j++){const a=rand(0,6.283),s=rand(.3,.9);this.add(2,q.x,.02,q.z,Math.cos(a)*s,rand(.8,1.9),Math.sin(a)*s,.5,q.li)}q.l=0}else if(q.k==2)q.l=0;else{q.y=.015;q.v*=-.42;q.u*=.6;q.w*=.6}}}
+   const s=q.l>0?(q.k?1:Math.min(1,q.l/q.m*1.4)):0;for(let j=0;j<4;j++){const o=(i*4+j)*3;p[o]=q.x;p[o+1]=q.y;p[o+2]=q.z;v[o]=q.u;v[o+1]=q.v;v[o+2]=q.w;k[o]=q.k?1:0;k[o+1]=s;k[o+2]=q.li}}
+  this.m.visible=!!any;this.P.needsUpdate=this.V.needsUpdate=this.K.needsUpdate=true}}
