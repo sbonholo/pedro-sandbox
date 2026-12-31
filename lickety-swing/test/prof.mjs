@@ -1,0 +1,5 @@
+import {chromium} from 'playwright-core';const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log(e.message));await p.addInitScript(()=>{window.__q=2;window.requestAnimationFrame=()=>0});await p.goto('file://'+process.cwd()+'/index.html');await p.waitForFunction(()=>window.__lick,null,{timeout:200000,polling:200});
+await p.mouse.move(180,400);await p.mouse.down();await p.evaluate(()=>{for(let i=0;i<30;i++)__lick.tick(1/60);__bot=true});
+console.log(JSON.stringify(await p.evaluate(()=>{const {G,R}=__lick,g=R.getContext(),px=new Uint8Array(4),o={};const m=n=>{const a=[];for(let i=0;i<9;i++){const t=performance.now();__lick.tick(1/60);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);a.push(performance.now()-t)}a.sort((x,y)=>x-y);o[n]=Math.round(a[4])};
+m('all');for(const [n,k,s] of [['High',0,1],['Medium',1,1],['Low',2,1],['Low lean',2,.72]]){G.tier=k;G.scale=s;window.dispatchEvent(new Event('resize'));__lick.tick(1/60);m(n)}return o})));await b.close();

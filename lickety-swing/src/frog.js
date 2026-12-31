@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import {FU,HASH} from './gfx.js';
 const V=THREE.Vector3, UP=new V(0,1,0);
-const sph=(r,m,x=0,y=0,z=0,sx=1,sy=1,sz=1,w=28,h=20)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,w,h),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;return o};
+const sph=(r,m,x=0,y=0,z=0,sx=1,sy=1,sz=1,w=28,h=20)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,w+8,h+6),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;return o};
 export function makeHat(k){const g=new THREE.Group(),M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.45,...o});
  if(k==='leaf'){const s=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.5,8),M(0x3a8f3a));s.position.y=.2;g.add(s);[-1,1].forEach(d=>{const l=sph(.26,M(0x74e05a),d*.24,.48,0,1,.22,.6);l.rotation.z=d*.45;g.add(l)})}
  if(k==='shades'){const m=M(0x14141c,{roughness:.1,clearcoat:1});[-1,1].forEach(d=>g.add(sph(.37,m,d*.49,-.01,.6,1,.78,.4)));const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.08),m);b.position.set(0,.06,.7);g.add(b)}
@@ -19,7 +20,12 @@ export class Frog{
   this.m={body:P({}),belly:P({roughness:.5}),spot:P({}),tongue:P({roughness:.2,clearcoat:1,emissive:0,emissiveIntensity:0}),white:P({color:0xffffff,roughness:.15}),black:P({color:0x0d0f18,roughness:.08,clearcoat:1}),mouth:new THREE.MeshStandardMaterial({color:0x7a1230,roughness:.7}),cheek:P({color:0xff8a90,roughness:.6}),glint:new THREE.MeshBasicMaterial({color:0xffffff})};
   const m=this.m,b=this.sq;
   // fresnel rim so the frog pops from the background
-  for(const k of['body','belly','spot'])m[k].onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=rm*vec3(.55,.6,.5);\n#include <opaque_fragment>')};
+  for(const k of['body','belly','spot']){const amt=k==='belly'?.25:1;m[k].onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.ba={value:amt};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
+   // damp, bumpy skin: tiny warts, colour mottling and a wet shine that follows them
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;uniform float ba;\n'+HASH).replace('#include <map_fragment>',`float w1=n3(vOP*9.),w2=n3(vOP*21.+5.);float wart=smoothstep(.6,.82,w1)*ba;diffuseColor.rgb*=1.+(w1-.5)*.2*ba+(w2-.5)*.06;diffuseColor.rgb*=1.-wart*.12;`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness+(w2-.5)*.16-wart*.08,.08,1.);')
+    .replace('#include <normal_fragment_maps>',`{float hb=(wart*.009+w2*.003*ba);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2);normal=normalize(abs(dt)*normal-gr);}`)
+    .replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=rm*mix(vec3(.45,.5,.4),uSunC,.5)*.9;\n#include <opaque_fragment>').replace('#include <fog_pars_fragment>','').replace('#include <common>','#include <common>\n#include <fog_pars_fragment>')};m[k].customProgramCacheKey=()=>'frog'}
   b.add(sph(.86,m.body,0,-.28,-.12,1,.92,1.02)); b.add(sph(.76,m.belly,0,-.36,.12,.92,.86,.98));
   const hd=this.head=new THREE.Group();b.add(hd);
   hd.add(sph(.84,m.body,0,.3,.14,1.12,.76,.98)); hd.add(sph(.72,m.belly,0,.1,.32,1.08,.56,.9));

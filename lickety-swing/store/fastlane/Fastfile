@@ -1,0 +1,150 @@
+opt_out_usage
+# Release lanes for Lickety Swing (Arborium App LLC). Run by GitHub Actions
+# (.github/workflows/app-ios.yml / app-android.yml); every credential comes from
+# repository secrets set with scripts/setup-secrets.sh. Nothing secret lives here.
+#
+#   ios beta        build, sign (cloud signing via API key), upload to TestFlight,
+#                   add the Family testers and send the build to external testing
+#   ios release     submit the latest TestFlight build + metadata for App Review
+#   android internal    upload the signed AAB to Play internal testing
+#   android production  push store listing + promote internal -> production (review)
+
+BUNDLE_ID = "com.arborium.licketyswing"
+TESTER_GROUP = "Family"
+TESTERS = ENV.fetch("TESTER_EMAILS", "").split(/[ ,]+/)
+SUPPORT_EMAIL = "info@arborium.app"
+
+def review_contact
+  {
+    contact_email: SUPPORT_EMAIL,
+    contact_first_name: ENV.fetch("REVIEW_FIRST_NAME"),
+    contact_last_name: ENV.fetch("REVIEW_LAST_NAME"),
+    contact_phone: ENV.fetch("REVIEW_PHONE"),
+    demo_account_required: false,
+    notes: "Lickety Swing is a free, offline arcade game for all ages. No account, no ads, no purchases, no data collected, no external services. How to play: tap to start, hold anywhere to stick the frog's tongue to a flower, let go to fly. Bees and a cartoon fish end a run; nobody is hurt. Flies are earned by playing and unlock frogs; they are never sold."
+  }
+end
+
+platform :ios do
+  before_all do
+    @key_path = File.expand_path("AuthKey.p8")
+    File.write(@key_path, ENV.fetch("ASC_KEY_P8"))
+    @api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: @key_path,
+      duration: 1200
+    )
+  end
+
+  lane :beta do
+    setup_ci
+    build_app(
+      project: "ios/App/App.xcodeproj",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/ios",
+      xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{@key_path} " \
+              "-authenticationKeyID #{ENV['ASC_KEY_ID']} -authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']} " \
+              "DEVELOPMENT_TEAM=#{ENV.fetch('APPLE_TEAM_ID')} CODE_SIGN_STYLE=Automatic " \
+              "MARKETING_VERSION=#{ENV.fetch('VERSION_NAME')} CURRENT_PROJECT_VERSION=#{ENV.fetch('BUILD_NUMBER')}",
+      export_options: { signingStyle: "automatic", teamID: ENV.fetch("APPLE_TEAM_ID") }
+    )
+
+    ensure_tester_group
+
+    upload_to_testflight(
+      api_key: @api_key,
+      changelog: "Lickety Swing #{ENV['VERSION_NAME']} (#{ENV['BUILD_NUMBER']}): first build.",
+      beta_app_description: "Swing a frog through a giant garden by its tongue. Free, offline, no ads.",
+      beta_app_feedback_email: SUPPORT_EMAIL,
+      beta_app_review_info: review_contact,
+      distribute_external: true,
+      groups: [TESTER_GROUP],
+      notify_external_testers: true,
+      uses_non_exempt_encryption: false,
+      submit_beta_review: true
+    )
+  end
+
+  lane :release do
+    deliver(
+      api_key: @api_key,
+      app_identifier: BUNDLE_ID,
+      metadata_path: "fastlane/ios/metadata",
+      screenshots_path: "fastlane/ios/screenshots",
+      overwrite_screenshots: true,
+      skip_binary_upload: true,
+      build_number: "latest",
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      run_precheck_before_submit: false,
+      submission_information: {
+        add_id_info_uses_idfa: false,
+        export_compliance_uses_encryption: false,
+        content_rights_contains_third_party_content: true,
+        content_rights_has_rights: true
+      },
+      app_review_information: {
+        first_name: ENV.fetch("REVIEW_FIRST_NAME"),
+        last_name: ENV.fetch("REVIEW_LAST_NAME"),
+        phone_number: ENV.fetch("REVIEW_PHONE"),
+        email_address: SUPPORT_EMAIL,
+        demo_required: false,
+        notes: review_contact[:notes]
+      }
+    )
+  end
+
+  # External TestFlight group with the family testers (idempotent).
+  private_lane :ensure_tester_group do
+    app = Spaceship::ConnectAPI::App.find(BUNDLE_ID) or
+      UI.user_error!("App #{BUNDLE_ID} not found in App Store Connect - create the app record first.")
+    group = app.get_beta_groups(filter: { name: TESTER_GROUP }).first ||
+            app.create_beta_group(group_name: TESTER_GROUP, public_link_enabled: false,
+                                  public_link_limit: 10, public_link_limit_enabled: false)
+    TESTERS.each do |email|
+      begin
+        group.post_bulk_beta_tester_assignments(beta_testers: [{ email: email, firstName: "", lastName: "" }])
+        UI.message("TestFlight tester #{email} is in group #{TESTER_GROUP}")
+      rescue => e
+        UI.important("Tester #{email}: #{e.message}")   # already invited is fine
+      end
+    end
+  end
+end
+
+platform :android do
+  def play_key
+    ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON")
+  end
+
+  lane :internal do
+    upload_to_play_store(
+      json_key_data: play_key,
+      track: "internal",
+      aab: ENV.fetch("AAB_PATH"),
+      release_status: ENV.fetch("PLAY_RELEASE_STATUS", "completed"),
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  lane :production do
+    upload_to_play_store(
+      json_key_data: play_key,
+      track: "internal",
+      track_promote_to: "production",
+      version_code: ENV["VERSION_CODE"]&.to_i,
+      release_status: "completed",
+      metadata_path: "fastlane/android/metadata",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: false
+    )
+  end
+end

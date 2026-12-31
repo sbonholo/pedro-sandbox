@@ -1,0 +1,74 @@
+# Android app: builds the AAB on every relevant push (cheap Linux minutes).
+# With secrets set (scripts/setup-secrets.sh): signs it and, on main, uploads to
+# Play internal testing. Manual run "production" submits the listing + latest
+# internal build for Play review.
+name: Android app
+
+on:
+  push:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "build = just build · internal = upload to internal testing · production = submit for review"
+        type: choice
+        options: [build, internal, production]
+        default: internal
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      LANE: ${{ inputs.lane || (github.ref == 'refs/heads/main' && 'internal' || 'build') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - name: Build web content and sync into the Android project
+        run: npx cap sync android
+      - name: Version
+        run: |
+          echo "VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+      - name: Upload key
+        if: env.HAS_SIGNING == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+      - name: Build release AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lickety-swing-${{ env.VERSION_NAME }}-${{ env.VERSION_CODE }}${{ env.HAS_SIGNING != 'true' && '-unsigned' || '' }}.aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+      - uses: ruby/setup-ruby@v1
+        if: env.LANE != 'build' && env.HAS_PLAY == 'true' && env.HAS_SIGNING == 'true'
+        with: { ruby-version: "3.3", bundler-cache: true }
+      - name: Google Play (${{ env.LANE }})
+        if: env.LANE != 'build' && env.HAS_PLAY == 'true' && env.HAS_SIGNING == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          export AAB_PATH=$(ls android/app/build/outputs/bundle/release/*.aab)
+          bundle exec fastlane android ${{ env.LANE }}

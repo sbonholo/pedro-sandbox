@@ -1,0 +1,63 @@
+# iOS app (macOS runner = 10x minutes on a private repo, so it only runs when
+# iOS/release files change, on main pushes that touch the game, or by hand).
+# Without secrets: compile check only. With secrets (scripts/setup-secrets.sh):
+# main -> TestFlight + Family testers; manual "release" -> submit for App Review.
+name: iOS app
+
+on:
+  push:
+    paths-ignore: ["**.md", "android/**"]
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "build = compile check · beta = TestFlight · release = submit for App Review"
+        type: choice
+        options: [build, beta, release]
+        default: beta
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' }}
+      LANE: ${{ inputs.lane || (github.ref == 'refs/heads/main' && 'beta' || 'build') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Build web content and sync into the iOS project
+        run: npx cap sync ios
+      - run: xcodebuild -version
+      - name: Compile check (unsigned)
+        if: env.LANE == 'build' || env.HAS_ASC != 'true'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+      - uses: ruby/setup-ruby@v1
+        if: env.LANE != 'build' && env.HAS_ASC == 'true'
+        with: { ruby-version: "3.3", bundler-cache: true }
+      - name: App Store Connect (${{ env.LANE }})
+        if: env.LANE != 'build' && env.HAS_ASC == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          REVIEW_FIRST_NAME: ${{ secrets.REVIEW_FIRST_NAME }}
+          REVIEW_LAST_NAME: ${{ secrets.REVIEW_LAST_NAME }}
+          REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
+          TESTER_EMAILS: ${{ secrets.TESTER_EMAILS }}
+        run: |
+          export BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))
+          export VERSION_NAME=$(node -p "require('./package.json').version")
+          bundle exec fastlane ios ${{ env.LANE }}

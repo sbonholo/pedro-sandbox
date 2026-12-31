@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lickety Swing</string>
+    <string name="title_activity_main">Lickety Swing</string>
+    <string name="package_name">com.arborium.licketyswing</string>
+    <string name="custom_url_scheme">com.arborium.licketyswing</string>
+</resources>

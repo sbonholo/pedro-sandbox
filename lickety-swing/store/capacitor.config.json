@@ -1,0 +1,14 @@
+{
+ "appId": "com.arborium.licketyswing",
+ "appName": "Lickety Swing",
+ "webDir": "www",
+ "backgroundColor": "#5CC9DF",
+ "android": {
+  "backgroundColor": "#5CC9DF"
+ },
+ "ios": {
+  "backgroundColor": "#5CC9DF",
+  "contentInset": "never",
+  "scrollEnabled": false
+ }
+}

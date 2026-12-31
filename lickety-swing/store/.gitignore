@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# Release (fastlane + Android upload key backups)
+/build/
+fastlane/report.xml
+fastlane/README.md
+*.p8
+*.p12
+upload-key-password.txt
+.bundle/
