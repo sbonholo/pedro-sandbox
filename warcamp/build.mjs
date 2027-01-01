@@ -1,5 +1,5 @@
 import fs from 'fs';import {transformSync} from 'esbuild';
-const use=['coin','dr_red','dr_gold','foes','foes2','fly','hero','icons','keeps','mo_frost','mo_magma','pets3','portal','props','swords','tents','wz','puff1_a','puff1_l','puff2_a','puff2_l','sky_castle','sky_day','sky_ice','sky_magic','sky_sunset','sky_volcano'];
+const use=['coin','dr_red','dr_gold','foes','foes2','fly','hero','icons','keeps','mo_frost','mo_magma','pets3','gate','logo','props','swords','tents','wz','puff1_a','puff1_l','puff2_a','puff2_l','sky_castle','sky_day','sky_ice','sky_magic','sky_sunset','sky_volcano',...[0,1,2,3,4,5].flatMap(i=>['sky_L'+i,'sky_P'+i])];
 const art={};for(const n of use)art[n+'.webp']='data:image/webp;base64,'+fs.readFileSync('art/'+n+'.webp','base64');
 const font='data:font/woff2;base64,'+fs.readFileSync('art/lilita.woff2','base64');
 const css=`@font-face{font-family:"Lilita One";src:url(${font}) format("woff2");font-display:swap}\n`+fs.readFileSync('src/style.css','utf8');

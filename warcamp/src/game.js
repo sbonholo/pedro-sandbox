@@ -3,7 +3,7 @@ const KEY='pedro-warcamp-1',S={v:1,coins:0,day:1,lv:[1,1,0,0,0,0],keep:1,seen:0,
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(!Array.isArray(S.lv)||S.lv.length!==6)S.lv=[1,1,0,0,0,0];S.day=Math.max(1,S.day|0||1);S.keep=Math.max(1,S.keep|0||1);if(!(S.coins>=0))S.coins=0;
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;$('ban').classList.remove('on');clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 let errN=0;addEventListener('error',()=>{if(errN++<2)toast('Something went wrong. Your progress is saved.')});
 const buzz=n=>{try{if(S.shake&&navigator.vibrate)navigator.vibrate(n)}catch(e){}};
 const fmt=n=>{n=Math.floor(n);return n<1e4?''+n:n<1e6?(n/1e3).toFixed(n<1e5?1:0)+'K':n<1e9?(n/1e6).toFixed(n<1e8?1:0)+'M':(n/1e9).toFixed(1)+'B'};
@@ -22,7 +22,7 @@ function size(){W=innerWidth;H=innerHeight;portrait=H>W*1.05;const cap=Math.min(
  if(portrait){TK=Math.min(.86,vw/400*.86);const rh=pill+TK*96+4,cw=vw/3,base2=vh/2-bot-pill,base1=base2-rh;for(let i=0;i<6;i++)CELL.push({x:-vw/2+cw*(i%3+.5),y:i<3?base1:base2,w:cw,h:TK*104});
   const fieldB=base1-TK*88-66*px;FY=Math.max(-vh/2+(ins[0]+62)*px+130,fieldB-Math.min(215,vh*.25));ZD=Math.max(90,(fieldB-FY)/ZS)}
  else{TW=H<500;const L=(ins[3]+104)*px,R=(ins[1]+(TW?142:276))*px,cw=(vw-L-R)/6;TK=Math.min(.74,cw/126,vh*.0021);const base=vh/2-bot-pill;for(let i=0;i<6;i++)CELL.push({x:-vw/2+L+cw*(i+.5),y:base,w:cw,h:TK*112});FY=-vh/2+Math.max(116,vh*.35);ZD=Math.max(120,(base-TK*66-FY)/ZS)}
- KZ=portrait?.3:.72;KS=Math.min(portrait?.95:.8,(FY+ZD*ZS*KZ+vh/2-(ins[0]+(portrait?64:34))*px)/(portrait?212:206));KX=-vw/2+Math.max(66*KS,ins[3]*px+48*KS)+5;PX=vw/2-Math.max(26,ins[1]*px*.6)-12;
+ KZ=portrait?.3:.72;KS=Math.min(portrait?.95:.8,(FY+ZD*ZS*KZ+vh/2-(ins[0]+(portrait?64:34))*px)/(portrait?212:206));KX=-vw/2+Math.max(66*KS,ins[3]*px+48*KS)+5;PX=vw/2-Math.max(portrait?34:38,ins[1]*px*.6)-12;
  if(G){G.K.x=KX;G.K.z=ZD*.42;G.R.x=PX;G.R.z=ZD*.42;for(const e of G.ents)if(!e.keep&&!e.gate){e.x=cl(e.x,KX,PX);if(!e.enter)e.z=cl(e.z,6,ZD-6)}}
  bgKey='';dom()}
 /* ===== state ===== */
@@ -68,9 +68,9 @@ function start(){SND.init();const K=mkStatic(0,{keep:1,hp:KP.hp,r:30,ht:90,ai:'k
  G={K,R,ents:[K,R],A:[],E:[],sh:[],zones:[],fx:[],num:[],arcs:[],drops:[],dying:[],dec:[],lobs:[],en:6,cds:{rain:0,horn:9,drag:16},tent:Array(6).fill(0),q:[],t:0,kills:0,rage:0,boss:null,ds:null,tapT:0,hero:null,hcd:4,hT:0,ch:null,cht:16,cb:0,cbT:0,free:0,cam:null,lock:0,minX:0,maxX:0,cf:0};
  setDay();size();const go=()=>{state='play';TS=1;slow=0;if(S.pend)setTimeout(()=>{if(state==='play')openPick(()=>{})},0);for(let i=0;i<3;i++){const e=unit(i===2?1:0);e.x=KX+60+i*22;e.z=ZD*(.25+i*.25);G.ents.push(e)}heroIn();show();dom();dayBanner();SND.music('run',G.w,false);SND.fx('horn')};GFX.sky(G.W.sky);GFX.need(sheets(G.w),go)}
 function dayBanner(){banner('Day '+G.day,bossDay(G.day)?'Beat the boss, then break the portal':G.day===1?'Break the portal!':G.W.n)}
-const BASE=['hero','icons','foes','foes2','pets3','fly','swords','props','wz','tents','keeps','portal','dr_gold','coin','puff1_a','puff1_l','puff2_a','puff2_l'];
+const BASE=['hero','icons','foes','foes2','pets3','fly','swords','props','wz','tents','keeps','gate','dr_gold','coin','puff1_a','puff1_l','puff2_a','puff2_l'];
 function sheets(w){const b=WORLDS[w].boss;return[...BASE,...(b==='frost'?['mo_frost']:b==='magma'?['mo_magma']:b==='dragon'?['dr_red']:[])]}
-function banner(a,b){const e=$('ban');e.children[0].textContent=a;e.children[1].textContent=b||'';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function banner(a,b){const e=$('ban');$('toast').hidden=true;e.children[0].textContent=a;e.children[1].textContent=b||'';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 const wpick=l=>{let s=l.reduce((a,b)=>a+b[2],0)*Math.random();for(const q of l)if((s-=q[2])<=0)return q;return l[0]};
 /* ===== foes never stop coming ===== */
 function spawn(f,burst){const s=(G.day-1)%5,R=G.W.e.filter(r=>r[3]<=s||G.day>30),r=f||wpick(R),e=foe(r[0],r[1],PX+rnd(-6,10),cl(ZD*.42+rnd(-1,1)*ZD*.34,8,ZD-8));e.born=.95;e.cd=.6;if(burst)e.sp*=1.12;spark(PX,Y(ZD*.42,50),'#c08aff',3,150);return FO[r[0]].cost}
