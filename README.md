@@ -24,6 +24,7 @@ Quick experiments and new game ideas start here. When an idea becomes a real gam
 ## Experiments in this sandbox
 | Game | Folder | Play |
 |---|---|---|
+| Five Banners (siege battle: five leaders and their companies hold a castle wall; banner orders, ladders, a battering ram, upgrades, six lands) | `five-banners/` | https://claude.ai/artifact/8DbmcBZEJjwMDaBXqJigjq |
 | Sunny Scoops (3D beach ice cream game: chop wood, build your cart, sell scoops, upgrade, build a shop and a house, go fishing) | `sunny-scoops/` | https://claude.ai/artifact/FiKGpUv2AYdCwhycsL5Pbm |
 | Nightmaw (first-person 3D monster blaster in a ruined abbey) | `nightmaw-hd/` (first version: `nightmaw/`) | https://claude.ai/artifact/MZeX4Zcs18paXhXX2C3C2p |
 | Dead Mile (original zombie survival story: five chapters, pistol, shotgun and rifle, four kinds of walker) | `dead-mile/` | https://claude.ai/artifact/7KEKDS1XuKyQ3BjvyiypsZ |
