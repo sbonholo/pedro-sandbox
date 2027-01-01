@@ -15,9 +15,12 @@ volt:{n:'Volt',t:'Battle robot',look:{id:'volt'},st:'fist',wp:'fist',wt:1.18,sp:
 Object.assign(FT,{
 jaws:{n:'Jaws',t:'Shark pirate',look:{id:'jaws',tail:1},st:'heavy',wp:'anchor',wt:1.16,sp:.98,jp:1,pw:1.05,star:20,c:'#2f8fe0',c2:'#d4f0ff',N:['Cannonball','It rolls and bounces, then booms'],U:['Water Spout','Ride a jet of water'],D:['Shark Dive','Dive under the floor and bite from below'],X:['Feeding Frenzy','Sharks. So many sharks']},
 luma:{n:'Luma',t:'Star bunny',look:{id:'luma',tail:1},st:'blade',wp:'wand',wt:.94,sp:1.12,jp:1.18,pw:1.12,star:45,c:'#a46bff',c2:'#ffe9a0',N:['Lucky Star','A star that hunts them down'],U:['Bunny Hop','Up you go, on a trail of stars'],D:['Moon Ring','Stars spin around you'],X:['Starfall','The whole night sky lands on them']}});
+Object.assign(FT,{
+pip:{n:'Pip',t:'Popsicle penguin',look:{id:'pip',tail:1},st:'heavy',wp:'pop',wt:1.06,sp:1.02,jp:1.04,pw:1.04,c:'#3fb8ff',c2:'#ffd9ea',N:['Ice Ball','Freezes the first rival it touches'],U:['Snow Rocket','Blast up on a puff of snow'],D:['Belly Slide','Slide through everybody on your tummy'],X:['Avalanche','Huge snowballs roll over the whole island']},
+rex:{n:'Rex',t:'Dino boxer',look:{id:'rex',tail:1},st:'fist',wp:'fist',wt:1.16,sp:.97,jp:.97,pw:1.01,c:'#22b07c',c2:'#ffe9a0',N:['Dino Roar','So loud it knocks them over'],U:['Tail Twister','Spin up with your tail out'],D:['Chomp','A flying bite'],X:['Dino Giant','Grow huge and stomp on everyone']}});
 const ROS=Object.keys(FT);
 /* outfits and hats */
-const SKINS=[['','Classic',0],['alt','Remix',150],['dark','Shadow',300],['gold','Gold',700]],ALT={bao:200,kit:130,mika:165,croak:-70,rowan:130,wren:95,torva:190,ember:205,mort:-120,volt:110,jaws:150,luma:-70};
+const SKINS=[['','Classic',0],['alt','Remix',150],['dark','Shadow',300],['gold','Gold',700]],ALT={bao:200,kit:130,mika:165,croak:-70,rowan:130,wren:95,torva:190,ember:205,mort:-120,volt:110,jaws:150,luma:-70,pip:150,rex:120};
 const HATS=[['','No hat',0],['party','Party hat',60],['flower','Flowers',90],['cap','Propeller',120],['chef','Chef',150],['cowboy','Cowboy',200],['santa','Santa',250],['top','Top hat',320],['witch','Wizard',400],['halo','Halo',600],['crown','Crown',900]];
 /* three new jobs every day: [id, words, how many, coins] */
 const JOBS=[['win','Win NN fights',3,60],['ko','Knock out NN rivals',12,50],['sm','Land NN charged smashes',8,50],['ult','Use your ultimate NN times',4,50],['comb','Get a NN hit combo',9,60],['wave','Reach wave NN in Survival',5,70],['pf','Do NN perfect dodges',3,60],['boss','Beat NN boss',1,70],['item','Pick up NN power-ups',6,40],['sp','Hit with NN special moves',15,50]];
@@ -42,7 +45,9 @@ const LAND=[
 {n:'Lantern Dojo',sky:'sunset',st:'dojo',pl:[[-140,-78],[140,-78],[0,-152]],c:['#fff0dc','#e08a9a'],mob:['shade','bandit'],amb:'petal',hint:'#ff8a5a'},
 {n:'Ember Forge',sky:'volcano',st:'lava',pl:[[-136,-84],[136,-84]],haz:'lava',c:['#ffd0a0','#7a3a4a'],mob:['blaze','warrior'],amb:'ember',hint:'#ff7a2a'},
 {n:'Moonlit Crypt',sky:'dusk',st:'crypt',pl:[[-110,-80],[104,-122]],haz:'bolt',c:['#d8c8ff','#5a4aa0'],mob:['shade','guard'],amb:'wisp',hint:'#b56aff'},
-{n:'Sky Palace',sky:'castle',st:'palace',pl:[[-100,-84,60,0,.7],[100,-140,60,0,-.7]],c:['#ffffff','#a8c0f0'],mob:['gilded','skye'],amb:'spark',hint:'#ffd45a'}];
+{n:'Sky Palace',sky:'castle',st:'palace',pl:[[-100,-84,60,0,.7],[100,-140,60,0,-.7]],c:['#ffffff','#a8c0f0'],mob:['gilded','skye'],amb:'spark',hint:'#ffd45a'},
+{n:'Candy Cove',sky:'gold',st:'candy',pl:[[-120,-104],[120,-104]],spr:[-196,0,196],c:['#fff4fa','#f0a8cc'],mob:['blaze','skye'],amb:'petal',hint:'#ff8fc4'},
+{n:'Thunder Ship',sky:'night',st:'ship',pl:[[-118,-82,0,34,.8],[118,-82,0,34,-.8],[0,-150]],haz:'wind',c:['#c8d4f0','#44568e'],mob:['gilded','shade','frost'],amb:'rain',hint:'#59c8ff'}];
 const HW=240,BLX=475,BLT=-440,BLB=250;/* half the island, and how far out you can go */
 /* the adventure: six fights in each land */
 const ADV=[
@@ -51,8 +56,16 @@ const ADV=[
 [{k:'duel',f:['shade']},{k:'horde',n:12},{k:'chal',f:['torva']},{k:'team',f:['shade','warrior']},{k:'ffa',f:['kit','bao','mika']},{k:'boss',b:'kuro'}],
 [{k:'pair',f:['blaze','warrior']},{k:'horde',n:14},{k:'chal',f:['ember']},{k:'ffa',f:['blaze','torva','warrior']},{k:'duel',f:['mika']},{k:'boss',b:'cindra'}],
 [{k:'team',f:['shade','wren']},{k:'horde',n:14},{k:'chal',f:['mort']},{k:'pair',f:['shade','shade']},{k:'ffa',f:['mort','rowan','kit']},{k:'boss',b:'vexis'}],
-[{k:'pair',f:['gilded','skye']},{k:'horde',n:16},{k:'chal',f:['volt']},{k:'ffa',f:['gilded','volt','skye']},{k:'team',f:['ember','mort']},{k:'boss',b:'king'}]];
+[{k:'pair',f:['gilded','skye']},{k:'horde',n:14},{k:'chal',f:['volt']},{k:'ffa',f:['gilded','volt','skye']},{k:'team',f:['ember','mort']},{k:'boss',b:'king'}],
+[{k:'pair',f:['blaze','skye']},{k:'horde',n:14},{k:'chal',f:['pip']},{k:'team',f:['luma','bao']},{k:'ffa',f:['pip','croak','mika']},{k:'boss',b:'gumbo'}],
+[{k:'duel',f:['jaws']},{k:'horde',n:14},{k:'chal',f:['rex']},{k:'ffa',f:['rex','volt','torva']},{k:'team',f:['jaws','gilded']},{k:'boss',b:'voltara'}]];
+const NF=ADV.length*6;
 const KN={duel:'Duel',horde:'Horde',chal:'New challenger',team:'Team battle',ffa:'Free for all',pair:'Two against one',boss:'Boss fight'};
 const BOSS={bruno:{n:'Boulder Bruno',hp:300,rig:'bruno',ic:'giantp'},frostmaw:{n:'Frostmaw',hp:330,k:'monster',ice:true,ic:'frostp'},kuro:{n:'Master Kuro',hp:330,rig:'kuro',ic:'masterp'},cindra:{n:'Cindra',hp:380,k:'dragon',v:'red',ic:'dragonp'},vexis:{n:'Vexis the Wizard',hp:310,k:'wizard',ic:'wizardp'},king:{n:'The Sky King',hp:300,k:'wizard',king:1,ic:'kingp',next:'umbra'},umbra:{n:'Umbra, the Last Dragon',hp:300,k:'dragon',v:'dark',ic:'dragonp'}};
-const BKEY=['bruno','frostmaw','kuro','cindra','vexis','king'];
-const fightOf=n=>ADV[Math.floor(n/6)%6][n%6];
+Object.assign(BOSS,{gumbo:{n:'Gumbo the Candy Golem',hp:500,k:'monster',ice:true,mv:'candy',col:'#ff7ac0',ic:'candyp'},voltara:{n:'Voltara, Storm Dragon',hp:560,k:'dragon',v:'sky',col:'#4aa8ff',ic:'stormp'}});
+const BKEY=['bruno','frostmaw','kuro','cindra','vexis','king','gumbo','voltara'],RUSH=['bruno','frostmaw','kuro','cindra','gumbo','vexis','voltara','king','umbra'],RLAND=[0,1,2,3,6,4,7,5,5];
+/* crazy rules for versus */
+const RULES=[['Normal',''],['Moon jump','Everybody floats'],['Giants','Everybody is huge'],['Turbo','Everything is faster'],['Ultimates','Your star fills up by itself'],['Item party','Power-ups rain down']];
+/* trophies: [id, name, what to do, coins, icon, how far you are, how far to go] */
+const TRO=[['ko1','First knockouts','Knock out 25 rivals',60,'sword',S=>S.kos,25],['ko2','Island sweeper','Knock out 200 rivals',200,'duel',S=>S.kos,200],['ko3','Legend','Knock out 1000 rivals',600,'trophy',S=>S.kos,1000],['st1','Star collector','Get 15 stars',80,'star',S=>starN(),15],['st2','Star hunter','Get 60 stars',250,'star',S=>starN(),60],['st3','Perfect','Get all 144 stars',1500,'crown',S=>starN(),144],['un1','New friends','Have 7 fighters',100,'paw',S=>unl().length,7],['un2','Full team','Have all 14 fighters',700,'lion',S=>unl().length,14],['ld1','Halfway there','Finish 4 lands',200,'scroll',S=>Math.floor(S.far/6),4],['ld2','King of the sky','Finish all 8 lands',800,'kingp',S=>Math.floor(S.far/6),8],['bs','Boss beater','Beat 10 bosses',250,'bossp',S=>S.cnt.boss||0,10],['ru','Boss Rush hero','Finish Boss Rush',600,'medal',S=>S.rush?1:0,1],['sv','Survivor','Reach wave 15 in Survival',300,'fire',S=>S.best,15],['cb','Combo master','Get a 15 hit combo',200,'triple',S=>S.maxc||0,15],['pf','Too quick','Do 30 perfect dodges',200,'speed',S=>S.cnt.pf||0,30],['ul','Show off','Use 50 ultimates',250,'bolt',S=>S.cnt.ult||0,50],['ht','Hat stand','Own 6 hats',200,'clover',S=>Object.keys(S.hats).length,6],['lv','Top level','Get one fighter to level 10',400,'medal',S=>Math.max(1,...Object.values(S.up)),10]];
+const fightOf=n=>ADV[Math.floor(n/6)%8][n%6];

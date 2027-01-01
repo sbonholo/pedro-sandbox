@@ -5,11 +5,11 @@ const mkp=(base,o)=>{const p=base.slice();for(const k in o||{})p[PK.indexOf(k)]=
 const hn=(x,y)=>({na:Math.atan2(y+49.5,x+5),nr:Math.hypot(x+5,y+49.5)}),hf=(x,y)=>({fa:Math.atan2(y+48.5,x-4.5),fr:Math.hypot(x-4.5,y+48.5)});
 const HZ=1.17;
 /* where a hat sits on each head: x, y, size */
-const HATY={bao:[-1.5,-69],kit:[-1.5,-69],mika:[-1.5,-71],croak:[-1,-75.5,.8],knight:[-2,-72,.95],ranger:[-2,-73],viking:[-1,-71],ember:[-1.5,-71],bones:[-2.5,-74],volt:[-1,-70.5],jaws:[-2.5,-71],luma:[-1.5,-69.5]};
+const HATY={bao:[-1.5,-69],kit:[-1.5,-69],mika:[-1.5,-71],croak:[-1,-75.5,.8],knight:[-2,-72,.95],ranger:[-2,-73],viking:[-1,-71],ember:[-1.5,-71],bones:[-2.5,-74],volt:[-1,-70.5],jaws:[-2.5,-71],luma:[-1.5,-69.5],pip:[-1.5,-70.5],rex:[-4,-71]};
 const RIG=(()=>{
 const PI=Math.PI,cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* what each figure holds. len: how far the weapon reaches past the hand, two: gap to the second hand */
-const WP={fist:{s:null,len:9,mid:0},wrap:{s:'w_wrap',len:22,mid:8,fist:1,dual:1},dagger:{s:'w_dagger',len:25,mid:6,dual:1},sword:{s:'sw3',len:37,mid:9},blade:{s:'sword',len:32,mid:8},gsword:{s:'sw5',len:40,mid:9},big:{s:'sword2',len:40,mid:10},hammer:{s:'w_hammer',len:43,mid:20,two:-7},axe:{s:'w_axe',len:36,mid:16,two:-6},spear:{s:'w_spear',len:53,mid:26,two:17},scythe:{s:'w_scythe',len:44,mid:16,two:-13},anchor:{s:'w_anchor',len:40,mid:18,two:-7},wand:{s:'w_wand',len:28,mid:6},bow:{s:null,len:14,mid:2,bow:1}};
+const WP={fist:{s:null,len:9,mid:0},wrap:{s:'w_wrap',len:22,mid:8,fist:1,dual:1},dagger:{s:'w_dagger',len:25,mid:6,dual:1},sword:{s:'sw3',len:37,mid:9},blade:{s:'sword',len:32,mid:8},gsword:{s:'sw5',len:40,mid:9},big:{s:'sword2',len:40,mid:10},hammer:{s:'w_hammer',len:43,mid:20,two:-7},axe:{s:'w_axe',len:36,mid:16,two:-6},spear:{s:'w_spear',len:53,mid:26,two:17},scythe:{s:'w_scythe',len:44,mid:16,two:-13},anchor:{s:'w_anchor',len:40,mid:18,two:-7},pop:{s:'w_pop',len:42,mid:20,two:-6},wand:{s:'w_wand',len:28,mid:6},bow:{s:null,len:14,mid:2,bow:1}};
 const J={x:0,y:0};
 function joint(ax,ay,bx,by,l1,l2,s){const dx=bx-ax,dy=by-ay,d=cl(Math.hypot(dx,dy),Math.abs(l1-l2)+.2,l1+l2-.05),q=Math.atan2(dy,dx)+s*Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));J.x=ax+Math.cos(q)*l1;J.y=ay+Math.sin(q)*l1;return J}
 const BLN=[21,21.5,20.5,24.5,21,21,21.5,23,22,22.5,22.5,24],BRN=[0,1.5,5.5,2,5,2.5,3,4,4,4,4,5];

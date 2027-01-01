@@ -100,7 +100,7 @@ function dragon(c,a,o){const v=o.v||'red',P='dr_'+v+'_';if(!has(P+'body'))return
   c.save();c.translate(0,-52);c.rotate(-d*.16);c.translate(0,52);spr(c,P+'w'+w);c.restore()};
  all(0);if(fl){const A=c.globalAlpha;c.globalCompositeOperation='lighter';c.globalAlpha=A*.6*fl;all(1);c.globalCompositeOperation='source-over';c.globalAlpha=A}
  c.restore();G.px=px0;return true}
-function monster(c,a,o){const v=a.ice?'frost':'magma',P='mo_'+v+'_';if(!has(P+'body'))return false;const z=a.big,T=o.T,br=1+Math.sin(T*2)*.014,cast=a.cast>0,rock=cast&&a.atkT==='rock',breath=cast&&!rock,px0=G.px,fl=a.flinch>0?a.flinch/.2:0,hot=a.ice?'#7fe0ff':'#ff7a1a';G.px=px0*z;
+function monster(c,a,o){const v=a.v||(a.ice?'frost':'magma'),P='mo_'+v+'_';if(!has(P+'body'))return false;const z=a.big,T=o.T,br=1+Math.sin(T*2)*.014,cast=a.cast>0,rock=cast&&a.atkT==='rock',breath=cast&&!rock,px0=G.px,fl=a.flinch>0?a.flinch/.2:0,hot=a.ice?'#7fe0ff':'#ff7a1a';G.px=px0*z;
  a.gUp=(a.gUp||0)+((rock?1:0)-(a.gUp||0))*.2;const u=sm(a.gUp);
  c.save();c.translate(a.x+(fl?Math.sin(a.flinch*90)*2:0),a.y);if(!a.dead)soft(c,0,2,56*z,12*z,'#140a28',.7);c.rotate(a.rot);c.scale(z*a.face,z*br);
  const sw=.07*Math.sin(T*1.9),all=p=>{c.save();c.translate(14.6,-99);c.rotate((-.34-sw)*(1-u)-2.55*u+(breath?.3:0));spr(c,P+'far');c.restore();c.save();if(breath){c.translate(0,-30);c.rotate(.07);c.translate(0,30)}spr(c,P+'body');
