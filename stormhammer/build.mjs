@@ -1,0 +1,9 @@
+// npm install, then: node build.mjs  -> index.html (complete game) and dist/page.html (Claude page)
+import {build} from 'esbuild';import fs from 'fs';
+const b64=f=>fs.readFileSync(f).toString('base64'),font=(n,f,w)=>`@font-face{font-family:"${n}";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(f)}) format("woff2")}`;
+const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2021',write:false,legalComments:'inline',loader:{'.gz':'binary','.webp':'dataurl'}});
+const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script'),rb=w=>`node_modules/@fontsource/rubik/files/rubik-latin-${w}-normal.woff2`;
+const head=`<title>Pedro · Stormhammer</title>\n<meta name="claude:search" content="Stormhammer is a 3D action game. You play a small armored knight who throws a lightning hammer at stone monsters on floating islands and calls it back to hit them from behind. Waves, bosses, power cards, five hammers and upgrades, with sunset, ice, lava and void worlds. An arena fighter, roguelite and hammer throwing battle game.">\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>${font('Lilita One','node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2',400)}${font('Rubik',rb(500),500)}${font('Rubik',rb(800),800)}\n${fs.readFileSync('src/style.css','utf8')}</style>\n`;
+const body=fs.readFileSync('src/body.html','utf8')+`<script>${js}</script>\n`;
+fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/page.html',head+body);
+fs.writeFileSync('index.html','<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+head+'</head><body>\n'+body+'</body></html>\n');console.log(((head.length+body.length)/1024|0)+' KB');

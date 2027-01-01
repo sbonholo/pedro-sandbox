@@ -1,0 +1,1 @@
+{"name":"pedro-stormhammer","private":true,"type":"module","scripts":{"art":"node tools/sculpt.mjs && python3 tools/ground.py","build":"node build.mjs"},"dependencies":{"@fontsource/lilita-one":"^5.0.0","@fontsource/rubik":"^5.0.0","esbuild":"^0.24.0","fflate":"^0.8.2","three":"0.170.0"}}
