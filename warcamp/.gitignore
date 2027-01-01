@@ -1,5 +1,5 @@
 out/
-node_modules/
+node_modules
 __pycache__/
 art/r3/
 art3d/r/
