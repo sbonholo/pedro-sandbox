@@ -8,3 +8,5 @@ Pedro's base game. Tap a tent and a warrior comes out. Foes never stop coming. B
 - Build: `npm i esbuild && mkdir -p out && node build.mjs`, then copy `out/index.html` here. `out/page.html` is the version for the Claude artifact.
 
 Version 2 (31 Dec 2026): sharp characters on every phone, three sword moves with smooth walking, three heroes, bats, golden foes, flying chests, quests, combos and a camera that leans in for big moments.
+
+Version 3 (1 Jan 2027): a battle line that moves with the fight, stars and a pick of 1 from 3 boosts after each day (14 boosts, they last for the land), stronger waves, freezing taps.

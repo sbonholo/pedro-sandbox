@@ -50,3 +50,9 @@ const HEROES=[
 {n:'Shadow Kai',d:'Super fast. Shadow Strike cuts foe after foe',day:7,ic:'ninja',sk:'shadow',sn:'Shadow',ai:'melee',hp:250,dm:30,sp:165,cd:.26,wind:.08,reach:42,s:.94,t:[['ninja',3],['hn2',5],['hn3',6]]},
 {n:'Astra',d:'Shoots many arrows. Star Storm fills the sky',day:14,ic:'bow4',sk:'storm',sn:'Storm',ai:'bow',hp:230,dm:30,sp:105,cd:.5,wind:.26,s:.96,t:[['ha2',9],['sky',11],['ha3',4]]}];
 const QT=[['kill','Beat # foes',[40,80,150]],['train','Send out # warriors',[20,35,60]],['shot','Shoot # times',[25,50,80]],['day','Win # days',[2,3,4]],['up','Buy # upgrades',[4,7,10]],['pow','Use # powers',[4,8,12]],['chest','Open # flying chests',[1,2,3]],['boss','Beat # boss',[1,1,1]]];
+/* boosts: pick 1 of 3 after each day, they last for the land you are in */
+const PERK={
+pow:['sword','Sharp Blades','Your whole army hits 20% harder'],tough:['shield','Thick Armor','Your army takes 20% less damage'],fire:['fire','Fire Arrows','Your archers\' arrows explode'],twin:['ally','Twin Tents','Tents often send out two warriors'],
+en:['speed','Big Breakfast','Energy fills 20% faster'],coin:['coin','Treasure Hunter','Foes drop 30% more coins'],tap:['target','Giant Bow','Your taps hit twice as hard'],frost:['ice','Ice Shots','Your taps freeze foes'],
+leech:['heart','Life Steal','Warriors heal when they beat a foe'],chain:['bolt','Chain Lightning','Beaten foes zap the ones close by'],hero:['crown','Hero Time','Hero hits harder, power is ready sooner'],cd:['star','Quick Magic','Rain, Horn and Dragon come back sooner'],
+crit:['clover','Lucky Hits','More hits do triple damage'],wall:['trophy','Strong Walls','Your base is tougher and repairs itself']};
