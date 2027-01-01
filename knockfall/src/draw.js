@@ -1,7 +1,7 @@
 /* ===== DRAWING ===== */
 const cv=$('cv'),X=cv.getContext('2d',{alpha:false});let W=0,H=0,DPR=1,Q=1,portrait=false;const V={l:0,r:0,t:46,b:20,min:.6,max:1.6};
 function size(){W=innerWidth;H=innerHeight;portrait=H>W*1.05;const cap=Math.min(devicePixelRatio||1,2)*Q;DPR=Math.min(cap,Math.sqrt(2.6e6/(W*H)));cv.width=W*DPR|0;cv.height=H*DPR|0;view()}
-function view(){const home=G&&G.mode==='demo';if(portrait){V.t=home?H*.3:108;V.b=home?H*.22:252;const h=H-V.t-V.b;V.max=Math.min(W/255,h/215);V.min=Math.min(W/760,.6)}else{const co=!home&&matchMedia('(pointer:coarse)').matches;V.t=home?H*.2:50;V.b=home?H*.12:co?H*.15:H*.09;V.max=(H-V.t-V.b)/205;V.min=Math.min(H/600,W/1060)}V.l=0;V.r=!portrait&&G&&!home&&matchMedia('(pointer:coarse)').matches?Math.min(90,W*.1):0}
+function view(){const home=G&&G.mode==='demo';if(portrait){V.t=home?H*.3:108;V.b=home?H*.22:252;const h=H-V.t-V.b;V.max=Math.min(W/255,h/215);V.min=Math.min(W/760,.6)}else{const co=!home&&matchMedia('(pointer:coarse)').matches;V.t=home?H*.2:50;V.b=home?H*.12:co?H*.15:H*.09;V.max=(H-V.t-V.b)/184;V.min=Math.min(H/600,W/1060)}V.l=0;V.r=!portrait&&G&&!home&&matchMedia('(pointer:coarse)').matches?Math.min(90,W*.1):0}
 const FONT=(z,w)=>`${z}px "Lilita One",ui-rounded,system-ui,sans-serif`,PI2=Math.PI*2;
 const rgba=(c,a)=>`rgba(${GFX.rgb(c)},${a})`;
 function word(c,s,x,y,z,col,al='center',ed='#241040'){c.font=FONT(z);c.textAlign=al;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=z*.26;c.strokeStyle=ed;c.strokeText(s,x,y+z*.06);c.fillStyle=col;c.fillText(s,x,y)}
@@ -33,6 +33,15 @@ function candy(){const P='mo_frost_',ns=Object.keys(GFX.F).filter(n=>n.startsWit
 function streak(f){const t=f.tr;if(t.length<2)return;const c=f.d.c2,c0=f.d.c,z=f.z;X.save();X.lineCap='round';if(t[0].l){for(const[w,col,a]of[[20,c0,.5],[13,c,.85],[6,'#ffffff',.95]]){X.strokeStyle=col;for(let i=1;i<t.length;i++){const k=(1-t[i].t/.13)*(i/t.length);if(k<=0)continue;X.globalAlpha=a*Math.min(1,k*1.6);X.lineWidth=w*z*k;X.beginPath();X.moveTo(t[i-1].b[0],t[i-1].b[1]);X.lineTo(t[i].b[0],t[i].b[1]);X.stroke()}}}
  else for(let i=1;i<t.length;i++){const p=t[i-1],q=t[i],k=Math.max(0,1-q.t/.13)*(.25+.75*i/t.length);const L=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],qd=(u0,u1,col,al)=>{const A=L(p.a,p.b,u0),B=L(p.a,p.b,u1),C=L(q.a,q.b,u1),D=L(q.a,q.b,u0);X.globalAlpha=al;X.fillStyle=col;X.beginPath();X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1]);X.lineTo(C[0],C[1]);X.lineTo(D[0],D[1]);X.closePath();X.fill()};qd(1-k*.95,1.03,c0,.45*k);qd(1-k*.6,1.02,c,.8*k);qd(1-k*.24,1,'#ffffff',.95*k)}X.restore()}
 function shadow(f,w=17){const p=groundBelow(f.x,f.y);if(!p)return;const h=p.y-f.y,k=cl(1-h/220,.25,1);GFX.soft(X,f.x,p.y+1,w*f.z*1.5*k,5*f.z*k,'#140a28',.62*k)}
+/* a buddy, always drawn about the same size */
+const palS=(k,h)=>{const f=GFX.F['pet_'+k+'_0'];return h/(Math.max(f[4],f[3]*.8)/f[7]*1.45*(GFX.BZ[k]||1))};
+function drawPal(f){const p=f.pal;if(!p||p.x==null||f.dead&&f.lives<=0)return;GFX.pet(X,{x:p.x,y:p.y},{k:p.k,tk:PALS[p.k].tk||'',T:T+p.lv,s:palS(p.k,34)*(p.an>0?1.18:1),face:p.face||1,move:p.mv||p.go>0,gl:PALS[p.k].r>1?RAR[PALS[p.k].r][1]:null})}
+/* one whole fighter, standing still, for the big screens */
+const BP={};
+function bodyPic(k,sk,hat,mood){const id=[k,sk,hat,mood].join();if(BP[id])return BP[id];const d=DEF(k),L=skinL(k,sk);if(!GFX.has(L.id+'_head'))return'';const o=GFX.cvsOf(380,420),g=o.getContext('2d'),px=GFX.px,G0=AN.G[d.st],p=mood==='win'?AN.win(G0,d.st,.35):mood==='sad'?AN.hurt(G0):mood==='vs'?AN[d.st].sm.a:G0;GFX.px=1;const z=3.05*(d.z>1?.8:1);RIG.draw(g,L,p,{x:178,y:402,z,face:1,T:1,wind:.3,hat,face2:mood==='sad'?'x':mood?'a':'',dr:0});GFX.px=px;const D=g.getImageData(0,0,380,420).data;let x0=380,x1=0,y0=420,y1=0;for(let y=0;y<420;y+=2)for(let x=0;x<380;x+=2)if(D[(y*380+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const w=Math.max(4,x1-x0+6),h=Math.max(4,y1-y0+6),c=GFX.cvsOf(w,h);c.getContext('2d').drawImage(o,3-x0,3-y0);return BP[id]=c.toDataURL()}
+/* the chosen fighter stands big on the home screen */
+let hp0=null;
+function homeHero(){const k=S.me,d=FT[k],L=skinL(k,S.sk[k]||''),x=portrait?W*.5:W*.15,y=portrait?H*.565:H*.7,z=portrait?Math.min(W/175,H/390):H/165;X.setTransform(DPR,0,0,DPR,0,0);GFX.px=DPR;const c=Math.floor(T/3.4)%2&&T%3.4<1.5,G0=AN.G[d.st],tp=(c?AN.win(G0,d.st,T):G0).slice();tp[1]+=Math.sin(T*3)*.7;tp[12]+=Math.sin(T*3)*.8;if(!hp0||hp0.k!==k)hp0={k,p:tp.slice()};for(let i=0;i<17;i++)hp0.p[i]+=(tp[i]-hp0.p[i])*.16;GFX.light(X,x,y-40*z,95*z,d.c,.75);GFX.soft(X,x,y,30*z,7*z,'#140a28',.6);if(S.pal&&S.pals[S.pal]){const fly=mkPal(S.pal,1).fly;GFX.pet(X,{x:x+(portrait?52:39)*z,y:y-(fly?(portrait?50:30)*z+Math.sin(T*2.6)*5:0)},{k:S.pal,tk:PALS[S.pal].tk||'',T,s:palS(S.pal,portrait?38:30)*z,face:-1})}GFX.px=DPR;RIG.draw(X,L,hp0.p,{x,y,z,face:1,T,wind:.18+.1*Math.sin(T*2),hat:S.hat[k]||'',face2:(T*.8)%3.4<.12?'x':c?'a':'',dr:0})}
 function drawF(f,top){if(f.dead||f.hide&&!top)return;let x=f.x,y=f.y;if(f.shk>0)x+=Math.sin(T*110)*3.2*(f.shk/.1>1?1:f.shk/.1);
  if(f.custom)return drawBoss(f,x,y);
  if(!top)shadow(f);if(f.st==='resp'){const q=.6+.4*Math.min(1,f.t*2);GFX.light(X,x,y+2,46,f.d.c2,.8);const p=GFX.puff(1,'#ffffff',f.d.c2);if(p)X.drawImage(p,x-44*q,y-8,88*q,34)}
@@ -132,10 +141,10 @@ function render(){if(!G)return;const L=G.land;GFX.tint='#ffffff';back();world();
  for(const z of G.zn)if(z.k==='lava'||z.k==='geyser'||z.k==='bolt'||z.k==='holy')drawZ(z);
  stage();springs();for(const e of fxL)if(e.k==='crack'||e.k==='gho'||e.k==='door')drawFx(e);for(const z of G.zn)if(!(z.k==='lava'||z.k==='geyser'||z.k==='bolt'||z.k==='holy'||z.k==='field'||z.k==='ring'||z.k==='hands'||z.k==='breath'||z.k==='beam'))drawZ(z);
  for(const i of G.it){const y=i.y-14+(i.on?Math.sin(T*4)*2.5:0);if(i.t>11&&(T*8|0)%2)continue;GFX.light(X,i.x,y,30,ITEMS[i.k],.8);if(!i.on){X.strokeStyle='rgba(60,30,90,.6)';X.lineWidth=1.2;X.beginPath();X.moveTo(i.x-14,y-34);X.lineTo(i.x,y-8);X.lineTo(i.x+14,y-34);X.stroke();X.fillStyle='#fff';X.beginPath();X.arc(i.x,y-32,17,Math.PI,0);X.fill();X.fillStyle=ITEMS[i.k];X.beginPath();X.moveTo(i.x-6,y-32);X.arc(i.x,y-32,17,-2,-1.14);X.lineTo(i.x+6,y-32);X.fill()}const f=GFX.F['ic_'+i.k],q=GFX.S.icons;if(f&&q&&q.ok)X.drawImage(q.im,f[1],f[2],f[3],f[4],i.x-15,y-15,30,30)}
- const A=G.F.slice().sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)||(a.ctl!=='ai')-(b.ctl!=='ai'));for(const f of A)drawF(f);
+ const A=G.F.slice().sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)||(a.ctl!=='ai')-(b.ctl!=='ai'));for(const f of A)if(f.pal)drawPal(f);for(const f of A)drawF(f);
  for(const z of G.zn)if(z.k==='field'||z.k==='ring'||z.k==='hands'||z.k==='breath'||z.k==='beam')drawZ(z);
  for(const p of G.pj)drawP(p);for(const e of fxL)if(!(e.k==='crack'||e.k==='gho'||e.k==='door'||e.k==='txt'))drawFx(e);amb();for(const e of fxL)if(e.k==='txt')drawFx(e);
- front();over2()}
+ front();over2();if(state==='home')homeHero()}
 /* clouds that pass in front, below the island */
 function front(){const L=G.land,z=cam.z*1.15;X.setTransform(DPR,0,0,DPR,0,0);const yb=cyS()+(BLB-20-cam.y)*cam.z;for(let i=0;i<5;i++){const p=GFX.puff(1+i%2,L.c[0],L.c[1]);if(!p)break;const w=(330+i*40)*z,span=W+w*2,x=(((i*517+T*(9+i*3)-cam.x*z)%span)+span)%span-w;X.globalAlpha=.85;X.drawImage(p,x,Math.max(yb,H-60*z)+(i%3)*22*z-w*.1,w,w*p.height/p.width*.8)}X.globalAlpha=1}
 function over2(){X.setTransform(DPR,0,0,DPR,0,0);

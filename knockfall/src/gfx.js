@@ -141,5 +141,5 @@ function puff(i,c0,c1){const k=i+c0+c1;if(PF[k]!==undefined)return PF[k];const n
 function dropPuffs(){for(const k in PF){PF[k].width=0;delete PF[k]}}
 /* a picture for the menus, cut from the icon sheet */
 function pic(n,px,cls){const f=F['ic_'+n];if(!f)return'';const [W,H]=window.SKY_SIZE.icons,k=px/f[3];return'<i class="pic '+(cls||'')+'" style="width:'+px+'px;height:'+px+'px;background-image:url('+(window.__ART['icons.webp']||DIR+'icons.webp')+');background-size:'+(W*k).toFixed(1)+'px '+(H*k).toFixed(1)+'px'+';background-position:'+(-f[1]*k).toFixed(1)+'px '+(-f[2]*k).toFixed(1)+'px"></i>'}
-return Object.assign(G,{F,S,sheet,need,ready,has,spr,at,dyed,light,soft,blob,human,wizard,dragon,monster,pet,arrow,island,wall,ground,portal,flame,sky,puff,dropPuffs,pic,cvsOf,rgb,sm,ISH})})();
+return Object.assign(G,{F,S,sheet,need,ready,has,spr,at,dyed,light,soft,blob,human,wizard,dragon,monster,pet,arrow,island,wall,ground,portal,flame,sky,puff,dropPuffs,pic,cvsOf,rgb,sm,ISH,BZ})})();
 

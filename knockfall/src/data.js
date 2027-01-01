@@ -64,6 +64,12 @@ const KN={duel:'Duel',horde:'Horde',chal:'New challenger',team:'Team battle',ffa
 const BOSS={bruno:{n:'Boulder Bruno',hp:300,rig:'bruno',ic:'giantp'},frostmaw:{n:'Frostmaw',hp:330,k:'monster',ice:true,ic:'frostp'},kuro:{n:'Master Kuro',hp:330,rig:'kuro',ic:'masterp'},cindra:{n:'Cindra',hp:380,k:'dragon',v:'red',ic:'dragonp'},vexis:{n:'Vexis the Wizard',hp:310,k:'wizard',ic:'wizardp'},king:{n:'The Sky King',hp:300,k:'wizard',king:1,ic:'kingp',next:'umbra'},umbra:{n:'Umbra, the Last Dragon',hp:300,k:'dragon',v:'dark',ic:'dragonp'}};
 Object.assign(BOSS,{gumbo:{n:'Gumbo the Candy Golem',hp:500,k:'monster',ice:true,mv:'candy',col:'#ff7ac0',ic:'candyp'},voltara:{n:'Voltara, Storm Dragon',hp:560,k:'dragon',v:'sky',col:'#4aa8ff',ic:'stormp'}});
 const BKEY=['bruno','frostmaw','kuro','cindra','vexis','king','gumbo','voltara'],RUSH=['bruno','frostmaw','kuro','cindra','gumbo','vexis','voltara','king','umbra'],RLAND=[0,1,2,3,6,4,7,5,5];
+/* buddies: they follow you and help. a: what they do, cd: seconds between */
+const PALS={bee:{n:'Buzz',r:0,tk:'bee',a:'heal',cd:5.5,v:6,d:'Heals you a little'},frog:{n:'Hopper',r:0,a:'bite',cd:9,v:3,d:'Jumps on rivals'},fox:{n:'Rusty',r:0,a:'bite',cd:8.5,v:3,d:'Quick little bites'},turtle:{n:'Pebble',r:0,a:'guard',cd:24,d:'Gives you a shield'},
+owl:{n:'Hoot',r:1,a:'fury',cd:4.5,v:8,d:'Fills up your star'},bat:{n:'Fang',r:1,tk:'bat',a:'bite',cd:7.5,v:2.5,d:'Bites, and heals you too',h:3},ghost:{n:'Boo',r:1,tk:'ghost',a:'shot',k:'skull',cd:9.5,v:4,d:'Sends spooky skulls'},icewolf:{n:'Frosty',r:1,a:'shot',k:'iball',cd:12,v:3,d:'Freezes rivals'},
+lion:{n:'Roary',r:2,a:'roar',cd:9.5,v:6,d:'A roar that throws them back'},phoenix:{n:'Blaze',r:2,a:'shot',k:'fire',cd:7.5,v:4.5,d:'Spits fireballs'},starfox:{n:'Comet',r:2,a:'shot',k:'lstar',cd:7.5,v:3.5,d:'Shoots lucky stars'},thunder:{n:'Zappy',r:2,a:'bolt',cd:8,v:9,d:'Calls down lightning'},
+dragon:{n:'Ignis',r:3,tk:'dragon',a:'shot',k:'meteor',cd:8,v:5.5,d:'Exploding fireballs'},golddrake:{n:'Aurum',r:3,tk:'dragon',a:'all',cd:8,v:4.5,d:'Gold fire, and heals you'}};
+const RAR=[['Common','#8fd08a',55],['Rare','#5ab0ff',28],['Epic','#c07aff',13],['Legendary','#ffc23a',4]];
 /* crazy rules for versus */
 const RULES=[['Normal',''],['Moon jump','Everybody floats'],['Giants','Everybody is huge'],['Turbo','Everything is faster'],['Ultimates','Your star fills up by itself'],['Item party','Power-ups rain down']];
 /* trophies: [id, name, what to do, coins, icon, how far you are, how far to go] */
